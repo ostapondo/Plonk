@@ -192,9 +192,8 @@ final class QuickShotCanvas: NSView {
                 } else {
                     onDragStateChange?()
                 }
-            } else if region.startsOnWindow {
-                // TODO: Confirm the window click when window snapping is available.
-            } else {
+            } else if !region.startsOnWindow {
+                // Only a click on exposed desktop selects the display; one on a window does nothing.
                 onSelectDisplay?()
             }
         case .mark:
