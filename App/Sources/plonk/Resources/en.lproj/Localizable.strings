@@ -609,6 +609,7 @@
 "shotEditor.saveAs" = "Save As";
 "shotEditor.saveToFolder" = "Save to Folder";
 "shotEditor.copy" = "Copy";
+"shotEditor.preview" = "Preview";
 "shotEditor.renderFailed" = "Could not render the annotations";
 "shotEditor.writeFailed" = "Could not write the file";
 "tool.pen" = "Pen";
@@ -616,11 +617,16 @@
 "tool.rectangle" = "Rectangle";
 "tool.ellipse" = "Ellipse";
 "tool.highlight" = "Highlight";
+"tool.mosaic" = "Mosaic";
 
 /* Annotation styles: each tool's default colour and width. */
 "annotation.defaultStyles" = "Default Styles";
 "annotation.colors" = "Annotation Colors";
 "annotation.widthUnit" = "pt";
+"annotation.mosaicBlockSize" = "Pixel Block Size";
+"annotation.mosaicBlockSizeRange" = "Enter an integer from 4 to 64";
+"annotation.mosaicPixelUnit" = "px";
+"annotation.mosaicBlockSizeValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthRange %lld %lld" = "Enter a whole number from %lld to %lld pt.";
 "annotation.widthDragHelp" = "Drag right or down to increase, left or up to decrease.";

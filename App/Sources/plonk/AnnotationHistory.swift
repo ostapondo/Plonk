@@ -18,6 +18,10 @@ struct AnnotationHistory {
         live = Annotation(kind: kind, points: [point], colorIndex: color, width: width)
     }
 
+    mutating func beginMosaic(at point: CGPoint, blockSize: Int) {
+        live = Annotation(kind: .mosaic, points: [point], colorIndex: 0, width: 0, mosaicBlockSize: blockSize)
+    }
+
     mutating func drag(to point: CGPoint) {
         guard var mark = live, let start = mark.points.first, mark.points.last != point else { return }
         if mark.kind.tracksEveryPoint {
@@ -28,12 +32,21 @@ struct AnnotationHistory {
         live = mark
     }
 
-    mutating func end(at point: CGPoint) {
+    mutating func end(at point: CGPoint, mosaicSource: ShotMosaicSource? = nil, mosaicClip: CGRect? = nil) {
         drag(to: point)
         defer { live = nil }
-        guard let live, live.points.count > 1 else { return }
-        annotations.append(live)
+        guard var mark = live, mark.points.count > 1 else { return }
+        if mark.kind == .mosaic {
+            guard let patch = mosaicSource?.render(mark, clippedTo: mosaicClip) else { return }
+            mark.points.removeAll()
+            mark.mosaic = patch
+        }
+        annotations.append(mark)
         redoStack.removeAll()
+    }
+
+    mutating func cancel() {
+        live = nil
     }
 
     mutating func undo() {

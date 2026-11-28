@@ -9,6 +9,7 @@ final class QuickShotCanvas: NSView {
     }
 
     private let bitmap: ShotBitmap
+    private let mosaicSource: ShotMosaicSource
     private let annotation: ShotAnnotationState
     private let safeArea: CGRect
     private let fixed: Bool
@@ -32,12 +33,13 @@ final class QuickShotCanvas: NSView {
     init(bitmap: ShotBitmap, size: CGSize, safeArea: CGRect, fixed: Bool, model: AppModel = AppModel(),
          annotation: ShotAnnotationState? = nil) {
         self.bitmap = bitmap
+        mosaicSource = ShotMosaicSource(bitmap: bitmap)
         self.annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         self.safeArea = safeArea
         self.fixed = fixed
         let frame = CGRect(origin: .zero, size: size)
         backdrop = QuickShotBackdrop(image: bitmap.image, frame: frame, fixed: fixed)
-        markup = QuickShotMarkupView(frame: frame)
+        markup = QuickShotMarkupView(frame: frame, mosaicSource: mosaicSource)
         super.init(frame: frame)
         if fixed {
             wantsLayer = true
@@ -87,8 +89,6 @@ final class QuickShotCanvas: NSView {
     }
 
     private var geometry: ShotSelection { ShotSelection(pixels: bitmap.size, view: bounds.size) }
-    private var entireDisplay: CGRect { CGRect(origin: .zero, size: bitmap.size) }
-
     private var drawingRegion: ShotRegionGesture? {
         guard case .create(let region) = gesture, region.isDragging else { return nil }
         return region
@@ -97,7 +97,6 @@ final class QuickShotCanvas: NSView {
     var hasSelection: Bool { selection != nil }
     var isTrackingPointer: Bool { gesture != nil }
     var isWaitingForSelection: Bool { !fixed && !hasSelection && drawingRegion == nil }
-
     var hint: QuickShotTips? { controls.hint }
 
     /// The region on screen in view points: the one being drawn, else the selection.
@@ -129,9 +128,10 @@ final class QuickShotCanvas: NSView {
     }
 
     private func press(at point: CGPoint) -> QuickShotPress {
-        let handle = selection.map { geometry.handle(at: point, of: $0) } ?? .zero
         let inside = selection.map { geometry.viewRect($0).contains(point) } ?? false
-        return QuickShotPress(handle: handle, insideSelection: inside, coversDisplay: selection == entireDisplay,
+        if inside, annotation.tool == .mosaic { return .mark }
+        let handle = selection.map { geometry.handle(at: point, of: $0) } ?? .zero
+        return QuickShotPress(handle: handle, insideSelection: inside, coversDisplay: selection == mosaicSource.viewport,
                               drawing: annotation.tool != nil, marksExist: marksAnywhere?() ?? hasMarks)
     }
 
@@ -155,8 +155,7 @@ final class QuickShotCanvas: NSView {
             if handle == .zero { NSCursor.closedHand.set() }
         case .select:
             gesture = .create(ShotRegionGesture(start: point, startsOnWindow: startsOnWindow?(point) == true))
-        case .ignore:
-            return
+        case .ignore: return
         }
     }
 
@@ -205,7 +204,8 @@ final class QuickShotCanvas: NSView {
                 onSelectDisplay?()
             }
         case .mark:
-            history.end(at: ImageFit.unitPoint(point, in: backdrop.frame))
+            history.end(at: ImageFit.unitPoint(point, in: backdrop.frame),
+                        mosaicSource: mosaicSource, mosaicClip: selection)
         case .adjust:
             mouseDragged(with: event)
         case nil:
@@ -223,7 +223,7 @@ final class QuickShotCanvas: NSView {
 
     /// Replaces selection and marks with `rect` in pixels, or the whole display.
     func select(_ rect: CGRect? = nil) {
-        let rect = rect ?? entireDisplay
+        let rect = rect ?? mosaicSource.viewport
         guard !fixed, selection != rect else { return }
         confirmSelection(rect)
         refresh()
@@ -252,7 +252,6 @@ final class QuickShotCanvas: NSView {
     func selectDimension(at point: CGPoint) -> Bool {
         controls.dimensions.selectField(at: point)
     }
-
     func handlesStyleClick(at windowPoint: CGPoint) -> Bool {
         controls.handlesStyleClick(at: convert(windowPoint, from: nil))
     }
@@ -263,14 +262,14 @@ final class QuickShotCanvas: NSView {
             let frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation)
             backdrop.frame = frame
             markup.frame = frame
-            markup.show(history, clippedTo: markup.bounds)
+            markup.show(history, clippedTo: markup.bounds, pixelSelection: selection)
             return
         }
 
         let draft = drawingRegion
         let frame = regionFrame
         backdrop.selection = frame
-        markup.show(history, clippedTo: draft == nil ? frame : nil)
+        markup.show(history, clippedTo: draft == nil ? frame : nil, pixelSelection: selection)
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }
         controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)
@@ -284,8 +283,9 @@ final class QuickShotCanvas: NSView {
         case .undo: history.undo()
         case .redo: history.redo()
         case .cancel:
-            onCancel?()
-            return
+            guard history.live?.kind == .mosaic else { onCancel?(); return }
+            history.cancel()
+            gesture = nil
         case .output(let action):
             guard let selection, gesture == nil else { return }
             guard let crop = ShotCrop(bitmap: bitmap, rect: selection, history: history) else {

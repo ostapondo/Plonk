@@ -65,9 +65,12 @@ extension Config {
         rulerEdgeTolerance = rulerEdgeTolerance.clamped(to: EdgeDetector.toleranceRange)
         awakeTimeoutMinutes = max(0, awakeTimeoutMinutes)
         for kind in Annotation.Kind.styleOrder {
-            let path = kind.widthPath
-            self[keyPath: path] = self[keyPath: path].clamped(to: kind.widthRange)
+            if let path = kind.stylePath {
+                self[keyPath: path].width = self[keyPath: path].width.clamped(to: kind.widthRange)
+            }
         }
+        shotAnnotationStyles.mosaicBlockSize = shotAnnotationStyles.mosaicBlockSize.clamped(
+            to: Annotation.Kind.mosaic.widthRange)
         // A rule with nothing to match, a zone below one, or the same app
         // twice is a line a hand-edited file can produce and nothing can act
         // on: one rule per app, the first one kept, trimmed. There is no

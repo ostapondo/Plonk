@@ -13,7 +13,7 @@ struct AnnotationWidthField: NSViewRepresentable {
         field.alignment = .right
         field.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
         field.usesSingleLineMode = true
-        field.setAccessibilityLabel(String(localized: .shotEditorWidth))
+        field.setAccessibilityLabel(String(localized: kind == .mosaic ? .mosaicBlockSize : .shotEditorWidth))
         return field
     }
 
@@ -26,7 +26,7 @@ struct AnnotationWidthField: NSViewRepresentable {
     }
 
     var rangeMessage: LocalizedStringResource {
-        .annotationWidthRange(kind.widthRange.lowerBound, kind.widthRange.upperBound)
+        kind == .mosaic ? .mosaicBlockSizeRange : .annotationWidthRange(kind.widthRange.lowerBound, kind.widthRange.upperBound)
     }
 
     final class Coordinator: NSObject, NSTextFieldDelegate {
@@ -44,6 +44,10 @@ struct AnnotationWidthField: NSViewRepresentable {
         func controlTextDidChange(_ notification: Notification) {
             guard let field = notification.object as? NSTextField,
                   let editor = field.currentEditor() as? NSTextView, !editor.hasMarkedText() else { return }
+            if input.kind == .mosaic {
+                input.invalid = false
+                return
+            }
             let typed = editor.string
             let normalized = AnnotationStyle.normalizeWidthDraft(typed)
             if normalized != nil { input.invalid = false }
@@ -78,6 +82,10 @@ struct AnnotationWidthField: NSViewRepresentable {
                 save(value)
             } else {
                 field.stringValue = String(input.width)
+                if input.kind == .mosaic {
+                    input.invalid = true
+                    return
+                }
                 HUD.shared.show(input.rangeMessage)
             }
             input.invalid = false
@@ -90,9 +98,11 @@ struct AnnotationWidthField: NSViewRepresentable {
                 if let value = validWidth(textView.string) {
                     commit(value, field: field)
                 } else {
-                    replaceDraft(with: input.width, in: field)
-                    textView.selectAll(nil)
-                    accepted = textView.string
+                    if input.kind != .mosaic {
+                        replaceDraft(with: input.width, in: field)
+                        textView.selectAll(nil)
+                        accepted = textView.string
+                    }
                     input.invalid = true
                 }
             case #selector(NSResponder.cancelOperation(_:)):
@@ -111,15 +121,12 @@ struct AnnotationWidthField: NSViewRepresentable {
         private func step(_ direction: Int, in field: NSTextField, from text: String) {
             let current = AnnotationStyle.parseWidth(text) ?? input.width
             let amount = NSApp.currentEvent?.modifierFlags.contains(.shift) == true ? 10 : 1
-            let next = (current + direction * amount).clamped(to: input.kind.widthRange)
+            let next = AnnotationStyle.steppedWidth(from: current, by: direction * amount, in: input.kind.widthRange)
             commit(next, field: field)
         }
 
         private func validWidth(_ text: String) -> Int? {
-            guard let value = AnnotationStyle.parseWidth(text), input.kind.widthRange.contains(value) else {
-                return nil
-            }
-            return value
+            AnnotationStyle.parseWidth(text, in: input.kind.widthRange)
         }
 
         private func save(_ value: Int) {

@@ -5,6 +5,13 @@ extension LocalizedStringResource {
     static let annotationColors = Self.key("annotation.colors")
     static let annotationWidthUnit = Self.key("annotation.widthUnit")
     static let annotationWidthDragHelp = Self.key("annotation.widthDragHelp")
+    static let mosaicBlockSize = Self.key("annotation.mosaicBlockSize")
+    static let mosaicBlockSizeRange = Self.key("annotation.mosaicBlockSizeRange")
+    static let mosaicPixelUnit = Self.key("annotation.mosaicPixelUnit")
+
+    static func mosaicBlockSizeValue(_ size: Int) -> Self {
+        Self.key("annotation.mosaicBlockSizeValue \(size)")
+    }
 
     static func annotationWidthValue(_ width: Int) -> Self {
         Self.key("annotation.widthValue \(width)")

@@ -56,6 +56,7 @@ final class QuickShotToolbar: NSView {
             ("macwindow", .shotAfterEditor, .editor),
             ("folder", .shotEditorSaveToFolder, .save),
             ("square.and.arrow.down", .shotEditorSaveAs, .saveAs),
+            ("eye", .shotEditorPreview, .preview),
             ("doc.on.doc", .shotEditorCopy, .copy),
         ]
         for (symbol, title, output) in actions {

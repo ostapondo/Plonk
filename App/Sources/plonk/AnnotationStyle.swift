@@ -30,6 +30,17 @@ struct AnnotationStyle: Codable, Equatable {
         return Int(input)
     }
 
+    static func parseWidth(_ draft: String, in range: ClosedRange<Int>) -> Int? {
+        guard let value = parseWidth(draft), range.contains(value) else { return nil }
+        return value
+    }
+
+    static func steppedWidth(from value: Int, by amount: Int, in range: ClosedRange<Int>) -> Int {
+        // An uncommitted draft may be as large as Int.max.
+        let (next, overflow) = value.addingReportingOverflow(amount)
+        return overflow ? range.upperBound : next.clamped(to: range)
+    }
+
     private static func asciiDigits(_ input: String) -> String {
         String(String.UnicodeScalarView(input.unicodeScalars.map { scalar in
             (0xFF10...0xFF19).contains(scalar.value) ? Unicode.Scalar(scalar.value - 0xFF10 + 48) ?? scalar : scalar
@@ -66,12 +77,17 @@ extension AnnotationStyle {
 
 extension Annotation.Kind {
     static let styleOrder: [Self] = [.rectangle, .ellipse, .arrow, .highlight, .pen]
-    static let quickShotOrder: [Self] = [.rectangle, .ellipse, .arrow, .pen, .highlight]
+    static let quickShotOrder: [Self] = [.rectangle, .ellipse, .arrow, .pen, .highlight, .mosaic]
 
-    var widthRange: ClosedRange<Int> { (self == .highlight ? 5 : 1)...9999 }
-    var widthPath: WritableKeyPath<Config, Int> { stylePath.appending(path: \.width) }
+    var widthRange: ClosedRange<Int> {
+        switch self {
+        case .mosaic: return 4...64
+        case .highlight: return 5...9999
+        default: return 1...9999
+        }
+    }
 
-    var stylePath: WritableKeyPath<Config, AnnotationStyle> {
-        (\Config.shotAnnotationStyles).appending(path: AnnotationStyles.path(for: self))
+    var stylePath: WritableKeyPath<Config, AnnotationStyle>? {
+        AnnotationStyles.path(for: self).map { (\Config.shotAnnotationStyles).appending(path: $0) }
     }
 }

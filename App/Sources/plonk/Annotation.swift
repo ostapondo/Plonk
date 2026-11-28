@@ -12,6 +12,7 @@ struct Annotation: Identifiable, Equatable {
         case rectangle
         case ellipse
         case highlight
+        case mosaic
 
         var id: String { rawValue }
 
@@ -22,6 +23,7 @@ struct Annotation: Identifiable, Equatable {
             case .rectangle: return "rectangle"
             case .ellipse: return "circle"
             case .highlight: return "highlighter"
+            case .mosaic: return "square.grid.3x3"
             }
         }
 
@@ -34,10 +36,12 @@ struct Annotation: Identifiable, Equatable {
             case .rectangle: return .toolRectangle
             case .ellipse: return .toolEllipse
             case .highlight: return .toolHighlight
+            case .mosaic: return .toolMosaic
             }
         }
 
         var tracksEveryPoint: Bool { self == .pen || self == .highlight }
+        var acceptsAPIPoints: Bool { self != .mosaic }
     }
 
     let id = UUID()
@@ -47,12 +51,16 @@ struct Annotation: Identifiable, Equatable {
     var colorIndex: Int
     var width: Double
     var arrowHeadWidth: Double = 0.012
+    var mosaicBlockSize: Int?
+    var mosaic: ShotMosaic?
 
     static let palette = AnnotationColor.allCases.map(\.paint)
 
     var color: Color { Self.palette[colorIndex.clamped(to: 0...(Self.palette.count - 1))] }
 
     func rebased(to crop: CGRect) -> Self {
+        // Mosaic patches already live in the original bitmap's pixel space.
+        guard kind != .mosaic else { return self }
         var mark = self
         mark.points = points.map { ImageFit.unitPoint($0, in: crop) }
         mark.width /= crop.width
@@ -61,11 +69,12 @@ struct Annotation: Identifiable, Equatable {
     }
 
     func boundingRect(in size: CGSize) -> CGRect {
+        boundingRect { CGPoint(x: $0.x * size.width, y: $0.y * size.height) }
+    }
+
+    func boundingRect(mappingPoints convert: (CGPoint) -> CGPoint) -> CGRect {
         guard let first = points.first else { return .zero }
-        let last = points.last ?? first
-        let a = CGPoint(x: first.x * size.width, y: first.y * size.height)
-        let b = CGPoint(x: last.x * size.width, y: last.y * size.height)
-        return CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(b.x - a.x), height: abs(b.y - a.y))
+        return CGRect(spanning: convert(first), convert(points.last ?? first))
     }
 }
 
@@ -74,7 +83,7 @@ extension Annotation {
     /// top-left, which is the space annotations already live in.
     init?(dict: [String: Any]) {
         guard let rawKind = (dict["kind"] as? String)?.lowercased(),
-              let kind = Kind(rawValue: rawKind),
+              let kind = Kind(rawValue: rawKind), kind.acceptsAPIPoints,
               let rawPoints = dict["points"] as? [[String: Any]] else { return nil }
 
         let points = rawPoints.compactMap { point -> CGPoint? in
@@ -117,7 +126,8 @@ enum ImageFit {
 
 enum AnnotationRenderer {
 
-    static func draw(_ annotations: [Annotation], in context: inout GraphicsContext, size: CGSize) {
+    static func draw(_ annotations: [Annotation], in context: inout GraphicsContext, size: CGSize,
+                     pixelViewport: CGRect?) {
         for annotation in annotations {
             let width = annotation.width * size.width
             let color = annotation.color
@@ -146,6 +156,9 @@ enum AnnotationRenderer {
                                      head: max(width * 4, size.width * annotation.arrowHeadWidth))
                 context.stroke(path, with: .color(color),
                                style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+            case .mosaic:
+                guard let mosaic = annotation.mosaic, let pixelViewport else { continue }
+                mosaic.draw(in: &context, size: size, viewport: pixelViewport)
             }
         }
     }
@@ -171,13 +184,21 @@ enum AnnotationRenderer {
 extension NSImage {
     /// Burns annotations into a copy at the capture's native resolution.
     @MainActor
-    func annotated(with annotations: [Annotation]) -> NSImage? {
+    func annotated(with annotations: [Annotation], pixelViewport: CGRect? = nil) -> NSImage? {
+        guard !annotations.isEmpty else { return self }
+        let renderSize = pixelViewport?.size ?? size
         let renderer = ImageRenderer(content:
-            AnnotatedImage(image: self, annotations: annotations)
-                .frame(width: size.width, height: size.height)
+            AnnotatedImage(image: self, annotations: annotations, pixelViewport: pixelViewport)
+                .frame(width: renderSize.width, height: renderSize.height)
         )
-        renderer.scale = ScreenshotManager.nativeScale(of: self)
-        return renderer.nsImage
+        renderer.scale = pixelViewport == nil ? ScreenshotManager.nativeScale(of: self) : 1
+        if pixelViewport == nil { return renderer.nsImage }
+        guard let pixels = renderer.cgImage else { return nil }
+        let rep = NSBitmapImageRep(cgImage: pixels)
+        rep.size = size
+        let result = NSImage(size: size)
+        result.addRepresentation(rep)
+        return result
     }
 }
 
@@ -186,13 +207,17 @@ struct AnnotatedImage: View {
     let image: NSImage
     let annotations: [Annotation]
     var live: Annotation?
+    var pixelViewport: CGRect?
+    var mosaicSource: ShotMosaicSource?
 
     var body: some View {
         Image(nsImage: image)
             .resizable()
-            .aspectRatio(contentMode: .fit)
+            .aspectRatio(pixelViewport.map { $0.width / $0.height }, contentMode: .fit)
             .overlay {
-                AnnotationLayer(annotations: annotations, live: live)
+                AnnotationLayer(annotations: annotations, live: live, pixelViewport: pixelViewport,
+                                mosaicSource: mosaicSource)
             }
+            .clipped()
     }
 }

@@ -6,6 +6,10 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Apply mosaic to a screenshot before sharing it.** Drag a rectangle in
+  Quick Actions or the editor and set the block size in image pixels. Moving
+  the selection and opening the editor keep mosaic aligned with the original
+  screenshot. Quick Actions can also open the finished PNG in Preview.
 - **Find the exact pixels to capture in a region screenshot.** In Quick Actions,
   the magnifier follows the pointer before and during a selection. Press
   `+` or `=` to zoom in and `-` to zoom out. The magnifier changes sides

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct QuickShotStyleControls: View {
     let kind: Annotation.Kind
-    @Binding var style: AnnotationStyle
+    @ObservedObject var annotation: ShotAnnotationState
     @Binding var widthHovered: Bool
 
     private static let paletteLayout = AnnotationPalette.Layout.doubleRow
@@ -20,15 +20,26 @@ struct QuickShotStyleControls: View {
     static let surface = Color(nsColor: QuickShotToolbar.surface)
     static let edge = Color(nsColor: QuickShotToolbar.edge)
 
+    static func size(for kind: Annotation.Kind) -> CGSize {
+        kind == .mosaic ? CGSize(width: 212, height: size.height) : size
+    }
+
     var body: some View {
         HStack(spacing: Self.gap) {
-            AnnotationWidthControl(width: $style.width, range: kind.widthRange, hovering: $widthHovered)
-            Rectangle().fill(Self.edge).frame(width: Self.dividerWidth, height: 18)
-            AnnotationPalette(selection: $style.color, layout: Self.paletteLayout)
+            if let path = AnnotationStyles.path(for: kind) {
+                let style = $annotation.styles[dynamicMember: path]
+                AnnotationWidthControl(width: style.width, range: kind.widthRange, hovering: $widthHovered)
+                Rectangle().fill(Self.edge).frame(width: Self.dividerWidth, height: 18)
+                AnnotationPalette(selection: style.color, layout: Self.paletteLayout)
+            } else {
+                ShotMosaicSizeControl(blockSize: $annotation.styles.mosaicBlockSize)
+                    .environment(\.colorScheme, .dark)
+                    .padding(.leading, 8)
+            }
         }
         .padding(.leading, Self.leading)
         .padding(.trailing, Self.trailing)
-        .frame(width: Self.size.width, height: Self.size.height)
+        .frame(width: Self.size(for: kind).width, height: Self.size.height)
         .background(Self.surface, in: Capsule())
         .overlay(Capsule().strokeBorder(Self.edge, lineWidth: 1))
         .shadow(color: .black.opacity(0.4), radius: 5, y: 3)

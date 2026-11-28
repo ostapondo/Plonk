@@ -3,4 +3,5 @@ enum QuickShotOutput {
     case save
     case saveAs
     case copy
+    case preview
 }

@@ -11,6 +11,7 @@ extension LocalizedStringResource {
     static let shotEditorSaveAs = Self.key("shotEditor.saveAs")
     static let shotEditorSaveToFolder = Self.key("shotEditor.saveToFolder")
     static let shotEditorCopy = Self.key("shotEditor.copy")
+    static let shotEditorPreview = Self.key("shotEditor.preview")
     static let shotEditorRenderFailed = Self.key("shotEditor.renderFailed")
     static let shotEditorWriteFailed = Self.key("shotEditor.writeFailed")
 
@@ -19,6 +20,7 @@ extension LocalizedStringResource {
     static let toolRectangle = Self.key("tool.rectangle")
     static let toolEllipse = Self.key("tool.ellipse")
     static let toolHighlight = Self.key("tool.highlight")
+    static let toolMosaic = Self.key("tool.mosaic")
 
     static let guideFilter = Self.key("guide.filter")
     static let guideThisApp = Self.key("guide.thisApp")
