@@ -12,11 +12,11 @@ What changed in each release, from a user's side. The commit log has the rest.
   and each tool's temporary width and color. New captures use Screenshot settings.
   Widths are in screen points, so a stroke looks the same on Retina and
   standard displays.
-
 - **Quick Actions for window and full-screen screenshots.** Pick a window in
   the macOS picker or start with the entire display under the pointer as an
   adjustable selection. Annotate, copy or save the result at its original pixel size.
-
+  Without Screen Recording, a region or full-screen capture asks macOS for it
+  and says the capture failed.
 - **Region screenshots keep the selection on screen.** Choose Open Editor to
   continue editing, or change After capture in Screenshot settings to open
   the editor immediately.
