@@ -201,7 +201,7 @@ final class WindowPresenter: NSObject {
 
     func showShotEditor(image: NSImage, history: AnnotationHistory = .init(), annotation: ShotAnnotationState? = nil) {
         shotEditor?.close()
-        let window = NSWindow(
+        let window = ShotEditorWindow(
             contentRect: .zero,
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: false
