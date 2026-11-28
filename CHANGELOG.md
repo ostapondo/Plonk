@@ -24,9 +24,11 @@ What changed in each release, from a user's side. The commit log has the rest.
   toolbar follows the region at a fixed distance below it or along an open
   side. For a full display, it appears at the bottom center.
 - **Select a full display from the region picker.** Click the exposed desktop
-  or press F to create an adjustable selection on that display. A shortcut
-  hint appears at the lower left while you choose. Drag to draw a region and
-  keep the other displays available for a replacement selection.
+  or press F to select the whole display under the pointer, replacing any
+  selection, as long as nothing is marked yet. A shortcut hint appears at the
+  lower left while you choose. Drag to draw a region and keep the other
+  displays available for a replacement selection. Dragging inside a
+  full-display selection draws a new region.
 - **Adjust the region before opening the editor.** Drag inside the blue
   outline to move it, drag an edge or corner, or enter exact pixel dimensions.
   The width and height fields fit four digits while editing. Click the padlock

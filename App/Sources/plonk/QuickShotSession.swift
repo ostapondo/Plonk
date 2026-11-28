@@ -145,7 +145,7 @@ final class QuickShotSession: NSObject {
     }
 
     private func selectEntireDisplay(in window: QuickShotWindow) {
-        guard isWaitingForSelection, windows.contains(where: { $0 === window }) else { return }
+        guard windows.contains(where: { $0 === window }), !windows.contains(where: \.canvas.hasMarks) else { return }
         window.canvas.selectEntireDisplay()
         if window.isVisible { focus(window) }
         windows.filter { $0 !== window }.forEach { $0.orderOut(nil) }
