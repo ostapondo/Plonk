@@ -16,7 +16,7 @@ struct AnnotationSizeSlider: View {
                                set: { value = Self.value(at: $0, kind: kind) })
         // A stepped Slider adds tick marks on macOS. Quantize in the binding to keep the shared track.
         let slider = Slider(value: position, in: lower...upper) {
-            Text(kind == .mosaic ? .shotEditorIntensity : .shotEditorWidth)
+            Text(kind == .mosaic ? .shotEditorBlockSize : .shotEditorWidth)
         }
         .frame(width: 110)
         .accessibilityValue(Text(valueLabel))

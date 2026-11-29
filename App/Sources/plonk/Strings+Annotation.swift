@@ -4,6 +4,7 @@ extension LocalizedStringResource {
     static let annotationDefaultStyles = Self.key("annotation.defaultStyles")
     static let annotationColors = Self.key("annotation.colors")
     static let annotationWidthUnit = Self.key("annotation.widthUnit")
+    static let annotationBlockSizeUnit = Self.key("annotation.blockSizeUnit")
     static let annotationSizeDragHelp = Self.key("annotation.sizeDragHelp")
     static let mosaicBlockSize = Self.key("annotation.mosaicBlockSize")
     static let mosaicBlockSizeRange = Self.key("annotation.mosaicBlockSizeRange")
