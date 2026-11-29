@@ -66,11 +66,11 @@ struct ShotEditorView: View {
             .fixedSize()
 
             if annotation.tool == .mosaic {
-                ShotMosaicSizeSlider(blockSize: $annotation.styles.mosaicBlockSize)
+                AnnotationSizeSlider(value: $annotation.styles.mosaicBlockSize, kind: .mosaic)
             } else if let kind = annotation.tool, let path = AnnotationStyles.path(for: kind) {
                 let style = $annotation.styles[dynamicMember: path]
                 AnnotationPalette(selection: style.color)
-                AnnotationWidthSlider(width: style.width, range: kind.widthRange)
+                AnnotationSizeSlider(value: style.width, kind: kind)
             }
 
             Spacer()

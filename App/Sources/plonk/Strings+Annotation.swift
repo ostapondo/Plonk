@@ -7,7 +7,6 @@ extension LocalizedStringResource {
     static let annotationSizeDragHelp = Self.key("annotation.sizeDragHelp")
     static let mosaicBlockSize = Self.key("annotation.mosaicBlockSize")
     static let mosaicBlockSizeRange = Self.key("annotation.mosaicBlockSizeRange")
-    static let mosaicPixelUnit = Self.key("annotation.mosaicPixelUnit")
 
     static func mosaicBlockSizeValue(_ size: Int) -> Self {
         Self.key("annotation.mosaicBlockSizeValue \(size)")

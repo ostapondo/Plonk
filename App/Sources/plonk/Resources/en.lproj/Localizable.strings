@@ -604,6 +604,7 @@
 
 /* The screenshot editor. */
 "shotEditor.width" = "Width";
+"shotEditor.intensity" = "Intensity";
 "shotEditor.undo" = "Undo";
 "shotEditor.redo" = "Redo";
 "shotEditor.saveAs" = "Save As";
@@ -624,7 +625,6 @@
 "annotation.widthUnit" = "pt";
 "annotation.mosaicBlockSize" = "Pixel Block Size";
 "annotation.mosaicBlockSizeRange" = "Enter an integer from 4 to 64";
-"annotation.mosaicPixelUnit" = "px";
 "annotation.mosaicBlockSizeValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthRange %lld %lld" = "Enter a whole number from %lld to %lld pt.";
