@@ -6,6 +6,8 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Draw straight lines on screenshots.** The line tool sits beside the arrow
+  in Quick Actions and the editor, with its own default color and width.
 - **Pixelate parts of a screenshot.** Choose Mosaic in Quick Actions or the
   screenshot editor and drag over the details you want to obscure. Adjust the
   block size with the Quick Actions size dot or the editor slider, or set a

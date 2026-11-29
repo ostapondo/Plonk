@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct ShotEditorDragInput: NSViewRepresentable {
-    let minimumDistance: CGFloat
+    let imageFrame: CGRect
+    let minimumDragDistance: CGFloat
     let onBegin: (CGPoint) -> Bool
     let onDrag: (_ point: CGPoint, _ shift: Bool) -> Void
     let onEnd: (_ point: CGPoint, _ shift: Bool) -> Void
@@ -14,7 +15,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
     final class InputView: NSView {
         var input: ShotEditorDragInput
-        private var start: CGPoint?
+        private var gesture: (start: CGPoint, minimumDistance: CGFloat)?
         private var dragging = false
 
         init(_ input: ShotEditorDragInput) {
@@ -31,26 +32,27 @@ struct ShotEditorDragInput: NSViewRepresentable {
             window?.makeFirstResponder(self)
             cancelMark()
             let point = convert(event.locationInWindow, from: nil)
-            if input.onBegin(point) { start = point }
+            guard input.imageFrame.contains(point), input.onBegin(point) else { return }
+            gesture = (point, input.minimumDragDistance)
         }
 
         override func mouseDragged(with event: NSEvent) {
-            guard let start else { return }
+            guard let gesture else { return }
             let point = convert(event.locationInWindow, from: nil)
-            guard dragging || hypot(point.x - start.x, point.y - start.y) >= input.minimumDistance else { return }
+            let distance = hypot(point.x - gesture.start.x, point.y - gesture.start.y)
+            guard dragging || distance >= gesture.minimumDistance else { return }
             dragging = true
             input.onDrag(point, event.modifierFlags.contains(.shift))
         }
 
         override func mouseUp(with event: NSEvent) {
-            guard start != nil else { return }
-            guard dragging || input.minimumDistance == 0 else {
-                cancelMark()
-                return
-            }
-            self.start = nil
+            guard let gesture else { return }
+            let release = convert(event.locationInWindow, from: nil)
+            // A click lands a fraction of a point from where it pressed on a trackpad; that is not a mark.
+            let point = hypot(release.x - gesture.start.x, release.y - gesture.start.y) >= 1 ? release : gesture.start
+            self.gesture = nil
             dragging = false
-            input.onEnd(convert(event.locationInWindow, from: nil), event.modifierFlags.contains(.shift))
+            input.onEnd(point, event.modifierFlags.contains(.shift))
         }
 
         override func flagsChanged(with event: NSEvent) {
@@ -64,7 +66,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
         }
 
         override func keyDown(with event: NSEvent) {
-            if start != nil, event.charactersIgnoringModifiers == "\u{1b}" {
+            if gesture != nil, event.charactersIgnoringModifiers == "\u{1b}" {
                 cancelMark()
             } else {
                 super.keyDown(with: event)
@@ -72,8 +74,8 @@ struct ShotEditorDragInput: NSViewRepresentable {
         }
 
         private func cancelMark() {
-            guard start != nil else { return }
-            start = nil
+            guard gesture != nil else { return }
+            gesture = nil
             dragging = false
             input.onCancel()
         }

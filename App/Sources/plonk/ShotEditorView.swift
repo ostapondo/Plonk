@@ -105,10 +105,13 @@ struct ShotEditorView: View {
                            pixelViewport: viewport, mosaicSource: mosaicSource)
                 .frame(width: geo.size.width, height: geo.size.height)
                 .overlay {
-                    ShotEditorDragInput(minimumDistance: annotation.tool == .mosaic ? 0 : 1) { point in
-                        if annotation.tool == .mosaic, !fitted.contains(point) { return false }
-                        return annotation.beginMark(in: &history, at: ImageFit.unitPoint(point, in: fitted),
-                                                    viewWidth: fitted.width)
+                    ShotEditorDragInput(
+                        imageFrame: fitted,
+                        minimumDragDistance: annotation.tool == .mosaic || annotation.tool?.drawsLineSegment == true
+                            ? 0 : 1
+                    ) { point in
+                        annotation.beginMark(in: &history, at: ImageFit.unitPoint(point, in: fitted),
+                                             viewWidth: fitted.width)
                     } onDrag: { point, shift in
                         history.drag(to: ImageFit.unitPoint(point, in: fitted), squareIn: shift ? imageSize : nil)
                     } onEnd: { point, shift in
