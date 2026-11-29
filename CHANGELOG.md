@@ -30,8 +30,7 @@ What changed in each release, from a user's side. The commit log has the rest.
   Without Screen Recording, a region or full-screen capture asks macOS for it
   and says the capture failed.
 - **Region screenshots keep the selection on screen.** Choose Open Editor to
-  continue editing, or change After capture in Screenshot settings to open
-  the editor immediately.
+  continue editing.
 - **Quick Actions stay outside the selection when there is space.** The
   toolbar follows the region at a fixed distance below it or along an open
   side. For a full display, it appears at the bottom center.
@@ -80,7 +79,9 @@ What changed in each release, from a user's side. The commit log has the rest.
   region and full-screen captures Plonk's own windows stay where they are
   instead of hiding, and the capture leaves them out, so a window that was
   still closing no longer shows up in the screenshot. Plonk's menu bar icon
-  stays in the picture.
+  stays in the picture. The Editor setting uses the same capture flow. Set
+  After capture to Editor to open the result automatically after selecting
+  a region or window or capturing the display under the pointer.
 
 ## 0.4.3 — 2026-09-22
 

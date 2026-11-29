@@ -83,6 +83,9 @@ final class QuickShotCanvas: NSView {
     private var drawingRegion: ShotRegionGesture? { gesture?.drawingRegion }
 
     var hasSelection: Bool { selection != nil }
+    var selectedCrop: ShotCrop? {
+        selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: history) }
+    }
     var isTrackingPointer: Bool { gesture != nil }
     var isWaitingForSelection: Bool { !fixed && !hasSelection && drawingRegion == nil }
 
@@ -201,7 +204,7 @@ final class QuickShotCanvas: NSView {
         }
         gesture = nil
         refresh()
-        mouseMoved(with: event)
+        if window?.isVisible == true { mouseMoved(with: event) }
     }
 
     override func flagsChanged(with event: NSEvent) {
@@ -284,8 +287,8 @@ final class QuickShotCanvas: NSView {
             onCancel?()
             return
         case .output(let action):
-            guard let selection, gesture == nil else { return }
-            guard let crop = ShotCrop(bitmap: bitmap, rect: selection, history: history) else {
+            guard hasSelection, gesture == nil else { return }
+            guard let crop = selectedCrop else {
                 HUD.shared.show(.shotEditorRenderFailed)
                 return
             }

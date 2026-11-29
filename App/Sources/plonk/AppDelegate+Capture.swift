@@ -61,26 +61,15 @@ extension AppDelegate {
     }
 
     func captureManually(_ mode: CaptureMode) {
-        // The overlay cannot open over another capture; the editor path may overlap one,
-        // as it always could.
-        let opensEditor = store.config.shotAfterCapture.opensEditor
-        guard quickShot == nil, opensEditor || captureDepth == 0 else { return }
+        guard quickShot == nil, captureDepth == 0 else { return }
         let screen = mode == .screen ? ScreenIdentity.screen(at: NSEvent.mouseLocation) : nil
         if mode == .screen, screen == nil { return HUD.shared.show(.shotCaptureFailed) }
-        if opensEditor {
-            runCapture(mode, openEditor: true, screen: screen) { image in
-                if image == nil, mode == .screen { HUD.shared.show(.shotCaptureFailed) }
-            }
-        } else {
-            guard mode == .window || CGPreflightScreenCaptureAccess() else {
-                // Nothing else asks macOS for the grant on this path, and without a
-                // request Plonk never appears in the Screen Recording list. The header
-                // does not promise the call returns before the user answers.
-                DispatchQueue.global(qos: .userInitiated).async { _ = CGRequestScreenCaptureAccess() }
-                return HUD.shared.show(.shotCaptureFailed)
-            }
-            MainActor.assumeIsolated { beginQuickShot(mode, screen: screen) }
+        guard mode == .window || CGPreflightScreenCaptureAccess() else {
+            // The permission request may wait for the user to answer.
+            DispatchQueue.global(qos: .userInitiated).async { _ = CGRequestScreenCaptureAccess() }
+            return HUD.shared.show(.shotCaptureFailed)
         }
+        MainActor.assumeIsolated { beginQuickShot(mode, screen: screen) }
     }
 
     @MainActor private func beginQuickShot(_ mode: CaptureMode, screen: NSScreen?) {
@@ -118,19 +107,14 @@ extension AppDelegate {
         session.begin(mode, screen: screen)
     }
 
-    func runCapture(_ mode: CaptureMode, openEditor: Bool, screen: NSScreen? = nil,
+    func runCapture(_ mode: CaptureMode, openEditor: Bool,
                     completion: @escaping (NSImage?) -> Void = { _ in }) {
         guard quickShot == nil else { return completion(nil) }
         let hidden = hideOwnWindows()
-        let finish: (NSImage?) -> Void = { [weak self] image in
+        ScreenshotManager.capture(mode) { [weak self] image in
             self?.showOwnWindows(hidden)
             if let image, openEditor { self?.presenter.showShotEditor(image: image) }
             completion(image)
-        }
-        if let screen {
-            ScreenshotManager.captureDisplay(screen, completion: finish)
-        } else {
-            ScreenshotManager.capture(mode, completion: finish)
         }
     }
 
