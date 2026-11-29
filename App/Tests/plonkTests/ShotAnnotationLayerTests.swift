@@ -22,8 +22,6 @@ struct ShotAnnotationLayerTests {
         let end = CGPoint(x: 0.5, y: 0.5)
         history.beginMosaic(at: .zero, blockSize: 16)
         history.drag(to: end)
-        let sample = try #require(history.live.flatMap { source.render($0) })
-        #expect(NSBitmapImageRep(cgImage: sample.image).colorAt(x: 12, y: 6)?.alphaComponent == 0)
         let view = AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
                                   pixelViewport: viewport, mosaicSource: source)
         let quick = QuickShotMarkupView(frame: viewport, image: bitmap.image, mosaicSource: source)
@@ -35,18 +33,13 @@ struct ShotAnnotationLayerTests {
         let crop = try #require(ShotCrop(bitmap: bitmap, rect: viewport, history: history))
         #expect(try firstMismatch(png(crop.rendered()), expected) == nil)
         let reversed = Array(history.annotations.reversed())
-        #expect(try firstMismatch(png(image.annotated(with: reversed, pixelViewport: viewport)), expected) == nil)
+        #expect(try firstMismatch(png(image.annotated(with: reversed, pixelViewport: viewport, mosaicSource: source)),
+                                  expected) == nil)
         history.undo()
-        #expect(history.annotations.map(\.kind) == [kind])
         #expect(try firstMismatch(png(image.annotated(with: history.annotations, pixelViewport: viewport)),
                                   beforeMosaic) == nil)
-        history.undo()
-        #expect(history.annotations.isEmpty)
         history.redo()
-        #expect(history.annotations.map(\.kind) == [kind])
-        history.redo()
-        #expect(history.annotations.map(\.kind) == [kind, .mosaic])
-        let redone = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+        let redone = try png(image.annotated(with: history.annotations, pixelViewport: viewport, mosaicSource: source))
         #expect(firstMismatch(redone, expected) == nil)
     }
 

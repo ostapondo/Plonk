@@ -168,7 +168,7 @@ struct ShotEditorView: View {
     }
 
     private func rendered() -> NSImage? {
-        image.annotated(with: history.annotations, pixelViewport: mosaicSource?.viewport)
+        image.annotated(with: history.annotations, pixelViewport: mosaicSource?.viewport, mosaicSource: mosaicSource)
     }
 
     private func saveAs() {

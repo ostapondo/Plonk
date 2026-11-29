@@ -75,13 +75,13 @@ struct ShotMosaicStyleTests {
         var history = AnnotationHistory()
         #expect(capture.beginMark(in: &history, at: .zero, viewWidth: 200))
         capture.styles.mosaicBlockSize = 24
-        #expect(history.live?.mosaicBlockSize == 32)
+        #expect(history.live?.mosaic?.blockSize == 32)
         capture.tool = .rectangle
         capture.tool = .mosaic
         capture.enterEditor()
         #expect(capture.tool == .mosaic)
         #expect(capture.beginMark(in: &history, at: .zero, viewWidth: 400))
-        #expect(history.live?.mosaicBlockSize == 24)
+        #expect(history.live?.mosaic?.blockSize == 24)
         #expect(ShotAnnotationState(defaults: defaults).styles.mosaicBlockSize == 20)
     }
 

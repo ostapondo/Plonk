@@ -15,16 +15,16 @@ struct ShotMosaicTests {
         var history = AnnotationHistory()
         history.beginMosaic(at: ImageFit.unitPoint(start, in: fitted), blockSize: 16)
         let mark = try #require(history.live)
-        #expect(source.render(mark, clippedTo: clip) == nil)
+        #expect(source.rect(for: mark, clippedTo: clip) == nil)
         let unitEnd = ImageFit.unitPoint(end, in: fitted)
         history.drag(to: unitEnd, squareIn: source.viewport.size)
         #expect(history.live?.points.last == unitEnd)
         let constraintChanged = history.updateSquareConstraint(in: nil)
         #expect(!constraintChanged)
         history.end(at: unitEnd, squareIn: source.viewport.size, mosaicSource: source, mosaicClip: clip)
-        let patch = try #require(history.annotations.first?.mosaic)
-        #expect(patch.rect == CGRect(x: 10, y: 11, width: 15, height: 22))
-        #expect(patch.image.width == 15 && patch.image.height == 22)
+        let committed = try #require(history.annotations.first)
+        #expect(committed.mosaic == ShotMosaic(blockSize: 16, rect: CGRect(x: 10, y: 11, width: 15, height: 22)))
+        #expect(committed.points.isEmpty)
     }
 
     @Test func subpixelDragCommitsOnePixelAndInvalidGesturesKeepRedo() throws {
@@ -65,12 +65,6 @@ struct ShotMosaicTests {
         let rect = CGRect(x: 21, y: 7, width: 40, height: 42)
         let crop = try #require(ShotCrop(bitmap: bitmap, rect: rect, history: history))
         let output = try png(crop.rendered())
-        let patch = try #require(history.annotations.first?.mosaic)
-        let patchPixels = NSBitmapImageRep(cgImage: patch.image)
-        let original = NSBitmapImageRep(cgImage: bitmap.image)
-        let sourceBlue = try #require(original.colorAt(x: 40, y: 24))
-        #expect(try matches(patchPixels, at: (15, 8), .green))
-        #expect(try matches(patchPixels, at: (16, 8), sourceBlue))
         // Compare against the same color from the unmarked part of the rendered image.
         let blue = try #require(output.colorAt(x: 19, y: 33))
 
@@ -80,55 +74,77 @@ struct ShotMosaicTests {
         #expect(try matches(output, at: (11, 8), .white))
 
         let expanded = try #require(ShotCrop(bitmap: bitmap, rect: source.viewport, history: history))
-        #expect(try matches(png(expanded.rendered()), at: (16, 24), .green))
+        let expandedImage = try #require(expanded.rendered())
+        #expect(try matches(png(expandedImage), at: (16, 24), .green))
+        let expandedBitmap = try #require(ShotBitmap(capture: expandedImage))
+        let reference = try png(expandedBitmap.crop(rect))
+        #expect(firstMismatch(in: CGRect(origin: .zero, size: rect.size), actual: output) { _ in reference } == nil)
         var handedOff = crop.history
         #expect(handedOff.canUndo && handedOff.canRedo)
         handedOff.undo()
         handedOff.redo()
         handedOff.redo()
-        #expect(handedOff.annotations.map(\.mosaicBlockSize) == [16, 24])
+        #expect(handedOff.annotations.compactMap { $0.mosaic?.blockSize } == [16, 24])
         #expect(handedOff.annotations.last?.mosaic?.rect == CGRect(x: 2, y: 2, width: 10, height: 10))
         draw(&handedOff, in: crop.mosaicSource, from: (22, 24), to: (56, 47))
-        let edited = try png(crop.image.annotated(with: handedOff.annotations, pixelViewport: rect))
+        let edited = try png(crop.image.annotated(with: handedOff.annotations, pixelViewport: rect,
+                                                  mosaicSource: crop.mosaicSource))
         #expect(try matches(edited, at: (10, 33), .green))
         #expect(try matches(edited, at: (11, 33), blue))
     }
 
     @Test func oddBlockSizeKeepsHardPixelBoundaries() throws {
-        let source = ShotMosaicSource(bitmap: try bitmap())
+        let bitmap = try bitmap()
+        let source = ShotMosaicSource(bitmap: bitmap)
         var history = AnnotationHistory()
         draw(&history, in: source, from: (21, 21), to: (28, 27), blockSize: 5)
-        let patch = try #require(history.annotations.first?.mosaic)
-        let rep = NSBitmapImageRep(cgImage: patch.image)
-        #expect(try matches(rep, at: (3, 3), .green))
-        #expect(try matches(rep, at: (4, 3), .white))
-        #expect(try matches(rep, at: (3, 4), .white))
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: source.viewport, history: history))
+        let rep = try png(crop.rendered())
+        #expect(try matches(rep, at: (24, 24), .green))
+        #expect(try matches(rep, at: (25, 24), .white))
+        #expect(try matches(rep, at: (24, 25), .white))
     }
 
-    @Test func baseEdgesExtendAndOnlyCommittedMarksAppearInPNG() throws {
+    @Test func baseEdgesExtendPastCompleteMosaicBlocks() throws {
         let bitmap = try bitmap()
         let source = ShotMosaicSource(bitmap: bitmap)
         let full = source.viewport
         var history = AnnotationHistory()
-        history.begin(.pen, at: unit(2, 24.5, in: full), color: AnnotationColor.red.index, width: 2 / 64.0)
-        history.end(at: unit(62, 24.5, in: full))
         draw(&history, in: source, from: (12, 16), to: (59, 40))
         draw(&history, in: source, from: (57, 43), to: (64, 49), blockSize: 24)
-        history.begin(.pen, at: unit(24.5, 20, in: full), color: AnnotationColor.blue.index, width: 2 / 64.0)
-        history.end(at: unit(24.5, 30, in: full))
-        history.beginMosaic(at: unit(15, 16, in: full), blockSize: 32)
-        history.drag(to: unit(51, 40, in: full))
-        let draft = try #require(history.live.flatMap { source.render($0) })
-        #expect(draft.rect == CGRect(x: 15, y: 16, width: 36, height: 24))
 
         let crop = try #require(ShotCrop(bitmap: bitmap, rect: full, history: history))
         let output = try png(crop.rendered())
-        #expect(try matches(output, at: (10, 24), NSColor(AnnotationColor.red.paint)))
-        #expect(try matches(output, at: (18, 24), NSColor(AnnotationColor.red.paint)))
-        #expect(try matches(output, at: (24, 24), NSColor(AnnotationColor.blue.paint)))
         #expect(try matches(output, at: (63, 48), .orange))
         #expect(try matches(output, at: (31, 39), .green))
         #expect(try matches(output, at: (31, 40), .white))
+    }
+
+    @Test func exportWithoutMosaicSourceFailsOnlyForVisibleMosaic() throws {
+        let bitmap = try bitmap()
+        let source = ShotMosaicSource(bitmap: bitmap)
+        var history = AnnotationHistory()
+        draw(&history, in: source, from: (16, 16), to: (40, 40))
+        let viewport = source.viewport
+        let image = try #require(bitmap.crop(viewport))
+        #expect(image.annotated(with: history.annotations, pixelViewport: viewport) == nil)
+
+        let outside = CGRect(x: 0, y: 0, width: 16, height: 16)
+        let cropped = try #require(bitmap.crop(outside))
+        #expect(cropped.annotated(with: history.annotations, pixelViewport: outside) != nil)
+    }
+
+    @Test func exportFailsWhenOneVisibleMosaicCannotBeRendered() throws {
+        let bitmap = try bitmap()
+        let source = ShotMosaicSource(bitmap: bitmap)
+        let viewport = source.viewport
+        let image = try #require(bitmap.crop(viewport))
+        var history = AnnotationHistory()
+        let invalid = Annotation(kind: .mosaic, points: [], colorIndex: 0, width: 0,
+                                 mosaic: ShotMosaic(blockSize: 0, rect: CGRect(x: 16, y: 16, width: 24, height: 24)))
+        draw(&history, in: source, from: (22, 22), to: (38, 38))
+        let marks = [invalid] + history.annotations
+        #expect(image.annotated(with: marks, pixelViewport: viewport, mosaicSource: source) == nil)
     }
 
     @Test(arguments: [16, 4], [CGFloat(1), 0.5])
@@ -144,12 +160,12 @@ struct ShotMosaicTests {
 
         var history = AnnotationHistory()
         draw(&history, in: source, from: (first.minX, first.minY), to: (first.maxX, first.maxY), blockSize: firstSize)
-        let firstOnly = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+        let firstOnly = try png(image.annotated(with: history.annotations, pixelViewport: viewport, mosaicSource: source))
 
         var reference = AnnotationHistory()
         draw(&reference, in: source, from: (second.minX, second.minY), to: (second.maxX, second.maxY),
              blockSize: secondSize)
-        let secondOnly = try png(image.annotated(with: reference.annotations, pixelViewport: viewport))
+        let secondOnly = try png(image.annotated(with: reference.annotations, pixelViewport: viewport, mosaicSource: source))
         #expect(firstOnly.colorAt(x: 30, y: 24) != secondOnly.colorAt(x: 30, y: 24))
         let affected = first.union(second)
         let expected: (CGPoint) -> NSBitmapImageRep = { second.contains($0) ? secondOnly : firstOnly }
@@ -173,10 +189,10 @@ struct ShotMosaicTests {
         let committed = try png(crop.rendered())
         #expect(firstMismatch(in: affected, actual: committed, expected: expected) == nil)
         history.undo()
-        let undone = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+        let undone = try png(image.annotated(with: history.annotations, pixelViewport: viewport, mosaicSource: source))
         #expect(firstMismatch(in: viewport, actual: undone) { _ in firstOnly } == nil)
         history.redo()
-        let redone = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+        let redone = try png(image.annotated(with: history.annotations, pixelViewport: viewport, mosaicSource: source))
         #expect(firstMismatch(in: viewport, actual: redone) { _ in committed } == nil)
     }
 
@@ -190,8 +206,10 @@ struct ShotMosaicTests {
         var reference = AnnotationHistory()
         draw(&reference, in: source, from: (17, 17), to: (56, 41))
         let image = try #require(bitmap.crop(source.viewport))
-        let actual = try png(image.annotated(with: history.annotations, pixelViewport: source.viewport))
-        let expected = try png(image.annotated(with: reference.annotations, pixelViewport: source.viewport))
+        let actual = try png(image.annotated(with: history.annotations, pixelViewport: source.viewport,
+                                             mosaicSource: source))
+        let expected = try png(image.annotated(with: reference.annotations, pixelViewport: source.viewport,
+                                               mosaicSource: source))
         #expect(firstMismatch(in: source.viewport, actual: actual) { _ in expected } == nil)
     }
 

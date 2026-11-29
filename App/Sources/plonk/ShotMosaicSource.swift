@@ -15,12 +15,15 @@ struct ShotMosaicSource {
     private let imageBounds: CGRect
     private let colorSpace: CGColorSpace?
 
-    func render(_ mark: Annotation, clippedTo clip: CGRect? = nil) -> ShotMosaic? {
-        guard let blockSize = mark.mosaicBlockSize else { return nil }
+    func rect(for mark: Annotation, clippedTo clip: CGRect? = nil) -> CGRect? {
         let rect = mark.boundingRect(mappingPoints: pixelPoint)
         let visible = rect.intersection(clip ?? viewport)
         guard !visible.isEmpty else { return nil }
-        let pixels = visible.integral
+        return visible.integral
+    }
+
+    func render(rect pixels: CGRect, blockSize: Int) -> CGImage? {
+        guard blockSize > 0 else { return nil }
 
         let filter = CIFilter.pixellate()
         filter.inputImage = image
@@ -36,9 +39,9 @@ struct ShotMosaicSource {
         let extent = CGRect(x: tiles.minX, y: imageBounds.height - tiles.maxY,
                             width: tiles.width, height: tiles.height)
         guard let output = filter.outputImage,
-              let grid = Self.context.createCGImage(output, from: extent, format: .RGBA8, colorSpace: colorSpace),
-              let patch = grid.cropping(to: pixels.offsetBy(dx: -tiles.minX, dy: -tiles.minY)) else { return nil }
-        return ShotMosaic(rect: pixels, image: patch)
+              let grid = Self.context.createCGImage(output, from: extent, format: .RGBA8, colorSpace: colorSpace)
+        else { return nil }
+        return grid.cropping(to: pixels.offsetBy(dx: -tiles.minX, dy: -tiles.minY))
     }
 
     private func pixelPoint(_ point: CGPoint) -> CGPoint {

@@ -17,6 +17,6 @@ struct ShotCrop {
 
     @MainActor
     func rendered() -> NSImage? {
-        image.annotated(with: history.annotations, pixelViewport: rect)
+        image.annotated(with: history.annotations, pixelViewport: rect, mosaicSource: mosaicSource)
     }
 }
