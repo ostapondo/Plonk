@@ -158,7 +158,7 @@ enum AnnotationRenderer {
                                style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             case .mosaic:
                 guard let mosaic = annotation.mosaic, let pixelViewport else { continue }
-                mosaic.draw(in: &context, size: size, viewport: pixelViewport)
+                mosaic.draw(in: context, size: size, viewport: pixelViewport)
             }
         }
     }

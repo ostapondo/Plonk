@@ -126,6 +126,90 @@ struct ShotMosaicTests {
         #expect(try matches(output, at: (31, 40), .white))
     }
 
+    @Test(arguments: [16, 4], [CGFloat(1), 0.5])
+    func overlappingMosaicMatchesTheTopStrokeInPreviewAndPNG(_ firstSize: Int, _ opacity: CGFloat) throws {
+        let bitmap = try bitmap(opacity: opacity)
+        let source = ShotMosaicSource(bitmap: bitmap)
+        let a = CGRect(x: 16, y: 16, width: 32, height: 20)
+        let b = CGRect(x: 27, y: 18, width: 32, height: 23)
+        let (first, second) = firstSize == 16 ? (a, b) : (b, a)
+        let secondSize = firstSize == 16 ? 4 : 16
+        let viewport = source.viewport
+        let image = try #require(bitmap.crop(viewport))
+
+        var history = AnnotationHistory()
+        draw(&history, in: source, from: (first.minX, first.minY), to: (first.maxX, first.maxY), blockSize: firstSize)
+        let firstOnly = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+
+        var reference = AnnotationHistory()
+        draw(&reference, in: source, from: (second.minX, second.minY), to: (second.maxX, second.maxY),
+             blockSize: secondSize)
+        let secondOnly = try png(image.annotated(with: reference.annotations, pixelViewport: viewport))
+        #expect(firstOnly.colorAt(x: 30, y: 24) != secondOnly.colorAt(x: 30, y: 24))
+        let affected = first.union(second)
+        let expected: (CGPoint) -> NSBitmapImageRep = { second.contains($0) ? secondOnly : firstOnly }
+
+        let end = unit(second.maxX, second.maxY, in: viewport)
+        history.beginMosaic(at: ImageFit.unitPoint(second.origin, in: viewport), blockSize: secondSize)
+        history.drag(to: end)
+        let editorPreview = AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
+                                           pixelViewport: viewport, mosaicSource: source)
+        let quickPreview = Image(nsImage: image).resizable().overlay {
+            AnnotationLayer(annotations: history.annotations, live: history.live, clip: viewport,
+                            pixelViewport: viewport, mosaicSource: source, mosaicClip: viewport)
+        }
+        let editorPixels = try renderPreview(editorPreview, size: viewport.size)
+        let quickPixels = try renderPreview(quickPreview, size: viewport.size)
+        #expect(firstMismatch(in: affected, actual: editorPixels, expected: expected) == nil)
+        #expect(firstMismatch(in: affected, actual: quickPixels, expected: expected) == nil)
+
+        let whileDragging = try #require(ShotCrop(bitmap: bitmap, rect: viewport, history: history))
+        #expect(try firstMismatch(in: viewport, actual: png(whileDragging.rendered())) { _ in firstOnly } == nil)
+        history.end(at: end, mosaicSource: source)
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: viewport, history: history))
+        let committed = try png(crop.rendered())
+        #expect(firstMismatch(in: affected, actual: committed, expected: expected) == nil)
+        history.undo()
+        let undone = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+        #expect(firstMismatch(in: viewport, actual: undone) { _ in firstOnly } == nil)
+        history.redo()
+        let redone = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+        #expect(firstMismatch(in: viewport, actual: redone) { _ in committed } == nil)
+    }
+
+    @Test(arguments: [CGFloat(1), 0.5])
+    func overlappingMosaicWithEqualSizesMatchesOneContinuousStroke(_ opacity: CGFloat) throws {
+        let bitmap = try bitmap(opacity: opacity)
+        let source = ShotMosaicSource(bitmap: bitmap)
+        var history = AnnotationHistory()
+        draw(&history, in: source, from: (17, 17), to: (43, 41))
+        draw(&history, in: source, from: (29, 17), to: (56, 41))
+        var reference = AnnotationHistory()
+        draw(&reference, in: source, from: (17, 17), to: (56, 41))
+        let image = try #require(bitmap.crop(source.viewport))
+        let actual = try png(image.annotated(with: history.annotations, pixelViewport: source.viewport))
+        let expected = try png(image.annotated(with: reference.annotations, pixelViewport: source.viewport))
+        #expect(firstMismatch(in: source.viewport, actual: actual) { _ in expected } == nil)
+    }
+
+    private func renderPreview(_ view: some View, size: CGSize) throws -> NSBitmapImageRep {
+        let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height))
+        let pixels = try #require(renderer.cgImage)
+        let data = try #require(NSBitmapImageRep(cgImage: pixels).representation(using: .png, properties: [:]))
+        return try #require(NSBitmapImageRep(data: data))
+    }
+
+    private func firstMismatch(in rect: CGRect, actual: NSBitmapImageRep,
+                               expected: (CGPoint) -> NSBitmapImageRep) -> CGPoint? {
+        for y in Int(rect.minY)..<Int(rect.maxY) {
+            for x in Int(rect.minX)..<Int(rect.maxX) {
+                let point = CGPoint(x: x, y: y)
+                if actual.colorAt(x: x, y: y) != expected(point).colorAt(x: x, y: y) { return point }
+            }
+        }
+        return nil
+    }
+
     private func draw(_ history: inout AnnotationHistory, in source: ShotMosaicSource,
                       from: (CGFloat, CGFloat), to: (CGFloat, CGFloat), blockSize: Int = 16) {
         history.beginMosaic(at: unit(from.0, from.1, in: source.viewport), blockSize: blockSize)
@@ -136,11 +220,13 @@ struct ShotMosaicTests {
         ImageFit.unitPoint(CGPoint(x: x, y: y), in: rect)
     }
 
-    private func bitmap(scale: Int = 1) throws -> ShotBitmap {
+    private func bitmap(scale: Int = 1, opacity: CGFloat = 1) throws -> ShotBitmap {
         let context = try #require(CGContext(
             data: nil, width: 64, height: 49, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         ))
+        context.setBlendMode(.copy)
+        context.setAlpha(opacity)
         func fill(_ color: NSColor, _ x: Int, _ y: Int, _ width: Int, _ height: Int) {
             context.setFillColor(color.cgColor)
             context.fill(CGRect(x: x, y: 49 - y - height, width: width, height: height))

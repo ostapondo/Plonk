@@ -10,7 +10,8 @@ What changed in each release, from a user's side. The commit log has the rest.
   screenshot editor and drag over the details you want to obscure. Adjust the
   block size with the Quick Actions size dot or the editor slider, or set a
   default under Default Styles in Screenshot settings. The mosaic stays over
-  the same details when you adjust the selection.
+  the same details when you adjust the selection. Where strokes overlap, the
+  newest mosaic covers the earlier one using its own block size.
 - **Find the exact pixels to capture in a region screenshot.** In Quick Actions,
   the magnifier follows the pointer before and during a selection. Press
   `+` or `=` to zoom in and `-` to zoom out. The magnifier changes sides
