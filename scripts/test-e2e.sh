@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+PWD=$(/bin/pwd -P)
+export PWD
 
 BUILD=.build/e2e
 SOURCES=App/Tests/E2E
@@ -12,7 +14,10 @@ case "${1:-smoke}" in
         [ "$#" -eq 1 ] || exit 2
         ./scripts/build.sh --e2e
         mkdir -p "$DRIVER_APP/Contents/MacOS"
-        swiftc -module-cache-path "$BUILD/module-cache" "$SOURCES"/*.swift -o "$DRIVER"
+        # Clang modules record absolute paths, including checkout path casing.
+        MODULE_CACHE=$(mktemp -d "$PWD/$BUILD/driver-cache.XXXXXX")
+        trap 'rm -rf "$MODULE_CACHE"' EXIT
+        swiftc -module-cache-path "$MODULE_CACHE" "$SOURCES"/*.swift -o "$DRIVER"
         cat > "$DRIVER_APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

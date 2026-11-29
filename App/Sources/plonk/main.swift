@@ -3,14 +3,11 @@ import AppKit
 #if PLONK_E2E
 import ApplicationServices
 
-if CommandLine.arguments.contains("--desktop-permissions") {
-    let screen = CGPreflightScreenCaptureAccess()
+let requestsScreenRecording = CommandLine.arguments.contains("--request-desktop-permissions")
+if requestsScreenRecording || CommandLine.arguments.contains("--desktop-permissions") {
+    let screen = requestsScreenRecording ? CGRequestScreenCaptureAccess() : CGPreflightScreenCaptureAccess()
     print("Plonk E2E Screen Recording: \(screen ? "granted" : "missing")")
-    exit(screen ? 0 : 2)
-}
-if CommandLine.arguments.contains("--request-desktop-permissions") {
-    _ = CGRequestScreenCaptureAccess()
-    exit(0)
+    exit(requestsScreenRecording || screen ? 0 : 2)
 }
 if let logPath = ProcessInfo.processInfo.environment["PLONK_E2E_LOG"] {
     let log = open(logPath, O_WRONLY | O_APPEND | O_NOFOLLOW)
