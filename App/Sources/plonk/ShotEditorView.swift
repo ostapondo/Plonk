@@ -99,19 +99,23 @@ struct ShotEditorView: View {
             // The image is aspect-fitted inside the pane, so gesture points get
             // mapped against that rect and not the pane.
             let viewport = mosaicSource?.viewport
-            let fitted = ImageFit.rect(for: viewport?.size ?? image.size, in: geo.size)
+            let imageSize = viewport?.size ?? image.size
+            let fitted = ImageFit.rect(for: imageSize, in: geo.size)
             AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
                            pixelViewport: viewport, mosaicSource: mosaicSource)
                 .frame(width: geo.size.width, height: geo.size.height)
                 .overlay {
-                    ShotEditorDrawingView { point in
+                    ShotEditorDragInput(minimumDistance: annotation.tool == .mosaic ? 0 : 1) { point in
                         if annotation.tool == .mosaic, !fitted.contains(point) { return false }
                         return annotation.beginMark(in: &history, at: ImageFit.unitPoint(point, in: fitted),
                                                     viewWidth: fitted.width)
-                    } onDrag: { point in
-                        history.drag(to: ImageFit.unitPoint(point, in: fitted))
-                    } onEnd: { point in
-                        history.end(at: ImageFit.unitPoint(point, in: fitted), mosaicSource: mosaicSource)
+                    } onDrag: { point, shift in
+                        history.drag(to: ImageFit.unitPoint(point, in: fitted), squareIn: shift ? imageSize : nil)
+                    } onEnd: { point, shift in
+                        history.end(at: ImageFit.unitPoint(point, in: fitted), squareIn: shift ? imageSize : nil,
+                                    mosaicSource: mosaicSource)
+                    } onShiftChange: { shift in
+                        history.updateSquareConstraint(in: shift ? imageSize : nil)
                     } onCancel: {
                         history.cancel()
                     }

@@ -46,6 +46,7 @@ struct Annotation: Identifiable, Equatable {
         }
 
         var tracksEveryPoint: Bool { self == .pen || self == .highlight }
+        var supportsSquareConstraint: Bool { self == .rectangle || self == .ellipse }
         var acceptsAPIPoints: Bool { self != .mosaic }
 
         var renderLayer: RenderLayer {

@@ -12,6 +12,10 @@ What changed in each release, from a user's side. The commit log has the rest.
   default under Default Styles in Screenshot settings. The mosaic stays over
   the same details when you adjust the selection. Where strokes overlap, the
   newest mosaic covers the earlier one using its own block size.
+- **Hold Shift to draw a square or circle on a screenshot.** In Quick Actions
+  and the editor, press or release Shift during a rectangle or ellipse drag to
+  switch between constrained and free drawing. The editor no longer shows
+  the part of a mark drawn past the image edge, which was never saved.
 - **Find the exact pixels to capture in a region screenshot.** In Quick Actions,
   the magnifier follows the pointer before and during a selection. Press
   `+` or `=` to zoom in and `-` to zoom out. The magnifier changes sides

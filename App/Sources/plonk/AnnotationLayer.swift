@@ -13,7 +13,7 @@ struct AnnotationLayer: View {
         Canvas { context, size in
             context.draw(image, in: CGRect(origin: .zero, size: size))
             var context = context
-            if let clip { context.clip(to: Path(clip)) }
+            context.clip(to: Path(clip ?? CGRect(origin: .zero, size: size)))
             var marks = annotations
             if var draft = live {
                 if draft.kind == .mosaic {

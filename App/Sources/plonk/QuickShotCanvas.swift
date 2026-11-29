@@ -2,12 +2,6 @@ import AppKit
 import Combine
 
 final class QuickShotCanvas: NSView {
-    private enum Gesture {
-        case create(ShotRegionGesture)
-        case adjust(from: CGPoint, original: CGRect, handle: CGPoint)
-        case mark
-    }
-
     private let bitmap: ShotBitmap
     private let mosaicSource: ShotMosaicSource
     private let annotation: ShotAnnotationState
@@ -18,7 +12,7 @@ final class QuickShotCanvas: NSView {
     private var history = AnnotationHistory()
     private var selection: CGRect?
     private var aspectRatio: CGFloat?
-    private var gesture: Gesture?
+    private var gesture: QuickShotGesture?
     private var pointerArea: NSTrackingArea?
     private lazy var controls = QuickShotControls(fixed: fixed, safeArea: safeArea) { [weak self] in self?.perform($0) }
     private var accentObservation: AnyCancellable?
@@ -83,16 +77,10 @@ final class QuickShotCanvas: NSView {
 
     var hasMarks: Bool { history.canUndo || history.canRedo }
     /// A region being drawn or resized, which only the canvas it started on samples.
-    var isDraggingRegionBoundary: Bool {
-        if case .adjust(_, _, let handle) = gesture { return handle != .zero }
-        if case .create = gesture { return true } else { return false }
-    }
+    var isDraggingRegionBoundary: Bool { gesture?.isDraggingRegionBoundary == true }
 
     private var geometry: ShotSelection { ShotSelection(pixels: bitmap.size, view: bounds.size) }
-    private var drawingRegion: ShotRegionGesture? {
-        guard case .create(let region) = gesture, region.isDragging else { return nil }
-        return region
-    }
+    private var drawingRegion: ShotRegionGesture? { gesture?.drawingRegion }
 
     var hasSelection: Bool { selection != nil }
     var isTrackingPointer: Bool { gesture != nil }
@@ -180,7 +168,7 @@ final class QuickShotCanvas: NSView {
             selection = handle == .zero ? geometry.move(original, by: delta)
                 : geometry.resize(original, handle: handle, by: delta, ratio: aspectRatio)
         case .mark:
-            history.drag(to: ImageFit.unitPoint(point, in: backdrop.frame))
+            history.drag(to: ImageFit.unitPoint(point, in: backdrop.frame), squareIn: squareSize(for: event))
         case nil:
             return
         }
@@ -204,7 +192,7 @@ final class QuickShotCanvas: NSView {
                 onSelectDisplay?()
             }
         case .mark:
-            history.end(at: ImageFit.unitPoint(point, in: backdrop.frame),
+            history.end(at: ImageFit.unitPoint(point, in: backdrop.frame), squareIn: squareSize(for: event),
                         mosaicSource: mosaicSource, mosaicClip: selection)
         case .adjust:
             mouseDragged(with: event)
@@ -214,6 +202,15 @@ final class QuickShotCanvas: NSView {
         gesture = nil
         refresh()
         mouseMoved(with: event)
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+        if case .mark = gesture, history.updateSquareConstraint(in: squareSize(for: event)) { refresh() }
+        super.flagsChanged(with: event)
+    }
+
+    private func squareSize(for event: NSEvent) -> CGSize? {
+        event.modifierFlags.contains(.shift) ? bitmap.size : nil
     }
 
     func handle(_ command: ShotKeyCommand) {
