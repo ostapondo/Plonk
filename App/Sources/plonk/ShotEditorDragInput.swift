@@ -22,6 +22,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
         required init?(coder: NSCoder) { nil }
         override var isFlipped: Bool { true }
         override var acceptsFirstResponder: Bool { true }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
         override func mouseDown(with event: NSEvent) {
             window?.makeFirstResponder(self)
