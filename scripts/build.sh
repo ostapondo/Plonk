@@ -8,6 +8,22 @@ cd "$(dirname "$0")/.."
 # deciding whether a copy is newer, so it has to rise on every release.
 . ./version.env
 
+APP=Plonk.app
+BUNDLE_ID=dev.plonk.app
+PRODUCT_NAME=Plonk
+BUILD_PRODUCTS=App/.build/release
+STAMP=App/.build/last-designated-requirement
+if [ "${1:-}" = --e2e ]; then
+	APP=.build/e2e/PlonkE2E.app
+	BUNDLE_ID=dev.plonk.app.e2e
+	PRODUCT_NAME="Plonk E2E"
+	BUILD_PRODUCTS=.build/e2e/swift/debug
+	STAMP=.build/e2e/last-designated-requirement
+elif [ "$#" -ne 0 ]; then
+	echo "Usage: $0 [--e2e]" >&2
+	exit 2
+fi
+
 # TCC keys Accessibility and Screen Recording on the signature, so the identity
 # has to be the same one every build. An ad-hoc signature is a new identity each
 # time, which silently revokes both — refuse to produce a bundle like that
@@ -32,12 +48,15 @@ MSG
 	exit 1
 fi
 
-(cd App && swift build -c release)
+if [ "${1:-}" = --e2e ]; then
+	swift build --package-path App --scratch-path .build/e2e/swift -Xswiftc -DPLONK_E2E
+else
+	(cd App && swift build -c release)
+fi
 
-APP=Plonk.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp App/.build/release/plonk "$APP/Contents/MacOS/plonk"
+cp "$BUILD_PRODUCTS/plonk" "$APP/Contents/MacOS/plonk"
 [ -f App/Resources/AppIcon.icns ] || swift scripts/make-icon.swift
 cp App/Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
@@ -47,7 +66,7 @@ cp App/Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # bundle without them draws its own keys on screen, so this is checked rather
 # than assumed. Newer swiftpm builds that bundle as a proper one, with the
 # catalogs under Contents/Resources; older ones left them at its top level.
-RES=App/.build/release/plonk_plonk.bundle
+RES="$BUILD_PRODUCTS/plonk_plonk.bundle"
 [ -d "$RES/Contents/Resources" ] && RES="$RES/Contents/Resources"
 cp -R "$RES"/*.lproj "$APP/Contents/Resources/"
 if [ ! -f "$APP/Contents/Resources/en.lproj/Localizable.strings" ]; then
@@ -90,9 +109,9 @@ cat > "$APP/Contents/Info.plist" <<EOF
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.plonk.app</string>
+	<string>$BUNDLE_ID</string>
 	<key>CFBundleName</key>
-	<string>Plonk</string>
+	<string>$PRODUCT_NAME</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -112,6 +131,9 @@ cat > "$APP/Contents/Info.plist" <<EOF
 </dict>
 </plist>
 EOF
+if [ "${1:-}" = --e2e ]; then
+	/usr/libexec/PlistBuddy -c 'Delete :CFBundleURLTypes' "$APP/Contents/Info.plist"
+fi
 codesign --force --options runtime --sign "$IDENTITY" "$APP"
 
 # SECURITY.md tells people to run these two commands on the copy they have, and
@@ -132,7 +154,6 @@ fi
 # dropped. That is worth a line of output; discovering it from a failed capture
 # is not.
 REQUIREMENT=$(codesign -d -r- "$APP" 2>/dev/null | sed -n 's/^designated => //p')
-STAMP=App/.build/last-designated-requirement
 if [ -f "$STAMP" ] && [ "$(cat "$STAMP")" != "$REQUIREMENT" ]; then
 	echo "warning: signing identity changed since the last build; macOS will ask for Accessibility and Screen Recording again" >&2
 fi

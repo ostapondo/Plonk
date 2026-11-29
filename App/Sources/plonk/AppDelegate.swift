@@ -61,7 +61,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         store.load()
         applyAppearance()
+        #if !PLONK_E2E
         windows.promptForTrust()
+        #endif
 
         model.actions = self
         setupCommands()

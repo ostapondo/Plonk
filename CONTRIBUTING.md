@@ -131,6 +131,9 @@ permissions to the code signature, an ad-hoc signature is different every build,
 and the result is a bundle that looks built and then silently cannot move a
 window.
 
+See [End-to-end tests](docs/e2e.md) for the signed test app, desktop permissions,
+and the GitHub Actions plans.
+
 ## Sending a change
 
 - Branch off `main`. Nothing is pushed to `main` directly, including by the

@@ -39,10 +39,10 @@ trap 'rm -rf "$D"' EXIT
 	-addext "keyUsage=critical,digitalSignature,keyCertSign" \
 	-addext "extendedKeyUsage=critical,codeSigning" 2>/dev/null
 
-# -legacy, or OpenSSL 3 packs the archive with AES-256 and PBKDF2 and macOS
-# answers "MAC verification failed" no matter how right the password is.
+# Explicit algorithms keep the archive importable by macOS and let the
+# system LibreSSL and OpenSSL 3 generate the same format.
 PASSWORD=$("$OPENSSL" rand -hex 24)
-"$OPENSSL" pkcs12 -export -legacy \
+"$OPENSSL" pkcs12 -export -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1 \
 	-inkey "$D/key.pem" -in "$D/cert.pem" -name "$NAME" \
 	-passout "pass:$PASSWORD" -out "$OUT"
 
@@ -64,7 +64,7 @@ To sign locally, import it and tell macOS to trust it as a root — without the
 trust setting it is not a *valid* identity and scripts/build.sh will not see it:
 
   security import "$OUT" -k ~/Library/Keychains/login.keychain-db -P '$PASSWORD' -T /usr/bin/codesign
-  sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain <(openssl pkcs12 -in "$OUT" -clcerts -nokeys -legacy -passin pass:'$PASSWORD')
+  sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain <(openssl pkcs12 -in "$OUT" -clcerts -nokeys -passin pass:'$PASSWORD')
 
 To let the release workflow sign with it:
 

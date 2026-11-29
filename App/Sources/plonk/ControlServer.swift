@@ -39,7 +39,11 @@ struct HTTPResponse {
 }
 
 final class ControlServer {
+    #if PLONK_E2E
+    static let port: UInt16 = 53917
+    #else
     static let port: UInt16 = 43917
+    #endif
 
     private var listener: NWListener?
     private let handle: (HTTPRequest, @escaping (HTTPResponse) -> Void) -> Void

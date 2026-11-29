@@ -16,8 +16,12 @@ final class ConfigStore {
 
     /// Where the app keeps what it owns: the config, the API token.
     static var supportDirectory: URL {
+        #if PLONK_E2E
+        E2EProfile.supportDirectory
+        #else
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Plonk", isDirectory: true)
+        #endif
     }
 
     init(directory: URL? = nil) {

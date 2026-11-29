@@ -1,0 +1,41 @@
+name: Plonk desktop E2E
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: '23 20 * * *'
+  workflow_dispatch:
+    inputs:
+      selection:
+        description: Desktop plan or case ID
+        type: string
+        default: desktop
+
+concurrency:
+  group: plonk-desktop-e2e
+  cancel-in-progress: false
+
+jobs:
+  desktop:
+    if: vars.PLONK_DESKTOP_E2E == 'true' && github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    runs-on: [self-hosted, macOS, plonk-desktop]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the signed E2E app and driver
+        run: ./scripts/test-e2e.sh build
+      - name: Run the desktop plan
+        env:
+          SELECTION: ${{ inputs.selection || 'desktop' }}
+        run: ./scripts/test-e2e.sh "$SELECTION" --results "$RUNNER_TEMP/plonk-e2e-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plonk-e2e-desktop
+          path: ${{ runner.temp }}/plonk-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 14

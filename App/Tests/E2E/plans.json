@@ -1,0 +1,10 @@
+{
+  "smoke": [
+    "control.startup",
+    "workspace.persist"
+  ],
+  "desktop": [
+    "shot.capture-window",
+    "shot.cancel-region"
+  ]
+}
