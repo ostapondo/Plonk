@@ -74,15 +74,15 @@ final class QuickShotStylePanel: NSView {
         let annotation: ShotAnnotationState
         let position: QuickShotLayout.StylePlacement
         let origin: CGPoint
-        @State private var widthHovered = false
+        @State private var sizeHovered = false
 
         var body: some View {
             ZStack {
-                QuickShotStyleControls(kind: kind, annotation: annotation, widthHovered: $widthHovered)
+                QuickShotStyleControls(kind: kind, annotation: annotation, sizeHovered: $sizeHovered)
                     .position(x: position.panel.midX - origin.x, y: position.panel.midY - origin.y)
                 if !position.beside { pointer }
-                if widthHovered {
-                    QuickShotStyleControls.widthHelp
+                if sizeHovered {
+                    QuickShotStyleControls.sizeHelp
                         .frame(maxWidth: position.help.width)
                         .position(x: position.help.midX - origin.x, y: position.help.midY - origin.y)
                 }

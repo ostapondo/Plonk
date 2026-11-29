@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import plonk
@@ -41,6 +42,30 @@ struct ShotMosaicStyleTests {
         #expect(AnnotationStyle.steppedWidth(from: 63, by: 10, in: range) == 64)
     }
 
+    @Test(arguments: [
+        DragCase(8, 0, 18), DragCase(0, 8, 18), DragCase(-8, 0, 14), DragCase(0, -8, 14),
+        DragCase(2, 2, 17), DragCase(8, -8, 16), DragCase(-3, 0, 16),
+        DragCase(-80, 0, 4), DragCase(0, 240, 64),
+    ])
+    func dialUsesSignedMovementAndClampsToMosaicBounds(_ drag: DragCase) {
+        #expect(AnnotationStyle.draggedWidth(from: 16, horizontal: drag.horizontal,
+                                             vertical: drag.vertical, in: range) == drag.expected)
+    }
+
+    @MainActor
+    @Test(arguments: [false, true])
+    func quickActionsOffersOnlyEditorCopyAndSaveOutputs(fixed: Bool) {
+        _ = NSApplication.shared
+        var outputs: [QuickShotOutput] = []
+        let toolbar = QuickShotToolbar(fixed: fixed) { action in
+            if case .output(let output) = action { outputs.append(output) }
+        }
+        for case let button as QuickShotButton in toolbar.subviews {
+            button.performClick(nil)
+        }
+        #expect(outputs == [.editor, .save, .saveAs, .copy])
+    }
+
     @Test func drawingSnapshotsSizeAndHandoffKeepsTheTemporaryValue() {
         var defaults = AnnotationStyles()
         defaults.mosaicBlockSize = 20
@@ -58,5 +83,17 @@ struct ShotMosaicStyleTests {
         #expect(capture.beginMark(in: &history, at: .zero, viewWidth: 400))
         #expect(history.live?.mosaicBlockSize == 24)
         #expect(ShotAnnotationState(defaults: defaults).styles.mosaicBlockSize == 20)
+    }
+
+    struct DragCase {
+        let horizontal: CGFloat
+        let vertical: CGFloat
+        let expected: Int
+
+        init(_ horizontal: CGFloat, _ vertical: CGFloat, _ expected: Int) {
+            self.horizontal = horizontal
+            self.vertical = vertical
+            self.expected = expected
+        }
     }
 }

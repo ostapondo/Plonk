@@ -602,7 +602,6 @@
 "shotEditor.saveAs" = "另存为";
 "shotEditor.saveToFolder" = "保存到文件夹";
 "shotEditor.copy" = "复制";
-"shotEditor.preview" = "预览";
 "shotEditor.renderFailed" = "无法渲染标注";
 "shotEditor.writeFailed" = "无法写入文件";
 "tool.pen" = "画笔";
@@ -622,7 +621,7 @@
 "annotation.mosaicBlockSizeValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthRange %lld %lld" = "请输入 %lld 到 %lld pt 之间的整数。";
-"annotation.widthDragHelp" = "向右或向下拖动可调大，向左或向上拖动可调小";
+"annotation.sizeDragHelp" = "向右或向下拖动可调大，向左或向上拖动可调小";
 "annotation.red" = "红色";
 "annotation.orange" = "橙色";
 "annotation.yellow" = "黄色";

@@ -11,7 +11,6 @@ extension LocalizedStringResource {
     static let shotEditorSaveAs = Self.key("shotEditor.saveAs")
     static let shotEditorSaveToFolder = Self.key("shotEditor.saveToFolder")
     static let shotEditorCopy = Self.key("shotEditor.copy")
-    static let shotEditorPreview = Self.key("shotEditor.preview")
     static let shotEditorRenderFailed = Self.key("shotEditor.renderFailed")
     static let shotEditorWriteFailed = Self.key("shotEditor.writeFailed")
 

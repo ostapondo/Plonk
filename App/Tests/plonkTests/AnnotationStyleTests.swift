@@ -207,7 +207,7 @@ struct AnnotationStyleTests {
 
     @MainActor
     private func dialScanline(width: Int, scale: Int) throws -> [CGFloat] {
-        let view = AnnotationWidthControl(width: .constant(width), range: 1...9999, hovering: .constant(false))
+        let view = AnnotationSizeControl(value: .constant(width), kind: .rectangle, hovering: .constant(false))
             .environment(\.displayScale, CGFloat(scale))
         let renderer = ImageRenderer(content: view)
         renderer.scale = CGFloat(scale)

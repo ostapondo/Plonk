@@ -42,8 +42,6 @@ final class QuickShotDelivery {
             onFinish(true, nil)
         case .save:
             save(crop, in: window, to: .folder(folder()))
-        case .preview:
-            preview(crop, in: window)
         case .saveAs:
             guard window.attachedSheet == nil else { return }
             let panel = ShotSavePanel.make(in: folder())
@@ -73,20 +71,6 @@ final class QuickShotDelivery {
         remember(crop, in: window)
         close(true)
         onFinish(false, path)
-    }
-
-    private func preview(_ crop: ShotCrop, in window: QuickShotWindow) {
-        guard let image = render(crop) else { return }
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("plonk-preview-\(UUID().uuidString).png")
-        guard ScreenshotManager.save(image, to: .path(url.path)) != nil else {
-            HUD.shared.show(.shotEditorWriteFailed)
-            return
-        }
-        remember(crop, in: window)
-        close(false)
-        let preview = URL(fileURLWithPath: "/System/Applications/Preview.app", isDirectory: true)
-        NSWorkspace.shared.open([url], withApplicationAt: preview, configuration: .init(), completionHandler: nil)
     }
 
     private func remember(_ crop: ShotCrop, in window: QuickShotWindow) {
