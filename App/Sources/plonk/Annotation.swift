@@ -42,7 +42,13 @@ struct Annotation: Identifiable, Equatable {
 
         var tracksEveryPoint: Bool { self == .pen || self == .highlight }
         var drawsLineSegment: Bool { self == .line || self == .arrow }
-        var supportsSquareConstraint: Bool { self == .rectangle || self == .ellipse }
+        var shiftConstraint: AnnotationConstraint? {
+            switch self {
+            case .line: return .lineAngle
+            case .rectangle, .ellipse: return .square
+            case .arrow, .pen, .highlight: return nil
+            }
+        }
     }
 
     let id = UUID()

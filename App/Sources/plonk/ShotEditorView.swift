@@ -106,14 +106,14 @@ struct ShotEditorView: View {
                         },
                         onDrag: { point, shift in
                             history.drag(to: ImageFit.unitPoint(point, in: fitted),
-                                         squareIn: shift ? image.size : nil)
+                                         constrainedIn: shift ? image.size : nil)
                         },
                         onEnd: { point, shift in
                             history.end(at: ImageFit.unitPoint(point, in: fitted),
-                                        squareIn: shift ? image.size : nil)
+                                        constrainedIn: shift ? image.size : nil)
                         },
                         onShiftChange: { shift in
-                            history.updateSquareConstraint(in: shift ? image.size : nil)
+                            history.updateShiftConstraint(in: shift ? image.size : nil)
                         }
                     )
                 }
