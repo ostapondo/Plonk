@@ -98,12 +98,13 @@ struct ShotEditorView: View {
                 .frame(width: geo.size.width, height: geo.size.height)
                 .overlay {
                     ShotEditorDragInput(
-                        onDrag: { start, point, shift in
-                            if history.live == nil {
-                                annotation.beginMark(in: &history,
-                                                     at: ImageFit.unitPoint(start, in: fitted),
-                                                     viewWidth: fitted.width)
-                            }
+                        imageFrame: fitted,
+                        minimumDragDistance: annotation.tool?.drawsLineSegment == true ? 0 : 1,
+                        onBegin: { start in
+                            annotation.beginMark(in: &history, at: ImageFit.unitPoint(start, in: fitted),
+                                                 viewWidth: fitted.width)
+                        },
+                        onDrag: { point, shift in
                             history.drag(to: ImageFit.unitPoint(point, in: fitted),
                                          squareIn: shift ? image.size : nil)
                         },
