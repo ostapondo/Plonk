@@ -17,6 +17,14 @@ extension AppDelegate {
             guard let self else { return done(nil) }
             runCapture(mode, openEditor: annotate, completion: done)
         }
+        shots.captureText = { [weak self] mode, done in
+            guard let self else { return done(nil) }
+            if mode == .region {
+                startQuickShot(.region, onImage: done)
+            } else {
+                runCapture(mode, openEditor: false, completion: done)
+            }
+        }
         shots.captureWindow = { [weak self] query, annotate, done in
             guard let self else { return done(.failure(.shuttingDown)) }
             runWindowCapture(query, openEditor: annotate, completion: done)
@@ -40,7 +48,7 @@ extension AppDelegate {
     /// clipboard, and the HUD shows what was read so a bad crop is obvious
     /// without pasting it somewhere first.
     func captureText() {
-        runCapture(.region, openEditor: false) { [weak self] image in
+        startQuickShot(.region) { [weak self] image in
             guard let self, let image else { return }
             TextExtractor.recognize(in: image, languages: store.config.textLanguages) { result in
                 switch result {
@@ -61,18 +69,27 @@ extension AppDelegate {
     }
 
     func captureManually(_ mode: CaptureMode) {
-        guard quickShot == nil, captureDepth == 0 else { return }
+        startQuickShot(mode)
+    }
+
+    private func startQuickShot(_ mode: CaptureMode, onImage: ((NSImage?) -> Void)? = nil) {
+        guard quickShot == nil, captureDepth == 0 else {
+            onImage?(nil)
+            return
+        }
         let screen = mode == .screen ? ScreenIdentity.screen(at: NSEvent.mouseLocation) : nil
-        if mode == .screen, screen == nil { return HUD.shared.show(.shotCaptureFailed) }
         guard mode == .window || CGPreflightScreenCaptureAccess() else {
             // The permission request may wait for the user to answer.
             DispatchQueue.global(qos: .userInitiated).async { _ = CGRequestScreenCaptureAccess() }
-            return HUD.shared.show(.shotCaptureFailed)
+            HUD.shared.show(.shotCaptureFailed)
+            onImage?(nil)
+            return
         }
-        MainActor.assumeIsolated { beginQuickShot(mode, screen: screen) }
+        MainActor.assumeIsolated { beginQuickShot(mode, screen: screen, onImage: onImage) }
     }
 
-    @MainActor private func beginQuickShot(_ mode: CaptureMode, screen: NSScreen?) {
+    @MainActor private func beginQuickShot(_ mode: CaptureMode, screen: NSScreen?,
+                                          onImage: ((NSImage?) -> Void)?) {
         let previousWindow = NSApp.keyWindow
         let previousApp = NSWorkspace.shared.frontmostApplication
         hotkeys.setSuspended(true) { action, shortcut in
@@ -102,7 +119,7 @@ extension AppDelegate {
             self?.presenter.showShotEditor(image: image, history: history, annotation: annotation)
         }, onFinish: { [weak self] copied, path in
             self?.finishShot(copied: copied, path: path)
-        })
+        }, onImage: onImage)
         quickShot = session
         session.begin(mode, screen: screen)
     }

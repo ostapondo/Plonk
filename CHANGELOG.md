@@ -29,8 +29,10 @@ What changed in each release, from a user's side. The commit log has the rest.
   adjustable selection. Annotate, copy or save the result at its original pixel size.
   Without Screen Recording, a region or full-screen capture asks macOS for it
   and says the capture failed.
-- **Region screenshots keep the selection on screen.** Choose Open Editor to
-  continue editing.
+- **Choose a region in Plonk for screenshots or text recognition.** Quick
+  Actions keeps the screenshot selection on screen. Choose Open Editor to
+  continue editing. For text, press `⌃⌥T` or call `extract_text` in region
+  mode, then drag around the text. Recognition starts when you release the mouse.
 - **Quick Actions stay outside the selection when there is space.** The
   toolbar follows the region at a fixed distance below it or along an open
   side. For a full display, it appears at the bottom center.

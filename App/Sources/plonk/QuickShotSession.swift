@@ -5,7 +5,6 @@ final class QuickShotSession: NSObject {
     private let previousApp: NSRunningApplication?
     private let model: AppModel
     private let lastRegion: ShotRegionRecord?
-    private let afterCapture: ShotAfterCapture
     private let annotation: ShotAnnotationState
     private let delivery: QuickShotDelivery
     private var onClose: (() -> Void)?
@@ -22,14 +21,14 @@ final class QuickShotSession: NSObject {
          rememberRegion: @escaping (ShotRegionRecord) -> Void, folder: @escaping () -> String,
          onClose: @escaping () -> Void,
          onEditor: @escaping (NSImage, AnnotationHistory, ShotAnnotationState) -> Void,
-         onFinish: @escaping (Bool, String?) -> Void) {
+         onFinish: @escaping (Bool, String?) -> Void, onImage: ((NSImage?) -> Void)? = nil) {
         self.previousApp = previousApp
         self.model = model
         self.lastRegion = lastRegion
-        afterCapture = model.config.shotAfterCapture
         annotation = ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         delivery = QuickShotDelivery(folder: folder, annotation: annotation, rememberRegion: rememberRegion,
-                                     onEditor: onEditor, onFinish: onFinish)
+                                     onEditor: onEditor, onFinish: onFinish,
+                                     afterCapture: model.config.shotAfterCapture, onImage: onImage)
         self.onClose = onClose
         super.init()
         delivery.close = { [weak self] in self?.close(restoreFocus: $0) }
@@ -126,7 +125,8 @@ final class QuickShotSession: NSObject {
     func addWindow(for screen: NSScreen, bitmap: ShotBitmap, fixed: Bool) -> QuickShotWindow {
         let window = QuickShotWindow(frame: screen.frame, visibleFrame: screen.visibleFrame, bitmap: bitmap,
                                      fixed: fixed, model: model, annotation: annotation,
-                                     regionDisplay: .init(screen: screen, bitmap: bitmap), lastRegion: lastRegion)
+                                     regionDisplay: .init(screen: screen, bitmap: bitmap), lastRegion: lastRegion,
+                                     allowsColorCopy: delivery.allowsColorCopy)
         window.canvas.onCancel = { [weak self] in self?.cancel() }
         if !fixed { magnifier.track(window) }
         window.canvas.onSelect = { [weak self, weak window] in
@@ -149,10 +149,7 @@ final class QuickShotSession: NSObject {
     }
 
     private func selectionReady(in window: QuickShotWindow) {
-        if afterCapture == .editor {
-            guard let crop = window.canvas.selectedCrop else { return captureFailed() }
-            return delivery.perform(.editor, crop: crop, in: window)
-        }
+        guard !delivery.completeSelection(in: window) else { return }
         windows.filter { $0 !== window }.forEach { $0.canvas.clearSelection() }
         updateSelectionHints()
     }
@@ -227,7 +224,7 @@ final class QuickShotSession: NSObject {
             magnifier.update(at: NSEvent.mouseLocation)
         case .copyColor:
             // Copying ends the capture, so it must not throw away marks drawn on a selection.
-            if let hex = magnifier.hex, !windows.contains(where: \.canvas.hasMarks) {
+            if delivery.allowsColorCopy, let hex = magnifier.hex, !windows.contains(where: \.canvas.hasMarks) {
                 NSPasteboard.general.replaceContents(with: hex)
                 close(restoreFocus: true)
                 HUD.shared.show(.hudCopied(hex))
@@ -296,5 +293,6 @@ final class QuickShotSession: NSObject {
            previousApp.processIdentifier != ProcessInfo.processInfo.processIdentifier {
             previousApp.activate()
         }
+        delivery.cancelPendingCapture()
     }
 }
