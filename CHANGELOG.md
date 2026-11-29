@@ -12,8 +12,10 @@ What changed in each release, from a user's side. The commit log has the rest.
   screenshot editor and drag over the details you want to obscure. Adjust the
   block size with the Quick Actions size dot or the editor slider, or set a
   default under Default Styles in Screenshot settings. The mosaic stays over
-  the same details when you adjust the selection. Where strokes overlap, the
-  newest mosaic covers the earlier one using its own block size.
+  the same details when you adjust the selection. Where mosaics overlap, the
+  newest covers the earlier one using its own block size. Other marks draw
+  above every mosaic, so pixelating a pen stroke does not hide it; undo the
+  stroke instead.
 - **Hold Shift to draw a square or circle on a screenshot.** In Quick Actions
   and the editor, press or release Shift during a rectangle or ellipse drag to
   switch between constrained and free drawing. The editor no longer shows
