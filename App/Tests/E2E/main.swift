@@ -2,16 +2,39 @@ import Foundation
 
 func permissionChecks(_ names: [String], in directory: URL, request: Bool = false) throws {
     try checkSession()
+    var failures: [String] = []
     if request || names.contains("shot.cancel-region") {
-        try desktopTool([request ? "request-permissions" : "preflight"])
+        do {
+            let report = try LaunchServices.driver([request ? "request-permissions" : "preflight"],
+                                                   log: directory.appendingPathComponent("driver-permissions.log"))
+            if !report.isEmpty { print(report) }
+        } catch {
+            failures.append(String(describing: error))
+        }
     }
-    let flag = request ? "--request-desktop-permissions" : "--desktop-permissions"
-    let result = try TestRun.invoke(TestRun.app, [flag], log: directory.appendingPathComponent("permissions.log"))
-    print(result)
+    do {
+        try LaunchServices.screenRecording(log: directory.appendingPathComponent("app-permissions.log"), request: request)
+    } catch {
+        failures.append(String(describing: error))
+    }
+    try require(failures.isEmpty, failures.joined(separator: "\n"))
 }
 
 func run(_ arguments: [String]) throws -> Int32 {
-    if let command = arguments.first, ["window", "check-image", "cancel-region"].contains(command) {
+    if arguments.first == "desktop-command", arguments.count >= 3 {
+        var status: Int32 = 0
+        do {
+            try desktopTool(Array(arguments.dropFirst(2)))
+        } catch {
+            fputs("\(error)\n", stderr)
+            status = 2
+        }
+        fflush(stdout)
+        fflush(stderr)
+        try Data(String(status).utf8).write(to: URL(fileURLWithPath: arguments[1]), options: .atomic)
+        return status
+    }
+    if let command = arguments.first, ["window", "check-image"].contains(command) {
         try desktopTool(arguments)
         return 0
     }
@@ -63,7 +86,8 @@ func run(_ arguments: [String]) throws -> Int32 {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
             if desktop.contains(name) { try permissionChecks([name], in: folder) }
-            let test = try TestRun(directory: folder, desktopInput: name == "shot.cancel-region")
+            let test = try TestRun(directory: folder, desktop: desktop.contains(name),
+                                   desktopInput: name == "shot.cancel-region")
             run = test
             try test.start()
             phase = "assertion"

@@ -28,10 +28,9 @@ and driver keep their signatures across rebuilds with the same identity.
 ./scripts/test-e2e.sh shot.capture-window
 ```
 
-Grant Screen Recording to `.build/e2e/PlonkE2E.app` in System Settings. For
-keyboard input, grant Accessibility to the driver at `.build/e2e/plonk-e2e`
-or to the launching app that macOS identifies in the prompt. Check permissions
-from the same Terminal or runner session that will execute the tests.
+Grant Screen Recording to `.build/e2e/PlonkE2E.app` and Accessibility to
+`.build/e2e/PlonkE2EDriver.app` in System Settings. The desktop plan starts
+these bundles through Launch Services so macOS checks each app's own grant.
 
 | Plan | Case | Evidence |
 | --- | --- | --- |

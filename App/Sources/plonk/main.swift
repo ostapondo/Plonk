@@ -12,6 +12,13 @@ if CommandLine.arguments.contains("--request-desktop-permissions") {
     _ = CGRequestScreenCaptureAccess()
     exit(0)
 }
+if let logPath = ProcessInfo.processInfo.environment["PLONK_E2E_LOG"] {
+    let log = open(logPath, O_WRONLY | O_APPEND | O_NOFOLLOW)
+    guard log >= 0 else { exit(2) }
+    dup2(log, STDOUT_FILENO)
+    dup2(log, STDERR_FILENO)
+    close(log)
+}
 _ = E2EProfile.supportDirectory
 #endif
 

@@ -4,15 +4,36 @@ cd "$(dirname "$0")/.."
 
 BUILD=.build/e2e
 SOURCES=App/Tests/E2E
-DRIVER="$BUILD/plonk-e2e"
+DRIVER_APP="$BUILD/PlonkE2EDriver.app"
+DRIVER="$DRIVER_APP/Contents/MacOS/plonk-e2e"
 
 case "${1:-smoke}" in
     build)
         [ "$#" -eq 1 ] || exit 2
         ./scripts/build.sh --e2e
+        mkdir -p "$DRIVER_APP/Contents/MacOS"
         swiftc -module-cache-path "$BUILD/module-cache" "$SOURCES"/*.swift -o "$DRIVER"
-        codesign --force --identifier dev.plonk.e2e.driver \
-            --sign "${PLONK_SIGN_IDENTITY:-Plonk Signing}" "$DRIVER"
+        cat > "$DRIVER_APP/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>dev.plonk.e2e.driver</string>
+    <key>CFBundleName</key>
+    <string>Plonk E2E Driver</string>
+    <key>CFBundleExecutable</key>
+    <string>plonk-e2e</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>LSUIElement</key>
+    <true/>
+</dict>
+</plist>
+PLIST
+        codesign --force --sign "${PLONK_SIGN_IDENTITY:-Plonk Signing}" "$DRIVER_APP"
         ;;
     --list)
         plutil -p "$SOURCES/plans.json"

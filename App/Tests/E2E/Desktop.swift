@@ -117,7 +117,7 @@ func desktopTool(_ args: [String]) throws {
         try checkSession()
         let events = CGPreflightPostEventAccess()
         print("Desktop driver system input: \(events ? "granted" : "missing")")
-        if !events { throw DesktopFailure("Grant Accessibility to the signed desktop driver or its launching app") }
+        if !events { throw DesktopFailure("Grant Accessibility to PlonkE2EDriver.app") }
     case "request-permissions":
         try checkSession()
         _ = CGRequestPostEventAccess()

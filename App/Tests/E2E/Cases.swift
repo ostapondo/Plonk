@@ -73,9 +73,9 @@ enum Cases {
     }
 
     static func cancelRegion(_ run: TestRun) throws {
-        guard let pid = run.process?.processIdentifier else { throw E2EFailure("Plonk is not running") }
+        guard let pid = run.appPID else { throw E2EFailure("Plonk is not running") }
         try run.note("Open and cancel region capture twice with real system key events")
-        try run.note(run.invokeDriver(["cancel-region", String(pid)]))
+        try run.note(LaunchServices.driver(["cancel-region", String(pid)], log: run.directory.appendingPathComponent("driver.log")))
         let files = try FileManager.default.contentsOfDirectory(atPath: run.output.path)
         try require(files.isEmpty, "Cancel wrote a screenshot file")
     }

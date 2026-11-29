@@ -1,19 +1,25 @@
-import Foundation
+import AppKit
 
 final class TestRun {
     static let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
     static let build = root.appendingPathComponent(".build/e2e")
-    static let app = build.appendingPathComponent("PlonkE2E.app/Contents/MacOS/plonk")
-    static let driver = build.appendingPathComponent("plonk-e2e")
+    static let appBundle = build.appendingPathComponent("PlonkE2E.app")
+    static let app = appBundle.appendingPathComponent("Contents/MacOS/plonk")
+    static let driverBundle = build.appendingPathComponent("PlonkE2EDriver.app")
+    static let driver = driverBundle.appendingPathComponent("Contents/MacOS/plonk-e2e")
 
     let directory: URL
     let output: URL
     let api: API
     let profile: URL
-    private(set) var process: Process?
+    private let desktop: Bool
+    private var process: Process?
+    private var desktopApp: NSRunningApplication?
+    var appPID: pid_t? { desktopApp?.processIdentifier ?? process?.processIdentifier }
 
-    init(directory: URL, desktopInput: Bool) throws {
+    init(directory: URL, desktop: Bool, desktopInput: Bool) throws {
         self.directory = directory
+        self.desktop = desktop
         output = directory.appendingPathComponent("output", isDirectory: true)
         let files = FileManager.default
         try files.createDirectory(at: output, withIntermediateDirectories: true)
@@ -41,7 +47,7 @@ final class TestRun {
     }
 
     func close() throws {
-        if let process { Self.stop(process) }
+        try stopApp()
         try FileManager.default.removeItem(at: profile)
     }
 
@@ -49,25 +55,64 @@ final class TestRun {
         let files = FileManager.default
         try require(files.isExecutableFile(atPath: Self.app.path), "Run './scripts/test-e2e.sh build' first")
         let appLog = directory.appendingPathComponent("app.log")
-        let app = try Self.launch(Self.app, args: [], log: appLog, environment: [
+        var environment = [
             "PLONK_E2E_PROFILE": profile.path, "TMPDIR": profile.path,
-        ])
-        process = app
+        ]
+        if desktop {
+            try Data().write(to: appLog)
+            environment["PLONK_E2E_LOG"] = appLog.path
+            desktopApp = try launchDesktopApp(environment: environment)
+        } else {
+            process = try Self.launch(Self.app, args: [], log: appLog, environment: environment)
+        }
         var ready = false
         try waitFor("the app to accept its profile's API token (see app.log)", timeout: 25) {
-            if !app.isRunning { return true }
+            if process?.isRunning == false || desktopApp?.isTerminated == true { return true }
             guard files.fileExists(atPath: api.tokenFile.path) else { return false }
             ready = (try? api.request("/update/state", timeout: 1))?["phase"] is String
             return ready
         }
         if !ready {
-            throw E2EFailure("App exited with \(app.terminationStatus). See app.log")
+            throw E2EFailure("The test app exited during startup. See app.log")
         }
     }
 
     func restart() throws {
-        if let process { Self.stop(process) }
+        try stopApp()
         try start()
+    }
+
+    private func launchDesktopApp(environment: [String: String]) throws -> NSRunningApplication {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = false
+        configuration.createsNewApplicationInstance = true
+        configuration.environment = environment
+        var result: Result<NSRunningApplication, Error>?
+        NSWorkspace.shared.openApplication(at: Self.appBundle, configuration: configuration) { app, error in
+            DispatchQueue.main.async {
+                result = app.map(Result.success) ?? .failure(error ?? E2EFailure("Plonk E2E did not launch"))
+            }
+        }
+        try waitFor("Launch Services to open Plonk E2E") { result != nil }
+        guard let result else { throw E2EFailure("Plonk E2E did not launch") }
+        return try result.get()
+    }
+
+    private func stopApp() throws {
+        if let process {
+            Self.stop(process)
+            self.process = nil
+        }
+        if let desktopApp, !desktopApp.isTerminated {
+            desktopApp.terminate()
+            do {
+                try waitFor("Plonk E2E to quit", timeout: 3) { desktopApp.isTerminated }
+            } catch {
+                desktopApp.forceTerminate()
+                try waitFor("Plonk E2E to terminate", timeout: 3) { desktopApp.isTerminated }
+            }
+        }
+        desktopApp = nil
     }
 
     func note(_ message: String) throws {
