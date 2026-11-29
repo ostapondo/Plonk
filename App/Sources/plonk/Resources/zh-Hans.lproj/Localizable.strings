@@ -621,7 +621,7 @@
 "annotation.mosaicBlockSizeValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthRange %lld %lld" = "请输入 %lld 到 %lld pt 之间的整数。";
-"annotation.sizeDragHelp" = "向右或向下拖动可调大，向左或向上拖动可调小";
+"annotation.sizeDragHelp" = "向右或向下拖动可调大，\n向左或向上拖动可调小";
 "annotation.red" = "红色";
 "annotation.orange" = "橙色";
 "annotation.yellow" = "黄色";

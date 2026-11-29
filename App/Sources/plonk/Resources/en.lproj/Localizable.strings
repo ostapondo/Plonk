@@ -628,7 +628,7 @@
 "annotation.mosaicBlockSizeValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthRange %lld %lld" = "Enter a whole number from %lld to %lld pt.";
-"annotation.sizeDragHelp" = "Drag right or down to increase, left or up to decrease.";
+"annotation.sizeDragHelp" = "Drag right or down to increase,\nleft or up to decrease.";
 "annotation.red" = "Red";
 "annotation.orange" = "Orange";
 "annotation.yellow" = "Yellow";

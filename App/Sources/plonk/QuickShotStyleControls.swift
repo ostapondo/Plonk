@@ -47,7 +47,7 @@ struct QuickShotStyleControls: View {
         Text(.annotationSizeDragHelp)
             .font(.system(size: 11))
             .foregroundStyle(Color(white: 0.92))
-            .multilineTextAlignment(.center)
+            .multilineTextAlignment(.leading)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(surface, in: RoundedRectangle(cornerRadius: 7))
