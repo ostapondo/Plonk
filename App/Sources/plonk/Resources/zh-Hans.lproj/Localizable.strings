@@ -597,7 +597,7 @@
 
 /* The screenshot editor. */
 "shotEditor.width" = "线宽";
-"shotEditor.blockSize" = "块大小";
+"shotEditor.intensity" = "强度";
 "shotEditor.undo" = "撤销";
 "shotEditor.redo" = "重做";
 "shotEditor.saveAs" = "另存为";
