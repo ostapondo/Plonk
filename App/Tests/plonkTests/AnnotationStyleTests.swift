@@ -29,14 +29,16 @@ struct AnnotationStyleTests {
     }
 
     @Test(arguments: Annotation.Kind.styleOrder)
-    func widthWritesEachStepAndKeepsOtherTools(_ kind: Annotation.Kind) {
+    func widthWritesEachStepAndKeepsOtherTools(_ kind: Annotation.Kind) throws {
         let dir = TempDir()
         let store = ConfigStore(directory: dir.url)
         var expected = defaults
+        let path = try #require(kind.stylePath)
+        let expectedPath = try #require(stylePath(kind))
 
         for width in [21, 22] {
-            store.update { $0[keyPath: kind.stylePath].width = width }
-            expected[keyPath: stylePath(kind)].width = width
+            store.update { $0[keyPath: path].width = width }
+            expected[keyPath: expectedPath].width = width
 
             let reopened = ConfigStore(directory: dir.url)
             reopened.load()
@@ -45,12 +47,13 @@ struct AnnotationStyleTests {
     }
 
     @Test(arguments: Annotation.Kind.styleOrder)
-    func colorWritesPreserveWidthsAndOtherTools(_ kind: Annotation.Kind) {
+    func colorWritesPreserveWidthsAndOtherTools(_ kind: Annotation.Kind) throws {
         let dir = TempDir()
         let store = ConfigStore(directory: dir.url)
-        store.update { $0[keyPath: kind.stylePath].color = .purple }
+        let path = try #require(kind.stylePath)
+        store.update { $0[keyPath: path].color = .purple }
         var expected = defaults
-        expected[keyPath: stylePath(kind)].color = .purple
+        expected[keyPath: try #require(stylePath(kind))].color = .purple
 
         let reopened = ConfigStore(directory: dir.url)
         reopened.load()
@@ -204,7 +207,7 @@ struct AnnotationStyleTests {
 
     @MainActor
     private func dialScanline(width: Int, scale: Int) throws -> [CGFloat] {
-        let view = AnnotationWidthControl(width: .constant(width), range: 1...9999, hovering: .constant(false))
+        let view = AnnotationSizeControl(value: .constant(width), kind: .rectangle, hovering: .constant(false))
             .environment(\.displayScale, CGFloat(scale))
         let renderer = ImageRenderer(content: view)
         renderer.scale = CGFloat(scale)
@@ -234,7 +237,7 @@ struct AnnotationStyleTests {
                                 highlight: AnnotationStyle(width: 20, color: .yellow), pen: red)
     }
 
-    private func stylePath(_ kind: Annotation.Kind) -> WritableKeyPath<AnnotationStyles, AnnotationStyle> {
+    private func stylePath(_ kind: Annotation.Kind) -> WritableKeyPath<AnnotationStyles, AnnotationStyle>? {
         switch kind {
         case .rectangle: \.rectangle
         case .ellipse: \.ellipse
@@ -242,6 +245,7 @@ struct AnnotationStyleTests {
         case .arrow: \.arrow
         case .highlight: \.highlight
         case .pen: \.pen
+        case .mosaic: nil
         }
     }
 

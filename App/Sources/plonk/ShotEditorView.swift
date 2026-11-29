@@ -6,6 +6,7 @@ import SwiftUI
 struct ShotEditorView: View {
     @ObservedObject var model: AppModel
     let image: NSImage
+    private let mosaicSource: ShotMosaicSource?
     let defaultFolder: String
     let onFinish: (_ copied: Bool, _ savedPath: String?) -> Void
 
@@ -14,9 +15,10 @@ struct ShotEditorView: View {
     @State private var status: String?
 
     init(model: AppModel, image: NSImage, history: AnnotationHistory, annotation: ShotAnnotationState?,
-         defaultFolder: String, onFinish: @escaping (Bool, String?) -> Void) {
+         mosaicSource: ShotMosaicSource? = nil, defaultFolder: String, onFinish: @escaping (Bool, String?) -> Void) {
         self.model = model
         self.image = image
+        self.mosaicSource = mosaicSource ?? ShotBitmap(capture: image).map { ShotMosaicSource(bitmap: $0) }
         self.defaultFolder = defaultFolder
         self.onFinish = onFinish
         let annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
@@ -54,6 +56,7 @@ struct ShotEditorView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .disabled(choice == .mosaic && mosaicSource == nil)
                     .accessibilityLabel(Text(choice.title))
                     .accessibilityAddTraits(active ? .isSelected : [])
                     .help(String(localized: choice.title))
@@ -62,10 +65,12 @@ struct ShotEditorView: View {
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
             .fixedSize()
 
-            if let kind = annotation.tool {
-                let style = $annotation.styles[dynamicMember: AnnotationStyles.path(for: kind)]
+            if annotation.tool == .mosaic {
+                AnnotationSizeSlider(value: $annotation.styles.mosaicBlockSize, kind: .mosaic)
+            } else if let kind = annotation.tool, let path = AnnotationStyles.path(for: kind) {
+                let style = $annotation.styles[dynamicMember: path]
                 AnnotationPalette(selection: style.color)
-                AnnotationWidthSlider(width: style.width, range: kind.widthRange)
+                AnnotationSizeSlider(value: style.width, kind: kind)
             }
 
             Spacer()
@@ -93,29 +98,31 @@ struct ShotEditorView: View {
         GeometryReader { geo in
             // The image is aspect-fitted inside the pane, so gesture points get
             // mapped against that rect and not the pane.
-            let fitted = ImageFit.rect(for: image.size, in: geo.size)
-            AnnotatedImage(image: image, annotations: history.annotations, live: history.live)
+            let viewport = mosaicSource?.viewport
+            let imageSize = viewport?.size ?? image.size
+            let fitted = ImageFit.rect(for: imageSize, in: geo.size)
+            AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
+                           pixelViewport: viewport, mosaicSource: mosaicSource)
                 .frame(width: geo.size.width, height: geo.size.height)
                 .overlay {
                     ShotEditorDragInput(
                         imageFrame: fitted,
-                        minimumDragDistance: annotation.tool?.drawsLineSegment == true ? 0 : 1,
-                        onBegin: { start in
-                            annotation.beginMark(in: &history, at: ImageFit.unitPoint(start, in: fitted),
-                                                 viewWidth: fitted.width)
-                        },
-                        onDrag: { point, shift in
-                            history.drag(to: ImageFit.unitPoint(point, in: fitted),
-                                         squareIn: shift ? image.size : nil)
-                        },
-                        onEnd: { point, shift in
-                            history.end(at: ImageFit.unitPoint(point, in: fitted),
-                                        squareIn: shift ? image.size : nil)
-                        },
-                        onShiftChange: { shift in
-                            history.updateSquareConstraint(in: shift ? image.size : nil)
-                        }
-                    )
+                        minimumDragDistance: annotation.tool == .mosaic || annotation.tool?.drawsLineSegment == true
+                            ? 0 : 1
+                    ) { point in
+                        annotation.beginMark(in: &history, at: ImageFit.unitPoint(point, in: fitted),
+                                             viewWidth: fitted.width)
+                    } onDrag: { point, shift in
+                        history.drag(to: ImageFit.unitPoint(point, in: fitted), squareIn: shift ? imageSize : nil)
+                    } onEnd: { point, shift in
+                        history.end(at: ImageFit.unitPoint(point, in: fitted), squareIn: shift ? imageSize : nil,
+                                    mosaicSource: mosaicSource)
+                    } onShiftChange: { shift in
+                        history.updateSquareConstraint(in: shift ? imageSize : nil)
+                    } onCancel: {
+                        history.cancel()
+                    }
+                    .frame(width: geo.size.width, height: geo.size.height)
                 }
         }
     }
@@ -137,16 +144,19 @@ struct ShotEditorView: View {
     // MARK: - Output
 
     private func copy() {
-        guard let output = image.annotated(with: history.annotations) else {
+        guard let output = rendered() else {
             status = String(localized: .shotEditorRenderFailed)
             return
         }
-        ScreenshotManager.copyToClipboard(output)
+        guard ScreenshotManager.copyToClipboard(output) else {
+            status = String(localized: .shotCopyFailed)
+            return
+        }
         onFinish(true, nil)
     }
 
     private func save(to destination: ScreenshotManager.Destination) {
-        guard let output = image.annotated(with: history.annotations) else {
+        guard let output = rendered() else {
             status = String(localized: .shotEditorRenderFailed)
             return
         }
@@ -155,6 +165,10 @@ struct ShotEditorView: View {
             return
         }
         onFinish(false, path)
+    }
+
+    private func rendered() -> NSImage? {
+        image.annotated(with: history.annotations, pixelViewport: mosaicSource?.viewport)
     }
 
     private func saveAs() {

@@ -5,8 +5,9 @@ struct AnnotationStyles: Codable, Equatable {
     var arrow = AnnotationStyle()
     var highlight = AnnotationStyle(width: 20, color: .yellow)
     var pen = AnnotationStyle()
+    var mosaicBlockSize = 16
 
-    static func path(for kind: Annotation.Kind) -> WritableKeyPath<Self, AnnotationStyle> {
+    static func path(for kind: Annotation.Kind) -> WritableKeyPath<Self, AnnotationStyle>? {
         switch kind {
         case .rectangle: return \.rectangle
         case .ellipse: return \.ellipse
@@ -14,12 +15,13 @@ struct AnnotationStyles: Codable, Equatable {
         case .arrow: return \.arrow
         case .highlight: return \.highlight
         case .pen: return \.pen
+        case .mosaic: return nil
         }
     }
 }
 
 extension AnnotationStyles {
-    private enum CodingKeys: String, CodingKey { case rectangle, ellipse, line, arrow, highlight, pen }
+    private enum CodingKeys: String, CodingKey { case rectangle, ellipse, line, arrow, highlight, pen, mosaicBlockSize }
 
     /// A value that does not read falls back to that tool's own default, so a bad highlight
     /// colour leaves it yellow; an entry that is not a style at all keeps the default whole.
@@ -37,5 +39,6 @@ extension AnnotationStyles {
         arrow = style(.arrow, arrow)
         highlight = style(.highlight, highlight)
         pen = style(.pen, pen)
+        mosaicBlockSize = (try? container.decode(Int.self, forKey: .mosaicBlockSize)) ?? mosaicBlockSize
     }
 }

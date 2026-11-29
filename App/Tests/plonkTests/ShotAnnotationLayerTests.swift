@@ -1,0 +1,85 @@
+import AppKit
+import SwiftUI
+import Testing
+@testable import plonk
+
+@MainActor
+struct ShotAnnotationLayerTests {
+    @Test(arguments: Annotation.Kind.styleOrder)
+    func drawingsStayAboveMosaicAndTransparentSamplesReplaceTheBase(_ kind: Annotation.Kind) throws {
+        let bitmap = try makeBitmap(withDetail: true)
+        let source = ShotMosaicSource(bitmap: bitmap)
+        let viewport = source.viewport
+        let image = try #require(bitmap.crop(viewport))
+        let cleared = try #require(makeBitmap(withDetail: false).crop(viewport))
+        var history = AnnotationHistory()
+        history.begin(kind, at: CGPoint(x: 3.5 / 32, y: 3.5 / 32), color: AnnotationColor.blue.index, width: 3 / 32)
+        history.end(at: CGPoint(x: 8.5 / 32, y: 11.5 / 32))
+        let expected = try png(cleared.annotated(with: history.annotations, pixelViewport: viewport))
+        let beforeMosaic = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+        #expect(beforeMosaic.colorAt(x: 12, y: 6)?.alphaComponent == 1)
+
+        let end = CGPoint(x: 0.5, y: 0.5)
+        history.beginMosaic(at: .zero, blockSize: 16)
+        history.drag(to: end)
+        let sample = try #require(history.live.flatMap { source.render($0) })
+        #expect(NSBitmapImageRep(cgImage: sample.image).colorAt(x: 12, y: 6)?.alphaComponent == 0)
+        let view = AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
+                                  pixelViewport: viewport, mosaicSource: source)
+        let quick = QuickShotMarkupView(frame: viewport, image: bitmap.image, mosaicSource: source)
+        quick.show(history, clippedTo: viewport, pixelSelection: viewport)
+        #expect(try firstMismatch(render(view, size: viewport.size), expected) == nil)
+        #expect(try firstMismatch(render(quick.rootView, size: viewport.size), expected) == nil)
+
+        history.end(at: end, mosaicSource: source)
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: viewport, history: history))
+        #expect(try firstMismatch(png(crop.rendered()), expected) == nil)
+        let reversed = Array(history.annotations.reversed())
+        #expect(try firstMismatch(png(image.annotated(with: reversed, pixelViewport: viewport)), expected) == nil)
+        history.undo()
+        #expect(history.annotations.map(\.kind) == [kind])
+        #expect(try firstMismatch(png(image.annotated(with: history.annotations, pixelViewport: viewport)),
+                                  beforeMosaic) == nil)
+        history.undo()
+        #expect(history.annotations.isEmpty)
+        history.redo()
+        #expect(history.annotations.map(\.kind) == [kind])
+        history.redo()
+        #expect(history.annotations.map(\.kind) == [kind, .mosaic])
+        let redone = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+        #expect(firstMismatch(redone, expected) == nil)
+    }
+
+    private func makeBitmap(withDetail: Bool) throws -> ShotBitmap {
+        let context = try #require(CGContext(
+            data: nil, width: 32, height: 32, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setFillColor(NSColor.red.cgColor)
+        if withDetail { context.fill(CGRect(x: 10, y: 16, width: 6, height: 16)) }
+        context.fill(CGRect(x: 10, y: 4, width: 6, height: 4))
+        return ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 32, height: 32))
+    }
+
+    private func render(_ view: some View, size: CGSize) throws -> NSBitmapImageRep {
+        let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height))
+        let image = try #require(renderer.cgImage)
+        let rep = NSBitmapImageRep(cgImage: image)
+        let data = try #require(rep.representation(using: .png, properties: [:]))
+        return try #require(NSBitmapImageRep(data: data))
+    }
+
+    private func png(_ image: NSImage?) throws -> NSBitmapImageRep {
+        let image = try #require(image)
+        let data = try #require(ScreenshotManager.pngData(from: image))
+        return try #require(NSBitmapImageRep(data: data))
+    }
+
+    private func firstMismatch(_ actual: NSBitmapImageRep, _ expected: NSBitmapImageRep) -> CGPoint? {
+        for y in 0..<expected.pixelsHigh {
+            for x in 0..<expected.pixelsWide {
+                if actual.colorAt(x: x, y: y) != expected.colorAt(x: x, y: y) { return CGPoint(x: x, y: y) }
+            }
+        }
+        return nil
+    }
+}
