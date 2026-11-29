@@ -36,8 +36,12 @@ struct ShotPage: View {
             }
             SettingsCard(title: .annotationDefaultStyles) {
                 ForEach(Annotation.Kind.styleOrder) { kind in
-                    AnnotationStyleSettingRow(kind: kind, style: model.binding(kind.stylePath))
+                    if let path = kind.stylePath {
+                        let style = model.binding(path)
+                        AnnotationStyleSettingRow(kind: kind, width: style.width, color: style.color)
+                    }
                 }
+                AnnotationStyleSettingRow(kind: .mosaic, width: model.binding(\.shotAnnotationStyles.mosaicBlockSize))
             }
             SettingsCard(title: .commonShortcuts) {
                 SettingBlock {

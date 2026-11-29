@@ -604,6 +604,7 @@
 
 /* The screenshot editor. */
 "shotEditor.width" = "Width";
+"shotEditor.intensity" = "Intensity";
 "shotEditor.undo" = "Undo";
 "shotEditor.redo" = "Redo";
 "shotEditor.saveAs" = "Save As";
@@ -612,18 +613,24 @@
 "shotEditor.renderFailed" = "Could not render the annotations";
 "shotEditor.writeFailed" = "Could not write the file";
 "tool.pen" = "Pen";
+"tool.line" = "Line";
 "tool.arrow" = "Arrow";
 "tool.rectangle" = "Rectangle";
 "tool.ellipse" = "Ellipse";
 "tool.highlight" = "Highlight";
+"tool.mosaic" = "Mosaic";
 
 /* Annotation styles: each tool's default colour and width. */
 "annotation.defaultStyles" = "Default Styles";
 "annotation.colors" = "Annotation Colors";
 "annotation.widthUnit" = "pt";
+"annotation.blockSizeUnit" = "px";
+"annotation.mosaicBlockSize" = "Pixel Block Size";
+"annotation.mosaicBlockSizeRange" = "Enter a whole number from 4 to 64 px.";
+"annotation.mosaicBlockSizeValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthRange %lld %lld" = "Enter a whole number from %lld to %lld pt.";
-"annotation.widthDragHelp" = "Drag right or down to increase, left or up to decrease.";
+"annotation.sizeDragHelp" = "Drag right or down to increase,\nleft or up to decrease.";
 "annotation.red" = "Red";
 "annotation.orange" = "Orange";
 "annotation.yellow" = "Yellow";

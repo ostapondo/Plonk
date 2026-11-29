@@ -6,22 +6,31 @@ import SwiftUI
 // Stroke width follows the same rule: a fraction of the canvas width.
 
 struct Annotation: Identifiable, Equatable {
+    enum RenderLayer: CaseIterable {
+        case mosaic
+        case drawing
+    }
+
     enum Kind: String, CaseIterable, Identifiable {
         case pen
+        case line
         case arrow
         case rectangle
         case ellipse
         case highlight
+        case mosaic
 
         var id: String { rawValue }
 
         var symbol: String {
             switch self {
             case .pen: return "pencil.tip"
+            case .line: return "line.diagonal"
             case .arrow: return "arrow.up.right"
             case .rectangle: return "rectangle"
             case .ellipse: return "circle"
             case .highlight: return "highlighter"
+            case .mosaic: return "square.grid.3x3"
             }
         }
 
@@ -30,15 +39,26 @@ struct Annotation: Identifiable, Equatable {
         var title: LocalizedStringResource {
             switch self {
             case .pen: return .toolPen
+            case .line: return .toolLine
             case .arrow: return .toolArrow
             case .rectangle: return .toolRectangle
             case .ellipse: return .toolEllipse
             case .highlight: return .toolHighlight
+            case .mosaic: return .toolMosaic
             }
         }
 
         var tracksEveryPoint: Bool { self == .pen || self == .highlight }
+        var drawsLineSegment: Bool { self == .line || self == .arrow }
         var supportsSquareConstraint: Bool { self == .rectangle || self == .ellipse }
+        var acceptsAPIPoints: Bool { self != .mosaic }
+
+        var renderLayer: RenderLayer {
+            switch self {
+            case .mosaic: return .mosaic
+            case .rectangle, .ellipse, .line, .arrow, .highlight, .pen: return .drawing
+            }
+        }
     }
 
     let id = UUID()
@@ -48,12 +68,16 @@ struct Annotation: Identifiable, Equatable {
     var colorIndex: Int
     var width: Double
     var arrowHeadWidth: Double = 0.012
+    var mosaicBlockSize: Int?
+    var mosaic: ShotMosaic?
 
     static let palette = AnnotationColor.allCases.map(\.paint)
 
     var color: Color { Self.palette[colorIndex.clamped(to: 0...(Self.palette.count - 1))] }
 
     func rebased(to crop: CGRect) -> Self {
+        // Mosaic patches already live in the original bitmap's pixel space.
+        guard kind != .mosaic else { return self }
         var mark = self
         mark.points = points.map { ImageFit.unitPoint($0, in: crop) }
         mark.width /= crop.width
@@ -62,11 +86,12 @@ struct Annotation: Identifiable, Equatable {
     }
 
     func boundingRect(in size: CGSize) -> CGRect {
+        boundingRect { CGPoint(x: $0.x * size.width, y: $0.y * size.height) }
+    }
+
+    func boundingRect(mappingPoints convert: (CGPoint) -> CGPoint) -> CGRect {
         guard let first = points.first else { return .zero }
-        let last = points.last ?? first
-        let a = CGPoint(x: first.x * size.width, y: first.y * size.height)
-        let b = CGPoint(x: last.x * size.width, y: last.y * size.height)
-        return CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(b.x - a.x), height: abs(b.y - a.y))
+        return CGRect(spanning: convert(first), convert(points.last ?? first))
     }
 }
 
@@ -75,7 +100,7 @@ extension Annotation {
     /// top-left, which is the space annotations already live in.
     init?(dict: [String: Any]) {
         guard let rawKind = (dict["kind"] as? String)?.lowercased(),
-              let kind = Kind(rawValue: rawKind),
+              let kind = Kind(rawValue: rawKind), kind.acceptsAPIPoints,
               let rawPoints = dict["points"] as? [[String: Any]] else { return nil }
 
         let points = rawPoints.compactMap { point -> CGPoint? in
@@ -118,8 +143,10 @@ enum ImageFit {
 
 enum AnnotationRenderer {
 
-    static func draw(_ annotations: [Annotation], in context: inout GraphicsContext, size: CGSize) {
-        for annotation in annotations {
+    static func draw(_ annotations: [Annotation], on layer: Annotation.RenderLayer,
+                     in context: GraphicsContext, size: CGSize,
+                     pixelViewport: CGRect?) {
+        for annotation in annotations where annotation.kind.renderLayer == layer {
             let width = annotation.width * size.width
             let color = annotation.color
 
@@ -141,20 +168,26 @@ enum AnnotationRenderer {
             case .ellipse:
                 context.stroke(Path(ellipseIn: annotation.boundingRect(in: size)), with: .color(color),
                                style: StrokeStyle(lineWidth: width))
-            case .arrow:
-                guard let start = annotation.points.first, let end = annotation.points.last else { continue }
-                let path = arrowPath(from: denormalize(start, size), to: denormalize(end, size),
-                                     head: max(width * 4, size.width * annotation.arrowHeadWidth))
-                context.stroke(path, with: .color(color),
+            case .line, .arrow:
+                context.stroke(linePath(for: annotation, in: size), with: .color(color),
                                style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+            case .mosaic:
+                guard let mosaic = annotation.mosaic, let pixelViewport else { continue }
+                mosaic.draw(in: context, size: size, viewport: pixelViewport)
             }
         }
     }
 
-    static func arrowPath(from start: CGPoint, to end: CGPoint, head: Double) -> Path {
+    static func linePath(for annotation: Annotation, in size: CGSize) -> Path {
         var path = Path()
+        guard let first = annotation.points.first, let last = annotation.points.last, first != last else { return path }
+        let start = denormalize(first, size)
+        let end = denormalize(last, size)
         path.move(to: start)
         path.addLine(to: end)
+        guard annotation.kind == .arrow else { return path }
+
+        let head = size.width * max(annotation.width * 4, annotation.arrowHeadWidth)
         let angle = atan2(end.y - start.y, end.x - start.x)
         for offset in [Double.pi * 0.82, -Double.pi * 0.82] {
             path.move(to: end)
@@ -172,13 +205,21 @@ enum AnnotationRenderer {
 extension NSImage {
     /// Burns annotations into a copy at the capture's native resolution.
     @MainActor
-    func annotated(with annotations: [Annotation]) -> NSImage? {
+    func annotated(with annotations: [Annotation], pixelViewport: CGRect? = nil) -> NSImage? {
+        guard !annotations.isEmpty else { return self }
+        let renderSize = pixelViewport?.size ?? size
         let renderer = ImageRenderer(content:
-            AnnotatedImage(image: self, annotations: annotations)
-                .frame(width: size.width, height: size.height)
+            AnnotatedImage(image: self, annotations: annotations, pixelViewport: pixelViewport)
+                .frame(width: renderSize.width, height: renderSize.height)
         )
-        renderer.scale = ScreenshotManager.nativeScale(of: self)
-        return renderer.nsImage
+        renderer.scale = pixelViewport == nil ? ScreenshotManager.nativeScale(of: self) : 1
+        if pixelViewport == nil { return renderer.nsImage }
+        guard let pixels = renderer.cgImage else { return nil }
+        let rep = NSBitmapImageRep(cgImage: pixels)
+        rep.size = size
+        let result = NSImage(size: size)
+        result.addRepresentation(rep)
+        return result
     }
 }
 
@@ -187,13 +228,15 @@ struct AnnotatedImage: View {
     let image: NSImage
     let annotations: [Annotation]
     var live: Annotation?
+    var pixelViewport: CGRect?
+    var mosaicSource: ShotMosaicSource?
 
     var body: some View {
-        Image(nsImage: image)
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-            .overlay {
-                AnnotationLayer(annotations: annotations, live: live)
-            }
+        let size = pixelViewport?.size ?? image.size
+        let aspectRatio = size.width > 0 && size.height > 0 ? size.width / size.height : nil
+        AnnotationLayer(image: Image(nsImage: image), annotations: annotations, live: live,
+                        pixelViewport: pixelViewport, mosaicSource: mosaicSource)
+            .aspectRatio(aspectRatio, contentMode: .fit)
+            .clipped()
     }
 }

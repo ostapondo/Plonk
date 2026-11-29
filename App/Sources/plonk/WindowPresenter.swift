@@ -199,7 +199,8 @@ final class WindowPresenter: NSObject {
         workspaceLaunch?.orderOut(nil)
     }
 
-    func showShotEditor(image: NSImage, history: AnnotationHistory = .init(), annotation: ShotAnnotationState? = nil) {
+    func showShotEditor(image: NSImage, history: AnnotationHistory = .init(), annotation: ShotAnnotationState? = nil,
+                        mosaicSource: ShotMosaicSource? = nil) {
         shotEditor?.close()
         let window = ShotEditorWindow(
             contentRect: .zero,
@@ -211,7 +212,7 @@ final class WindowPresenter: NSObject {
         window.delegate = self
         window.contentViewController = NSHostingController(
             rootView: ShotEditorView(model: model, image: image, history: history, annotation: annotation,
-                                     defaultFolder: shotFolder()) { [weak self] copied, path in
+                                     mosaicSource: mosaicSource, defaultFolder: shotFolder()) { [weak self] copied, path in
                 self?.shotEditor?.close()
                 self?.onShotFinished?(copied, path)
             }
