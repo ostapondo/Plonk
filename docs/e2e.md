@@ -64,10 +64,12 @@ Mullvad iOS uses a test manifest to select suites, holds environment setup in
 base test cases, and runs named suites against a prepared build. The CI job
 archives its results even when tests fail. [Mullvad test manifest](https://github.com/mullvad/mullvadvpn-app/blob/main/ios/MullvadVPNUITests/tests.json) · [Mullvad iOS E2E workflow](https://github.com/mullvad/mullvadvpn-app/blob/main/.github/workflows/ios-end-to-end-tests.yml) · [Mullvad run and report action](https://github.com/mullvad/mullvadvpn-app/blob/main/.github/actions/ios/run-ios-e2e-tests/action.yml)
 
-Plonk uses [plans.json](../App/Tests/E2E/plans.json) for selection.
-[Cases.swift](../App/Tests/E2E/Cases.swift) keeps actions and assertions together.
-[TestRun.swift](../App/Tests/E2E/TestRun.swift) manages the signed app, temporary
-profile, and fixture lifecycle. [Desktop.swift](../App/Tests/E2E/Desktop.swift)
-provides the AppKit fixture, system input, and PNG inspection. To add a case,
-register its ID in the Swift case table and in the appropriate plan. Give it a
-fresh fixture and assert the observable result.
+Put the steps and assertions for a new case in its feature's directory under
+[Cases/](../App/Tests/E2E/Cases). The current suites cover control startup,
+workspace persistence, and screenshots. Screenshot-specific helpers live next
+to the screenshot cases.
+
+[Support/](../App/Tests/E2E/Support) contains the API client, desktop
+permissions, app lifecycle, and reporting. Register each case in
+[Cases.swift](../App/Tests/E2E/Cases/Cases.swift) and put its ID in the
+appropriate plan in [plans.json](../App/Tests/E2E/plans.json).

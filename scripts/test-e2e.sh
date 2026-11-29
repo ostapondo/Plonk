@@ -17,7 +17,8 @@ case "${1:-smoke}" in
         # Clang modules record absolute paths, including checkout path casing.
         MODULE_CACHE=$(mktemp -d "$PWD/$BUILD/driver-cache.XXXXXX")
         trap 'rm -rf "$MODULE_CACHE"' EXIT
-        swiftc -module-cache-path "$MODULE_CACHE" "$SOURCES"/*.swift -o "$DRIVER"
+        swiftc -module-cache-path "$MODULE_CACHE" -o "$DRIVER" \
+            "$SOURCES/main.swift" "$SOURCES"/Support/*.swift "$SOURCES"/Cases/*.swift "$SOURCES"/Cases/*/*.swift
         cat > "$DRIVER_APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

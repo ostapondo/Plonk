@@ -17,7 +17,7 @@ final class TestRun {
     private var desktopApp: NSRunningApplication?
     var appPID: pid_t? { desktopApp?.processIdentifier ?? process?.processIdentifier }
 
-    init(directory: URL, desktop: Bool, desktopInput: Bool) throws {
+    init(directory: URL, desktop: Bool, hotkeys: [String: String]) throws {
         self.directory = directory
         self.desktop = desktop
         output = directory.appendingPathComponent("output", isDirectory: true)
@@ -27,8 +27,8 @@ final class TestRun {
         api = API(tokenFile: profile.appendingPathComponent("token"))
         let config: [String: Any] = [
             "updateCheckAutomatically": false,
-            "hotkeysEnabled": desktopInput,
-            "hotkeys": ["captureRegion": "control+option+shift+command+9"],
+            "hotkeysEnabled": !hotkeys.isEmpty,
+            "hotkeys": hotkeys,
             "dragSnapEnabled": false,
             "rectangleOfferSettled": true,
             "restoreZonesOnScreenChange": false,
@@ -121,14 +121,6 @@ final class TestRun {
         let log = try Self.openLog(directory.appendingPathComponent("steps.log"))
         defer { try? log.close() }
         try log.write(contentsOf: Data((message + "\n").utf8))
-    }
-
-    func invokeDriver(_ arguments: [String]) throws -> String {
-        try Self.invoke(Self.driver, arguments, log: directory.appendingPathComponent("driver.log"))
-    }
-
-    func fixture(title: String, ready: URL) throws -> Process {
-        try Self.launch(Self.driver, args: ["window", title, ready.path], log: directory.appendingPathComponent("fixture.log"))
     }
 
     static func invoke(_ executable: URL, _ args: [String], log: URL) throws -> String {

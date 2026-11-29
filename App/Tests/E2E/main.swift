@@ -1,9 +1,18 @@
 import Foundation
 
-func permissionChecks(_ names: [String], in directory: URL, request: Bool = false) throws {
+func desktopTool(_ arguments: [String]) throws {
+    switch arguments.first {
+    case "preflight", "request-permissions":
+        try systemInputPermission(request: arguments.first == "request-permissions")
+    default:
+        try screenshotTool(arguments)
+    }
+}
+
+func permissionChecks(in directory: URL, checksSystemInput: Bool, request: Bool = false) throws {
     try checkSession()
     var failures: [String] = []
-    if request || names.contains("shot.cancel-region") {
+    if checksSystemInput {
         do {
             let report = try LaunchServices.driver([request ? "request-permissions" : "preflight"],
                                                    log: directory.appendingPathComponent("driver-permissions.log"))
@@ -42,7 +51,7 @@ func run(_ arguments: [String]) throws -> Int32 {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("plonk-e2e-permissions-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(at: directory) }
-        try permissionChecks(["shot.cancel-region"], in: directory, request: arguments == ["request-permissions"])
+        try permissionChecks(in: directory, checksSystemInput: true, request: arguments == ["request-permissions"])
         return 0
     }
 
@@ -77,6 +86,8 @@ func run(_ arguments: [String]) throws -> Int32 {
 
     var exitCode: Int32 = 0
     for name in names {
+        let testCase = Cases.all[name]!
+        let usesDesktop = desktop.contains(name)
         print("RUN  \(name)")
         let began = ProcessInfo.processInfo.systemUptime
         let folder = report.directory.appendingPathComponent(name, isDirectory: true)
@@ -85,13 +96,12 @@ func run(_ arguments: [String]) throws -> Int32 {
         var problem: Error?
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
-            if desktop.contains(name) { try permissionChecks([name], in: folder) }
-            let test = try TestRun(directory: folder, desktop: desktop.contains(name),
-                                   desktopInput: name == "shot.cancel-region")
+            if usesDesktop { try permissionChecks(in: folder, checksSystemInput: !testCase.hotkeys.isEmpty) }
+            let test = try TestRun(directory: folder, desktop: usesDesktop, hotkeys: testCase.hotkeys)
             run = test
             try test.start()
             phase = "assertion"
-            try Cases.all[name]!(test)
+            try testCase.run(test)
         } catch {
             problem = error
         }
