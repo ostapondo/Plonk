@@ -6,6 +6,11 @@ import SwiftUI
 // Stroke width follows the same rule: a fraction of the canvas width.
 
 struct Annotation: Identifiable, Equatable {
+    enum RenderLayer: CaseIterable {
+        case mosaic
+        case drawing
+    }
+
     enum Kind: String, CaseIterable, Identifiable {
         case pen
         case arrow
@@ -42,6 +47,13 @@ struct Annotation: Identifiable, Equatable {
 
         var tracksEveryPoint: Bool { self == .pen || self == .highlight }
         var acceptsAPIPoints: Bool { self != .mosaic }
+
+        var renderLayer: RenderLayer {
+            switch self {
+            case .mosaic: return .mosaic
+            case .rectangle, .ellipse, .arrow, .highlight, .pen: return .drawing
+            }
+        }
     }
 
     let id = UUID()
@@ -126,9 +138,10 @@ enum ImageFit {
 
 enum AnnotationRenderer {
 
-    static func draw(_ annotations: [Annotation], in context: inout GraphicsContext, size: CGSize,
+    static func draw(_ annotations: [Annotation], on layer: Annotation.RenderLayer,
+                     in context: GraphicsContext, size: CGSize,
                      pixelViewport: CGRect?) {
-        for annotation in annotations {
+        for annotation in annotations where annotation.kind.renderLayer == layer {
             let width = annotation.width * size.width
             let color = annotation.color
 
@@ -211,13 +224,11 @@ struct AnnotatedImage: View {
     var mosaicSource: ShotMosaicSource?
 
     var body: some View {
-        Image(nsImage: image)
-            .resizable()
-            .aspectRatio(pixelViewport.map { $0.width / $0.height }, contentMode: .fit)
-            .overlay {
-                AnnotationLayer(annotations: annotations, live: live, pixelViewport: pixelViewport,
-                                mosaicSource: mosaicSource)
-            }
+        let size = pixelViewport?.size ?? image.size
+        let aspectRatio = size.width > 0 && size.height > 0 ? size.width / size.height : nil
+        AnnotationLayer(image: Image(nsImage: image), annotations: annotations, live: live,
+                        pixelViewport: pixelViewport, mosaicSource: mosaicSource)
+            .aspectRatio(aspectRatio, contentMode: .fit)
             .clipped()
     }
 }

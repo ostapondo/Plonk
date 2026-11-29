@@ -38,16 +38,16 @@ final class QuickShotCanvas: NSView {
         self.safeArea = safeArea
         self.fixed = fixed
         let frame = CGRect(origin: .zero, size: size)
-        backdrop = QuickShotBackdrop(image: bitmap.image, frame: frame, fixed: fixed)
-        markup = QuickShotMarkupView(frame: frame, mosaicSource: mosaicSource)
+        backdrop = QuickShotBackdrop(frame: frame, fixed: fixed)
+        markup = QuickShotMarkupView(frame: frame, image: bitmap.image, mosaicSource: mosaicSource)
         super.init(frame: frame)
         if fixed {
             wantsLayer = true
             layer?.backgroundColor = NSColor(calibratedWhite: 0.11, alpha: 1).cgColor
             selection = CGRect(origin: .zero, size: bitmap.size)
         }
-        addSubview(backdrop)
         addSubview(markup)
+        addSubview(backdrop)
         controls.views.forEach { addSubview($0) }
         accentObservation = model.$config.map(\.appearance).removeDuplicates().sink { [weak self] appearance in
             self?.controls.toolbar.accent = appearance.accent

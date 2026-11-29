@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct AnnotationLayer: View {
+    let image: Image
     let annotations: [Annotation]
     var live: Annotation?
     var clip: CGRect?
@@ -10,14 +11,18 @@ struct AnnotationLayer: View {
 
     var body: some View {
         Canvas { context, size in
+            context.draw(image, in: CGRect(origin: .zero, size: size))
             var context = context
             if let clip { context.clip(to: Path(clip)) }
-            AnnotationRenderer.draw(annotations, in: &context, size: size, pixelViewport: pixelViewport)
+            var marks = annotations
             if var draft = live {
                 if draft.kind == .mosaic {
                     draft.mosaic = mosaicSource?.render(draft, clippedTo: mosaicClip)
                 }
-                AnnotationRenderer.draw([draft], in: &context, size: size, pixelViewport: pixelViewport)
+                marks.append(draft)
+            }
+            for layer in Annotation.RenderLayer.allCases {
+                AnnotationRenderer.draw(marks, on: layer, in: context, size: size, pixelViewport: pixelViewport)
             }
         }
     }

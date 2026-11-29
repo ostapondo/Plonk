@@ -100,7 +100,7 @@ struct ShotMosaicTests {
         #expect(try matches(rep, at: (3, 4), .white))
     }
 
-    @Test func baseEdgesExtendAndOnlyCommittedMarksCompositeInOrder() throws {
+    @Test func baseEdgesExtendAndOnlyCommittedMarksAppearInPNG() throws {
         let bitmap = try bitmap()
         let source = ShotMosaicSource(bitmap: bitmap)
         let full = source.viewport
@@ -119,7 +119,7 @@ struct ShotMosaicTests {
         let crop = try #require(ShotCrop(bitmap: bitmap, rect: full, history: history))
         let output = try png(crop.rendered())
         #expect(try matches(output, at: (10, 24), NSColor(AnnotationColor.red.paint)))
-        #expect(try matches(output, at: (18, 24), .green))
+        #expect(try matches(output, at: (18, 24), NSColor(AnnotationColor.red.paint)))
         #expect(try matches(output, at: (24, 24), NSColor(AnnotationColor.blue.paint)))
         #expect(try matches(output, at: (63, 48), .orange))
         #expect(try matches(output, at: (31, 39), .green))
@@ -154,12 +154,10 @@ struct ShotMosaicTests {
         history.drag(to: end)
         let editorPreview = AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
                                            pixelViewport: viewport, mosaicSource: source)
-        let quickPreview = Image(nsImage: image).resizable().overlay {
-            AnnotationLayer(annotations: history.annotations, live: history.live, clip: viewport,
-                            pixelViewport: viewport, mosaicSource: source, mosaicClip: viewport)
-        }
+        let quickPreview = QuickShotMarkupView(frame: viewport, image: bitmap.image, mosaicSource: source)
+        quickPreview.show(history, clippedTo: viewport, pixelSelection: viewport)
         let editorPixels = try renderPreview(editorPreview, size: viewport.size)
-        let quickPixels = try renderPreview(quickPreview, size: viewport.size)
+        let quickPixels = try renderPreview(quickPreview.rootView, size: viewport.size)
         #expect(firstMismatch(in: affected, actual: editorPixels, expected: expected) == nil)
         #expect(firstMismatch(in: affected, actual: quickPixels, expected: expected) == nil)
 
