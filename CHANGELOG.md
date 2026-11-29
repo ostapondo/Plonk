@@ -8,6 +8,10 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 - **Draw straight lines on screenshots.** The line tool sits beside the arrow
   in Quick Actions and the editor, with its own default color and width.
+- **Hold Shift to draw a square or circle on a screenshot.** In Quick Actions
+  and the editor, press or release Shift during a rectangle or ellipse drag to
+  switch between constrained and free drawing. The editor no longer shows
+  the part of a mark drawn past the image edge, which was never saved.
 - **Find the exact pixels to capture in a region screenshot.** In Quick Actions,
   the magnifier follows the pointer before and during a selection. Press
   `+` or `=` to zoom in and `-` to zoom out. The magnifier changes sides

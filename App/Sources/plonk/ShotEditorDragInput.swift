@@ -4,8 +4,9 @@ struct ShotEditorDragInput: NSViewRepresentable {
     let imageFrame: CGRect
     let minimumDragDistance: CGFloat
     let onBegin: (CGPoint) -> Void
-    let onDrag: (CGPoint) -> Void
-    let onEnd: (CGPoint) -> Void
+    let onDrag: (_ point: CGPoint, _ shift: Bool) -> Void
+    let onEnd: (_ point: CGPoint, _ shift: Bool) -> Void
+    let onShiftChange: (Bool) -> Void
 
     func makeNSView(context: Context) -> InputView { InputView(self) }
 
@@ -24,6 +25,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
         required init?(coder: NSCoder) { nil }
         override var isFlipped: Bool { true }
         override var acceptsFirstResponder: Bool { true }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
         override func mouseDown(with event: NSEvent) {
             window?.makeFirstResponder(self)
@@ -39,7 +41,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
             let distance = hypot(point.x - gesture.start.x, point.y - gesture.start.y)
             guard dragging || distance >= gesture.minimumDistance else { return }
             dragging = true
-            input.onDrag(point)
+            input.onDrag(point, event.modifierFlags.contains(.shift))
         }
 
         override func mouseUp(with event: NSEvent) {
@@ -48,7 +50,12 @@ struct ShotEditorDragInput: NSViewRepresentable {
                 : gesture.start
             self.gesture = nil
             dragging = false
-            input.onEnd(point)
+            input.onEnd(point, event.modifierFlags.contains(.shift))
+        }
+
+        override func flagsChanged(with event: NSEvent) {
+            if dragging { input.onShiftChange(event.modifierFlags.contains(.shift)) }
+            super.flagsChanged(with: event)
         }
     }
 }
