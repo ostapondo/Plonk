@@ -51,6 +51,37 @@ struct ShotEditorDragInputTests {
         #expect(history.live == nil)
     }
 
+    @Test(arguments: [Annotation.Kind.line, .arrow])
+    func aClickThatWobblesLessThanAPointLeavesNoMark(_ kind: Annotation.Kind) throws {
+        _ = NSApplication.shared
+        let annotation = ShotAnnotationState(defaults: .init())
+        annotation.tool = kind
+        let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
+        var history = AnnotationHistory()
+        let input = ShotEditorDragInput.InputView(.init(
+            imageFrame: frame, minimumDragDistance: 0,
+            onBegin: {
+                annotation.beginMark(in: &history, at: ImageFit.unitPoint($0, in: frame), viewWidth: frame.width)
+            },
+            onDrag: { point, _ in history.drag(to: ImageFit.unitPoint(point, in: frame)) },
+            onEnd: { point, _ in history.end(at: ImageFit.unitPoint(point, in: frame)) },
+            onShiftChange: { _ in }
+        ))
+        let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = input
+        func mouse(_ type: NSEvent.EventType, at point: CGPoint) throws -> NSEvent {
+            try #require(NSEvent.mouseEvent(with: type, location: input.convert(point, to: nil), modifierFlags: [],
+                                             timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                             eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+
+        input.mouseDown(with: try mouse(.leftMouseDown, at: CGPoint(x: 100, y: 100)))
+        input.mouseDragged(with: try mouse(.leftMouseDragged, at: CGPoint(x: 100.5, y: 100.25)))
+        input.mouseUp(with: try mouse(.leftMouseUp, at: CGPoint(x: 100.5, y: 100.25)))
+        #expect(history.annotations.isEmpty)
+        #expect(history.live == nil)
+    }
+
     @Test func theCanvasReceivesShiftChangesAsFirstResponderDuringADrag() throws {
         _ = NSApplication.shared
         var startPoint: CGPoint?

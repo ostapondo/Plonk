@@ -46,8 +46,9 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
         override func mouseUp(with event: NSEvent) {
             guard let gesture else { return }
-            let point = dragging || gesture.minimumDistance == 0 ? convert(event.locationInWindow, from: nil)
-                : gesture.start
+            let release = convert(event.locationInWindow, from: nil)
+            // A click lands a fraction of a point from where it pressed on a trackpad; that is not a mark.
+            let point = hypot(release.x - gesture.start.x, release.y - gesture.start.y) >= 1 ? release : gesture.start
             self.gesture = nil
             dragging = false
             input.onEnd(point, event.modifierFlags.contains(.shift))
