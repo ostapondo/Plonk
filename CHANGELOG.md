@@ -8,7 +8,8 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 - **Hold Shift to draw a square or circle on a screenshot.** In Quick Actions
   and the editor, press or release Shift during a rectangle or ellipse drag to
-  switch between constrained and free drawing.
+  switch between constrained and free drawing. The editor no longer shows
+  the part of a mark drawn past the image edge, which was never saved.
 - **Find the exact pixels to capture in a region screenshot.** In Quick Actions,
   the magnifier follows the pointer before and during a selection. Press
   `+` or `=` to zoom in and `-` to zoom out. The magnifier changes sides
@@ -25,10 +26,12 @@ What changed in each release, from a user's side. The commit log has the rest.
   standard displays.
 - **Quick Actions for window and full-screen screenshots.** Pick a window in
   the macOS picker or start with the entire display under the pointer as an
-  adjustable selection. Output keeps the original pixel size. macOS prompts
-  for Screen Recording permission when needed for region or full-screen capture.
-- **Region screenshots keep the selection on screen.** To open the editor
-  immediately after capture, change After capture in Screenshot settings.
+  adjustable selection. Annotate, copy or save the result at its original pixel size.
+  Without Screen Recording, a region or full-screen capture asks macOS for it
+  and says the capture failed.
+- **Region screenshots keep the selection on screen.** Choose Open Editor to
+  continue editing, or change After capture in Screenshot settings to open
+  the editor immediately.
 - **Quick Actions stay outside the selection when there is space.** The
   toolbar follows the region at a fixed distance below it or along an open
   side. For a full display, it appears at the bottom center.
@@ -48,7 +51,7 @@ What changed in each release, from a user's side. The commit log has the rest.
   The width and height fields fit four digits while editing. Click the padlock
   between them to lock the aspect ratio and resize both dimensions together.
 - **Annotate region screenshots on screen.** Draw rectangles, ellipses,
-  arrows, pen strokes, or highlights. Choose Open Editor to keep working with
+  arrows, pen strokes, or highlights. Open the editor to keep working with
   editable marks and their undo and redo history. Tool buttons keep a uniform
   background while you switch tools. A click outside the selection keeps your
   marks instead of starting a new selection.
