@@ -6,6 +6,7 @@ import Foundation
 
 extension LocalizedStringResource {
     static let shotEditorWidth = Self.key("shotEditor.width")
+    static let shotEditorIntensity = Self.key("shotEditor.intensity")
     static let shotEditorUndo = Self.key("shotEditor.undo")
     static let shotEditorRedo = Self.key("shotEditor.redo")
     static let shotEditorSaveAs = Self.key("shotEditor.saveAs")
@@ -15,10 +16,12 @@ extension LocalizedStringResource {
     static let shotEditorWriteFailed = Self.key("shotEditor.writeFailed")
 
     static let toolPen = Self.key("tool.pen")
+    static let toolLine = Self.key("tool.line")
     static let toolArrow = Self.key("tool.arrow")
     static let toolRectangle = Self.key("tool.rectangle")
     static let toolEllipse = Self.key("tool.ellipse")
     static let toolHighlight = Self.key("tool.highlight")
+    static let toolMosaic = Self.key("tool.mosaic")
 
     static let guideFilter = Self.key("guide.filter")
     static let guideThisApp = Self.key("guide.thisApp")
