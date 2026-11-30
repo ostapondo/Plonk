@@ -5,7 +5,7 @@ final class QuickShotDelivery {
     private let folder: () -> String
     private let annotation: ShotAnnotationState
     private let rememberRegion: (ShotRegionRecord) -> Void
-    private let onEditor: (NSImage, AnnotationHistory, ShotAnnotationState) -> Void
+    private let onEditor: (ShotCrop, ShotAnnotationState) -> Void
     private let onFinish: (Bool, String?) -> Void
     private let afterCapture: ShotAfterCapture
     private var onImage: ((NSImage?) -> Void)?
@@ -17,7 +17,7 @@ final class QuickShotDelivery {
 
     init(folder: @escaping () -> String, annotation: ShotAnnotationState,
          rememberRegion: @escaping (ShotRegionRecord) -> Void,
-         onEditor: @escaping (NSImage, AnnotationHistory, ShotAnnotationState) -> Void,
+         onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
          onFinish: @escaping (Bool, String?) -> Void,
          afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?) {
         self.folder = folder
@@ -57,7 +57,7 @@ final class QuickShotDelivery {
         case .editor:
             remember(crop, in: window)
             close(false)
-            onEditor(crop.image, crop.history, annotation)
+            onEditor(crop, annotation)
         case .copy:
             guard let image = render(crop) else { return }
             guard ScreenshotManager.copyToClipboard(image) else {

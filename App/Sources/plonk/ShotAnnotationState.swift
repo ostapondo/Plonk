@@ -16,8 +16,11 @@ final class ShotAnnotationState: ObservableObject {
     @discardableResult
     func beginMark(in history: inout AnnotationHistory, at point: CGPoint, viewWidth: CGFloat) -> Bool {
         guard let tool else { return false }
-        let style = styles[keyPath: AnnotationStyles.path(for: tool)]
-        history.begin(tool, at: point, style: style, viewWidth: viewWidth)
+        if let path = AnnotationStyles.path(for: tool) {
+            history.begin(tool, at: point, style: styles[keyPath: path], viewWidth: viewWidth)
+        } else {
+            history.beginMosaic(at: point, blockSize: styles.mosaicBlockSize)
+        }
         return true
     }
 }

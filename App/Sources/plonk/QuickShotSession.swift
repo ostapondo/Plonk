@@ -20,7 +20,7 @@ final class QuickShotSession: NSObject {
     init(previousApp: NSRunningApplication?, model: AppModel, lastRegion: ShotRegionRecord?,
          rememberRegion: @escaping (ShotRegionRecord) -> Void, folder: @escaping () -> String,
          onClose: @escaping () -> Void,
-         onEditor: @escaping (NSImage, AnnotationHistory, ShotAnnotationState) -> Void,
+         onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
          onFinish: @escaping (Bool, String?) -> Void, onImage: ((NSImage?) -> Void)? = nil) {
         self.previousApp = previousApp
         self.model = model

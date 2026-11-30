@@ -31,9 +31,9 @@ struct ShotAfterCaptureTests {
         var closed = false
         let session = QuickShotSession(previousApp: nil, model: model, lastRegion: nil,
                                        rememberRegion: { remembered = $0.rect }, folder: { "/tmp" },
-                                       onClose: { closed = true }, onEditor: { image, _, _ in
+                                       onClose: { closed = true }, onEditor: { crop, _ in
             #expect(closed)
-            editorImage = image
+            editorImage = crop.image
         }, onFinish: { _, _ in Issue.record("The selection should not copy or save") })
         let window = try makeRegionWindow(in: session)
         defer { window.canvas.handle(.cancel) }
@@ -62,7 +62,7 @@ struct ShotAfterCaptureTests {
         let session = QuickShotSession(previousApp: nil, model: model, lastRegion: nil,
                                        rememberRegion: { _ in Issue.record("OCR should not replace the last screenshot") },
                                        folder: { "/tmp" }, onClose: { closed = true },
-                                       onEditor: { _, _, _ in Issue.record("OCR should not open the editor") },
+                                       onEditor: { _, _ in Issue.record("OCR should not open the editor") },
                                        onFinish: { _, _ in Issue.record("OCR should not copy or save the image") },
                                        onImage: { image in
             #expect(closed)

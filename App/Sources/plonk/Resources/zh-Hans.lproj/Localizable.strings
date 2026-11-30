@@ -597,6 +597,7 @@
 
 /* The screenshot editor. */
 "shotEditor.width" = "线宽";
+"shotEditor.intensity" = "强度";
 "shotEditor.undo" = "撤销";
 "shotEditor.redo" = "重做";
 "shotEditor.saveAs" = "另存为";
@@ -605,18 +606,24 @@
 "shotEditor.renderFailed" = "无法渲染标注";
 "shotEditor.writeFailed" = "无法写入文件";
 "tool.pen" = "画笔";
+"tool.line" = "直线";
 "tool.arrow" = "箭头";
 "tool.rectangle" = "矩形";
 "tool.ellipse" = "椭圆";
 "tool.highlight" = "荧光笔";
+"tool.mosaic" = "马赛克";
 
 /* Annotation styles: each tool's default colour and width. */
 "annotation.defaultStyles" = "默认样式";
 "annotation.colors" = "标注颜色";
 "annotation.widthUnit" = "pt";
+"annotation.blockSizeUnit" = "px";
+"annotation.mosaicBlockSize" = "像素块大小";
+"annotation.mosaicBlockSizeRange" = "请输入 4 到 64 px 之间的整数。";
+"annotation.mosaicBlockSizeValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthRange %lld %lld" = "请输入 %lld 到 %lld pt 之间的整数。";
-"annotation.widthDragHelp" = "向右或向下拖动可调大，向左或向上拖动可调小";
+"annotation.sizeDragHelp" = "向右或向下拖动可调大，\n向左或向上拖动可调小";
 "annotation.red" = "红色";
 "annotation.orange" = "橙色";
 "annotation.yellow" = "黄色";

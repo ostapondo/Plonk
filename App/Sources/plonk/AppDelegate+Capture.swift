@@ -115,8 +115,9 @@ extension AppDelegate {
             }
             hotkeys.setSuspended(false)
             refreshHotkeyModel()
-        }, onEditor: { [weak self] image, history, annotation in
-            self?.presenter.showShotEditor(image: image, history: history, annotation: annotation)
+        }, onEditor: { [weak self] crop, annotation in
+            self?.presenter.showShotEditor(image: crop.image, history: crop.history, annotation: annotation,
+                                          mosaicSource: crop.mosaicSource)
         }, onFinish: { [weak self] copied, path in
             self?.finishShot(copied: copied, path: path)
         }, onImage: onImage)
