@@ -85,6 +85,7 @@ extension LocalizedStringResource {
     static let editCopy = Self.key("edit.copy")
     static let editPaste = Self.key("edit.paste")
     static let editSelectAll = Self.key("edit.selectAll")
+    static let editClose = Self.key("edit.close")
 
     static let appGrant = Self.key("app.grant")
 }
