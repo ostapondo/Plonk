@@ -15,7 +15,7 @@ final class QuickShotDimensionCell: NSTextFieldCell {
             textView.textContainerInset = CGSize(width: 0, height: Self.verticalTextInset)
             textView.insertionPointColor = .white
             textView.selectedTextAttributes = [
-                .backgroundColor: QuickShotBackdrop.accent,
+                .backgroundColor: ShotCaptureHighlight.accent,
                 .foregroundColor: NSColor.white,
             ]
         }

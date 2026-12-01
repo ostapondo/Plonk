@@ -4,13 +4,17 @@ extension LocalizedStringResource {
     static let annotationDefaultStyles = Self.key("annotation.defaultStyles")
     static let annotationColors = Self.key("annotation.colors")
     static let annotationWidthUnit = Self.key("annotation.widthUnit")
-    static let annotationBlockSizeUnit = Self.key("annotation.blockSizeUnit")
+    static let annotationPixelUnit = Self.key("annotation.pixelUnit")
     static let annotationSizeDragHelp = Self.key("annotation.sizeDragHelp")
     static let mosaicBlockSize = Self.key("annotation.mosaicBlockSize")
     static let mosaicBlockSizeRange = Self.key("annotation.mosaicBlockSizeRange")
 
-    static func mosaicBlockSizeValue(_ size: Int) -> Self {
-        Self.key("annotation.mosaicBlockSizeValue \(size)")
+    static func annotationPixelValue(_ size: Int) -> Self {
+        Self.key("annotation.pixelValue \(size)")
+    }
+
+    static func annotationPixelRange(_ minimum: Int, _ maximum: Int) -> Self {
+        Self.key("annotation.pixelRange \(minimum) \(maximum)")
     }
 
     static func annotationWidthValue(_ width: Int) -> Self {

@@ -34,12 +34,15 @@ struct QuickShotRegionTests {
         let canvas = QuickShotCanvas(bitmap: bitmap, size: size, safeArea: frame, fixed: false)
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = canvas
+        let markup = try #require(canvas.subviews.compactMap { $0 as? QuickShotMarkupView }.first)
 
         func event(_ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat) throws -> NSEvent {
             try mouse(type, at: CGPoint(x: x, y: y), in: canvas, window: window)
         }
 
         #expect(canvas.regionFrame == nil && !canvas.isDraggingRegionBoundary)
+        #expect(markup.rootView.captureHighlight != nil)
+        #expect(markup.rootView.captureHighlight?.selection == nil)
         canvas.mouseDown(with: try event(.leftMouseDown, 100, 100))
         #expect(canvas.isDraggingRegionBoundary && canvas.regionFrame == nil)
         canvas.mouseDragged(with: try event(.leftMouseDragged, 160, 100))
@@ -47,8 +50,10 @@ struct QuickShotRegionTests {
 
         canvas.mouseDragged(with: try event(.leftMouseDragged, 240, 240))
         #expect(canvas.regionFrame != nil)
+        #expect(markup.rootView.captureHighlight?.selection == canvas.regionFrame)
         canvas.mouseDragged(with: try event(.leftMouseDragged, 100, 100))
         #expect(canvas.regionFrame == nil)
+        #expect(markup.rootView.captureHighlight?.selection == nil)
         canvas.mouseUp(with: try event(.leftMouseUp, 240, 240))
         #expect(canvas.regionFrame != nil && !canvas.isDraggingRegionBoundary)
 
@@ -75,9 +80,9 @@ struct QuickShotRegionTests {
         let rect = CGRect(x: 140, y: 200, width: 360, height: 280)
 
         canvas.select(rect)
-        let backdrop = try #require(canvas.subviews.compactMap { $0 as? QuickShotBackdrop }.first)
+        let markup = try #require(canvas.subviews.compactMap { $0 as? QuickShotMarkupView }.first)
         let toolbar = try #require(canvas.subviews.compactMap { $0 as? QuickShotToolbar }.first)
-        #expect(backdrop.selection == CGRect(x: 70, y: 100, width: 180, height: 140))
+        #expect(markup.rootView.captureHighlight?.selection == CGRect(x: 70, y: 100, width: 180, height: 140))
         #expect(!toolbar.isHidden && !canvas.isWaitingForSelection)
 
         var output: ShotCrop?

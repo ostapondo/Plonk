@@ -6,6 +6,10 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Highlight regions in a screenshot.** In Quick Actions or the editor,
+  choose Highlight Region and draw one or more rectangles. They stay bright
+  while the rest of the screenshot is dimmed. Set an optional border for each
+  region and adjust the default color and width in Screenshot settings.
 - **Draw straight lines on screenshots.** The line tool sits beside the arrow
   in Quick Actions and the editor, with its own default color and width.
   Hold Shift while drawing a line or arrow to snap it to the nearest 15°
