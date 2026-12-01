@@ -14,6 +14,7 @@ final class QuickShotDelivery {
     var isOpen: () -> Bool = { false }
     var remembersRegion = true
     var allowsColorCopy: Bool { onImage == nil }
+    var completesOnSelect: Bool { onImage != nil || afterCapture == .editor }
 
     init(folder: @escaping () -> String, annotation: ShotAnnotationState,
          rememberRegion: @escaping (ShotRegionRecord) -> Void,
@@ -30,7 +31,7 @@ final class QuickShotDelivery {
     }
 
     func completeSelection(in window: QuickShotWindow) -> Bool {
-        guard onImage != nil || afterCapture == .editor else { return false }
+        guard completesOnSelect else { return false }
         guard let crop = window.canvas.selectedCrop else {
             close(true)
             HUD.shared.show(.shotCaptureFailed)

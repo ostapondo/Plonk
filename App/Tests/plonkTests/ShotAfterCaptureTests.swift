@@ -85,6 +85,22 @@ struct ShotAfterCaptureTests {
     }
 
     @MainActor
+    @Test func aClickOnTheDesktopDoesNotReadTheWholeDisplay() throws {
+        var images: [NSImage?] = []
+        let session = QuickShotSession(previousApp: nil, model: AppModel(), lastRegion: nil,
+                                       rememberRegion: { _ in }, folder: { "/tmp" }, onClose: {},
+                                       onEditor: { _, _ in }, onFinish: { _, _ in },
+                                       onImage: { images.append($0) })
+        let window = try makeRegionWindow(in: session)
+        defer { window.canvas.handle(.cancel) }
+
+        window.canvas.onSelectDisplay?(true)
+        #expect(images.isEmpty && !window.canvas.hasSelection)
+        window.canvas.handle(.selectDisplay)
+        #expect(images.count == 1 && images.first.flatMap { $0 } != nil)
+    }
+
+    @MainActor
     private func makeRegionWindow(in session: QuickShotSession) throws -> QuickShotWindow {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)

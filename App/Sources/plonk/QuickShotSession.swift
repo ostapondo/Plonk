@@ -133,9 +133,10 @@ final class QuickShotSession: NSObject {
             if let window { self?.selectionReady(in: window) }
         }
         window.canvas.onDragStateChange = { [weak self] in self?.updateSelectionHints() }
-        window.canvas.onSelectDisplay = { [weak self, weak window] in
-            guard let window else { return }
-            self?.selectEntireDisplay(in: window)
+        window.canvas.onSelectDisplay = { [weak self, weak window] byClick in
+            // A selection that finishes the capture at once should not follow from a stray click.
+            guard let self, let window, !(byClick && delivery.completesOnSelect) else { return }
+            selectEntireDisplay(in: window)
         }
         window.canvas.marksAnywhere = { [weak self] in
             self?.windows.contains { $0.canvas.hasMarks } ?? false
