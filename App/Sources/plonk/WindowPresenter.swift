@@ -202,7 +202,7 @@ final class WindowPresenter: NSObject {
     func showShotEditor(image: NSImage, history: AnnotationHistory = .init(), annotation: ShotAnnotationState? = nil,
                         mosaicSource: ShotMosaicSource? = nil) {
         shotEditor?.close()
-        let window = ShotEditorWindow(
+        let window = NSWindow(
             contentRect: .zero,
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: false
