@@ -71,11 +71,6 @@ enum ScreenshotManager {
         run(["-o", "-l", String(id)], completion: completion)
     }
 
-    @discardableResult
-    static func captureDisplay(_ screen: NSScreen, completion: @escaping (NSImage?) -> Void) -> Process? {
-        captureRegion(CGSpace.flip(screen.frame), completion: completion)
-    }
-
     enum CaptureOutcome {
         case captured(NSImage)
         case noImage

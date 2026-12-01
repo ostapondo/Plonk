@@ -13,6 +13,21 @@ struct ShotRoutesTests {
         #expect(h.post("/shot/capture", ["mode": "region"]).status == 409)
     }
 
+    @Test func regionTextUsesTheOCRCaptureAndReportsCancellation() {
+        let h = RouterHarness()
+        var asked: CaptureMode?
+        h.router.shots.capture = { _, _, done in
+            Issue.record("OCR should use its own capture callback")
+            done(nil)
+        }
+        h.router.shots.captureText = { mode, done in
+            asked = mode
+            done(nil)
+        }
+        #expect(h.post("/shot/text", [:]).status == 409)
+        #expect(asked == .region)
+    }
+
     /// Naming no window is the caller's mistake, and saying so must not depend
     /// on capture being wired up — nor may it quietly photograph the screen,
     /// which would answer a question nobody asked and look right doing it.

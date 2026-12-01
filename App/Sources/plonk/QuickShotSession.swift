@@ -21,13 +21,14 @@ final class QuickShotSession: NSObject {
          rememberRegion: @escaping (ShotRegionRecord) -> Void, folder: @escaping () -> String,
          onClose: @escaping () -> Void,
          onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
-         onFinish: @escaping (Bool, String?) -> Void) {
+         onFinish: @escaping (Bool, String?) -> Void, onImage: ((NSImage?) -> Void)? = nil) {
         self.previousApp = previousApp
         self.model = model
         self.lastRegion = lastRegion
         annotation = ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         delivery = QuickShotDelivery(folder: folder, annotation: annotation, rememberRegion: rememberRegion,
-                                     onEditor: onEditor, onFinish: onFinish)
+                                     onEditor: onEditor, onFinish: onFinish,
+                                     afterCapture: model.config.shotAfterCapture, onImage: onImage)
         self.onClose = onClose
         super.init()
         delivery.close = { [weak self] in self?.close(restoreFocus: $0) }
@@ -101,8 +102,11 @@ final class QuickShotSession: NSObject {
             stopPicker()
             switch result {
             case .captured(let image):
-                let screen = ScreenIdentity.screen(at: pickLocation ?? NSEvent.mouseLocation)
-                presentWindowCapture(image, on: screen)
+                guard let screen = ScreenIdentity.screen(at: pickLocation ?? NSEvent.mouseLocation),
+                      let bitmap = ShotBitmap(capture: image) else { return captureFailed() }
+                let window = addWindow(for: screen, bitmap: bitmap, fixed: true)
+                selectionReady(in: window)
+                present()
             case .noImage where CGPreflightScreenCaptureAccess():
                 cancel()
             default:
@@ -118,29 +122,21 @@ final class QuickShotSession: NSObject {
         picker = nil
     }
 
-    private func presentWindowCapture(_ image: NSImage?, on screen: NSScreen?) {
-        guard onClose != nil else { return }
-        guard let screen, let bitmap = ShotBitmap(capture: image) else { return captureFailed() }
-        addWindow(for: screen, bitmap: bitmap, fixed: true)
-        present()
-    }
-
-    @discardableResult
-    private func addWindow(for screen: NSScreen, bitmap: ShotBitmap, fixed: Bool) -> QuickShotWindow {
+    func addWindow(for screen: NSScreen, bitmap: ShotBitmap, fixed: Bool) -> QuickShotWindow {
         let window = QuickShotWindow(frame: screen.frame, visibleFrame: screen.visibleFrame, bitmap: bitmap,
                                      fixed: fixed, model: model, annotation: annotation,
-                                     regionDisplay: .init(screen: screen, bitmap: bitmap), lastRegion: lastRegion)
+                                     regionDisplay: .init(screen: screen, bitmap: bitmap), lastRegion: lastRegion,
+                                     allowsColorCopy: delivery.allowsColorCopy)
         window.canvas.onCancel = { [weak self] in self?.cancel() }
         if !fixed { magnifier.track(window) }
         window.canvas.onSelect = { [weak self, weak window] in
-            guard let self else { return }
-            windows.filter { $0 !== window }.forEach { $0.canvas.clearSelection() }
-            updateSelectionHints()
+            if let window { self?.selectionReady(in: window) }
         }
         window.canvas.onDragStateChange = { [weak self] in self?.updateSelectionHints() }
-        window.canvas.onSelectDisplay = { [weak self, weak window] in
-            guard let window else { return }
-            self?.selectEntireDisplay(in: window)
+        window.canvas.onSelectDisplay = { [weak self, weak window] byClick in
+            // A selection that finishes the capture at once should not follow from a stray click.
+            guard let self, let window, !(byClick && delivery.completesOnSelect) else { return }
+            selectEntireDisplay(in: window)
         }
         window.canvas.marksAnywhere = { [weak self] in
             self?.windows.contains { $0.canvas.hasMarks } ?? false
@@ -153,6 +149,12 @@ final class QuickShotSession: NSObject {
         return window
     }
 
+    private func selectionReady(in window: QuickShotWindow) {
+        guard !delivery.completeSelection(in: window) else { return }
+        windows.filter { $0 !== window }.forEach { $0.canvas.clearSelection() }
+        updateSelectionHints()
+    }
+
     private var isWaitingForSelection: Bool { windows.allSatisfy { $0.canvas.isWaitingForSelection } }
 
     private func updateSelectionHints() {
@@ -163,12 +165,14 @@ final class QuickShotSession: NSObject {
     private func selectEntireDisplay(in window: QuickShotWindow) {
         guard windows.contains(where: { $0 === window }), !windows.contains(where: \.canvas.hasMarks) else { return }
         window.canvas.select()
+        guard onClose != nil else { return }
         if window.isVisible { focus(window) }
         windows.filter { $0 !== window }.forEach(dismiss)
         windows = [window]
     }
 
     private func present() {
+        guard onClose != nil else { return }
         // Plonk stays inactive behind its panels, so an app switch is the signal that
         // still arrives while a Save As sheet, not a panel, holds the keyboard.
         NSWorkspace.shared.notificationCenter.removeObserver(self)
@@ -216,11 +220,12 @@ final class QuickShotSession: NSObject {
             guard isWaitingForSelection, NSEvent.pressedMouseButtons & 1 == 0,
                   let target = windows.first(where: { $0.restorableRegion != nil }) else { break }
             target.canvas.select(target.restorableRegion)
+            guard onClose != nil else { break }
             focus(target)
             magnifier.update(at: NSEvent.mouseLocation)
         case .copyColor:
             // Copying ends the capture, so it must not throw away marks drawn on a selection.
-            if let hex = magnifier.hex, !windows.contains(where: \.canvas.hasMarks) {
+            if delivery.allowsColorCopy, let hex = magnifier.hex, !windows.contains(where: \.canvas.hasMarks) {
                 NSPasteboard.general.replaceContents(with: hex)
                 close(restoreFocus: true)
                 HUD.shared.show(.hudCopied(hex))
@@ -251,9 +256,7 @@ final class QuickShotSession: NSObject {
         HUD.shared.show(.shotCaptureFailed)
     }
 
-    @objc private func cancel() {
-        close(restoreFocus: true)
-    }
+    @objc private func cancel() { close(restoreFocus: true) }
 
     private var hasSwitchedApps: Bool {
         guard let frontmost = NSWorkspace.shared.frontmostApplication, let previousApp else { return false }
@@ -265,9 +268,7 @@ final class QuickShotSession: NSObject {
         if hasSwitchedApps { cancelOnAppSwitch() }
     }
 
-    @objc private func cancelOnAppSwitch() {
-        close(restoreFocus: false)
-    }
+    @objc private func cancelOnAppSwitch() { close(restoreFocus: false) }
 
     private func dismiss(_ window: QuickShotWindow) {
         if let sheet = window.attachedSheet { window.endSheet(sheet, returnCode: .cancel) }
@@ -293,5 +294,6 @@ final class QuickShotSession: NSObject {
            previousApp.processIdentifier != ProcessInfo.processInfo.processIdentifier {
             previousApp.activate()
         }
+        delivery.cancelPendingCapture()
     }
 }
