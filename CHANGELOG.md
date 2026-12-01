@@ -97,6 +97,11 @@ What changed in each release, from a user's side. The commit log has the rest.
   After capture to Editor to open the result automatically after selecting
   a region or window or capturing the display under the pointer.
 
+### Fixed
+
+- Press Command-W to close the screenshot editor, Settings or any other Plonk
+  window, on any keyboard layout.
+
 ## 0.4.3 — 2026-09-22
 
 ### Changed
