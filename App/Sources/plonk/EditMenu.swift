@@ -7,7 +7,8 @@ import AppKit
 // selector down the responder chain — so an app with no main menu has text
 // fields that cannot be pasted into, and there is nothing in the field itself
 // to fix. Plonk had none, which is why the command palette would take a typed
-// sentence but not a pasted one.
+// sentence but not a pasted one. ⌘W is the same story: closing a window is a
+// menu command, so without one no Plonk window answered it.
 //
 // An accessory app never draws a menu bar, so this adds no visible surface: it
 // exists purely so `performKeyEquivalent` has somewhere to look. Nothing here
@@ -27,7 +28,7 @@ enum EditMenu {
         app.mainMenu = main
     }
 
-    private static func items() -> [NSMenuItem] {
+    static func items() -> [NSMenuItem] {
         [
             item(String(localized: .editUndo), "undo:", "z"),
             item(String(localized: .editRedo), "redo:", "Z"),
@@ -36,6 +37,8 @@ enum EditMenu {
             item(String(localized: .editCopy), "copy:", "c"),
             item(String(localized: .editPaste), "paste:", "v"),
             item(String(localized: .editSelectAll), "selectAll:", "a"),
+            .separator(),
+            item(String(localized: .editClose), "performClose:", "w"),
         ]
     }
 

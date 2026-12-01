@@ -92,6 +92,11 @@ What changed in each release, from a user's side. The commit log has the rest.
   still closing no longer shows up in the screenshot. Plonk's menu bar icon
   stays in the picture.
 
+### Fixed
+
+- Press Command-W to close the screenshot editor, Settings or any other Plonk
+  window, on any keyboard layout.
+
 ## 0.4.3 — 2026-09-22
 
 ### Changed

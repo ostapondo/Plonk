@@ -681,6 +681,7 @@
 "edit.copy" = "Copy";
 "edit.paste" = "Paste";
 "edit.selectAll" = "Select All";
+"edit.close" = "Close";
 
 /* What the HUD says. */
 "hud.savedTo %@" = "Saved to %@";
