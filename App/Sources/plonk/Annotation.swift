@@ -52,9 +52,9 @@ struct Annotation: Identifiable, Equatable {
         var drawsLineSegment: Bool { self == .line || self == .arrow }
         var shiftConstraint: AnnotationConstraint? {
             switch self {
-            case .line: return .lineAngle
+            case .line, .arrow: return .lineAngle
             case .rectangle, .ellipse: return .square
-            case .arrow, .pen, .highlight, .mosaic: return nil
+            case .pen, .highlight, .mosaic: return nil
             }
         }
         var acceptsAPIPoints: Bool { self != .mosaic }

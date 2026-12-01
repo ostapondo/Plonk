@@ -8,8 +8,9 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 - **Draw straight lines on screenshots.** The line tool sits beside the arrow
   in Quick Actions and the editor, with its own default color and width.
-  Hold Shift while drawing a line to snap to the nearest 15° without changing
-  its length. Release Shift during the drag to return to free drawing.
+  Hold Shift while drawing a line or arrow to snap it to the nearest 15°
+  without changing its length. Release Shift during the drag to return to
+  free drawing.
 - **Pixelate parts of a screenshot.** Choose Mosaic in Quick Actions or the
   screenshot editor and drag over the details you want to obscure. Adjust the
   block size with the Quick Actions size dot or the editor slider, or set a

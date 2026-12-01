@@ -65,7 +65,7 @@ struct AnnotationConstraintTests {
         #expect(history.canRedo)
     }
 
-    @Test(arguments: [Annotation.Kind.arrow, .pen, .highlight])
+    @Test(arguments: [Annotation.Kind.pen, .highlight])
     func otherToolsKeepTheirOriginalPoints(kind: Annotation.Kind) {
         let middle = CGPoint(x: 0.75, y: 0.75)
         let end = CGPoint(x: 0.625, y: 0.75)
@@ -75,7 +75,7 @@ struct AnnotationConstraintTests {
         history.updateShiftConstraint(in: nil)
         #expect(history.live?.points == [start, middle])
         history.end(at: end, constrainedIn: imageSize)
-        #expect(history.annotations.first?.points == (kind == .arrow ? [start, end] : [start, middle, end]))
+        #expect(history.annotations.first?.points == [start, middle, end])
     }
 
     @Test func rebasingKeepsTheSquareAndItsStyleBeyondTheCropBoundary() throws {

@@ -71,6 +71,16 @@ struct LineAngleSnapTests {
         #expect(history.annotations.last?.points == [start, pointer])
     }
 
+    @Test func arrowsSnapLikeLines() throws {
+        var history = AnnotationHistory()
+        history.begin(.arrow, at: start, color: 0, width: 0.01)
+        history.end(at: point(at: 40), constrainedIn: imageSize)
+        let end = try #require(history.annotations.first?.points.last)
+        let expected = point(at: 45)
+        #expect(abs(end.x - expected.x) < 1e-10)
+        #expect(abs(end.y - expected.y) < 1e-10)
+    }
+
     @Test func clickAndReturnToStartPreserveRedo() {
         var history = beginLine()
         history.end(at: point(at: 43), constrainedIn: imageSize)
