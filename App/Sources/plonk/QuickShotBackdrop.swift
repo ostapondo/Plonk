@@ -2,30 +2,20 @@ import AppKit
 
 final class QuickShotBackdrop: NSView {
     static let accent = NSColor(srgbRed: 0, green: 119 / 255, blue: 246 / 255, alpha: 1)
-    private let image: CGImage
     private let fixed: Bool
     var selection: CGRect? { didSet { needsDisplay = true } }
 
-    init(image: CGImage, frame: CGRect, fixed: Bool) {
-        self.image = image
+    init(frame: CGRect, fixed: Bool) {
         self.fixed = fixed
         super.init(frame: frame)
     }
 
     required init?(coder: NSCoder) { nil }
     override var isFlipped: Bool { true }
-    override var isOpaque: Bool { !fixed }
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     override func draw(_ dirtyRect: NSRect) {
-        guard let context = NSGraphicsContext.current?.cgContext else { return }
-        context.saveGState()
-        context.translateBy(x: 0, y: bounds.height)
-        context.scaleBy(x: 1, y: -1)
-        context.draw(image, in: bounds)
-        context.restoreGState()
-
         guard !fixed else { return }
         let shade = NSBezierPath(rect: bounds)
         if let selection { shade.appendRect(selection) }

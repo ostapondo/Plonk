@@ -10,12 +10,14 @@ struct AnnotationStyleDecodingTests {
         """.utf8))
         let encoded = try JSONEncoder().encode(config)
         let object = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
-        let styles = try #require(object["shotAnnotationStyles"] as? [String: [String: Any]])
+        let styles = try #require(object["shotAnnotationStyles"] as? [String: Any])
+        let line = try #require(styles["line"] as? [String: Any])
+        let arrow = try #require(styles["arrow"] as? [String: Any])
 
-        #expect(styles["line"]?["width"] as? Int == 4)
-        #expect(styles["line"]?["color"] as? String == "red")
-        #expect(styles["arrow"]?["width"] as? Int == 8)
-        #expect(styles["arrow"]?["color"] as? String == "blue")
+        #expect(line["width"] as? Int == 4)
+        #expect(line["color"] as? String == "red")
+        #expect(arrow["width"] as? Int == 8)
+        #expect(arrow["color"] as? String == "blue")
     }
 
     @Test func unknownColorFallsBackWithoutLosingTheConfig() throws {

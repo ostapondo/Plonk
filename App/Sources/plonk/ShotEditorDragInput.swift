@@ -3,10 +3,11 @@ import SwiftUI
 struct ShotEditorDragInput: NSViewRepresentable {
     let imageFrame: CGRect
     let minimumDragDistance: CGFloat
-    let onBegin: (CGPoint) -> Void
+    let onBegin: (CGPoint) -> Bool
     let onDrag: (_ point: CGPoint, _ shift: Bool) -> Void
     let onEnd: (_ point: CGPoint, _ shift: Bool) -> Void
     let onShiftChange: (Bool) -> Void
+    let onCancel: () -> Void
 
     func makeNSView(context: Context) -> InputView { InputView(self) }
 
@@ -29,10 +30,10 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
         override func mouseDown(with event: NSEvent) {
             window?.makeFirstResponder(self)
+            cancelMark()
             let point = convert(event.locationInWindow, from: nil)
-            guard input.imageFrame.contains(point) else { return }
+            guard input.imageFrame.contains(point), input.onBegin(point) else { return }
             gesture = (point, input.minimumDragDistance)
-            input.onBegin(point)
         }
 
         override func mouseDragged(with event: NSEvent) {
@@ -57,6 +58,26 @@ struct ShotEditorDragInput: NSViewRepresentable {
         override func flagsChanged(with event: NSEvent) {
             if dragging { input.onShiftChange(event.modifierFlags.contains(.shift)) }
             super.flagsChanged(with: event)
+        }
+
+        override func resignFirstResponder() -> Bool {
+            cancelMark()
+            return super.resignFirstResponder()
+        }
+
+        override func keyDown(with event: NSEvent) {
+            if gesture != nil, event.charactersIgnoringModifiers == "\u{1b}" {
+                cancelMark()
+            } else {
+                super.keyDown(with: event)
+            }
+        }
+
+        private func cancelMark() {
+            guard gesture != nil else { return }
+            gesture = nil
+            dragging = false
+            input.onCancel()
         }
     }
 }
