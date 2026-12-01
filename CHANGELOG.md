@@ -104,6 +104,8 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 - Press Command-W to close the screenshot editor, Settings or any other Plonk
   window, on any keyboard layout.
+- Clicking while a screenshot mark is still being drawn no longer starts a
+  second mark.
 
 ## 0.4.3 — 2026-09-22
 

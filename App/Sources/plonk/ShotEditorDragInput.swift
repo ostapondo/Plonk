@@ -29,6 +29,8 @@ struct ShotEditorDragInput: NSViewRepresentable {
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
         override func mouseDown(with event: NSEvent) {
+            // A second press can arrive mid-drag (a trackpad tap with another finger); it must not start a mark.
+            guard gesture == nil else { return }
             window?.makeFirstResponder(self)
             cancelMark()
             let point = convert(event.locationInWindow, from: nil)
