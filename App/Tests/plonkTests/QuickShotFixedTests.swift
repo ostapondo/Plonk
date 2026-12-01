@@ -74,10 +74,10 @@ struct QuickShotFixedTests {
         #expect(abs(mark.width * backdrop.frame.width - 5) < 0.0001)
     }
 
-    @Test(arguments: [false, true])
-    func shiftUpdatesTheLiveShapeWithoutMovingThePointer(shiftAtRelease: Bool) throws {
+    @Test(arguments: [Annotation.Kind.ellipse, .line], [false, true])
+    func shiftUpdatesTheLiveMarkWithoutMovingThePointer(kind: Annotation.Kind, shiftAtRelease: Bool) throws {
         let annotation = ShotAnnotationState(defaults: .init())
-        annotation.tool = .ellipse
+        annotation.tool = kind
         let canvas = try makeCanvas(annotation: annotation)
         let window = NSWindow(contentRect: canvas.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = canvas
@@ -91,7 +91,8 @@ struct QuickShotFixedTests {
 
         canvas.flagsChanged(with: try shiftEvent(down: true))
         let constrained = try #require(markup.rootView.live)
-        #expect(abs(constrained.boundingRect(in: markup.frame.size).height - 60) < 0.0001)
+        let expectedHeight = kind == .line ? hypot(60.0, 20.0) * sin(Double.pi / 12) : 60
+        #expect(abs(constrained.boundingRect(in: markup.frame.size).height - expectedHeight) < 0.0001)
         if !shiftAtRelease { canvas.flagsChanged(with: try shiftEvent(down: false)) }
         let preview = try #require(markup.rootView.live)
         #expect(preview == (shiftAtRelease ? constrained : free))

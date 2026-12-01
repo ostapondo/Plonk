@@ -171,7 +171,7 @@ final class QuickShotCanvas: NSView {
             selection = handle == .zero ? geometry.move(original, by: delta)
                 : geometry.resize(original, handle: handle, by: delta, ratio: aspectRatio)
         case .mark:
-            history.drag(to: ImageFit.unitPoint(point, in: backdrop.frame), squareIn: squareSize(for: event))
+            history.drag(to: ImageFit.unitPoint(point, in: backdrop.frame), constrainedIn: constraintSize(for: event))
         case nil:
             return
         }
@@ -195,7 +195,7 @@ final class QuickShotCanvas: NSView {
                 onSelectDisplay?(true)
             }
         case .mark:
-            history.end(at: ImageFit.unitPoint(point, in: backdrop.frame), squareIn: squareSize(for: event),
+            history.end(at: ImageFit.unitPoint(point, in: backdrop.frame), constrainedIn: constraintSize(for: event),
                         mosaicSource: mosaicSource, mosaicClip: selection)
         case .adjust:
             mouseDragged(with: event)
@@ -208,11 +208,11 @@ final class QuickShotCanvas: NSView {
     }
 
     override func flagsChanged(with event: NSEvent) {
-        if case .mark = gesture, history.updateSquareConstraint(in: squareSize(for: event)) { refresh() }
+        if case .mark = gesture, history.updateShiftConstraint(in: constraintSize(for: event)) { refresh() }
         super.flagsChanged(with: event)
     }
 
-    private func squareSize(for event: NSEvent) -> CGSize? {
+    private func constraintSize(for event: NSEvent) -> CGSize? {
         event.modifierFlags.contains(.shift) ? bitmap.size : nil
     }
 
