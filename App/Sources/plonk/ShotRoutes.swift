@@ -214,7 +214,7 @@ final class ShotRoutes {
     // MARK: - Helpers
 
     private static let captureCancelled = HTTPResponse.conflict(
-        "capture was cancelled, or Screen Recording permission is missing")
+        "capture was cancelled, another capture is open, or Screen Recording permission is missing")
 
     private static func markedPath(for path: String) -> String {
         let url = URL(fileURLWithPath: path)
