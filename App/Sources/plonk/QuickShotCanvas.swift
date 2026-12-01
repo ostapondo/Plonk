@@ -19,7 +19,7 @@ final class QuickShotCanvas: NSView {
     var onCancel: (() -> Void)?
     var onSelect: (() -> Void)?
     var marksAnywhere: (() -> Bool)?
-    var onSelectDisplay: (() -> Void)?
+    var onSelectDisplay: ((Bool) -> Void)?
     var onDragStateChange: (() -> Void)?
     var startsOnWindow: ((CGPoint) -> Bool)?
     var onOutput: ((QuickShotOutput, ShotCrop) -> Void)?
@@ -83,6 +83,9 @@ final class QuickShotCanvas: NSView {
     private var drawingRegion: ShotRegionGesture? { gesture?.drawingRegion }
 
     var hasSelection: Bool { selection != nil }
+    var selectedCrop: ShotCrop? {
+        selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: history) }
+    }
     var isTrackingPointer: Bool { gesture != nil }
     var isWaitingForSelection: Bool { !fixed && !hasSelection && drawingRegion == nil }
     var hint: QuickShotTips? { controls.hint }
@@ -168,7 +171,7 @@ final class QuickShotCanvas: NSView {
             selection = handle == .zero ? geometry.move(original, by: delta)
                 : geometry.resize(original, handle: handle, by: delta, ratio: aspectRatio)
         case .mark:
-            history.drag(to: ImageFit.unitPoint(point, in: backdrop.frame), squareIn: squareSize(for: event))
+            history.drag(to: ImageFit.unitPoint(point, in: backdrop.frame), constrainedIn: constraintSize(for: event))
         case nil:
             return
         }
@@ -189,10 +192,10 @@ final class QuickShotCanvas: NSView {
                 }
             } else if !region.startsOnWindow {
                 // Only a click on exposed desktop selects the display; one on a window does nothing.
-                onSelectDisplay?()
+                onSelectDisplay?(true)
             }
         case .mark:
-            history.end(at: ImageFit.unitPoint(point, in: backdrop.frame), squareIn: squareSize(for: event),
+            history.end(at: ImageFit.unitPoint(point, in: backdrop.frame), constrainedIn: constraintSize(for: event),
                         mosaicSource: mosaicSource, mosaicClip: selection)
         case .adjust:
             mouseDragged(with: event)
@@ -201,20 +204,20 @@ final class QuickShotCanvas: NSView {
         }
         gesture = nil
         refresh()
-        mouseMoved(with: event)
+        if window?.isVisible == true { mouseMoved(with: event) }
     }
 
     override func flagsChanged(with event: NSEvent) {
-        if case .mark = gesture, history.updateSquareConstraint(in: squareSize(for: event)) { refresh() }
+        if case .mark = gesture, history.updateShiftConstraint(in: constraintSize(for: event)) { refresh() }
         super.flagsChanged(with: event)
     }
 
-    private func squareSize(for event: NSEvent) -> CGSize? {
+    private func constraintSize(for event: NSEvent) -> CGSize? {
         event.modifierFlags.contains(.shift) ? bitmap.size : nil
     }
 
     func handle(_ command: ShotKeyCommand) {
-        if command == .selectDisplay { onSelectDisplay?(); return }
+        if command == .selectDisplay { onSelectDisplay?(false); return }
         if let action = command.toolbarAction { perform(action) }
     }
 
@@ -284,8 +287,8 @@ final class QuickShotCanvas: NSView {
             history.cancel()
             gesture = nil
         case .output(let action):
-            guard let selection, gesture == nil else { return }
-            guard let crop = ShotCrop(bitmap: bitmap, rect: selection, history: history) else {
+            guard hasSelection, gesture == nil else { return }
+            guard let crop = selectedCrop else {
                 HUD.shared.show(.shotEditorRenderFailed)
                 return
             }

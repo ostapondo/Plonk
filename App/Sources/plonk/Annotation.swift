@@ -50,7 +50,13 @@ struct Annotation: Identifiable, Equatable {
 
         var tracksEveryPoint: Bool { self == .pen || self == .highlight }
         var drawsLineSegment: Bool { self == .line || self == .arrow }
-        var supportsSquareConstraint: Bool { self == .rectangle || self == .ellipse }
+        var shiftConstraint: AnnotationConstraint? {
+            switch self {
+            case .line, .arrow: return .lineAngle
+            case .rectangle, .ellipse: return .square
+            case .pen, .highlight, .mosaic: return nil
+            }
+        }
         var acceptsAPIPoints: Bool { self != .mosaic }
 
         var renderLayer: RenderLayer {

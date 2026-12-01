@@ -674,6 +674,7 @@
 "edit.copy" = "复制";
 "edit.paste" = "粘贴";
 "edit.selectAll" = "全选";
+"edit.close" = "关闭";
 
 /* What the HUD says. */
 "hud.savedTo %@" = "已保存到 %@";

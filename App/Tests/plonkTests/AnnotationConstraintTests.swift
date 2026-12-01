@@ -21,7 +21,7 @@ struct AnnotationConstraintTests {
         for (pointer, corner) in endpoints {
             var history = AnnotationHistory()
             history.begin(kind, at: start, color: 0, width: 0.01)
-            history.drag(to: pointer, squareIn: imageSize)
+            history.drag(to: pointer, constrainedIn: imageSize)
             #expect(history.live?.points == [start, corner])
         }
     }
@@ -32,15 +32,15 @@ struct AnnotationConstraintTests {
         history.begin(.rectangle, at: start, color: 2, width: 0.01)
         history.drag(to: pointer)
 
-        history.updateSquareConstraint(in: imageSize)
+        history.updateShiftConstraint(in: imageSize)
         #expect(history.live?.points == [start, CGPoint(x: 0.75, y: 1)])
-        history.updateSquareConstraint(in: nil)
+        history.updateShiftConstraint(in: nil)
         #expect(history.live?.points == [start, pointer])
-        history.updateSquareConstraint(in: imageSize)
+        history.updateShiftConstraint(in: imageSize)
 
         let preview = try #require(history.live)
-        history.end(at: pointer, squareIn: imageSize)
-        history.updateSquareConstraint(in: nil)
+        history.end(at: pointer, constrainedIn: imageSize)
+        history.updateShiftConstraint(in: nil)
         #expect(history.annotations == [preview])
         history.undo()
         #expect(!history.canUndo)
@@ -51,38 +51,38 @@ struct AnnotationConstraintTests {
     @Test func returningToTheAnchorLeavesTheRedoStackIntact() {
         var history = AnnotationHistory()
         history.begin(.ellipse, at: start, color: 0, width: 0.01)
-        history.end(at: CGPoint(x: 0.75, y: 0.75), squareIn: imageSize)
+        history.end(at: CGPoint(x: 0.75, y: 0.75), constrainedIn: imageSize)
         history.undo()
 
         history.begin(.ellipse, at: start, color: 0, width: 0.01)
-        history.drag(to: CGPoint(x: 0.75, y: 0.75), squareIn: imageSize)
-        history.drag(to: start, squareIn: imageSize)
-        history.updateSquareConstraint(in: nil)
+        history.drag(to: CGPoint(x: 0.75, y: 0.75), constrainedIn: imageSize)
+        history.drag(to: start, constrainedIn: imageSize)
+        history.updateShiftConstraint(in: nil)
         #expect(history.live?.points == [start])
-        history.end(at: start, squareIn: imageSize)
+        history.end(at: start, constrainedIn: imageSize)
         #expect(history.live == nil)
         #expect(history.annotations.isEmpty)
         #expect(history.canRedo)
     }
 
-    @Test(arguments: [Annotation.Kind.arrow, .pen, .highlight])
+    @Test(arguments: [Annotation.Kind.pen, .highlight])
     func otherToolsKeepTheirOriginalPoints(kind: Annotation.Kind) {
         let middle = CGPoint(x: 0.75, y: 0.75)
         let end = CGPoint(x: 0.625, y: 0.75)
         var history = AnnotationHistory()
         history.begin(kind, at: start, color: 0, width: 0.01)
-        history.drag(to: middle, squareIn: imageSize)
-        history.updateSquareConstraint(in: nil)
+        history.drag(to: middle, constrainedIn: imageSize)
+        history.updateShiftConstraint(in: nil)
         #expect(history.live?.points == [start, middle])
-        history.end(at: end, squareIn: imageSize)
-        #expect(history.annotations.first?.points == (kind == .arrow ? [start, end] : [start, middle, end]))
+        history.end(at: end, constrainedIn: imageSize)
+        #expect(history.annotations.first?.points == [start, middle, end])
     }
 
     @Test func rebasingKeepsTheSquareAndItsStyleBeyondTheCropBoundary() throws {
         let start = CGPoint(x: 0.625, y: 0.5)
         var history = AnnotationHistory()
         history.begin(.rectangle, at: start, color: 2, width: 0.01)
-        history.end(at: CGPoint(x: 0.6875, y: 0.875), squareIn: imageSize)
+        history.end(at: CGPoint(x: 0.6875, y: 0.875), constrainedIn: imageSize)
 
         let crop = CGRect(x: 0.25, y: 0.25, width: 0.5, height: 0.5)
         let mark = try #require(history.rebased(to: crop).annotations.first)

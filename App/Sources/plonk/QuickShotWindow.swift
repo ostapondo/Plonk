@@ -14,7 +14,7 @@ final class QuickShotWindow: NSPanel {
     /// `regionDisplay` is nil for a window capture, which never offers or keeps a region.
     init(frame: CGRect, visibleFrame visible: CGRect, bitmap: ShotBitmap, fixed: Bool, model: AppModel,
          annotation: ShotAnnotationState, regionDisplay: ShotRegionRecord.Display? = nil,
-         lastRegion: ShotRegionRecord? = nil) {
+         lastRegion: ShotRegionRecord? = nil, allowsColorCopy: Bool = true) {
         let safeArea = CGRect(x: visible.minX - frame.minX, y: frame.maxY - visible.maxY,
                               width: visible.width, height: visible.height)
         canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: safeArea, fixed: fixed,
@@ -22,8 +22,11 @@ final class QuickShotWindow: NSPanel {
         magnifier = fixed ? nil : QuickShotMagnifier(image: bitmap.image)
         self.regionDisplay = fixed ? nil : regionDisplay
         restorableRegion = lastRegion?.rect(on: self.regionDisplay)
-        if restorableRegion != nil {
-            canvas.hint?.setTips([.shotSelectDisplayHint, .shotRestoreRegionHint, .shotCopyColorHint])
+        if restorableRegion != nil || !allowsColorCopy {
+            var tips: [LocalizedStringResource] = [.shotSelectDisplayHint]
+            if restorableRegion != nil { tips.append(.shotRestoreRegionHint) }
+            if allowsColorCopy { tips.append(.shotCopyColorHint) }
+            canvas.hint?.setTips(tips)
         }
         super.init(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         setFrame(frame, display: false)

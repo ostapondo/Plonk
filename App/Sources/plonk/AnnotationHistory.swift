@@ -25,7 +25,7 @@ struct AnnotationHistory {
         live = Annotation(kind: .mosaic, points: [point], colorIndex: 0, width: 0, mosaicBlockSize: blockSize)
     }
 
-    mutating func drag(to point: CGPoint, squareIn imageSize: CGSize? = nil) {
+    mutating func drag(to point: CGPoint, constrainedIn imageSize: CGSize? = nil) {
         guard var mark = live, let start = mark.points.first else { return }
         lastDragPoint = point
         if mark.kind.tracksEveryPoint {
@@ -33,8 +33,8 @@ struct AnnotationHistory {
             mark.points.append(point)
         } else {
             let end: CGPoint
-            if let imageSize, mark.kind.supportsSquareConstraint {
-                end = Self.squareCorner(from: start, to: point, in: imageSize)
+            if let imageSize, let constraint = mark.kind.shiftConstraint {
+                end = constraint.endpoint(from: start, to: point, in: imageSize)
             } else {
                 end = point
             }
@@ -44,15 +44,15 @@ struct AnnotationHistory {
     }
 
     @discardableResult
-    mutating func updateSquareConstraint(in imageSize: CGSize?) -> Bool {
-        guard let mark = live, mark.kind.supportsSquareConstraint, let lastDragPoint else { return false }
-        drag(to: lastDragPoint, squareIn: imageSize)
+    mutating func updateShiftConstraint(in imageSize: CGSize?) -> Bool {
+        guard let mark = live, mark.kind.shiftConstraint != nil, let lastDragPoint else { return false }
+        drag(to: lastDragPoint, constrainedIn: imageSize)
         return live != mark
     }
 
-    mutating func end(at point: CGPoint, squareIn imageSize: CGSize? = nil,
+    mutating func end(at point: CGPoint, constrainedIn imageSize: CGSize? = nil,
                       mosaicSource: ShotMosaicSource? = nil, mosaicClip: CGRect? = nil) {
-        drag(to: point, squareIn: imageSize)
+        drag(to: point, constrainedIn: imageSize)
         defer { cancel() }
         guard var mark = live, mark.points.count > 1 else { return }
         if mark.kind == .mosaic {
@@ -80,15 +80,5 @@ struct AnnotationHistory {
     func rebased(to crop: CGRect) -> Self {
         Self(annotations: annotations.map { $0.rebased(to: crop) },
              redoStack: redoStack.map { $0.rebased(to: crop) })
-    }
-
-    private static func squareCorner(from start: CGPoint, to point: CGPoint, in imageSize: CGSize) -> CGPoint {
-        guard imageSize.width > 0, imageSize.height > 0 else { return point }
-        // A unit of x and a unit of y cover different distances on a non-square image.
-        let dx = (point.x - start.x) * imageSize.width
-        let dy = (point.y - start.y) * imageSize.height
-        let side = max(abs(dx), abs(dy))
-        return CGPoint(x: start.x + (dx < 0 ? -side : side) / imageSize.width,
-                       y: start.y + (dy < 0 ? -side : side) / imageSize.height)
     }
 }

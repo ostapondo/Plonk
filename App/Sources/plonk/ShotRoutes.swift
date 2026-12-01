@@ -18,6 +18,7 @@ final class ShotRoutes {
 
     /// Set by AppDelegate; the editor and permission prompts need AppKit.
     var capture: ((CaptureMode, Bool, @escaping (NSImage?) -> Void) -> Void)?
+    var captureText: ((CaptureMode, @escaping (NSImage?) -> Void) -> Void)?
     /// Set by AppDelegate. Separate from `capture` because it fails in ways a
     /// caller can act on — the window was never there, or it is minimized — and
     /// those deserve better than one nil standing for all of them.
@@ -199,12 +200,12 @@ final class ShotRoutes {
             read(image)
             return
         }
-        guard let capture else {
+        guard let captureText else {
             respond(.failed("capture is not available"))
             return
         }
         let mode = CaptureMode(rawValue: (body["mode"] as? String) ?? "region") ?? .region
-        capture(mode, false) { image in
+        captureText(mode) { image in
             guard let image else { return respond(Self.captureCancelled) }
             read(image)
         }
@@ -213,7 +214,7 @@ final class ShotRoutes {
     // MARK: - Helpers
 
     private static let captureCancelled = HTTPResponse.conflict(
-        "capture was cancelled, or Screen Recording permission is missing")
+        "capture was cancelled, another capture is open, or Screen Recording permission is missing")
 
     private static func markedPath(for path: String) -> String {
         let url = URL(fileURLWithPath: path)

@@ -1,7 +1,5 @@
 import AppKit
 
-/// What a Quick Shot does with a finished crop: copy it, save it or hand it to
-/// the editor, and remember the region it came from so R can restore it.
 @MainActor
 final class QuickShotDelivery {
     private let folder: () -> String
@@ -9,20 +7,50 @@ final class QuickShotDelivery {
     private let rememberRegion: (ShotRegionRecord) -> Void
     private let onEditor: (ShotCrop, ShotAnnotationState) -> Void
     private let onFinish: (Bool, String?) -> Void
+    private let afterCapture: ShotAfterCapture
+    private var onImage: ((NSImage?) -> Void)?
     /// Ends the session; the argument says whether focus goes back to the previous app.
     var close: (Bool) -> Void = { _ in }
     var isOpen: () -> Bool = { false }
     var remembersRegion = true
+    var allowsColorCopy: Bool { onImage == nil }
+    var completesOnSelect: Bool { onImage != nil || afterCapture == .editor }
 
     init(folder: @escaping () -> String, annotation: ShotAnnotationState,
          rememberRegion: @escaping (ShotRegionRecord) -> Void,
          onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
-         onFinish: @escaping (Bool, String?) -> Void) {
+         onFinish: @escaping (Bool, String?) -> Void,
+         afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?) {
         self.folder = folder
         self.annotation = annotation
         self.rememberRegion = rememberRegion
         self.onEditor = onEditor
         self.onFinish = onFinish
+        self.afterCapture = afterCapture
+        self.onImage = onImage
+    }
+
+    func completeSelection(in window: QuickShotWindow) -> Bool {
+        guard completesOnSelect else { return false }
+        guard let crop = window.canvas.selectedCrop else {
+            close(true)
+            HUD.shared.show(.shotCaptureFailed)
+            return true
+        }
+        if let onImage {
+            self.onImage = nil
+            close(true)
+            onImage(crop.image)
+        } else {
+            perform(.editor, crop: crop, in: window)
+        }
+        return true
+    }
+
+    func cancelPendingCapture() {
+        let completion = onImage
+        onImage = nil
+        completion?(nil)
     }
 
     func perform(_ action: QuickShotOutput, crop: ShotCrop, in window: QuickShotWindow) {
