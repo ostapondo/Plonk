@@ -132,7 +132,7 @@ final class QuickShotCanvas: NSView {
 
     override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
-        guard !controls.contains(point) else { return }
+        guard gesture == nil, !controls.contains(point) else { return }
         if window?.isKeyWindow == false { window?.makeKey() }
         window?.makeFirstResponder(self)
         if fixed {
