@@ -120,8 +120,9 @@ struct ShotRegionHighlightTests {
         let first = mark(from: CGPoint(x: 4, y: 12), to: CGPoint(x: 32, y: 32), in: bounds, width: 4)
         var second = mark(from: CGPoint(x: 24, y: 20), to: CGPoint(x: 48, y: 36), in: bounds, width: 4)
         second.colorIndex = AnnotationColor.blue.index
+        let backdrop = QuickShotBackdrop(selection: selection)
         let preview = AnnotationLayer(image: Image(nsImage: image), annotations: [first, second], clip: selection,
-                                      captureHighlight: ShotCaptureHighlight(selection: selection))
+                                      selectionOverlay: backdrop.draw(in:bounds:))
         let bitmap = try render(preview, size: size)
         let firstInsideSecond = try pixel(bitmap, at: CGPoint(x: 32, y: 26))
         #expect(firstInsideSecond.redComponent > 0.8 && firstInsideSecond.greenComponent < 0.4)

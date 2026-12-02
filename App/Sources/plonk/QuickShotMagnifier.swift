@@ -100,7 +100,7 @@ final class QuickShotMagnifier: NSView {
         let viewport = panel.insetBy(dx: border, dy: border)
         drawPixels(neighborhood, in: viewport, context: context)
 
-        let blue = ShotCaptureHighlight.accent
+        let blue = QuickShotBackdrop.accent
         context.setStrokeColor(blue.cgColor)
         drawCrosshair(in: viewport, color: blue, context: context)
         let outline = panel.insetBy(dx: border / 2, dy: border / 2)

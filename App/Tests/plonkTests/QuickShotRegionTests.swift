@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Testing
 @testable import plonk
 
@@ -28,6 +29,8 @@ struct QuickShotRegionTests {
         let context = try #require(CGContext(
             data: nil, width: 800, height: 800, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setFillColor(NSColor.white.cgColor)
+        context.fill(CGRect(x: 0, y: 0, width: 800, height: 800))
         let size = CGSize(width: 400, height: 400)
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: size)
         let frame = CGRect(origin: .zero, size: size)
@@ -41,8 +44,8 @@ struct QuickShotRegionTests {
         }
 
         #expect(canvas.regionFrame == nil && !canvas.isDraggingRegionBoundary)
-        #expect(markup.rootView.captureHighlight != nil)
-        #expect(markup.rootView.captureHighlight?.selection == nil)
+        let shade = try previewPixel(markup, x: 170, y: 170)
+        #expect(shade.redComponent < 0.8)
         canvas.mouseDown(with: try event(.leftMouseDown, 100, 100))
         #expect(canvas.isDraggingRegionBoundary && canvas.regionFrame == nil)
         canvas.mouseDragged(with: try event(.leftMouseDragged, 160, 100))
@@ -50,10 +53,11 @@ struct QuickShotRegionTests {
 
         canvas.mouseDragged(with: try event(.leftMouseDragged, 240, 240))
         #expect(canvas.regionFrame != nil)
-        #expect(markup.rootView.captureHighlight?.selection == canvas.regionFrame)
+        #expect(try previewPixel(markup, x: 170, y: 170).redComponent > 0.98)
+        #expect(try previewPixel(markup, x: 50, y: 50) == shade)
         canvas.mouseDragged(with: try event(.leftMouseDragged, 100, 100))
         #expect(canvas.regionFrame == nil)
-        #expect(markup.rootView.captureHighlight?.selection == nil)
+        #expect(try previewPixel(markup, x: 170, y: 170) == shade)
         canvas.mouseUp(with: try event(.leftMouseUp, 240, 240))
         #expect(canvas.regionFrame != nil && !canvas.isDraggingRegionBoundary)
 
@@ -82,7 +86,9 @@ struct QuickShotRegionTests {
         canvas.select(rect)
         let markup = try #require(canvas.subviews.compactMap { $0 as? QuickShotMarkupView }.first)
         let toolbar = try #require(canvas.subviews.compactMap { $0 as? QuickShotToolbar }.first)
-        #expect(markup.rootView.captureHighlight?.selection == CGRect(x: 70, y: 100, width: 180, height: 140))
+        #expect(canvas.regionFrame == CGRect(x: 70, y: 100, width: 180, height: 140))
+        let corner = try previewPixel(markup, x: 70, y: 101)
+        #expect(corner.blueComponent > 0.8 && corner.redComponent < 0.2)
         #expect(!toolbar.isHidden && !canvas.isWaitingForSelection)
 
         var output: ShotCrop?
@@ -206,6 +212,13 @@ struct QuickShotRegionTests {
         let editorRep = try #require(NSBitmapImageRep(data: editorPNG))
         let pixel = try #require(editorRep.colorAt(x: 100, y: 120)?.usingColorSpace(.sRGB))
         #expect(pixel.blueComponent > 0.8 && pixel.redComponent < 0.4)
+    }
+
+    private func previewPixel(_ markup: QuickShotMarkupView, x: Int, y: Int) throws -> NSColor {
+        let size = markup.bounds.size
+        let renderer = ImageRenderer(content: markup.rootView.frame(width: size.width, height: size.height))
+        let image = try #require(renderer.cgImage)
+        return try #require(NSBitmapImageRep(cgImage: image).colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
     }
 
     private func mouse(_ type: NSEvent.EventType, at point: CGPoint, in view: NSView, window: NSWindow) throws -> NSEvent {

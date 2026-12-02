@@ -23,7 +23,7 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
     init() {
         super.init(frame: .zero)
         wantsLayer = true
-        layer?.backgroundColor = ShotCaptureHighlight.accent.cgColor
+        layer?.backgroundColor = QuickShotBackdrop.accent.cgColor
         layer?.cornerRadius = 5
         pixels.font = .systemFont(ofSize: 16)
         pixels.textColor = NSColor.white.withAlphaComponent(0.9)

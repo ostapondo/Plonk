@@ -267,7 +267,7 @@ final class QuickShotCanvas: NSView {
         let draft = drawingRegion
         let frame = regionFrame
         markup.show(history, clippedTo: draft == nil ? frame : nil, pixelSelection: selection,
-                    captureHighlight: ShotCaptureHighlight(selection: frame))
+                    backdrop: QuickShotBackdrop(selection: frame))
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }
         controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)

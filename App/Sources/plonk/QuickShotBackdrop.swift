@@ -1,14 +1,15 @@
 import SwiftUI
 
-struct ShotCaptureHighlight {
+struct QuickShotBackdrop {
     static let accent = NSColor(srgbRed: 0, green: 119 / 255, blue: 246 / 255, alpha: 1)
     let selection: CGRect?
 
-    func drawShade(in context: GraphicsContext, bounds: CGRect) {
+    func draw(in context: GraphicsContext, bounds: CGRect) {
         ShotHighlightMask.draw(in: context, bounds: bounds, keepingBright: selection.map { [$0] } ?? [])
+        drawOutline(in: context)
     }
 
-    func drawOutline(in context: GraphicsContext) {
+    private func drawOutline(in context: GraphicsContext) {
         guard let frame = selection else { return }
         let accent = GraphicsContext.Shading.color(Color(nsColor: Self.accent))
         context.stroke(Path(frame), with: accent, lineWidth: 1)
