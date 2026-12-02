@@ -98,6 +98,20 @@ struct ShotRegionHighlightTests {
         #expect(drawn.redComponent > 0.8 && drawn.greenComponent < 0.4)
     }
 
+    @Test(arguments: [true, false])
+    func apiRectanglesWithOneZeroDimensionStillDraw(_ horizontal: Bool) throws {
+        let size = CGSize(width: 64, height: 48)
+        let bounds = CGRect(origin: .zero, size: size)
+        let image = try whiteImage(size: size)
+        let points = horizontal ? [["x": 0.25, "y": 0.5], ["x": 0.75, "y": 0.5]]
+            : [["x": 0.5, "y": 0.25], ["x": 0.5, "y": 0.75]]
+        let rectangle = try #require(Annotation(dict: ["kind": "rectangle", "points": points, "width": 0.0625]))
+        let output = try #require(image.annotated(with: [rectangle], pixelViewport: bounds))
+        let bitmap = try #require(output.representations.first as? NSBitmapImageRep)
+        let stroke = try pixel(bitmap, at: CGPoint(x: 32, y: 24))
+        #expect(stroke.redComponent > 0.8 && stroke.greenComponent < 0.4)
+    }
+
     @Test func masksAndBordersClipToTheSelectionAndRespectDrawingOrder() throws {
         let size = CGSize(width: 64, height: 48)
         let bounds = CGRect(origin: .zero, size: size)

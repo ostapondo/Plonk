@@ -171,7 +171,10 @@ enum AnnotationRenderer {
                     with: .color(color.opacity(isHighlight ? 0.35 : 1)),
                     style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
                 )
-            case .rectangle, .regionHighlight:
+            case .rectangle:
+                context.stroke(Path(annotation.boundingRect(in: size)), with: .color(color),
+                               style: StrokeStyle(lineWidth: width))
+            case .regionHighlight:
                 let rect = annotation.boundingRect(in: size)
                 guard width > 0, !rect.isEmpty else { continue }
                 context.stroke(Path(rect), with: .color(color), style: StrokeStyle(lineWidth: width))

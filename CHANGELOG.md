@@ -106,6 +106,8 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Fixed
 
+- Rectangle marks with zero width or height in `annotate_screenshot` appear
+  as horizontal or vertical strokes in the saved screenshot.
 - Press Command-W to close the screenshot editor, Settings or any other Plonk
   window, on any keyboard layout.
 
