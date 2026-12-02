@@ -26,7 +26,12 @@ struct AnnotationWidthField: NSViewRepresentable {
     }
 
     var rangeMessage: LocalizedStringResource {
-        kind == .mosaic ? .mosaicBlockSizeRange : .annotationWidthRange(kind.widthRange.lowerBound, kind.widthRange.upperBound)
+        let range = kind.widthRange
+        switch kind {
+        case .mosaic: return .mosaicBlockSizeRange
+        case .regionHighlight: return .annotationPixelRange(range.lowerBound, range.upperBound)
+        default: return .annotationWidthRange(range.lowerBound, range.upperBound)
+        }
     }
 
     final class Coordinator: NSObject, NSTextFieldDelegate {

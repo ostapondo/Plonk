@@ -611,16 +611,18 @@
 "tool.rectangle" = "矩形";
 "tool.ellipse" = "椭圆";
 "tool.highlight" = "荧光笔";
+"tool.regionHighlight" = "高亮选区";
 "tool.mosaic" = "马赛克";
 
 /* Annotation styles: each tool's default colour and width. */
 "annotation.defaultStyles" = "默认样式";
 "annotation.colors" = "标注颜色";
 "annotation.widthUnit" = "pt";
-"annotation.blockSizeUnit" = "px";
+"annotation.pixelUnit" = "px";
 "annotation.mosaicBlockSize" = "像素块大小";
 "annotation.mosaicBlockSizeRange" = "请输入 4 到 64 px 之间的整数。";
-"annotation.mosaicBlockSizeValue %lld" = "%lld px";
+"annotation.pixelValue %lld" = "%lld px";
+"annotation.pixelRange %lld %lld" = "请输入 %lld 到 %lld px 之间的整数。";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthRange %lld %lld" = "请输入 %lld 到 %lld pt 之间的整数。";
 "annotation.sizeDragHelp" = "向右或向下拖动可调大，\n向左或向上拖动可调小";

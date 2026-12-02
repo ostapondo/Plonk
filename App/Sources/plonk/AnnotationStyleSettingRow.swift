@@ -18,7 +18,7 @@ struct AnnotationStyleSettingRow: View {
                     }
                     HStack(spacing: 4) {
                         widthField.frame(width: 48, height: 22)
-                        Text(kind == .mosaic ? .annotationBlockSizeUnit : .annotationWidthUnit)
+                        Text(kind == .mosaic || kind == .regionHighlight ? .annotationPixelUnit : .annotationWidthUnit)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

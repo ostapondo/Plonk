@@ -5,7 +5,7 @@ struct AnnotationSizeSlider: View {
     let kind: Annotation.Kind
 
     private var valueLabel: LocalizedStringResource {
-        kind == .mosaic ? .mosaicBlockSizeValue(value) : .annotationWidthValue(value)
+        kind.sizeValueLabel(value)
     }
 
     var body: some View {
@@ -31,12 +31,14 @@ struct AnnotationSizeSlider: View {
                     @unknown default: break
                     }
                 }
+            } else {
+                slider
+            }
+            if kind == .mosaic || kind == .regionHighlight {
                 Text(valueLabel)
                     .monospacedDigit()
                     .fixedSize()
                     .accessibilityHidden(true)
-            } else {
-                slider
             }
         }
     }
@@ -60,11 +62,14 @@ struct AnnotationSizeSlider: View {
 
     // Give common small widths room to adjust while keeping the full pixel range available.
     static func position(for value: Int, kind: Annotation.Kind) -> Double {
-        kind == .mosaic ? Double(value) : log(Double(value))
+        // Offset the logarithm for the tool whose width can be zero.
+        let offset = kind == .regionHighlight ? 1.0 : 0
+        return kind == .mosaic ? Double(value) : log(Double(value) + offset)
     }
 
     static func value(at position: Double, kind: Annotation.Kind) -> Int {
-        let value = kind == .mosaic ? position : exp(position)
+        let offset = kind == .regionHighlight ? 1.0 : 0
+        let value = kind == .mosaic ? position : exp(position) - offset
         let range = kind.widthRange
         return Int(value.rounded().clamped(to: Double(range.lowerBound)...Double(range.upperBound)))
     }
