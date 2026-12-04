@@ -6,6 +6,10 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Type precise values in settings.** Screenshot default styles and measurement
+  settings apply valid numbers after a short pause and show the value and allowed
+  range when an entry is out of bounds. Preview a custom gap in the zone layout
+  editor before saving it with the rest of the layout.
 - **Draw straight lines on screenshots.** The line tool sits beside the arrow
   in Quick Actions and the editor, with its own default color and width.
   Hold Shift while drawing a line or arrow to snap it to the nearest 15°

@@ -13,6 +13,17 @@
 "common.milliseconds" = "毫秒";
 "common.separator" = " · ";
 
+/* 数值输入。 */
+"numberInput.requiredInteger" = "请输入整数。";
+"numberInput.requiredNumber" = "请输入数值。";
+"numberInput.integerOverflow" = "输入的整数过大。";
+"numberInput.numberOverflow" = "输入的数值过大。";
+"numberInput.integerRange %@ %@ %@" = "%1$@ 超出允许范围。请输入 %2$@ 到 %3$@ 之间的整数。";
+"numberInput.numberRange %@ %@ %@" = "%1$@ 超出允许范围。请输入 %2$@ 到 %3$@ 之间的数值。";
+"numberInput.minimum %@ %@" = "%1$@ 低于最小值 %2$@。";
+"numberInput.maximum %@ %@" = "%1$@ 高于最大值 %2$@。";
+"numberInput.withUnit %@ %@" = "%1$@ %2$@";
+
 /* Pulse: keep the Mac awake, and optionally keep you shown as available. */
 "awake.subtitle" = "在一段时间内让 Mac 保持活跃状态，或者让聊天应用保持在线状态。";
 "awake.keepNow" = "保持唤醒";
@@ -165,8 +176,6 @@
 "mouse.shortcutsHelp" = "聚焦鼠标位置时，屏幕会短暂变暗，只保留鼠标周围的亮区。切换显示器的快捷键会将鼠标移到下一台显示器中央，并提示鼠标位置。";
 
 /* The points field the settings forms are built from. */
-"points.notWhole %@" = "%@ 必须为整数。";
-"points.outOfRange %@ %lld %lld" = "%1$@ 必须介于 %2$lld 和 %3$lld 之间。";
 
 /* Shortcuts: what each bindable action is called, and the headings they are
    filed under. The group headings double as palette sections. */
@@ -619,10 +628,9 @@
 "annotation.widthUnit" = "pt";
 "annotation.blockSizeUnit" = "px";
 "annotation.mosaicBlockSize" = "像素块大小";
-"annotation.mosaicBlockSizeRange" = "请输入 4 到 64 px 之间的整数。";
 "annotation.mosaicBlockSizeValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
-"annotation.widthRange %lld %lld" = "请输入 %lld 到 %lld pt 之间的整数。";
+"annotation.widthTitle %@" = "%@线宽";
 "annotation.sizeDragHelp" = "向右或向下拖动可调大，\n向左或向上拖动可调小";
 "annotation.red" = "红色";
 "annotation.orange" = "橙色";

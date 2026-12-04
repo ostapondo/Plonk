@@ -20,6 +20,17 @@
 "common.milliseconds" = "ms";
 "common.separator" = " · ";
 
+/* Numeric fields. */
+"numberInput.requiredInteger" = "Enter a whole number.";
+"numberInput.requiredNumber" = "Enter a number.";
+"numberInput.integerOverflow" = "The whole number is too large.";
+"numberInput.numberOverflow" = "The number is too large.";
+"numberInput.integerRange %@ %@ %@" = "%1$@ is out of range. Enter a whole number from %2$@ to %3$@.";
+"numberInput.numberRange %@ %@ %@" = "%1$@ is out of range. Enter a number from %2$@ to %3$@.";
+"numberInput.minimum %@ %@" = "%1$@ is below the minimum of %2$@.";
+"numberInput.maximum %@ %@" = "%1$@ is above the maximum of %2$@.";
+"numberInput.withUnit %@ %@" = "%1$@ %2$@";
+
 /* Pulse: keep the Mac awake, and optionally keep you shown as available. */
 "awake.subtitle" = "One session: hold the Mac up, and optionally hold your chat status at available.";
 "awake.keepNow" = "Keep awake now";
@@ -172,8 +183,6 @@
 "mouse.shortcutsHelp" = "Finding the pointer dims everything but a circle round it, briefly. Jumping warps it to the middle of the next display and flashes it there, which beats pushing a mouse across three monitors.";
 
 /* The points field the settings forms are built from. */
-"points.notWhole %@" = "%@ has to be a whole number of points.";
-"points.outOfRange %@ %lld %lld" = "%1$@ has to be between %2$lld and %3$lld.";
 
 /* Shortcuts: what each bindable action is called, and the headings they are
    filed under. The group headings double as palette sections. */
@@ -626,10 +635,9 @@
 "annotation.widthUnit" = "pt";
 "annotation.blockSizeUnit" = "px";
 "annotation.mosaicBlockSize" = "Pixel Block Size";
-"annotation.mosaicBlockSizeRange" = "Enter a whole number from 4 to 64 px.";
 "annotation.mosaicBlockSizeValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
-"annotation.widthRange %lld %lld" = "Enter a whole number from %lld to %lld pt.";
+"annotation.widthTitle %@" = "%@ line width";
 "annotation.sizeDragHelp" = "Drag right or down to increase,\nleft or up to decrease.";
 "annotation.red" = "Red";
 "annotation.orange" = "Orange";
