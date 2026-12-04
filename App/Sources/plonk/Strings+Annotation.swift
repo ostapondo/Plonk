@@ -7,7 +7,6 @@ extension LocalizedStringResource {
     static let annotationBlockSizeUnit = Self.key("annotation.blockSizeUnit")
     static let annotationSizeDragHelp = Self.key("annotation.sizeDragHelp")
     static let mosaicBlockSize = Self.key("annotation.mosaicBlockSize")
-    static let mosaicBlockSizeRange = Self.key("annotation.mosaicBlockSizeRange")
 
     static func mosaicBlockSizeValue(_ size: Int) -> Self {
         Self.key("annotation.mosaicBlockSizeValue \(size)")
@@ -17,8 +16,9 @@ extension LocalizedStringResource {
         Self.key("annotation.widthValue \(width)")
     }
 
-    static func annotationWidthRange(_ minimum: Int, _ maximum: Int) -> Self {
-        Self.key("annotation.widthRange \(minimum) \(maximum)")
+    static func annotationWidthTitle(_ kind: Self) -> Self {
+        let name = String(localized: kind)
+        return Self.key("annotation.widthTitle \(name)")
     }
 
     static let annotationRed = Self.key("annotation.red")
