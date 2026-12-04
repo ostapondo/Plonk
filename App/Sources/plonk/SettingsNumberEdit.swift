@@ -11,12 +11,23 @@ final class SettingsNumberEdit: ObservableObject {
 
     deinit { pending?.cancel() }
 
-    func changed(commit: @escaping (Decimal) -> Void) {
+    @discardableResult
+    func changed(
+        now: () -> ContinuousClock.Instant = { ContinuousClock().now },
+        sleepUntil: @escaping @MainActor (ContinuousClock.Instant) async throws -> Void = {
+            try await ContinuousClock().sleep(until: $0)
+        },
+        commit: @escaping (Decimal) -> Void
+    ) -> Task<Void, Never> {
+        let deadline = now().advanced(by: .milliseconds(400))
         cancelPending()
-        pending = Task { [weak self] in
-            do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
+        let task = Task { [weak self] in
+            do { try await sleepUntil(deadline) } catch { return }
+            guard !Task.isCancelled else { return }
             self?.check(commit: commit)
         }
+        pending = task
+        return task
     }
 
     func cancelPending() {

@@ -11,11 +11,10 @@ struct SettingsNumberEditTests {
         let commit: (Decimal) -> Void = { writes.append(($0, clock.now)) }
         field.draft.edit("1")
         field.changed(commit: commit)
-        try await Task.sleep(for: .milliseconds(150))
         field.draft.edit("12")
         let changedAt = clock.now
-        field.changed(commit: commit)
-        try await Task.sleep(for: .milliseconds(480))
+        let last = field.changed(commit: commit)
+        await last.value
 
         #expect(writes.map(\.0) == [12])
         let writtenAt = try #require(writes.first?.1)
@@ -23,6 +22,55 @@ struct SettingsNumberEditTests {
         field.confirm(commit: commit)
         #expect(writes.count == 1)
     }
+
+    @Test func cancelledTimerCannotCommitAfterItsWaitSucceeds() async throws {
+        let field = SettingsNumberEdit(NumberInputDraft(value: 4))
+        let (waits, sleeping) = AsyncStream<CheckedContinuation<Void, Never>>.makeStream()
+        var waiter = waits.makeAsyncIterator()
+        let editedAt = ContinuousClock().now
+        var now = editedAt
+        var writes: [(Decimal, ContinuousClock.Instant)] = []
+        let commit: (Decimal) -> Void = { writes.append(($0, now)) }
+
+        field.draft.edit("1")
+        let first = field.changed(now: { now }, sleepUntil: { deadline in
+            #expect(deadline == editedAt.advanced(by: .milliseconds(400)))
+            await withCheckedContinuation { sleeping.yield($0) }
+        }, commit: commit)
+        let expired = try #require(await waiter.next())
+
+        now = editedAt.advanced(by: .milliseconds(425))
+        let lastEditedAt = now
+        field.draft.edit("12")
+        let last = field.changed(now: { now }, sleepUntil: { deadline in
+            await first.value
+            #expect(writes.isEmpty)
+            #expect(field.draft.value == 4)
+            #expect(deadline == lastEditedAt.advanced(by: .milliseconds(400)))
+            now = deadline
+        }, commit: commit)
+        expired.resume()
+        await last.value
+        #expect(writes.map(\.0) == [12])
+        #expect(writes.first?.1 == lastEditedAt.advanced(by: .milliseconds(400)))
+    }
+
+    @Test func timerUsesTheEditTimeEvenWhenItsTaskStartsLate() async {
+        let field = SettingsNumberEdit(NumberInputDraft(value: 4))
+        let editedAt = ContinuousClock().now
+        var now = editedAt
+        var writes: [Decimal] = []
+
+        field.draft.edit("12")
+        let task = field.changed(now: { now }, sleepUntil: { deadline in
+            #expect(deadline == editedAt.advanced(by: .milliseconds(400)))
+            #expect(deadline <= now)
+        }, commit: { writes.append($0) })
+        now = editedAt.advanced(by: .milliseconds(450))
+        await task.value
+        #expect(writes == [12])
+    }
+
     @Test func confirmationCommitsTheLatestDraftOnce() async throws {
         let field = SettingsNumberEdit(NumberInputDraft(value: 4))
         var writes: [Decimal] = []
