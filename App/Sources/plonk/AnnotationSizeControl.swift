@@ -15,7 +15,11 @@ struct AnnotationSizeControl: View {
     private let ink = Color(white: 0.94)
 
     private var label: LocalizedStringResource {
-        kind == .mosaic ? .mosaicBlockSize : .shotEditorWidth
+        switch kind {
+        case .mosaic: .mosaicBlockSize
+        case .text: .annotationFontSize
+        default: .shotEditorWidth
+        }
     }
 
     private var valueLabel: LocalizedStringResource {
@@ -54,7 +58,7 @@ struct AnnotationSizeControl: View {
         }
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
         .overlay(alignment: .topLeading) {
-            if hovering {
+            if hovering || dragValues != nil {
                 Text(valueLabel)
                     .font(.system(size: 9, weight: .semibold).monospacedDigit())
                     .foregroundStyle(ink)

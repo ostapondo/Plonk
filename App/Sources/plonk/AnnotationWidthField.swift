@@ -4,7 +4,6 @@ struct AnnotationWidthField: NSViewRepresentable {
     let kind: Annotation.Kind
     @Binding var width: Int
     @Binding var invalid: Bool
-    var onConfirm: (() -> Void)?
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -107,7 +106,6 @@ struct AnnotationWidthField: NSViewRepresentable {
             case #selector(NSResponder.insertNewline(_:)):
                 if let value = validWidth(textView.string) {
                     commit(value, field: field)
-                    input.onConfirm?()
                 } else {
                     if input.kind != .mosaic && input.kind != .text {
                         replaceDraft(with: input.width, in: field)
@@ -119,7 +117,6 @@ struct AnnotationWidthField: NSViewRepresentable {
             case #selector(NSResponder.cancelOperation(_:)):
                 replaceDraft(with: input.width, in: field)
                 input.invalid = false
-                input.onConfirm?()
             case #selector(NSResponder.moveUp(_:)), #selector(NSResponder.moveUpAndModifySelection(_:)):
                 step(1, in: field, from: textView.string)
             case #selector(NSResponder.moveDown(_:)), #selector(NSResponder.moveDownAndModifySelection(_:)):

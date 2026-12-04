@@ -44,7 +44,9 @@ final class QuickShotToolbar: NSView {
             tools.append((move, nil))
         }
         tools += Annotation.Kind.quickShotOrder.map { kind in
-            (QuickShotButton(symbol: kind.symbol, title: kind.title) { perform(.tool(kind)) }, kind)
+            let button = QuickShotButton(symbol: kind.symbol, title: kind.title) { perform(.tool(kind)) }
+            if kind == .text { button.setGlyph(.annotationTextGlyph) }
+            return (button, kind)
         }
         tools.forEach { addSubview($0.0) }
         addDivider()

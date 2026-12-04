@@ -39,9 +39,10 @@ extension Annotation {
     func textBounds(in size: CGSize) -> CGRect {
         guard let text, let textStyle else { return .zero }
         let layout = ShotTextLayout(text.content, style: textStyle)
+        let measured = ShotTextLayout.editingSize(for: layout.size, fontSize: text.fontSize)
         let scale = size.width * text.pointFraction
         return CGRect(origin: textOrigin(in: size),
-                      size: CGSize(width: layout.size.width * scale, height: layout.size.height * scale))
+                      size: CGSize(width: measured.width * scale, height: measured.height * scale))
     }
 
     func drawText(in context: GraphicsContext, size: CGSize) {

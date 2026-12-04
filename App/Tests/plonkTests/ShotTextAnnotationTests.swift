@@ -26,7 +26,7 @@ struct ShotTextAnnotationTests {
         #expect(restored.config.shotAnnotationStyles.text == store.config.shotAnnotationStyles.text)
     }
 
-    @Test func emptyDraftAndNoOpEditKeepRedoAndRestoreOriginalStyle() {
+    @Test func emptyNewDraftAndNoOpEditKeepRedo() {
         var history = AnnotationHistory()
         let original = draft("  原文\n  ", style: .init(width: 30, color: .blue))
         history.commitText(original)
@@ -34,11 +34,6 @@ struct ShotTextAnnotationTests {
         history.undo()
         #expect(history.annotations == [original])
         history.commitText(draft(" \n\t"))
-        var changed = original
-        changed.text?.content = "\n "
-        changed.colorIndex = AnnotationColor.white.index
-        changed.text?.fontSize = 42
-        history.commitText(changed)
         history.commitText(original)
         #expect(history.annotations == [original])
         #expect(history.canRedo)
@@ -115,11 +110,57 @@ struct ShotTextAnnotationTests {
 
     @Test func textToolSymbolsAreAvailableForBothToolbars() {
         #expect(NSImage(systemSymbolName: Annotation.Kind.text.symbol, accessibilityDescription: nil) != nil)
-        #expect(String(localized: .toolTextEditorGlyph) == "T")
+        #expect(String(localized: .annotationTextGlyph) == "A")
         #expect(!Annotation.Kind.text.acceptsAPIPoints)
     }
 
-    @Test func clickMovesAnEmptyDraftAndAnActiveDraftUsesItsOwnHistory() throws {
+    @Test(arguments: [false, true])
+    func selectionHighlightStaysWithinEachLine(includesBlankLine: Bool) throws {
+        _ = NSApplication.shared
+        let input = ShotTextInput()
+        let frame = CGRect(x: 0, y: 0, width: 360, height: 120)
+        input.setViewport(image: frame, clip: frame)
+        let newline = includesBlankLine ? "\n\n" : "\n"
+        input.begin(draft("short\(newline)Much longer text"), caretAt: nil)
+        let editor = try #require(input.subviews.first as? NSTextView)
+        let manager = try #require(editor.layoutManager)
+        let container = try #require(editor.textContainer)
+        editor.selectedTextAttributes = [.backgroundColor: NSColor.systemBlue]
+        let selection = "hort\(newline)Mu"
+        editor.setSelectedRange((editor.string as NSString).range(of: selection))
+        let context = try #require(CGContext(data: nil, width: Int(frame.width), height: Int(frame.height),
+                                             bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.translateBy(x: 0, y: frame.height)
+        context.scaleBy(x: 1, y: -1)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
+        let origin = CGPoint(x: 0, y: 0.5)
+        manager.drawBackground(forGlyphRange: manager.glyphRange(for: container), at: origin)
+        NSGraphicsContext.restoreGraphicsState()
+        let bitmap = NSBitmapImageRep(cgImage: try #require(context.makeImage()))
+        func alpha(at x: Int, lineStartingAt character: Int, atTop: Bool = false) throws -> CGFloat {
+            let glyph = manager.glyphIndexForCharacter(at: character)
+            let line = manager.lineFragmentUsedRect(forGlyphAt: glyph, effectiveRange: nil)
+            let y = (atTop ? line.minY : line.midY) + origin.y
+            return try #require(bitmap.colorAt(x: x, y: Int(y))).alphaComponent
+        }
+
+        #expect(try alpha(at: 5, lineStartingAt: 0) == 0)
+        #expect(try alpha(at: 26, lineStartingAt: 0) > 0)
+        #expect(try alpha(at: 80, lineStartingAt: 0) == 0)
+        if includesBlankLine {
+            #expect(try alpha(at: 1, lineStartingAt: 6) > 0)
+            #expect(try alpha(at: 8, lineStartingAt: 6) == 0)
+        }
+        let lastLine = 5 + newline.count
+        #expect(try alpha(at: 5, lineStartingAt: lastLine) > 0)
+        #expect(try alpha(at: 80, lineStartingAt: lastLine) == 0)
+        #expect(try alpha(at: 80, lineStartingAt: lastLine, atTop: true) == 0)
+        #expect((editor.string as NSString).substring(with: editor.selectedRange()) == selection)
+    }
+
+    @Test func clickMovesAnEmptyDraftAndUndoGroupsTheActiveDraftWithItsStyle() throws {
         _ = NSApplication.shared
         let session = ShotAnnotationState(defaults: .init())
         session.tool = .text
@@ -137,33 +178,92 @@ struct ShotTextAnnotationTests {
 
         editor.insertText("Edited", replacementRange: NSRange(location: NSNotFound, length: 0))
         #expect(markup.canUndo)
-        markup.stepHistory(redo: false)
-        #expect(editor.string.isEmpty)
-        markup.stepHistory(redo: true)
-        #expect(editor.string == "Edited")
 
         editor.setSelectedRange(NSRange(location: 2, length: 0))
         markup.textStyle(session).wrappedValue = .init(width: 42, color: .green)
         #expect(editor.selectedRange().location == 2)
         #expect((editor.textStorage?.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)?.pointSize == 42)
-        markup.stepHistory(redo: false)
-        #expect(markup.draft?.textStyle?.width == 24)
-        markup.stepHistory(redo: true)
-        #expect(markup.draft?.textStyle?.width == 42)
         markup.input.setViewport(image: CGRect(origin: .zero, size: CGSize(width: 400, height: 300)),
                                  clip: CGRect(origin: .zero, size: CGSize(width: 400, height: 300)))
         #expect(editor.frame.origin == CGPoint(x: 175, y: 125))
         #expect(editor.frame.height == editor.bounds.height / 2)
 
-        editor.cancelOperation(nil)
+        markup.stepHistory(redo: false)
         #expect(markup.draft == nil)
+        #expect(markup.history.annotations.isEmpty)
+        markup.stepHistory(redo: true)
         #expect(markup.history.annotations.first?.text?.content == "Edited")
         #expect(markup.history.annotations.first?.textStyle == AnnotationStyle(width: 42, color: .green))
-        #expect(session.styles.text == AnnotationStyle(width: 24))
+        markup.clickText(at: first, count: 1, image: frame, clip: frame, captureWidth: 800, session: session)
+        #expect(markup.draft?.textStyle == AnnotationStyle(width: 42, color: .green))
+        markup.finishText()
         markup.stepHistory(redo: false)
         #expect(markup.history.annotations.isEmpty)
     }
 
+    @Test func stylingOlderTextCarriesOnlyTheChangedAttributeIntoTheNextText() {
+        _ = NSApplication.shared
+        let defaults = AnnotationStyles(text: .init(width: 42, color: .green))
+        let session = ShotAnnotationState(defaults: defaults)
+        session.tool = .text
+        var history = AnnotationHistory()
+        let original = draft("Original", style: .init(width: 30, color: .blue))
+        history.commitText(original)
+        let markup = ShotMarkup(history: history)
+        let frame = CGRect(x: 0, y: 0, width: 800, height: 600)
+        markup.input.setViewport(image: frame, clip: frame)
+        let oldText = CGPoint(x: 212, y: 155)
+        markup.clickText(at: oldText, count: 1, image: frame, clip: frame, captureWidth: 800, session: session)
+        let style = markup.textStyle(session)
+        #expect(style.wrappedValue == original.textStyle)
+        #expect(session.styles.text == defaults.text)
+
+        style.color.wrappedValue = .white
+        #expect(markup.history.annotations.first?.textStyle == AnnotationStyle(width: 30, color: .white))
+        #expect(session.styles.text == AnnotationStyle(width: 42, color: .white))
+
+        markup.clickText(at: oldText, count: 2, image: frame, clip: frame, captureWidth: 800, session: session)
+        style.width.wrappedValue = 36
+        markup.finishText()
+        let next = CGPoint(x: 350, y: 250)
+        markup.clickText(at: next, count: 1, image: frame, clip: frame, captureWidth: 800, session: session)
+        #expect(markup.draft?.textStyle == AnnotationStyle(width: 36, color: .white))
+        #expect(ShotAnnotationState(defaults: defaults).styles.text == defaults.text)
+    }
+
+    @Test func markedTextResizesTheEditorBeforeConfirmation() throws {
+        _ = NSApplication.shared
+        let input = ShotTextInput()
+        let frame = CGRect(x: 0, y: 0, width: 800, height: 600)
+        input.setViewport(image: frame, clip: frame)
+        input.begin(draft(), caretAt: nil)
+        let editor = try #require(input.subviews.first as? NSTextView)
+        let emptyWidth = editor.bounds.width
+        let currentSelection = NSRange(location: NSNotFound, length: 0)
+
+        editor.setMarkedText("ceshi", selectedRange: NSRange(location: 5, length: 0), replacementRange: currentSelection)
+        let shortWidth = editor.bounds.width
+        #expect(editor.hasMarkedText())
+        #expect(shortWidth > emptyWidth)
+
+        editor.setMarkedText("ceshiwenzi", selectedRange: NSRange(location: 10, length: 0),
+                             replacementRange: currentSelection)
+        let longWidth = editor.bounds.width
+        #expect(longWidth > shortWidth)
+
+        editor.setMarkedText("ceshi", selectedRange: NSRange(location: 5, length: 0), replacementRange: currentSelection)
+        #expect(abs(editor.bounds.width - shortWidth) < 0.01)
+
+        editor.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: currentSelection)
+        #expect(editor.string.isEmpty)
+        #expect(abs(editor.bounds.width - emptyWidth) < 0.01)
+
+        editor.setMarkedText("ceshi", selectedRange: NSRange(location: 5, length: 0), replacementRange: currentSelection)
+        editor.insertText("字", replacementRange: currentSelection)
+        #expect(!editor.hasMarkedText())
+        #expect(editor.string == "字")
+        #expect(editor.bounds.width < shortWidth)
+    }
 
     @Test func unfinishedCompositionIsExcludedWhenAControlCommitsTheDraft() throws {
         _ = NSApplication.shared
@@ -179,6 +279,9 @@ struct ShotTextAnnotationTests {
                              replacementRange: NSRange(location: 0, length: 2))
         #expect(editor.hasMarkedText())
         #expect(editor.string == "ceshi")
+        #expect(!markup.canUndo)
+        markup.stepHistory(redo: false)
+        #expect(editor.hasMarkedText())
         markup.finishText()
         #expect(markup.history.annotations.first?.text?.content == "原文")
     }

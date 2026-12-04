@@ -41,15 +41,9 @@ struct ShotPage: View {
                         AnnotationStyleSettingRow(kind: kind, width: style.width, color: style.color)
                     }
                 }
+                let textStyle = model.binding(\.shotAnnotationStyles.text)
+                AnnotationStyleSettingRow(kind: .text, width: textStyle.width, color: textStyle.color)
                 AnnotationStyleSettingRow(kind: .mosaic, width: model.binding(\.shotAnnotationStyles.mosaicBlockSize))
-                SettingBlock {
-                    let style = model.binding(\.shotAnnotationStyles.text)
-                    HStack(spacing: 12) {
-                        Label { Text(.toolText) } icon: { Image(systemName: Annotation.Kind.text.symbol) }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        AnnotationTextControls(style: style)
-                    }
-                }
             }
             SettingsCard(title: .commonShortcuts) {
                 SettingBlock {

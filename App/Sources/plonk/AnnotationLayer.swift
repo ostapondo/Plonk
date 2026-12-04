@@ -27,7 +27,9 @@ struct AnnotationLayer: View {
             }
             if let mark = annotations.first(where: { $0.id == selectedText }) {
                 let bounds = mark.textBounds(in: size)
-                context.stroke(Path(bounds), with: .color(.accentColor), lineWidth: 1)
+                let style = ShotTextLayout.outlineStyle
+                let inset = style.lineWidth / 2
+                context.stroke(Path(bounds.insetBy(dx: inset, dy: inset)), with: .color(mark.color), style: style)
             }
         }
     }

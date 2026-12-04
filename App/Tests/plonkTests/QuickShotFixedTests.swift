@@ -63,6 +63,11 @@ struct QuickShotFixedTests {
         canvas.mouseDown(with: try mouse(.leftMouseDown, at: point, in: canvas, window: window))
         let editor = try #require(canvas.marks.input.subviews.first as? NSTextView)
         editor.insertText("Draft\ncontent", replacementRange: NSRange(location: NSNotFound, length: 0))
+        let originalFrame = editor.frame
+        let layout = try #require(editor.layoutManager)
+        let glyph = layout.glyphIndexForCharacter(at: 7)
+        let line = layout.lineFragmentUsedRect(forGlyphAt: glyph, effectiveRange: nil)
+        let insertionPoint = canvas.convert(CGPoint(x: layout.location(forGlyphAt: glyph).x, y: line.midY), from: editor)
         #expect(canvas.marks.history.annotations.isEmpty)
         var output: ShotCrop?
         canvas.onOutput = { _, crop in output = crop }
@@ -75,13 +80,25 @@ struct QuickShotFixedTests {
         #expect(mark.points == [CGPoint(x: 0.5, y: 0.5)])
         #expect(mark.text?.pointFraction == 1.0 / 602)
         #expect(canvas.marks.selectedText == mark.id)
+        let savedBounds = mark.textBounds(in: image.size)
+        #expect(abs(savedBounds.minX - originalFrame.minX) < 0.01)
+        #expect(abs(savedBounds.minY - originalFrame.minY) < 0.01)
+        #expect(abs(savedBounds.width - originalFrame.width) < 0.01)
+        #expect(abs(savedBounds.height - originalFrame.height) < 0.01)
 
         annotation.tool = .arrow
-        canvas.mouseDown(with: try mouse(.leftMouseDown, at: CGPoint(x: point.x + 3, y: point.y + 3),
-                                         in: canvas, window: window, clicks: 2))
-        let reopened = try #require(canvas.marks.input.subviews.first as? NSTextView)
+        canvas.mouseDown(with: try mouse(.leftMouseDown, at: insertionPoint, in: canvas, window: window))
+        canvas.mouseUp(with: try mouse(.leftMouseUp, at: insertionPoint, in: canvas, window: window))
         #expect(annotation.tool == .text)
+        #expect(canvas.marks.selectedText == mark.id)
+        #expect(canvas.marks.draft == nil)
+        #expect(canvas.marks.history.annotations.count == 1)
+
+        canvas.mouseDown(with: try mouse(.leftMouseDown, at: insertionPoint, in: canvas, window: window, clicks: 2))
+        let reopened = try #require(canvas.marks.input.subviews.first as? NSTextView)
         #expect(reopened.string == "Draft\ncontent")
+        #expect(reopened.frame == originalFrame)
+        #expect(reopened.selectedRange() == NSRange(location: 7, length: 0))
         #expect(canvas.marks.visibleMarks.isEmpty)
         canvas.marks.finishText()
         canvas.marks.stepHistory(redo: false)

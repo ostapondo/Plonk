@@ -11,8 +11,16 @@ struct AnnotationStyleSettingRow: View {
             let widthField = AnnotationWidthField(kind: kind, width: $width, invalid: $invalidWidth)
             VStack(alignment: .trailing, spacing: 3) {
                 HStack(spacing: 12) {
-                    Label { Text(kind.title) } icon: { Image(systemName: kind.symbol) }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Label {
+                        Text(kind.title)
+                    } icon: {
+                        if kind == .text {
+                            Text(.annotationTextGlyph)
+                        } else {
+                            Image(systemName: kind.symbol)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     if let color {
                         AnnotationPalette(selection: color)
                     }

@@ -802,7 +802,6 @@
 /* Stand-in for an app that will not say what it is called. */
 "guide.thisApp" = "此应用";
 "editor.toolText" = "文字";
-"editor.toolTextEditorGlyph" = "T";
+"annotation.textGlyph" = "A";
 "annotation.fontSize" = "字号";
-"annotation.fontSizeUnit" = "pt";
 "annotation.fontSizeRange" = "请输入 8 到 144 pt 的字号。";

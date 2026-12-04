@@ -15,7 +15,8 @@ struct ShotEditorView: View {
     @State private var status: String?
 
     init(model: AppModel, image: NSImage, history: AnnotationHistory, annotation: ShotAnnotationState?,
-         mosaicSource: ShotMosaicSource? = nil, defaultFolder: String, onFinish: @escaping (Bool, String?) -> Void) {
+         mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil,
+         defaultFolder: String, onFinish: @escaping (Bool, String?) -> Void) {
         self.model = model
         self.image = image
         self.mosaicSource = mosaicSource ?? ShotBitmap(capture: image).map { ShotMosaicSource(bitmap: $0) }
@@ -24,7 +25,7 @@ struct ShotEditorView: View {
         let annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         annotation.enterEditor()
         self.annotation = annotation
-        _marks = StateObject(wrappedValue: ShotMarkup(history: history))
+        _marks = StateObject(wrappedValue: ShotMarkup(history: history, textDraft: textDraft))
     }
 
     var body: some View {
@@ -57,7 +58,7 @@ struct ShotEditorView: View {
                     } label: {
                         Group {
                             if choice == .text {
-                                Text(.toolTextEditorGlyph).font(.system(size: 15, weight: .medium))
+                                Text(.annotationTextGlyph).font(.system(size: 15, weight: .medium))
                             } else {
                                 Image(systemName: choice.editorSymbol)
                             }
@@ -77,7 +78,8 @@ struct ShotEditorView: View {
             .fixedSize()
 
             if annotation.tool == .text {
-                AnnotationTextControls(style: marks.textStyle(annotation), onFinishControl: marks.restoreInputFocus)
+                AnnotationTextControls(style: marks.textStyle(annotation), onSelectColor: marks.restoreInputFocus,
+                                       onSizeEditingChanged: marks.textSizeEditingChanged)
             } else if annotation.tool == .mosaic {
                 AnnotationSizeSlider(value: $annotation.styles.mosaicBlockSize, kind: .mosaic)
             } else if let kind = annotation.tool, let path = AnnotationStyles.path(for: kind) {

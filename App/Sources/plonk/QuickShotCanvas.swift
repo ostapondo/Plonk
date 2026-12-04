@@ -43,6 +43,7 @@ final class QuickShotCanvas: NSView {
         addSubview(markup)
         addSubview(backdrop)
         marks.input.canvas = self
+        marks.input.onEscape = { [weak self] in self?.handle(.cancel) }
         addSubview(marks.input)
         marks.onTextChange = { [weak self] in self?.refresh() }
         controls.views.forEach { addSubview($0) }
@@ -66,9 +67,6 @@ final class QuickShotCanvas: NSView {
     var drawingRegion: ShotRegionGesture? { gesture?.drawingRegion }
 
     var hasSelection: Bool { selection != nil }
-    var selectedCrop: ShotCrop? {
-        selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: marks.history) }
-    }
     var isTrackingPointer: Bool { gesture != nil }
     var isWaitingForSelection: Bool { !fixed && !hasSelection && drawingRegion == nil }
     var hint: QuickShotTips? { controls.hint }
@@ -148,7 +146,7 @@ final class QuickShotCanvas: NSView {
         marks.deselectText()
         let start = ImageFit.unitPoint(point, in: backdrop.frame)
         guard annotation.beginMark(in: &marks.history, at: start, viewWidth: backdrop.frame.width) else { return }
-        gesture = .mark
+        gesture = .mark(from: point, dragged: false)
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -165,7 +163,8 @@ final class QuickShotCanvas: NSView {
             let delta = CGPoint(x: current.x - start.x, y: current.y - start.y)
             selection = handle == .zero ? geometry.move(original, by: delta)
                 : geometry.resize(original, handle: handle, by: delta, ratio: aspectRatio)
-        case .mark:
+        case .mark(let start, let dragged):
+            gesture = .mark(from: start, dragged: dragged || hypot(point.x - start.x, point.y - start.y) >= 1)
             marks.history.drag(to: ImageFit.unitPoint(point, in: backdrop.frame), constrainedIn: constraintSize(for: event))
         case nil:
             return
@@ -189,10 +188,16 @@ final class QuickShotCanvas: NSView {
                 // Only a click on exposed desktop selects the display; one on a window does nothing.
                 onSelectDisplay?(true)
             }
-        case .mark:
-            marks.history.end(at: ImageFit.unitPoint(point, in: backdrop.frame), constrainedIn: constraintSize(for: event),
-                        mosaicSource: mosaicSource, mosaicClip: selection)
-        case .adjust:
+        case .mark(let start, let dragged):
+            if !dragged, hypot(point.x - start.x, point.y - start.y) < 1, handleTextClick(at: start, count: 1) {
+                marks.history.cancel()
+            } else {
+                marks.history.end(at: ImageFit.unitPoint(point, in: backdrop.frame), constrainedIn: constraintSize(for: event),
+                                  mosaicSource: mosaicSource, mosaicClip: selection)
+            }
+        case .adjust(let start, let original, let handle):
+            if handle == .zero, selection == original, geometry.pixelPoint(point) == start,
+               handleTextClick(at: point, count: 1) { break }
             mouseDragged(with: event)
         case nil:
             return
@@ -212,11 +217,20 @@ final class QuickShotCanvas: NSView {
     }
 
     override func keyDown(with event: NSEvent) {
-        if !marks.deleteSelection(with: event) { super.keyDown(with: event) }
+        if ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
+                          flags: event.modifierFlags, repeating: event.isARepeat) == .cancel {
+            handle(.cancel)
+        } else if !marks.deleteSelection(with: event) {
+            super.keyDown(with: event)
+        }
     }
 
     func handle(_ command: ShotKeyCommand) {
         if command == .selectDisplay { onSelectDisplay?(false); return }
+        if command == .cancel, marks.draft != nil {
+            if !marks.input.hasMarkedText { marks.finishText() }
+            return
+        }
         if let action = command.toolbarAction { perform(action) }
     }
 
@@ -250,12 +264,6 @@ final class QuickShotCanvas: NSView {
         annotation.tool = nil
     }
 
-    private func handleTextClick(at point: CGPoint, count: Int) -> Bool {
-        guard let clip = fixed ? backdrop.frame : regionFrame else { return false }
-        return marks.clickText(at: point, count: count, image: backdrop.frame, clip: clip,
-                               captureWidth: bitmap.displaySize.width, session: annotation)
-    }
-
     private func perform(_ action: QuickShotToolbar.Action) {
         switch action {
         case .undo, .redo:
@@ -264,7 +272,10 @@ final class QuickShotCanvas: NSView {
         case .tool(let choice):
             marks.finishText()
             marks.deselectText()
-            window?.makeFirstResponder(self)
+            if let window {
+                if !window.isKeyWindow { window.makeKey() }
+                window.makeFirstResponder(self)
+            }
             annotation.tool = annotation.tool == choice ? nil : choice
         case .cancel:
             guard marks.history.live?.kind == .mosaic else { onCancel?(); return }
@@ -272,8 +283,10 @@ final class QuickShotCanvas: NSView {
             gesture = nil
         case .output(let action):
             guard hasSelection, gesture == nil else { return }
-            marks.finishText()
-            window?.makeFirstResponder(self)
+            if action != .editor {
+                marks.finishText()
+                window?.makeFirstResponder(self)
+            }
             guard let crop = selectedCrop else {
                 HUD.shared.show(.shotEditorRenderFailed)
                 return

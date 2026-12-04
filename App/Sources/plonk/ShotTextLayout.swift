@@ -2,6 +2,9 @@ import AppKit
 import SwiftUI
 
 struct ShotTextLayout {
+    static let trailingPadding: CGFloat = 2
+    static let outlineStyle = StrokeStyle(lineWidth: 1, dash: [2, 2])
+
     private let storage: NSTextStorage
     private let manager = NSLayoutManager()
     let container = Self.makeContainer()
@@ -14,6 +17,11 @@ struct ShotTextLayout {
     }
 
     var size: CGSize { Self.size(of: container) }
+
+    static func editingSize(for measured: CGSize, fontSize: Int) -> CGSize {
+        CGSize(width: measured.width > 0 ? measured.width + trailingPadding : CGFloat(fontSize),
+               height: max(measured.height, CGFloat(fontSize) * 1.2))
+    }
 
     func draw() {
         let glyphs = manager.glyphRange(for: container)
@@ -38,7 +46,12 @@ struct ShotTextLayout {
     static func size(of container: NSTextContainer) -> CGSize {
         guard let manager = container.layoutManager else { return .zero }
         manager.ensureLayout(for: container)
-        let used = manager.usedRect(for: container)
-        return CGSize(width: used.maxX, height: max(used.maxY, manager.extraLineFragmentUsedRect.maxY))
+        var size = CGSize(width: 0, height: manager.extraLineFragmentUsedRect.maxY)
+        // The container's used rect can include the full-width selection area of a line break.
+        manager.enumerateLineFragments(forGlyphRange: manager.glyphRange(for: container)) { _, used, _, _, _ in
+            size.width = max(size.width, used.maxX)
+            size.height = max(size.height, used.maxY)
+        }
+        return size
     }
 }

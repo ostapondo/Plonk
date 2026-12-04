@@ -75,9 +75,9 @@ struct AnnotationHistory {
         guard let text = mark.text else { return nil }
         let index = annotations.firstIndex { $0.id == mark.id } ?? annotations.count
         let previous = index < annotations.count ? annotations[index] : nil
-        guard text.hasVisibleContent else { return previous?.id }
-        record(Change(index: index, before: previous, after: mark))
-        return mark.id
+        let updated = text.hasVisibleContent ? mark : nil
+        record(Change(index: index, before: previous, after: updated))
+        return updated?.id
     }
 
     mutating func deleteText(id: UUID) {

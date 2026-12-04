@@ -1,6 +1,10 @@
 import AppKit
 
 extension QuickShotCanvas {
+    var selectedCrop: ShotCrop? {
+        selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: marks.history, textDraft: marks.textDraft) }
+    }
+
     func configureDimensions() {
         let dimensions = controls.dimensions
         dimensions.canvas = self
@@ -32,8 +36,18 @@ extension QuickShotCanvas {
         controls.handlesStyleClick(at: convert(windowPoint, from: nil))
     }
 
+    func handleTextClick(at point: CGPoint, count: Int) -> Bool {
+        guard let clip = fixed ? backdrop.frame : regionFrame else { return false }
+        return marks.clickText(at: point, count: count, image: backdrop.frame, clip: clip,
+                               captureWidth: bitmap.displaySize.width, session: annotation)
+    }
+
     func restoreFocusAfterStyleClick() {
-        if annotation.tool != .text { window?.makeFirstResponder(self) }
+        if annotation.tool == .text {
+            if !(window?.firstResponder is NSTextView) { marks.restoreInputFocus() }
+        } else {
+            window?.makeFirstResponder(self)
+        }
     }
 
     func refresh() {

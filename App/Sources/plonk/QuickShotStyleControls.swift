@@ -23,40 +23,36 @@ struct QuickShotStyleControls: View {
     static let edge = Color(nsColor: QuickShotToolbar.edge)
 
     static func size(for kind: Annotation.Kind) -> CGSize {
-        switch kind {
-        case .text: CGSize(width: 346, height: size.height)
-        case .mosaic: CGSize(width: AnnotationSizeControl.size.width + 2 * dialPadding, height: size.height)
-        default: size
-        }
+        guard kind == .mosaic else { return size }
+        return CGSize(width: AnnotationSizeControl.size.width + 2 * dialPadding, height: size.height)
+    }
+
+    private var style: Binding<AnnotationStyle>? {
+        if kind == .text { return marks.textStyle(annotation) }
+        return AnnotationStyles.path(for: kind).map { $annotation.styles[dynamicMember: $0] }
+    }
+
+    private var onColorSelected: (() -> Void)? {
+        kind == .text ? { marks.restoreInputFocus() } : nil
     }
 
     var body: some View {
-        Group {
-            if kind == .text {
-                AnnotationTextControls(style: marks.textStyle(annotation), onFinishControl: marks.restoreInputFocus)
-                    .environment(\.colorScheme, .dark)
-            } else {
-                drawingControls
-            }
-        }
-        .frame(width: Self.size(for: kind).width, height: Self.size.height)
-        .background(Self.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(Self.edge, lineWidth: 1))
-        .shadow(color: .black.opacity(0.4), radius: 5, y: 3)
-    }
-
-    private var drawingControls: some View {
-        let style = AnnotationStyles.path(for: kind).map { $annotation.styles[dynamicMember: $0] }
-        return HStack(spacing: Self.gap) {
+        let style = style
+        HStack(spacing: Self.gap) {
             AnnotationSizeControl(value: style?.width ?? $annotation.styles.mosaicBlockSize,
                                   kind: kind, hovering: $sizeHovered)
             if let style {
                 Rectangle().fill(Self.edge).frame(width: Self.dividerWidth, height: 18)
-                AnnotationPalette(selection: style.color, layout: Self.paletteLayout)
+                AnnotationPalette(selection: style.color, layout: Self.paletteLayout,
+                                  onSelect: onColorSelected)
             }
         }
         .padding(.leading, style == nil ? Self.dialPadding : Self.leading)
         .padding(.trailing, style == nil ? Self.dialPadding : Self.trailing)
+        .frame(width: Self.size(for: kind).width, height: Self.size.height)
+        .background(Self.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(Self.edge, lineWidth: 1))
+        .shadow(color: .black.opacity(0.4), radius: 5, y: 3)
     }
 
     static var sizeHelp: some View {
