@@ -32,8 +32,8 @@ struct NumberInput: View {
         case .cancelled:
             draft.restore()
             onEvent(.cancelled)
-        case .verticalArrow(let direction, let shifted):
-            let result = draft.step(by: direction * (shifted ? 10 : 1))
+        case .stepped(let amount):
+            let result = draft.step(by: amount)
             onEvent(.stepped(result))
         }
     }

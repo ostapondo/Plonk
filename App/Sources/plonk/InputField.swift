@@ -3,7 +3,7 @@ import AppKit
 final class InputField: NSTextField, NSTextFieldDelegate {
     enum Event: Equatable {
         case changed(String), compositionStarted, confirmed, blurred, cancelled
-        case verticalArrow(direction: Int, shifted: Bool)
+        case stepped(Int)
     }
 
     private(set) lazy var editor: InputFieldEditor = {
@@ -94,19 +94,9 @@ final class InputField: NSTextField, NSTextFieldDelegate {
         switch command {
         case #selector(NSResponder.insertNewline(_:)):
             if !editor.isHandlingMarkedKey { onEvent(.confirmed) }
-        case #selector(NSResponder.moveUp(_:)), #selector(NSResponder.moveUpAndModifySelection(_:)):
-            guard handlesVerticalArrows else { return false }
-            if !editor.isHandlingMarkedKey { onEvent(.verticalArrow(direction: 1, shifted: shiftIsPressed)) }
-        case #selector(NSResponder.moveDown(_:)), #selector(NSResponder.moveDownAndModifySelection(_:)):
-            guard handlesVerticalArrows else { return false }
-            if !editor.isHandlingMarkedKey { onEvent(.verticalArrow(direction: -1, shifted: shiftIsPressed)) }
         default: return false
         }
         return true
-    }
-
-    private var shiftIsPressed: Bool {
-        NSApp.currentEvent?.modifierFlags.contains(.shift) == true
     }
 
     private final class Cell: NSTextFieldCell {

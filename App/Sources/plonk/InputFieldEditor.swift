@@ -35,6 +35,11 @@ final class InputFieldEditor: NSTextView {
         }
         isHandlingMarkedKey = hasMarkedText()
         defer { isHandlingMarkedKey = false }
+        if !isHandlingMarkedKey, let field, field.handlesVerticalArrows,
+           let amount = NumberInputStep.amount(for: event) {
+            field.onEvent(.stepped(amount))
+            return
+        }
         super.keyDown(with: event)
     }
 

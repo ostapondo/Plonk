@@ -40,6 +40,8 @@ struct MeasureSlider: NSViewRepresentable {
 
         required init?(coder: NSCoder) { nil }
 
+        override var acceptsFirstResponder: Bool { isEnabled }
+
         override func viewWillMove(toWindow newWindow: NSWindow?) {
             if let mouseMonitor { NSEvent.removeMonitor(mouseMonitor) }
             mouseMonitor = nil
@@ -62,9 +64,19 @@ struct MeasureSlider: NSViewRepresentable {
         override func mouseDown(with event: NSEvent) {
             isTracking = true
             begin()
+            window?.makeFirstResponder(self)
             super.mouseDown(with: event)
             isTracking = false
             end(reading)
+        }
+
+        override func keyDown(with event: NSEvent) {
+            guard isEnabled, let amount = NumberInputStep.amount(for: event, includesHorizontal: true) else {
+                super.keyDown(with: event)
+                return
+            }
+            integerValue = (reading + amount).clamped(to: Int(minValue)...Int(maxValue))
+            changed()
         }
 
         @objc private func changed() {
