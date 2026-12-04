@@ -151,7 +151,7 @@ and agent routes while keeping its settings for later.
 
 | | |
 | --- | --- |
-| **Screenshots and annotation** | Capture a region, window or full screen at native resolution, then add pen strokes, lines, arrows, shapes or highlights before saving |
+| **Screenshots and annotation** | Capture a region, window or full screen at native resolution, then add text, pen strokes, lines, arrows, shapes, highlights or mosaics before saving |
 | **On-device OCR** | `⌃⌥T` copies words from a screenshot, paused video, dialog or locked PDF without uploading a pixel |
 | **Screen ruler** | `⌃⌥R` reads clearances and dragged distances in both macOS points and physical pixels |
 | **Live crops** | Pin a changing part of the screen above everything else. It streams live and is never written to disk |

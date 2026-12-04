@@ -77,10 +77,11 @@ extension AnnotationStyle {
 
 extension Annotation.Kind {
     static let styleOrder: [Self] = [.rectangle, .ellipse, .line, .arrow, .highlight, .pen]
-    static let quickShotOrder: [Self] = [.rectangle, .ellipse, .line, .arrow, .pen, .highlight, .mosaic]
+    static let quickShotOrder: [Self] = [.rectangle, .ellipse, .line, .arrow, .pen, .highlight, .mosaic, .text]
 
     var widthRange: ClosedRange<Int> {
         switch self {
+        case .text: return 8...144
         case .mosaic: return 4...64
         case .highlight: return 5...9999
         default: return 1...9999

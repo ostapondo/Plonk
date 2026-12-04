@@ -3,6 +3,7 @@ import SwiftUI
 struct QuickShotStyleControls: View {
     let kind: Annotation.Kind
     @ObservedObject var annotation: ShotAnnotationState
+    @ObservedObject var marks: ShotMarkup
     @Binding var sizeHovered: Bool
 
     private static let paletteLayout = AnnotationPalette.Layout.doubleRow
@@ -22,12 +23,31 @@ struct QuickShotStyleControls: View {
     static let edge = Color(nsColor: QuickShotToolbar.edge)
 
     static func size(for kind: Annotation.Kind) -> CGSize {
-        kind == .mosaic ? CGSize(width: AnnotationSizeControl.size.width + 2 * dialPadding, height: size.height) : size
+        switch kind {
+        case .text: CGSize(width: 346, height: size.height)
+        case .mosaic: CGSize(width: AnnotationSizeControl.size.width + 2 * dialPadding, height: size.height)
+        default: size
+        }
     }
 
     var body: some View {
+        Group {
+            if kind == .text {
+                AnnotationTextControls(style: marks.textStyle(annotation), onFinishControl: marks.restoreInputFocus)
+                    .environment(\.colorScheme, .dark)
+            } else {
+                drawingControls
+            }
+        }
+        .frame(width: Self.size(for: kind).width, height: Self.size.height)
+        .background(Self.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(Self.edge, lineWidth: 1))
+        .shadow(color: .black.opacity(0.4), radius: 5, y: 3)
+    }
+
+    private var drawingControls: some View {
         let style = AnnotationStyles.path(for: kind).map { $annotation.styles[dynamicMember: $0] }
-        HStack(spacing: Self.gap) {
+        return HStack(spacing: Self.gap) {
             AnnotationSizeControl(value: style?.width ?? $annotation.styles.mosaicBlockSize,
                                   kind: kind, hovering: $sizeHovered)
             if let style {
@@ -37,10 +57,6 @@ struct QuickShotStyleControls: View {
         }
         .padding(.leading, style == nil ? Self.dialPadding : Self.leading)
         .padding(.trailing, style == nil ? Self.dialPadding : Self.trailing)
-        .frame(width: Self.size(for: kind).width, height: Self.size.height)
-        .background(Self.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(Self.edge, lineWidth: 1))
-        .shadow(color: .black.opacity(0.4), radius: 5, y: 3)
     }
 
     static var sizeHelp: some View {

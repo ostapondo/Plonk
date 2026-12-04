@@ -4,6 +4,7 @@ struct AnnotationLayer: View {
     let image: Image
     let annotations: [Annotation]
     var live: Annotation?
+    var selectedText: UUID?
     var clip: CGRect?
     var pixelViewport: CGRect?
     var mosaicSource: ShotMosaicSource?
@@ -23,6 +24,10 @@ struct AnnotationLayer: View {
             }
             for layer in Annotation.RenderLayer.allCases {
                 AnnotationRenderer.draw(marks, on: layer, in: context, size: size, pixelViewport: pixelViewport)
+            }
+            if let mark = annotations.first(where: { $0.id == selectedText }) {
+                let bounds = mark.textBounds(in: size)
+                context.stroke(Path(bounds), with: .color(.accentColor), lineWidth: 1)
             }
         }
     }

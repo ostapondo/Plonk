@@ -52,6 +52,42 @@ struct QuickShotFixedTests {
         #expect(png.pixelsHigh == 804)
     }
 
+    @Test func outputCommitsTheActiveTextDraftBeforeCreatingTheCrop() throws {
+        let annotation = ShotAnnotationState(defaults: .init())
+        annotation.tool = .text
+        let canvas = try makeCanvas(annotation: annotation)
+        let window = NSWindow(contentRect: canvas.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = canvas
+        let image = canvas.backdrop.frame
+        let point = CGPoint(x: image.midX, y: image.midY)
+        canvas.mouseDown(with: try mouse(.leftMouseDown, at: point, in: canvas, window: window))
+        let editor = try #require(canvas.marks.input.subviews.first as? NSTextView)
+        editor.insertText("Draft\ncontent", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(canvas.marks.history.annotations.isEmpty)
+        var output: ShotCrop?
+        canvas.onOutput = { _, crop in output = crop }
+
+        canvas.handle(.save)
+
+        let mark = try #require(output?.history.annotations.first)
+        #expect(canvas.marks.draft == nil)
+        #expect(mark.text?.content == "Draft\ncontent")
+        #expect(mark.points == [CGPoint(x: 0.5, y: 0.5)])
+        #expect(mark.text?.pointFraction == 1.0 / 602)
+        #expect(canvas.marks.selectedText == mark.id)
+
+        annotation.tool = .arrow
+        canvas.mouseDown(with: try mouse(.leftMouseDown, at: CGPoint(x: point.x + 3, y: point.y + 3),
+                                         in: canvas, window: window, clicks: 2))
+        let reopened = try #require(canvas.marks.input.subviews.first as? NSTextView)
+        #expect(annotation.tool == .text)
+        #expect(reopened.string == "Draft\ncontent")
+        #expect(canvas.marks.visibleMarks.isEmpty)
+        canvas.marks.finishText()
+        canvas.marks.stepHistory(redo: false)
+        #expect(canvas.marks.history.annotations.isEmpty)
+    }
+
     @Test func canvasDrawsWithTheCaptureStyle() throws {
         let annotation = ShotAnnotationState(defaults: .init())
         annotation.styles.rectangle = .init(width: 5, color: .green)
@@ -132,10 +168,10 @@ struct QuickShotFixedTests {
     }
 
     private func mouse(_ type: NSEvent.EventType, at point: CGPoint, in canvas: QuickShotCanvas, window: NSWindow,
-                       flags: NSEvent.ModifierFlags = []) throws -> NSEvent {
+                       flags: NSEvent.ModifierFlags = [], clicks: Int = 1) throws -> NSEvent {
         try #require(NSEvent.mouseEvent(with: type, location: canvas.convert(point, to: nil), modifierFlags: flags,
                                          timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                         eventNumber: 0, clickCount: 1, pressure: 1))
+                                         eventNumber: 0, clickCount: clicks, pressure: 1))
     }
 
     private func shiftEvent(down: Bool) throws -> NSEvent {

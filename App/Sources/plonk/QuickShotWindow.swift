@@ -61,7 +61,7 @@ final class QuickShotWindow: NSPanel {
         super.sendEvent(event)
         if event.type == .leftMouseUp, interactingWithStyle {
             interactingWithStyle = false
-            makeFirstResponder(canvas)
+            canvas.restoreFocusAfterStyleClick()
         }
         switch event.type {
         case .leftMouseDown, .leftMouseDragged, .leftMouseUp:

@@ -75,11 +75,11 @@ final class QuickShotToolbar: NSView {
         addSubview(divider)
     }
 
-    func update(tool: Annotation.Kind?, history: AnnotationHistory) {
+    func update(tool: Annotation.Kind?, canUndo: Bool, canRedo: Bool) {
         for (button, kind) in tools { button.isSelectedTool = kind == tool }
         tintTools()
-        undo.isEnabled = history.canUndo
-        redo.isEnabled = history.canRedo
+        undo.isEnabled = canUndo
+        redo.isEnabled = canRedo
     }
 
     func anchor(for tool: Annotation.Kind) -> CGRect? {

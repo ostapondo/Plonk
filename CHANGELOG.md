@@ -6,6 +6,11 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Add editable text to screenshots.** Place and edit multiline text in Quick
+  Actions and the screenshot editor. Set the default color and font size in
+  Screenshot settings. Text stays editable when you open the editor from
+  Quick Actions, and is included in copied and saved images.
+
 - **Draw straight lines on screenshots.** The line tool sits beside the arrow
   in Quick Actions and the editor, with its own default color and width.
   Hold Shift while drawing a line or arrow to snap it to the nearest 15°

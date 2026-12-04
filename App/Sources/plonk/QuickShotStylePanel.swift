@@ -6,7 +6,7 @@ final class QuickShotStylePanel: NSView {
 
     override var isFlipped: Bool { true }
 
-    func show(_ kind: Annotation.Kind, annotation: ShotAnnotationState, anchor: CGRect, toolbar: CGRect,
+    func show(_ kind: Annotation.Kind, annotation: ShotAnnotationState, marks: ShotMarkup, anchor: CGRect, toolbar: CGRect,
               avoiding obstacles: [CGRect], area: CGRect) {
         let position = QuickShotLayout.stylePanel(
             size: QuickShotStyleControls.size(for: kind),
@@ -16,7 +16,7 @@ final class QuickShotStylePanel: NSView {
         guard position != placement || host?.rootView.kind != kind else { return }
         placement = position
         frame = position.panel.union(position.help).insetBy(dx: -8, dy: -8)
-        let content = Content(kind: kind, annotation: annotation, position: position, frame: frame)
+        let content = Content(kind: kind, annotation: annotation, marks: marks, position: position, frame: frame)
         if let host {
             host.rootView = content
             host.frame = bounds
@@ -59,11 +59,12 @@ final class QuickShotStylePanel: NSView {
     private struct Content: View {
         let kind: Annotation.Kind
         let annotation: ShotAnnotationState
+        let marks: ShotMarkup
         let position: QuickShotLayout.StylePlacement
         let frame: CGRect
 
         var body: some View {
-            Controls(kind: kind, annotation: annotation, position: position, origin: frame.origin)
+            Controls(kind: kind, annotation: annotation, marks: marks, position: position, origin: frame.origin)
                 .id(kind)
                 .frame(width: frame.width, height: frame.height)
         }
@@ -72,13 +73,14 @@ final class QuickShotStylePanel: NSView {
     private struct Controls: View {
         let kind: Annotation.Kind
         let annotation: ShotAnnotationState
+        let marks: ShotMarkup
         let position: QuickShotLayout.StylePlacement
         let origin: CGPoint
         @State private var sizeHovered = false
 
         var body: some View {
             ZStack {
-                QuickShotStyleControls(kind: kind, annotation: annotation, sizeHovered: $sizeHovered)
+                QuickShotStyleControls(kind: kind, annotation: annotation, marks: marks, sizeHovered: $sizeHovered)
                     .position(x: position.panel.midX - origin.x, y: position.panel.midY - origin.y)
                 if !position.beside { pointer }
                 if sizeHovered {
