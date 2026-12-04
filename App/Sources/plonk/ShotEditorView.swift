@@ -50,10 +50,8 @@ struct ShotEditorView: View {
                     let active = choice == annotation.tool
                     Button {
                         if !active {
-                            marks.finishText()
-                            marks.deselectText()
-                            annotation.tool = choice
-                            marks.restoreInputFocus()
+                            marks.selectTool(choice, in: annotation)
+                            marks.input.restoreFocus()
                         }
                     } label: {
                         Group {
@@ -78,8 +76,10 @@ struct ShotEditorView: View {
             .fixedSize()
 
             if annotation.tool == .text {
-                AnnotationTextControls(style: marks.textStyle(annotation), onSelectColor: marks.restoreInputFocus,
-                                       onSizeEditingChanged: marks.textSizeEditingChanged)
+                AnnotationTextControls(style: marks.textStyle(annotation), onSelectColor: marks.input.restoreFocus) { editing in
+                    marks.textSizeEditingChanged(editing)
+                    if !editing { marks.input.restoreFocus() }
+                }
             } else if annotation.tool == .mosaic {
                 AnnotationSizeSlider(value: $annotation.styles.mosaicBlockSize, kind: .mosaic)
             } else if let kind = annotation.tool, let path = AnnotationStyles.path(for: kind) {
@@ -92,7 +92,7 @@ struct ShotEditorView: View {
 
             Button {
                 marks.stepHistory(redo: false)
-                marks.restoreInputFocus()
+                marks.input.restoreFocus()
             } label: {
                 Image(systemName: "arrow.uturn.backward")
             }
@@ -101,7 +101,7 @@ struct ShotEditorView: View {
 
             Button {
                 marks.stepHistory(redo: true)
-                marks.restoreInputFocus()
+                marks.input.restoreFocus()
             } label: {
                 Image(systemName: "arrow.uturn.forward")
             }

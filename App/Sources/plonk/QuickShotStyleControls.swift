@@ -33,14 +33,20 @@ struct QuickShotStyleControls: View {
     }
 
     private var onColorSelected: (() -> Void)? {
-        kind == .text ? { marks.restoreInputFocus() } : nil
+        kind == .text ? { marks.input.restoreFocus() } : nil
+    }
+
+    var sizeDial: AnnotationSizeControl {
+        AnnotationSizeControl(value: style?.width ?? $annotation.styles.mosaicBlockSize,
+                              kind: kind, hovering: $sizeHovered) { editing in
+            if kind == .text { marks.textSizeEditingChanged(editing) }
+        }
     }
 
     var body: some View {
         let style = style
         HStack(spacing: Self.gap) {
-            AnnotationSizeControl(value: style?.width ?? $annotation.styles.mosaicBlockSize,
-                                  kind: kind, hovering: $sizeHovered)
+            sizeDial
             if let style {
                 Rectangle().fill(Self.edge).frame(width: Self.dividerWidth, height: 18)
                 AnnotationPalette(selection: style.color, layout: Self.paletteLayout,

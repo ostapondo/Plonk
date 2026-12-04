@@ -36,24 +36,27 @@ extension Annotation {
         return CGPoint(x: anchor.x * size.width, y: anchor.y * size.height)
     }
 
-    func textBounds(in size: CGSize) -> CGRect {
-        guard let text, let textStyle else { return .zero }
+    func textPlacement(in image: CGRect) -> ShotTextLayout.Placement? {
+        guard let text else { return nil }
+        let anchor = textOrigin(in: image.size)
+        return ShotTextLayout.Placement(origin: CGPoint(x: image.minX + anchor.x, y: image.minY + anchor.y),
+                                        scale: image.width * text.pointFraction, fontSize: text.fontSize)
+    }
+
+    func textBounds(in image: CGRect) -> CGRect {
+        guard let text, let textStyle, let placement = textPlacement(in: image) else { return .zero }
         let layout = ShotTextLayout(text.content, style: textStyle)
-        let measured = ShotTextLayout.editingSize(for: layout.size, fontSize: text.fontSize)
-        let scale = size.width * text.pointFraction
-        return CGRect(origin: textOrigin(in: size),
-                      size: CGSize(width: measured.width * scale, height: measured.height * scale))
+        return placement.frame(for: placement.editingBounds(for: layout.size))
     }
 
     func drawText(in context: GraphicsContext, size: CGSize) {
-        guard let text, let textStyle else { return }
+        guard let text, let textStyle,
+              let placement = textPlacement(in: CGRect(origin: .zero, size: size)) else { return }
         let layout = ShotTextLayout(text.content, style: textStyle)
-        let origin = textOrigin(in: size)
-        let scale = size.width * text.pointFraction
         context.withCGContext { cg in
             cg.saveGState()
-            cg.translateBy(x: origin.x, y: origin.y)
-            cg.scaleBy(x: scale, y: scale)
+            cg.translateBy(x: placement.origin.x, y: placement.origin.y)
+            cg.scaleBy(x: placement.scale, y: placement.scale)
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: true)
             layout.draw()

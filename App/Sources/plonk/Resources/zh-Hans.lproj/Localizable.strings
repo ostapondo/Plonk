@@ -619,7 +619,7 @@
 "annotation.widthUnit" = "pt";
 "annotation.blockSizeUnit" = "px";
 "annotation.mosaicBlockSize" = "像素块大小";
-"annotation.mosaicBlockSizeRange" = "请输入 4 到 64 px 之间的整数。";
+"annotation.mosaicBlockSizeRange %lld %lld" = "请输入 %lld 到 %lld px 之间的整数。";
 "annotation.mosaicBlockSizeValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthRange %lld %lld" = "请输入 %lld 到 %lld pt 之间的整数。";
@@ -804,4 +804,4 @@
 "editor.toolText" = "文字";
 "annotation.textGlyph" = "A";
 "annotation.fontSize" = "字号";
-"annotation.fontSizeRange" = "请输入 8 到 144 pt 的字号。";
+"annotation.fontSizeRange %lld %lld" = "请输入 %lld 到 %lld pt 的字号。";

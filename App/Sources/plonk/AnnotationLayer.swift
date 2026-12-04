@@ -26,7 +26,7 @@ struct AnnotationLayer: View {
                 AnnotationRenderer.draw(marks, on: layer, in: context, size: size, pixelViewport: pixelViewport)
             }
             if let mark = annotations.first(where: { $0.id == selectedText }) {
-                let bounds = mark.textBounds(in: size)
+                let bounds = mark.textBounds(in: CGRect(origin: .zero, size: size))
                 let style = ShotTextLayout.outlineStyle
                 let inset = style.lineWidth / 2
                 context.stroke(Path(bounds.insetBy(dx: inset, dy: inset)), with: .color(mark.color), style: style)

@@ -5,6 +5,21 @@ struct ShotTextLayout {
     static let trailingPadding: CGFloat = 2
     static let outlineStyle = StrokeStyle(lineWidth: 1, dash: [2, 2])
 
+    struct Placement {
+        let origin: CGPoint
+        let scale: CGFloat
+        let fontSize: Int
+
+        func editingBounds(for measured: CGSize) -> CGRect {
+            let width = measured.width > 0 ? measured.width + ShotTextLayout.trailingPadding : CGFloat(fontSize)
+            return CGRect(x: 0, y: 0, width: width, height: max(measured.height, CGFloat(fontSize) * 1.2))
+        }
+
+        func frame(for bounds: CGRect) -> CGRect {
+            CGRect(x: origin.x, y: origin.y, width: bounds.width * scale, height: bounds.height * scale)
+        }
+    }
+
     private let storage: NSTextStorage
     private let manager = NSLayoutManager()
     let container = Self.makeContainer()
@@ -17,11 +32,6 @@ struct ShotTextLayout {
     }
 
     var size: CGSize { Self.size(of: container) }
-
-    static func editingSize(for measured: CGSize, fontSize: Int) -> CGSize {
-        CGSize(width: measured.width > 0 ? measured.width + trailingPadding : CGFloat(fontSize),
-               height: max(measured.height, CGFloat(fontSize) * 1.2))
-    }
 
     func draw() {
         let glyphs = manager.glyphRange(for: container)

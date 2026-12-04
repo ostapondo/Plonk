@@ -258,25 +258,21 @@ final class QuickShotCanvas: NSView {
 
     private func resetSelectionEditing() {
         aspectRatio = nil
-        marks.finishText()
-        marks.deselectText()
+        marks.selectTool(nil, in: annotation)
         marks.history = AnnotationHistory()
-        annotation.tool = nil
     }
 
     private func perform(_ action: QuickShotToolbar.Action) {
         switch action {
         case .undo, .redo:
             marks.stepHistory(redo: action == .redo)
-            marks.restoreInputFocus()
+            marks.input.restoreFocus()
         case .tool(let choice):
-            marks.finishText()
-            marks.deselectText()
+            marks.selectTool(annotation.tool == choice ? nil : choice, in: annotation)
             if let window {
                 if !window.isKeyWindow { window.makeKey() }
                 window.makeFirstResponder(self)
             }
-            annotation.tool = annotation.tool == choice ? nil : choice
         case .cancel:
             guard marks.history.live?.kind == .mosaic else { onCancel?(); return }
             marks.history.cancel()

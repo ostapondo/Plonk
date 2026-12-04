@@ -88,8 +88,7 @@ struct AnnotationHistory {
     func text(at point: CGPoint, in image: CGRect, clippedTo clip: CGRect) -> Annotation? {
         guard clip.contains(point) else { return nil }
         return annotations.reversed().first { mark in
-            mark.kind == .text && mark.textBounds(in: image.size)
-                .offsetBy(dx: image.minX, dy: image.minY).contains(point)
+            mark.kind == .text && mark.textBounds(in: image).contains(point)
         }
     }
 

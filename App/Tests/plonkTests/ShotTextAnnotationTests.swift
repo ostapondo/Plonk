@@ -84,7 +84,9 @@ struct ShotTextAnnotationTests {
         let before = try #require(rebased.annotations.first)
         #expect(before.points[0].x < 0)
         #expect(before.text?.fontSize == 24)
-        #expect(abs(mark.textBounds(in: size).width - before.textBounds(in: croppedSize).width) < 0.001)
+        let bounds = mark.textBounds(in: CGRect(origin: .zero, size: size))
+        let croppedBounds = before.textBounds(in: CGRect(origin: .zero, size: croppedSize))
+        #expect(abs(bounds.width - croppedBounds.width) < 0.001)
 
         rebased.redo()
         #expect(rebased.annotations.first?.text?.fontSize == 36)

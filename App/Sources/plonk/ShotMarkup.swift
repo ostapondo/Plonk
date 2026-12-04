@@ -5,10 +5,15 @@ import SwiftUI
 /// Per-canvas marks and selection. Tool defaults and temporary styles belong to the capture session.
 @MainActor
 final class ShotMarkup: ObservableObject {
+    private enum TextEditing {
+        case none
+        case selected(UUID)
+        case editing(Annotation)
+        case resizing(Annotation)
+    }
+
     @Published var history: AnnotationHistory
-    @Published private(set) var selectedText: UUID?
-    @Published private(set) var draft: Annotation?
-    @Published private var resizedText: Annotation?
+    @Published private var textEditing: TextEditing = .none
     var onTextChange: (() -> Void)?
     private var lastUndoAvailability = (false, false)
 
@@ -18,6 +23,7 @@ final class ShotMarkup: ObservableObject {
         input.onStepHistory = { [weak self] redo in self?.stepHistory(redo: redo) }
         input.onChange = { [weak self] in
             guard let self, lastUndoAvailability != (canUndo, canRedo) else { return }
+            objectWillChange.send()
             textChanged()
         }
         return input
@@ -26,17 +32,30 @@ final class ShotMarkup: ObservableObject {
     init(history: AnnotationHistory = .init(), textDraft: ShotTextDraft? = nil) {
         self.history = history
         if let textDraft {
-            let mark = textDraft.mark
-            selectedText = history.annotations.first { $0.id == mark.id }?.id
-            draft = mark
-            input.begin(mark, caretAt: nil, selection: textDraft.selection)
+            textEditing = .editing(textDraft.mark)
+            input.begin(textDraft.mark, caretAt: nil, selection: textDraft.selection)
         }
     }
 
+    var selectedText: UUID? {
+        switch textEditing {
+        case .selected(let id): id
+        case .resizing(let mark): mark.id
+        case .none, .editing: nil
+        }
+    }
+
+    var draft: Annotation? {
+        if case .editing(let mark) = textEditing { return mark }
+        return nil
+    }
+
     var visibleMarks: [Annotation] {
-        if let draft { return history.annotations.filter { $0.id != draft.id } }
-        if let resizedText { return history.annotations.map { $0.id == resizedText.id ? resizedText : $0 } }
-        return history.annotations
+        switch textEditing {
+        case .editing(let mark): history.annotations.filter { $0.id != mark.id }
+        case .resizing(let mark): history.annotations.map { $0.id == mark.id ? mark : $0 }
+        case .none, .selected: history.annotations
+        }
     }
 
     var canUndo: Bool { !input.hasMarkedText && (history.canUndo || hasPendingTextChange) }
@@ -47,8 +66,15 @@ final class ShotMarkup: ObservableObject {
         return ShotTextDraft(mark: mark, selection: selection)
     }
 
-    private var selectedMark: Annotation? { history.annotations.first { $0.id == selectedText } }
-    private var activeTextStyle: AnnotationStyle? { draft?.textStyle ?? resizedText?.textStyle ?? selectedMark?.textStyle }
+    private func committedText(_ id: UUID) -> Annotation? { history.annotations.first { $0.id == id } }
+
+    private var activeTextStyle: AnnotationStyle? {
+        switch textEditing {
+        case .editing(let mark), .resizing(let mark): mark.textStyle
+        case .selected(let id): committedText(id)?.textStyle
+        case .none: nil
+        }
+    }
 
     private var pendingText: Annotation? {
         guard var mark = draft, let content = input.committedContent else { return nil }
@@ -57,56 +83,63 @@ final class ShotMarkup: ObservableObject {
     }
 
     private var hasPendingTextChange: Bool {
-        if let resizedText { return resizedText != selectedMark }
+        if case .resizing(let mark) = textEditing { return mark != committedText(mark.id) }
         guard let mark = pendingText else { return false }
         let updated = mark.text?.hasVisibleContent == true ? mark : nil
-        return updated != selectedMark
+        return updated != committedText(mark.id)
     }
 
     func textStyle(_ session: ShotAnnotationState) -> Binding<AnnotationStyle> {
         Binding(
             get: { self.activeTextStyle ?? session.styles.text },
-            set: { style in
-                let previous = self.activeTextStyle ?? session.styles.text
-                guard style != previous else { return }
-                var nextTextStyle = session.styles.text
-                if style.color != previous.color { nextTextStyle.color = style.color }
-                if style.width != previous.width { nextTextStyle.width = style.width }
-                if nextTextStyle != session.styles.text { session.styles.text = nextTextStyle }
-
-                if self.draft != nil {
-                    self.updateDraftStyle(style)
-                } else if var mark = self.selectedMark {
-                    mark.textStyle = style
-                    if self.resizedText?.id == mark.id { self.resizedText = mark }
-                    else { self.history.commitText(mark) }
-                    self.textChanged()
-                }
-            }
+            set: { self.updateTextStyle($0, in: session) }
         )
     }
 
-    private func updateDraftStyle(_ style: AnnotationStyle) {
-        guard var mark = draft, mark.textStyle != style else { return }
-        mark.textStyle = style
-        draft = mark
-        input.updateStyle(mark)
+    private func updateTextStyle(_ style: AnnotationStyle, in session: ShotAnnotationState) {
+        let previous = activeTextStyle ?? session.styles.text
+        guard style != previous else { return }
+        var nextTextStyle = session.styles.text
+        if style.color != previous.color { nextTextStyle.color = style.color }
+        if style.width != previous.width { nextTextStyle.width = style.width }
+        if nextTextStyle != session.styles.text { session.styles.text = nextTextStyle }
+
+        switch textEditing {
+        case .editing(var mark):
+            mark.textStyle = style
+            textEditing = .editing(mark)
+            input.updateStyle(mark)
+        case .resizing(var mark):
+            mark.textStyle = style
+            textEditing = .resizing(mark)
+        case .selected(let id):
+            guard var mark = committedText(id) else { return }
+            mark.textStyle = style
+            history.commitText(mark)
+        case .none:
+            return
+        }
         textChanged()
     }
 
     func textSizeEditingChanged(_ editing: Bool) {
         if editing {
-            resizedText = draft == nil ? selectedMark : nil
+            if case .selected(let id) = textEditing, let mark = committedText(id) {
+                textEditing = .resizing(mark)
+            }
         } else {
             finishTextResize()
-            restoreInputFocus()
         }
     }
 
     private func finishTextResize() {
-        guard let mark = resizedText else { return }
-        resizedText = nil
-        if mark.id == selectedMark?.id { history.commitText(mark) }
+        guard case .resizing(let mark) = textEditing else { return }
+        if committedText(mark.id) != nil {
+            history.commitText(mark)
+            textEditing = .selected(mark.id)
+        } else {
+            textEditing = .none
+        }
         textChanged()
     }
 
@@ -119,10 +152,9 @@ final class ShotMarkup: ObservableObject {
         guard session.tool == .text || hit != nil else { return false }
         if session.tool != .text { session.tool = .text }
         if let hit {
-            selectedText = hit.id
             if count >= 2 { beginText(hit, caretAt: point) }
+            else { textEditing = .selected(hit.id) }
         } else {
-            selectedText = nil
             let mark = Annotation.text(at: ImageFit.unitPoint(point, in: image), style: session.styles.text,
                                        captureWidth: captureWidth)
             beginText(mark, caretAt: nil)
@@ -132,7 +164,7 @@ final class ShotMarkup: ObservableObject {
     }
 
     private func beginText(_ mark: Annotation, caretAt point: CGPoint?) {
-        draft = mark
+        textEditing = .editing(mark)
         input.begin(mark, caretAt: point)
     }
 
@@ -140,30 +172,28 @@ final class ShotMarkup: ObservableObject {
         finishTextResize()
         guard let mark = pendingText else { return }
         input.finish()
-        selectedText = history.commitText(mark)
-        draft = nil
+        textEditing = history.commitText(mark).map(TextEditing.selected) ?? .none
         textChanged()
     }
 
     func deselectText() {
         guard selectedText != nil else { return }
-        selectedText = nil
+        finishTextResize()
+        textEditing = .none
         textChanged()
     }
 
-    func restoreInputFocus() {
-        if draft != nil {
-            input.focus()
-        } else if let canvas = input.canvas {
-            canvas.window?.makeFirstResponder(canvas)
-        }
+    func selectTool(_ tool: Annotation.Kind?, in session: ShotAnnotationState) {
+        finishText()
+        deselectText()
+        session.tool = tool
     }
 
     func stepHistory(redo: Bool) {
         guard redo ? canRedo : canUndo else { return }
         finishText()
         if redo { history.redo() } else { history.undo() }
-        if selectedMark == nil { selectedText = nil }
+        if let selectedText, committedText(selectedText) == nil { textEditing = .none }
         textChanged()
     }
 
@@ -181,7 +211,6 @@ final class ShotMarkup: ObservableObject {
 
     private func textChanged() {
         lastUndoAvailability = (canUndo, canRedo)
-        objectWillChange.send()
         onTextChange?()
     }
 }

@@ -69,6 +69,11 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
         if window.firstResponder !== editor { window.makeFirstResponder(editor) }
     }
 
+    func restoreFocus() {
+        if editor != nil { focus() }
+        else if let canvas { canvas.window?.makeFirstResponder(canvas) }
+    }
+
     func updateStyle(_ mark: Annotation) {
         guard let editor, let style = mark.textStyle else { return }
         self.mark = mark
@@ -86,22 +91,16 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
     }
 
     private func placeEditor() {
-        guard let editor, let mark, let text = mark.text, let container = editor.textContainer,
-              imageFrame.width > 0 else { return }
+        guard let editor, let container = editor.textContainer, imageFrame.width > 0,
+              let placement = mark?.textPlacement(in: imageFrame) else { return }
         if frame != clip { frame = clip }
         if isHidden != clip.isEmpty { isHidden = clip.isEmpty }
-        let origin = mark.textOrigin(in: imageFrame.size)
-        let scale = imageFrame.width * text.pointFraction
-        let measured = ShotTextLayout.size(of: container)
-        let size = ShotTextLayout.editingSize(for: measured, fontSize: text.fontSize)
-        let frame = CGRect(x: imageFrame.minX + origin.x - clip.minX,
-                           y: imageFrame.minY + origin.y - clip.minY,
-                           width: size.width * scale, height: size.height * scale)
-        let bounds = CGRect(origin: .zero, size: size)
+        let bounds = placement.editingBounds(for: ShotTextLayout.size(of: container))
+        let frame = placement.frame(for: bounds).offsetBy(dx: -clip.minX, dy: -clip.minY)
         if editor.frame != frame || editor.bounds != bounds {
             if editor.frame != frame { editor.frame = frame }
             if editor.bounds != bounds { editor.bounds = bounds }
-            editor.layoutOutline(scale: scale)
+            editor.layoutOutline(scale: placement.scale)
         }
         editor.inputContext?.invalidateCharacterCoordinates()
     }

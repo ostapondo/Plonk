@@ -44,7 +44,7 @@ extension QuickShotCanvas {
 
     func restoreFocusAfterStyleClick() {
         if annotation.tool == .text {
-            if !(window?.firstResponder is NSTextView) { marks.restoreInputFocus() }
+            if !(window?.firstResponder is NSTextView) { marks.input.restoreFocus() }
         } else {
             window?.makeFirstResponder(self)
         }

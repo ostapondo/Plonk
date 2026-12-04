@@ -80,7 +80,7 @@ struct QuickShotFixedTests {
         #expect(mark.points == [CGPoint(x: 0.5, y: 0.5)])
         #expect(mark.text?.pointFraction == 1.0 / 602)
         #expect(canvas.marks.selectedText == mark.id)
-        let savedBounds = mark.textBounds(in: image.size)
+        let savedBounds = mark.textBounds(in: CGRect(origin: .zero, size: image.size))
         #expect(abs(savedBounds.minX - originalFrame.minX) < 0.01)
         #expect(abs(savedBounds.minY - originalFrame.minY) < 0.01)
         #expect(abs(savedBounds.width - originalFrame.width) < 0.01)
