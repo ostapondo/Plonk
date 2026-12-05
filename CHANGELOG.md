@@ -6,6 +6,9 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Manage saved workspaces, custom zone sets, and updates from the command line.**
+  `plonk workspaces delete|rename`, `plonk zones save|delete`, and
+  `plonk update state|check|install` expose routes that previously had no CLI command.
 - **Draw straight lines on screenshots.** The line tool sits beside the arrow
   in Quick Actions and the editor, with its own default color and width.
   Hold Shift while drawing a line or arrow to snap it to the nearest 15°
