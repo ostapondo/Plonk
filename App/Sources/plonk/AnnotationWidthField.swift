@@ -4,6 +4,7 @@ struct AnnotationWidthField: NSViewRepresentable {
     let kind: Annotation.Kind
     @Binding var width: Int
     @Binding var invalid: Bool
+    private var size: AnnotationSize { kind.sizeControl }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -13,7 +14,7 @@ struct AnnotationWidthField: NSViewRepresentable {
         field.alignment = .right
         field.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
         field.usesSingleLineMode = true
-        field.setAccessibilityLabel(String(localized: kind == .mosaic ? .mosaicBlockSize : .shotEditorWidth))
+        field.setAccessibilityLabel(String(localized: size.title))
         return field
     }
 
@@ -25,9 +26,7 @@ struct AnnotationWidthField: NSViewRepresentable {
         field.toolTip = invalid ? String(localized: rangeMessage) : nil
     }
 
-    var rangeMessage: LocalizedStringResource {
-        kind == .mosaic ? .mosaicBlockSizeRange : .annotationWidthRange(kind.widthRange.lowerBound, kind.widthRange.upperBound)
-    }
+    var rangeMessage: LocalizedStringResource { size.rangeMessage }
 
     final class Coordinator: NSObject, NSTextFieldDelegate {
         var input: AnnotationWidthField
@@ -44,7 +43,7 @@ struct AnnotationWidthField: NSViewRepresentable {
         func controlTextDidChange(_ notification: Notification) {
             guard let field = notification.object as? NSTextField,
                   let editor = field.currentEditor() as? NSTextView, !editor.hasMarkedText() else { return }
-            if input.kind == .mosaic {
+            if !input.size.normalizesFieldDraft {
                 input.invalid = false
                 return
             }
@@ -73,7 +72,7 @@ struct AnnotationWidthField: NSViewRepresentable {
             guard let field = notification.object as? NSTextField else { return }
             // Return already put the saved width back and raised the error; leaving the field
             // without typing again must not clear it, or the entry looks accepted.
-            if input.invalid {
+            if input.invalid || !input.size.commitsOnBlur {
                 field.stringValue = String(input.width)
                 return
             }
@@ -98,7 +97,7 @@ struct AnnotationWidthField: NSViewRepresentable {
                 if let value = validWidth(textView.string) {
                     commit(value, field: field)
                 } else {
-                    if input.kind != .mosaic {
+                    if !input.size.keepsInvalidReturnDraft {
                         replaceDraft(with: input.width, in: field)
                         textView.selectAll(nil)
                         accepted = textView.string

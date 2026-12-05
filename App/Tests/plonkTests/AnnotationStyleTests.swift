@@ -245,7 +245,7 @@ struct AnnotationStyleTests {
         case .arrow: \.arrow
         case .highlight: \.highlight
         case .pen: \.pen
-        case .mosaic: nil
+        case .mosaic, .text: nil
         }
     }
 

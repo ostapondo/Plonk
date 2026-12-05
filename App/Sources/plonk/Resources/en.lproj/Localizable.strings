@@ -626,7 +626,7 @@
 "annotation.widthUnit" = "pt";
 "annotation.blockSizeUnit" = "px";
 "annotation.mosaicBlockSize" = "Pixel Block Size";
-"annotation.mosaicBlockSizeRange" = "Enter a whole number from 4 to 64 px.";
+"annotation.mosaicBlockSizeRange %lld %lld" = "Enter a whole number from %lld to %lld px.";
 "annotation.mosaicBlockSizeValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthRange %lld %lld" = "Enter a whole number from %lld to %lld pt.";
@@ -808,3 +808,7 @@
 
 /* Stand-in for an app that will not say what it is called. */
 "guide.thisApp" = "This app";
+"editor.toolText" = "Text";
+"annotation.textGlyph" = "A";
+"annotation.fontSize" = "Font size";
+"annotation.fontSizeRange %lld %lld" = "Enter a font size from %lld to %lld pt.";

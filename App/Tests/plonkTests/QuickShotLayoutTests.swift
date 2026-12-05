@@ -141,6 +141,10 @@ struct QuickShotLayoutTests {
         #expect(selection.intersection(placement.panel).height < placement.panel.height)
     }
 
+    @Test func textUsesTheSameStylePanelSizeAsRectangle() {
+        #expect(QuickShotStyleControls.size(for: .text) == QuickShotStyleControls.size(for: .rectangle))
+    }
+
     @Test func fixedLayoutLeavesRoomForTheStylePanelUnderTheImage() {
         let area = CGRect(x: 0, y: 0, width: 800, height: 900)
         let reserve = QuickShotStyleControls.size.height

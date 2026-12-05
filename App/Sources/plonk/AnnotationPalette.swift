@@ -22,6 +22,7 @@ struct AnnotationPalette: View {
 
     @Binding var selection: AnnotationColor
     var layout: Layout = .singleRow
+    var onSelect: (() -> Void)?
 
     private static let diameter: CGFloat = 17
     private static let columnGap: CGFloat = 5
@@ -44,6 +45,7 @@ struct AnnotationPalette: View {
                 let selected = color == selection
                 Button {
                     if !selected { selection = color }
+                    onSelect?()
                 } label: {
                     swatch(color, selected: selected)
                 }

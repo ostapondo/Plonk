@@ -160,7 +160,7 @@ struct ShotMosaicTests {
         let editorPreview = AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
                                            pixelViewport: viewport, mosaicSource: source)
         let quickPreview = QuickShotMarkupView(frame: viewport, image: bitmap.image, mosaicSource: source)
-        quickPreview.show(history, clippedTo: viewport, pixelSelection: viewport)
+        quickPreview.show(ShotMarkup(history: history), clippedTo: viewport, pixelSelection: viewport)
         let editorPixels = try renderPreview(editorPreview, size: viewport.size)
         let quickPixels = try renderPreview(quickPreview.rootView, size: viewport.size)
         #expect(firstMismatch(in: affected, actual: editorPixels, expected: expected) == nil)
