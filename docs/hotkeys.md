@@ -20,7 +20,6 @@
 | `` ⌃⌥` `` · `` ⌃⌥⇧` `` | Next window in this zone · the previous one |
 | `⌃⌥Z` | Show the zones. Hold it and click one, or press its digit, and the front window goes there |
 | `⌃⌥S` · `⌃⌥T` | Grab a region · lift the text out of one |
-| `⌃⌥P` · `⌃⌥⇧P` | Pin a live crop on top · pin a still one |
 | `⌃⌥R` | Measure what is under the pointer |
 | `⌃⌥⇧/` | Every shortcut the front app has |
 | `⌃⌥/` · `⌃⌥\` | Find the pointer · jump it to the next screen |
@@ -35,13 +34,17 @@ With the screenshot canvas focused:
 | --- | --- |
 | `Esc` | Cancel |
 | `Return` | Copy the selection |
+| `T` | Pin the selection using the mode in Screenshot settings |
 | `⌘S` | Save to the screenshot folder |
 | `⌘Z` · `⌘⇧Z` | Undo · redo a mark |
 
 These follow the letter a key types, so on AZERTY or Dvorak `⌘Z` is the key
-labelled Z. On a non-Latin layout they fall back to where S and Z sit on a US
+labelled Z. On a non-Latin layout they fall back to where S, T and Z sit on a US
 keyboard. Save As uses the standard macOS save panel shortcuts while that panel
 has focus.
+
+A focused pin closes with `⌘W`. Press `T` on a static pin to return to the
+editor.
 
 ## Without a key
 
@@ -61,7 +64,7 @@ The names are `left-half`, `right-half`, `top-half`, `bottom-half`,
 `unsnap`, `zone-1` to `zone-9`, `zone-set-1` to `zone-set-9`,
 `zone-set-palette`, `cycle-zone`, `cycle-zone-back`, `focus-left`,
 `focus-right`, `focus-up`, `focus-down`, `show-zones`, `capture-region`,
-`capture-text`, `crop-live`, `crop-still`, `ruler`, `find-cursor`,
+`capture-text`, `ruler`, `find-cursor`,
 `jump-cursor`, `shortcut-guide` and `command-palette`.
 
 `voice` is not one of them. Holding `⌃⌥V` talks and letting go stops, and a URL

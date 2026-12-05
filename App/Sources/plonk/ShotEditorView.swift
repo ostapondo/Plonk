@@ -9,18 +9,21 @@ struct ShotEditorView: View {
     private let mosaicSource: ShotMosaicSource?
     let defaultFolder: String
     let onFinish: (_ copied: Bool, _ savedPath: String?) -> Void
+    private let onRepin: ((AnnotationHistory) -> Bool)?
 
     @ObservedObject private var annotation: ShotAnnotationState
     @State private var history: AnnotationHistory
     @State private var status: String?
 
     init(model: AppModel, image: NSImage, history: AnnotationHistory, annotation: ShotAnnotationState?,
-         mosaicSource: ShotMosaicSource? = nil, defaultFolder: String, onFinish: @escaping (Bool, String?) -> Void) {
+         mosaicSource: ShotMosaicSource? = nil, defaultFolder: String, onRepin: ((AnnotationHistory) -> Bool)? = nil,
+         onFinish: @escaping (Bool, String?) -> Void) {
         self.model = model
         self.image = image
         self.mosaicSource = mosaicSource ?? ShotBitmap(capture: image).map { ShotMosaicSource(bitmap: $0) }
         self.defaultFolder = defaultFolder
         self.onFinish = onFinish
+        self.onRepin = onRepin
         let annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         annotation.enterEditor()
         self.annotation = annotation
@@ -133,6 +136,11 @@ struct ShotEditorView: View {
                 Text(status).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
+            if let onRepin {
+                Button(String(localized: .shotPinAgain)) {
+                    if !onRepin(history) { status = String(localized: .shotCaptureFailed) }
+                }
+            }
             Button(String(localized: .shotEditorSaveAs), action: saveAs)
             Button(String(localized: .shotEditorSaveToFolder)) { save(to: .folder(defaultFolder)) }
             Button(String(localized: .shotEditorCopy), action: copy)

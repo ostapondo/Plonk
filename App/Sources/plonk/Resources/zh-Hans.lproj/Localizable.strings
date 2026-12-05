@@ -80,8 +80,16 @@
 "shot.captureWindow" = "窗口截图";
 "shot.captureScreen" = "全屏截图";
 "shot.captureHelp" = "使用快捷操作调整区域选区，也可以标注、复制或保存截图。需要继续编辑时，可以打开编辑器。截图需要屏幕录制权限。";
-"shot.pinPart" = "置顶屏幕区域";
-"shot.pinPartHelp" = "划取一块区域将它置顶显示。实时模式会同步原区域的内容，可以在工作时查看构建日志、图表或通话。静态模式保留选取时的画面，无需持续捕捉，也适用于实时模式无法跟随的窗口。关闭面板即视为结束。";
+"shot.pinMode" = "置顶截图";
+"shot.pinStatic" = "静态";
+"shot.pinDynamic" = "动态";
+"shot.pinStillAction" = "静态固定";
+"shot.pinLiveAction" = "动态固定";
+"shot.pinUnpin" = "取消置顶";
+"shot.pinAgain" = "再次固定";
+"shot.pinResize" = "调整大小";
+"shot.pinSaveChanges" = "要保存带标注的截图吗？";
+"shot.pinDiscard" = "不保存";
 "shot.language" = "语言";
 "shot.languageAutomatic" = "系统语言";
 "shot.text" = "文字识别";
@@ -193,8 +201,6 @@
 "shortcut.focusDown" = "聚焦下方窗口";
 "shortcut.findPointer" = "聚焦鼠标";
 "shortcut.jumpPointer" = "将鼠标移到下一台显示器";
-"shortcut.cropLive" = "实时置顶屏幕区域";
-"shortcut.cropStill" = "静态置顶屏幕区域";
 "shortcut.ruler" = "测量屏幕";
 "shortcut.guide" = "显示当前应用的快捷键";
 "shortcut.commandPalette" = "打开命令面板";
@@ -216,7 +222,6 @@
 "shortcut.group.focus" = "焦点";
 "shortcut.group.pointer" = "鼠标";
 "shortcut.group.guide" = "快捷键指南";
-"shortcut.group.crop" = "区域置顶";
 "shortcut.group.ruler" = "屏幕标尺";
 "shortcut.group.other" = "其他";
 "shortcut.unbound" = "无";
@@ -661,9 +666,6 @@
 /* Window titles, and the panels a crop opens in. */
 "window.zones" = "分屏";
 "window.screenshot" = "截图";
-"window.cropLive" = "实时";
-"window.cropStill" = "静态";
-"window.cropTitle %@" = "Plonk · %@";
 
 /* The Edit menu, which exists so the standard editing keys work in the app's
    own text fields. */

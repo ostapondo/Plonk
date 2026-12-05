@@ -37,7 +37,6 @@ struct FeatureTests {
         config.setEnabled(.shot, false)
         let active = config.activeHotkeys
         #expect(active[.captureRegion] == nil)
-        #expect(active[.cropLive] == nil)
         #expect(active[.leftHalf] != nil)
         #expect(active[.commandPalette] != nil)
     }
