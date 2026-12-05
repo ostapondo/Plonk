@@ -68,7 +68,7 @@ final class QuickShotCanvas: NSView {
         }
         dimensions.onSizeChange = { [weak self] in
             guard let self, let selection, !controls.dimensions.isHidden else { return }
-            controls.place(over: geometry.viewRect(selection), annotation: self.annotation)
+            controls.place(over: geometry.viewRect(selection), on: bounds, annotation: self.annotation)
         }
         refresh()
     }
@@ -273,7 +273,7 @@ final class QuickShotCanvas: NSView {
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }
         controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)
-        controls.place(over: frame, annotation: annotation)
+        controls.place(over: frame, on: bounds, annotation: annotation)
     }
 
     private func perform(_ action: QuickShotToolbar.Action) {

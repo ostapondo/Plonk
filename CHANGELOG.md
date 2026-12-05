@@ -7,11 +7,15 @@ What changed in each release, from a user's side. The commit log has the rest.
 ### Added
 
 - **Pin a region screenshot from Quick Actions.** Click the pin or press `T`
-  after selecting an area. Choose a static screenshot or a live view in
-  Screenshot settings, and switch modes from a pin’s context menu. Drag,
-  scroll, or pinch to move and resize a pin. Unpin a static screenshot to
-  continue editing its annotations, then pin it again at the previous position
-  and zoom. This replaces the two global pin shortcuts.
+  after selecting an area. The button moves to the left when it cannot fit on
+  the right and sits at the top-right of a full-display selection. Choose a
+  static screenshot or a live view in Screenshot settings, and switch modes
+  from a pin’s context menu. Drag to move a pin and scroll or pinch to resize
+  it. Hover to see the current zoom and the 32-point circular window
+  controls. Unpin a static screenshot to
+  continue editing its annotations, then use the editor toolbar’s pin button
+  to restore its previous position and zoom. This replaces the two global pin
+  shortcuts.
 
 - **Draw straight lines on screenshots.** The line tool sits beside the arrow
   in Quick Actions and the editor, with its own default color and width.

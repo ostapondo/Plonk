@@ -20,7 +20,7 @@ final class QuickShotToolbar: NSView {
         didSet { tintTools() }
     }
 
-    init(fixed: Bool, pinMode: ShotPinMode? = nil, perform: @escaping (Action) -> Void) {
+    init(fixed: Bool, perform: @escaping (Action) -> Void) {
         undo = QuickShotButton(symbol: "arrow.uturn.backward", title: .shotEditorUndo) { perform(.undo) }
         redo = QuickShotButton(symbol: "arrow.uturn.forward", title: .shotEditorRedo) { perform(.redo) }
         super.init(frame: .zero)
@@ -52,9 +52,6 @@ final class QuickShotToolbar: NSView {
         addSubview(redo)
         addDivider()
         addSubview(QuickShotButton(symbol: "xmark", title: .commonCancel, cancel: true) { perform(.cancel) })
-        if let pinMode {
-            addSubview(QuickShotButton(symbol: "pin.fill", title: pinMode.actionTitle) { perform(.output(.pin)) })
-        }
         let actions: [(String, LocalizedStringResource, QuickShotOutput)] = [
             ("macwindow", .shotAfterEditor, .editor),
             ("folder", .shotEditorSaveToFolder, .save),

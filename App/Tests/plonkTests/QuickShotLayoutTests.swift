@@ -18,6 +18,21 @@ struct QuickShotLayoutTests {
         #expect(placement.toolbar.minY - selection.maxY == QuickShotLayout.selectionToolbarGap)
     }
 
+    @Test func pinButtonSitsOutsideTheTopRightSelectionHandle() {
+        let selection = CGRect(x: 100, y: 80, width: 200, height: 160)
+        let pin = QuickShotLayout.pinButton(beside: selection, on: area, area: area, avoiding: [])
+        #expect(pin == CGRect(x: 312, y: 76, width: 32, height: 32))
+    }
+
+    @Test func fullDisplayPinIsEightPointsFromTheTopAndRightEdges() {
+        let safeArea = area.insetBy(dx: 22, dy: 28)
+        let controls = QuickShotLayout.place(dimensions: dimensions, toolbar: toolbar, selection: area, area: safeArea)
+        let pin = QuickShotLayout.pinButton(beside: area, on: area, area: safeArea,
+                                           avoiding: [controls.dimensions, controls.toolbar])
+        #expect(pin == CGRect(x: 674, y: 32, width: 32, height: 32))
+        #expect(!pin.intersects(controls.dimensions) && !pin.intersects(controls.toolbar))
+    }
+
     @Test(arguments: [false, true])
     func toolbarFitsAtTheBottomOfTheOpenSide(_ openOnRight: Bool) {
         let selection = CGRect(x: openOnRight ? area.minX : area.maxX - 200, y: area.minY,

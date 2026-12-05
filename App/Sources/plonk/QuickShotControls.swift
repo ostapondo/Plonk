@@ -4,11 +4,27 @@ struct QuickShotControls {
     let dimensions = QuickShotDimensions()
     let toolbar: QuickShotToolbar
     let hint: QuickShotTips?
+    private let pinButton: QuickShotButton?
     private let stylePanel = QuickShotStylePanel()
     private let safeArea: CGRect
 
     init(fixed: Bool, safeArea: CGRect, pinMode: ShotPinMode?, perform: @escaping (QuickShotToolbar.Action) -> Void) {
-        toolbar = QuickShotToolbar(fixed: fixed, pinMode: pinMode, perform: perform)
+        toolbar = QuickShotToolbar(fixed: fixed, perform: perform)
+        pinButton = fixed ? nil : pinMode.map { mode in
+            let button = QuickShotButton(symbol: "pin.fill", title: mode.actionTitle) { perform(.output(.pin)) }
+            button.setTemplateImage(PinnedShotIcons.pin, side: 24,
+                                    tint: NSColor(srgbRed: 228 / 255, green: 232 / 255, blue: 238 / 255, alpha: 1))
+            button.wantsLayer = true
+            button.layer?.backgroundColor = NSColor(srgbRed: 59 / 255, green: 59 / 255, blue: 59 / 255, alpha: 1).cgColor
+            button.layer?.cornerRadius = QuickShotLayout.pinButtonSide / 2
+            button.layer?.borderWidth = 1
+            button.layer?.borderColor = NSColor.black.withAlphaComponent(0.74).cgColor
+            button.layer?.shadowOffset = CGSize(width: 0, height: -1)
+            button.layer?.shadowRadius = 1.5
+            button.layer?.shadowOpacity = 0.3
+            button.isHidden = true
+            return button
+        }
         self.safeArea = safeArea
         dimensions.isHidden = fixed
         hint = fixed ? nil : QuickShotTips([.shotSelectDisplayHint, .shotCopyColorHint])
@@ -19,11 +35,15 @@ struct QuickShotControls {
         }
     }
 
-    var views: [NSView] { [hint].compactMap { $0 } + [dimensions, toolbar, stylePanel] }
+    var views: [NSView] {
+        let views: [NSView?] = [hint, pinButton, dimensions, toolbar, stylePanel]
+        return views.compactMap { $0 }
+    }
 
     func contains(_ point: CGPoint) -> Bool {
         (!toolbar.isHidden && toolbar.frame.contains(point)) ||
-            (!dimensions.isHidden && dimensions.frame.contains(point)) || handlesStyleClick(at: point)
+            (!dimensions.isHidden && dimensions.frame.contains(point)) ||
+            (pinButton.map { !$0.isHidden && $0.frame.contains(point) } ?? false) || handlesStyleClick(at: point)
     }
 
     func handlesStyleClick(at point: CGPoint) -> Bool { stylePanel.contains(point) }
@@ -31,14 +51,17 @@ struct QuickShotControls {
     func showRegion(_ visible: Bool) {
         toolbar.isHidden = !visible
         dimensions.isHidden = !visible
+        pinButton?.isHidden = !visible
         if !visible { stylePanel.dismiss() }
     }
 
-    func place(over selection: CGRect, annotation: ShotAnnotationState) {
+    func place(over selection: CGRect, on display: CGRect, annotation: ShotAnnotationState) {
         let position = QuickShotLayout.place(dimensions: dimensions.frame.size, toolbar: fittedToolbarSize(),
                                             selection: selection, area: safeArea)
         dimensions.frame = position.dimensions
         toolbar.frame = position.toolbar
+        pinButton?.frame = QuickShotLayout.pinButton(beside: selection, on: display, area: safeArea,
+                                                    avoiding: [position.dimensions, position.toolbar])
         placeStylePanel(annotation, avoiding: selection)
     }
 
@@ -60,6 +83,7 @@ struct QuickShotControls {
         }
         var obstacles = [content]
         if !dimensions.isHidden { obstacles.append(dimensions.frame) }
+        if let pinButton, !pinButton.isHidden { obstacles.append(pinButton.frame) }
         stylePanel.show(tool, annotation: annotation, anchor: anchor, toolbar: toolbar.frame,
                         avoiding: obstacles, area: safeArea)
     }
