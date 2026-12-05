@@ -78,6 +78,24 @@ struct ShotEditorView: View {
 
             Spacer()
 
+            if let onRepin {
+                Button {
+                    if !onRepin(history) { status = String(localized: .shotCaptureFailed) }
+                } label: {
+                    if let pin = PinnedShotIcons.pin {
+                        Image(nsImage: pin)
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 18, height: 18)
+                    } else {
+                        Image(systemName: "pin.fill")
+                    }
+                }
+                .accessibilityLabel(Text(.shotPinAgain))
+                .help(String(localized: .shotPinAgain))
+            }
+
             Button {
                 history.undo()
             } label: {
@@ -136,11 +154,6 @@ struct ShotEditorView: View {
                 Text(status).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if let onRepin {
-                Button(String(localized: .shotPinAgain)) {
-                    if !onRepin(history) { status = String(localized: .shotCaptureFailed) }
-                }
-            }
             Button(String(localized: .shotEditorSaveAs), action: saveAs)
             Button(String(localized: .shotEditorSaveToFolder)) { save(to: .folder(defaultFolder)) }
             Button(String(localized: .shotEditorCopy), action: copy)

@@ -94,8 +94,6 @@
 "shot.pinLiveAction" = "Pin Dynamic";
 "shot.pinUnpin" = "Unpin";
 "shot.pinAgain" = "Pin Again";
-"shot.pinSaveChanges" = "Save the screenshot with its annotations?";
-"shot.pinDiscard" = "Don’t Save";
 "shot.language" = "Language";
 "shot.languageAutomatic" = "Automatic";
 "shot.text" = "Text";

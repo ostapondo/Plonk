@@ -4,10 +4,7 @@ import Carbon.HIToolbox
 final class PinnedShotPanel: NSPanel {
     let originalSize: CGSize
     private(set) var percent: Int
-    var mode: ShotPinMode {
-        didSet { positionControls() }
-    }
-    var onClose: (() -> Void)?
+    var mode: ShotPinMode
     var onUnpin: (() -> Void)?
     var makeMenu: (() -> NSMenu?)?
     private var drag: (origin: CGPoint, pointer: CGPoint)?
@@ -52,7 +49,7 @@ final class PinnedShotPanel: NSPanel {
 
     override var canBecomeKey: Bool { true }
 
-    override func performClose(_ sender: Any?) { onClose?() }
+    override func performClose(_ sender: Any?) { close() }
 
     override func close() {
         restoreControlsToSurface()
@@ -73,7 +70,7 @@ final class PinnedShotPanel: NSPanel {
         let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
         if flags == .command, event.charactersIgnoringModifiers?.lowercased() == "w" {
             performClose(nil)
-        } else if mode == .still, ShotKeyCommand(keyCode: Int(event.keyCode),
+        } else if ShotKeyCommand(keyCode: Int(event.keyCode),
                      characters: event.charactersIgnoringModifiers, flags: flags, repeating: event.isARepeat) == .pin {
             onUnpin?()
         } else {
@@ -82,6 +79,8 @@ final class PinnedShotPanel: NSPanel {
     }
 
     func display(_ image: CGImage) { surface.image = image }
+
+    func displayAnnotations(_ image: CGImage?) { surface.annotationImage = image }
 
     func show() {
         display()

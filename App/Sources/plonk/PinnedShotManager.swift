@@ -6,8 +6,6 @@ final class PinnedShotManager {
     var visibleWindows: [NSWindow] { pins.map(\.panel) }
 
     var annotationDefaults: () -> AnnotationStyles = { Config().shotAnnotationStyles }
-    var folder: () -> String = { Config().shotFolder }
-    var onSave: (String) -> Void = { _ in }
     var openEditor: PinnedShot.OpenEditor = { _, _ in false }
 
     func pin(_ mode: ShotPinMode, source: PinnedShotSource, document: PinnedShotDocument) async -> Bool {
@@ -44,7 +42,7 @@ final class PinnedShotManager {
         let topLeft = CGPoint(x: placement.frame.minX, y: placement.frame.maxY)
         let fitted = geometry.place(placement.percent, at: topLeft, anchor: .topLeft)
         let pin = PinnedShot(source: source, placement: fitted, document: document, firstFrame: image, stream: stream,
-                             annotationDefaults: annotationDefaults, folder: folder, onSave: onSave,
+                             annotationDefaults: annotationDefaults,
                              onUnpin: { [weak self] document, saved in
             guard let self else { return false }
             return openEditor(document) { [weak self] updated in
