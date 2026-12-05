@@ -34,6 +34,15 @@ final class QuickShotButton: NSButton {
             .withSymbolConfiguration(.init(pointSize: 17, weight: .medium))
     }
 
+    func setTemplateImage(_ source: NSImage?, side: CGFloat, tint: NSColor) {
+        contentTintColor = tint
+        guard let icon = source?.copy() as? NSImage else { return }
+        icon.isTemplate = true
+        icon.size = CGSize(width: side, height: side)
+        image = icon
+        imageScaling = .scaleNone
+    }
+
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func resetCursorRects() {

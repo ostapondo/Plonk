@@ -40,17 +40,11 @@ struct PinnedShotGeometryTests {
         #expect(abs(placed.height - 165) < 0.001)
     }
 
-    @Test func presetsMaintainTheCurrentCenterAndResizeKeepsTopLeft() {
+    @Test func presetsMaintainTheCurrentCenter() {
         let geometry = PinnedShotGeometry(originalSize: CGSize(width: 200, height: 150), workArea: area)
         let center = CGPoint(x: -500, y: 430)
         let preset = geometry.place(150, at: center, anchor: .center)
         #expect(preset.frame == CGRect(x: -650, y: 317.5, width: 300, height: 225))
-        let topLeft = CGPoint(x: -600, y: 505)
-        #expect(geometry.resizePercent(from: 100, current: 100, draggedBy: CGPoint(x: 10, y: -7.5)) == 100)
-        let percent = geometry.resizePercent(from: 100, current: 100, draggedBy: CGPoint(x: 20, y: -15))
-        let resized = geometry.place(percent, at: topLeft, anchor: .topLeft)
-        #expect(resized.percent == 110)
-        #expect(resized.frame.minX == topLeft.x && resized.frame.maxY == topLeft.y)
     }
 
     @Test func hoveringRequiresBothSidesToReachTheThreshold() {

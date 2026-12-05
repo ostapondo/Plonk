@@ -87,7 +87,6 @@
 "shot.pinLiveAction" = "动态固定";
 "shot.pinUnpin" = "取消置顶";
 "shot.pinAgain" = "再次固定";
-"shot.pinResize" = "调整大小";
 "shot.pinSaveChanges" = "要保存带标注的截图吗？";
 "shot.pinDiscard" = "不保存";
 "shot.language" = "语言";

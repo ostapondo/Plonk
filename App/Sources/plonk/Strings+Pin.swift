@@ -8,7 +8,6 @@ extension LocalizedStringResource {
     static let shotPinLiveAction = Self.key("shot.pinLiveAction")
     static let shotPinUnpin = Self.key("shot.pinUnpin")
     static let shotPinAgain = Self.key("shot.pinAgain")
-    static let shotPinResize = Self.key("shot.pinResize")
     static let shotPinSaveChanges = Self.key("shot.pinSaveChanges")
     static let shotPinDiscard = Self.key("shot.pinDiscard")
 }

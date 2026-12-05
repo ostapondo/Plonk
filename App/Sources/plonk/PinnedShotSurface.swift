@@ -2,7 +2,6 @@ import AppKit
 
 final class PinnedShotSurface: PinnedShotHoverView {
     var onDrag: ((NSEvent) -> Void)?
-    var onMagnify: ((NSEvent) -> Void)?
 
     var image: CGImage? {
         didSet { layer?.contents = image }
@@ -23,5 +22,4 @@ final class PinnedShotSurface: PinnedShotHoverView {
     override func mouseDown(with event: NSEvent) { onDrag?(event) }
     override func mouseDragged(with event: NSEvent) { onDrag?(event) }
     override func mouseUp(with event: NSEvent) { onDrag?(event) }
-    override func magnify(with event: NSEvent) { onMagnify?(event) }
 }

@@ -1,50 +1,58 @@
 import AppKit
 
 final class PinnedShotControls: PinnedShotHoverView {
-    static let rowSize = CGSize(width: 156, height: 32)
+    private static let buttonSide: CGFloat = 32
+    private static let iconSide: CGFloat = 26
+    private static let badgeFont = NSFont.systemFont(ofSize: 14)
+    static let rowSize = CGSize(width: 156, height: buttonSide + 8)
 
     private let closeButton: QuickShotButton
     private let unpinButton: QuickShotButton
-    private let resizeHandle = PinnedShotResizeHandle()
     private let badge = NSView()
-    private let icon = NSImageView()
     private let scaleLabel = NSTextField(labelWithString: "")
     private var isInteractive = false
     private var isDetached = false
 
-    init(close: @escaping () -> Void, unpin: @escaping () -> Void, resize: @escaping (NSEvent) -> Void) {
+    init(close: @escaping () -> Void, unpin: @escaping () -> Void) {
         closeButton = QuickShotButton(symbol: "xmark", title: .editClose, cancel: true, invoke: close)
         unpinButton = QuickShotButton(symbol: "pin.fill", title: .shotPinUnpin, invoke: unpin)
         super.init(frame: .zero)
-        unpinButton.contentTintColor = .systemBlue
-        resizeHandle.onDrag = resize
-        resizeHandle.image = NSImage(systemSymbolName: "arrow.down.right",
-                                     accessibilityDescription: String(localized: .shotPinResize))?
-            .withSymbolConfiguration(.init(pointSize: 11, weight: .medium))
-        resizeHandle.contentTintColor = QuickShotButton.toolInk
-        resizeHandle.toolTip = String(localized: .shotPinResize)
-        scaleLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+        closeButton.setTemplateImage(PinnedShotIcons.close, side: Self.iconSide,
+                                     tint: NSColor(srgbRed: 1, green: 74 / 255, blue: 77 / 255, alpha: 1))
+        unpinButton.setTemplateImage(PinnedShotIcons.pin, side: Self.iconSide,
+                                     tint: NSColor(srgbRed: 0, green: 142 / 255, blue: 247 / 255, alpha: 1))
+        Self.style(closeButton, white: 44, radius: Self.buttonSide / 2, border: 1, borderOpacity: 0.74,
+                   shadowOffset: 1, shadowRadius: 1.5, shadowOpacity: 0.3)
+        Self.style(unpinButton, white: 44, radius: Self.buttonSide / 2, border: 0.75, borderOpacity: 0.74,
+                   shadowOffset: 0.75, shadowRadius: 1.125, shadowOpacity: 0.3)
+        Self.style(badge, white: 49, radius: 8, border: 1, borderOpacity: 0.8,
+                   shadowOffset: 1, shadowRadius: 1.5, shadowOpacity: 0.32)
+        scaleLabel.font = Self.badgeFont
         scaleLabel.textColor = .white
-        icon.contentTintColor = QuickShotButton.toolInk
-        for button in [closeButton, unpinButton] {
-            button.image = button.image?.withSymbolConfiguration(.init(pointSize: 12, weight: .medium))
-        }
-        for view in [closeButton, unpinButton, resizeHandle, badge] {
-            view.wantsLayer = true
-            view.layer?.cornerRadius = 10
-            view.layer?.backgroundColor = NSColor(calibratedWhite: 0.13, alpha: 0.85).cgColor
-            addSubview(view)
-        }
-        badge.addSubview(icon)
+        for view in [closeButton, unpinButton, badge] { addSubview(view) }
         badge.addSubview(scaleLabel)
         alphaValue = 0
     }
 
     required init?(coder: NSCoder) { nil }
 
+    private static func style(_ view: NSView, white: CGFloat, radius: CGFloat,
+                              border: CGFloat, borderOpacity: CGFloat, shadowOffset: CGFloat,
+                              shadowRadius: CGFloat, shadowOpacity: Float) {
+        view.wantsLayer = true
+        guard let layer = view.layer else { return }
+        layer.cornerRadius = radius
+        layer.backgroundColor = NSColor(srgbRed: white / 255, green: white / 255, blue: white / 255, alpha: 1).cgColor
+        layer.borderWidth = border
+        layer.borderColor = NSColor.black.withAlphaComponent(borderOpacity).cgColor
+        layer.shadowOffset = CGSize(width: 0, height: -shadowOffset)
+        layer.shadowRadius = shadowRadius
+        layer.shadowOpacity = shadowOpacity
+    }
+
     override func hitTest(_ point: NSPoint) -> NSView? {
         guard isInteractive, let hit = super.hitTest(point), hit !== self else { return nil }
-        return hit === closeButton || hit === unpinButton || hit === resizeHandle ? hit : nil
+        return hit === closeButton || hit === unpinButton ? hit : nil
     }
 
     func setShown(_ shown: Bool) {
@@ -56,18 +64,11 @@ final class PinnedShotControls: PinnedShotHoverView {
         }
     }
 
-    func arrange(in frame: CGRect, detached: Bool, mode: ShotPinMode, percent: Int) {
+    func arrange(in frame: CGRect, detached: Bool, percent: Int) {
         self.frame = frame
         isDetached = detached
-        closeButton.isHidden = false
-        unpinButton.isHidden = mode != .still
         scaleLabel.stringValue = Self.percentage(percent)
         scaleLabel.sizeToFit()
-        let title = String(localized: mode.title)
-        icon.image = NSImage(systemSymbolName: mode == .still ? "photo" : "dot.radiowaves.left.and.right",
-                             accessibilityDescription: title)?
-            .withSymbolConfiguration(.init(pointSize: 11, weight: .medium))
-        badge.toolTip = title
         needsLayout = true
         layoutSubtreeIfNeeded()
     }
@@ -78,34 +79,36 @@ final class PinnedShotControls: PinnedShotHoverView {
 
     override func layout() {
         super.layout()
-        let inset: CGFloat = 6
-        let side: CGFloat = 20
-        let badgeHeight: CGFloat = 17
-        let badgeWidth = scaleLabel.frame.width + 24
-        let badgeY: CGFloat
-        let badgeX: CGFloat
+        let inset: CGFloat = 10
+        let side = Self.buttonSide
+        let buttonGap: CGFloat = 2
+        let badgeGap: CGFloat = 6
+        let regularBadgeHeight: CGFloat = 22
+        let compact = !isDetached && (bounds.width < 2 * (side + inset) + buttonGap
+            || bounds.height < 2 * inset + side + badgeGap + regularBadgeHeight)
+        let badgeHeight: CGFloat = compact ? 18 : regularBadgeHeight
+        let badgePadding: CGFloat = compact ? 5 : 7
+        let textWidth = (scaleLabel.stringValue as NSString).size(withAttributes: [.font: Self.badgeFont]).width
+        let badgeWidth = max(38, ceil(textWidth)) + 2 * badgePadding
+        let horizontalInset = max(0, min(inset, (bounds.width - 2 * side - buttonGap) / 2))
+        let topInset = max(0, min(inset, bounds.height - inset - badgeHeight - side - badgeGap))
+        var badgeX = (bounds.width - badgeWidth) / 2 - (compact ? 0.5 : 0)
+        var badgeY = inset
+        var buttonY = bounds.height - topInset - side
+        var closeX = horizontalInset
+        var unpinX = bounds.width - horizontalInset - side
         if isDetached {
-            let buttonCount: CGFloat = unpinButton.isHidden ? 2 : 3
-            var x = max(inset, (bounds.width - buttonCount * (side + inset) - badgeWidth) / 2)
-            closeButton.frame = CGRect(x: x, y: inset, width: side, height: side)
-            x += side + inset
-            if !unpinButton.isHidden {
-                unpinButton.frame = CGRect(x: x, y: inset, width: side, height: side)
-                x += side + inset
-            }
-            badgeX = x
+            let rowWidth = badgeWidth + 2 * (side + inset)
+            closeX = (bounds.width - rowWidth) / 2
+            badgeX = closeX + side + inset
             badgeY = (bounds.height - badgeHeight) / 2
-            resizeHandle.frame = CGRect(x: x + badgeWidth + inset, y: inset, width: side, height: side)
-        } else {
-            closeButton.frame = CGRect(x: inset, y: bounds.height - inset - side, width: side, height: side)
-            unpinButton.frame = CGRect(x: bounds.width - inset - side, y: closeButton.frame.minY,
-                                       width: side, height: side)
-            resizeHandle.frame = CGRect(x: bounds.width - inset - side, y: inset, width: side, height: side)
-            badgeX = (bounds.width - badgeWidth) / 2
-            badgeY = badgeX + badgeWidth <= resizeHandle.frame.minX ? inset : resizeHandle.frame.maxY + 1
+            buttonY = (bounds.height - side) / 2
+            unpinX = badgeX + badgeWidth + inset
         }
+        closeButton.frame = CGRect(x: closeX, y: buttonY, width: side, height: side)
+        unpinButton.frame = CGRect(x: unpinX, y: buttonY, width: side, height: side)
         badge.frame = CGRect(x: badgeX, y: badgeY, width: badgeWidth, height: badgeHeight)
-        icon.frame = CGRect(x: 4, y: 2, width: 13, height: 13)
-        scaleLabel.setFrameOrigin(CGPoint(x: 19, y: (badgeHeight - scaleLabel.frame.height) / 2))
+        scaleLabel.setFrameOrigin(CGPoint(x: (badgeWidth - scaleLabel.frame.width) / 2,
+                                          y: (badgeHeight - scaleLabel.frame.height) / 2))
     }
 }

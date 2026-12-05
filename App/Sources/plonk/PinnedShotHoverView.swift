@@ -3,6 +3,7 @@ import AppKit
 class PinnedShotHoverView: NSView {
     var onPointerChanged: (() -> Void)?
     var onScroll: ((NSEvent) -> Void)?
+    var onMagnify: ((NSEvent) -> Void)?
     var makeMenu: (() -> NSMenu?)?
     private var tracking: NSTrackingArea?
 
@@ -23,5 +24,6 @@ class PinnedShotHoverView: NSView {
     }
 
     override func scrollWheel(with event: NSEvent) { onScroll?(event) }
+    override func magnify(with event: NSEvent) { onMagnify?(event) }
     override func menu(for event: NSEvent) -> NSMenu? { makeMenu?() }
 }

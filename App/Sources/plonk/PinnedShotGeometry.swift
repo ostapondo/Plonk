@@ -52,14 +52,6 @@ struct PinnedShotGeometry {
         return Placement(frame: CGRect(origin: origin, size: size), percent: percent)
     }
 
-    func resizePercent(from startingPercent: Int, current: Int, draggedBy delta: CGPoint) -> Int {
-        let w = originalSize.width
-        let h = originalSize.height
-        let change = (delta.x * w - delta.y * h) / (w * w + h * h) * 100
-        let target = CGFloat(startingPercent) + change
-        return current + Int((target - CGFloat(current)) / 10) * 10
-    }
-
     static func showsControls(size: CGSize) -> Bool { size.width >= 70 && size.height >= 70 }
 
     // The detached row touches the image, keeping a continuous path for the pointer.

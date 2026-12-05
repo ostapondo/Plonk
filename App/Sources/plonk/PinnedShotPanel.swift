@@ -2,11 +2,6 @@ import AppKit
 import Carbon.HIToolbox
 
 final class PinnedShotPanel: NSPanel {
-    private enum Drag {
-        case move(frame: CGRect, pointer: CGPoint)
-        case resize(frame: CGRect, pointer: CGPoint, percent: Int)
-    }
-
     let originalSize: CGSize
     private(set) var percent: Int
     var mode: ShotPinMode {
@@ -15,7 +10,7 @@ final class PinnedShotPanel: NSPanel {
     var onClose: (() -> Void)?
     var onUnpin: (() -> Void)?
     var makeMenu: (() -> NSMenu?)?
-    private var drag: Drag?
+    private var drag: (origin: CGPoint, pointer: CGPoint)?
     private var scroll = PinnedShotZoom()
     private var lastScrollTime: TimeInterval?
     private var pinch = PinnedShotZoom()
@@ -23,10 +18,8 @@ final class PinnedShotPanel: NSPanel {
     private var rowPanel: NSPanel?
 
     private let surface: PinnedShotSurface
-    private lazy var controls = PinnedShotControls(close: { [weak self] in self?.onClose?() },
-                                                   unpin: { [weak self] in self?.onUnpin?() }) {
-        [weak self] event in self?.dragPreview(event, resize: true)
-    }
+    private lazy var controls = PinnedShotControls(close: { [weak self] in self?.performClose(nil) },
+                                                   unpin: { [weak self] in self?.onUnpin?() })
 
     init(placement: PinnedShotGeometry.Placement, originalSize: CGSize, mode: ShotPinMode) {
         self.originalSize = originalSize
@@ -44,11 +37,14 @@ final class PinnedShotPanel: NSPanel {
         animationBehavior = .none
         contentView = surface
         surface.addSubview(controls)
-        surface.onDrag = { [weak self] event in self?.dragPreview(event, resize: false) }
-        surface.onMagnify = { [weak self] event in self?.magnifyPreview(event) }
+        surface.onDrag = { [weak self] event in self?.dragPreview(event) }
         for view in [surface, controls] {
             view.onPointerChanged = { [weak self] in self?.refreshHover() }
             view.onScroll = { [weak self] event in self?.zoom(with: event) }
+            view.onMagnify = { [weak self] event in
+                let pointer = event.window?.convertPoint(toScreen: event.locationInWindow) ?? NSEvent.mouseLocation
+                self?.magnifyPreview(event.magnification, phase: event.phase, at: pointer)
+            }
             view.makeMenu = { [weak self] in self?.makeMenu?() }
         }
         positionControls()
@@ -137,48 +133,37 @@ final class PinnedShotPanel: NSPanel {
         }
     }
 
-    private func magnifyPreview(_ event: NSEvent) {
-        // AppKit delivers the whole gesture to the view under the pointer at .began.
-        if !event.phase.intersection([.ended, .cancelled]).isEmpty {
+    func magnifyPreview(_ magnification: CGFloat, phase: NSEvent.Phase, at pointer: CGPoint) {
+        defer { if phase.isEmpty || phase.contains(.ended) { pinchAnchor = nil } }
+        if phase.contains(.cancelled) {
             pinchAnchor = nil
             return
         }
-        defer { if event.phase.isEmpty { pinchAnchor = nil } }
         guard drag == nil, let geometry else { return }
-        if event.phase.contains(.began) || pinchAnchor == nil {
-            let point = event.window?.convertPoint(toScreen: event.locationInWindow) ?? NSEvent.mouseLocation
-            guard NSMouseInRect(point, frame, false) else { return }
+        if phase.contains(.began) { pinchAnchor = nil }
+        if pinchAnchor == nil {
+            guard !phase.contains(.ended), NSMouseInRect(pointer, frame, false) else { return }
             pinch = PinnedShotZoom()
-            pinchAnchor = (point, .init(pointer: point, in: frame))
+            pinchAnchor = (pointer, .init(pointer: pointer, in: frame))
         }
         guard let pinchAnchor else { return }
-        let target = pinch.apply(event.magnification * 100, at: percent, limits: geometry.limits)
+        let target = pinch.apply(magnification * 100, at: percent, limits: geometry.limits)
         if target != percent { setZoom(target, at: pinchAnchor.point, anchor: pinchAnchor.position) }
     }
 
-    private func dragPreview(_ event: NSEvent, resize: Bool) {
+    private func dragPreview(_ event: NSEvent) {
         let pointer = NSEvent.mouseLocation
         switch event.type {
         case .leftMouseDown:
             makeKey()
-            drag = resize ? .resize(frame: frame, pointer: pointer, percent: percent)
-                : .move(frame: frame, pointer: pointer)
+            drag = (frame.origin, pointer)
             pinchAnchor = nil
             scroll = PinnedShotZoom()
         case .leftMouseDragged:
-            switch drag {
-            case .move(let start, let anchor):
-                setFrameOrigin(CGPoint(x: start.minX + pointer.x - anchor.x, y: start.minY + pointer.y - anchor.y))
-                positionControls()
-            case .resize(let start, let anchor, let initial):
-                guard let geometry else { return }
-                let delta = CGPoint(x: pointer.x - anchor.x, y: pointer.y - anchor.y)
-                let target = geometry.resizePercent(from: initial, current: percent, draggedBy: delta)
-                if target != percent {
-                    setZoom(target, at: CGPoint(x: start.minX, y: start.maxY), anchor: .topLeft)
-                }
-            case nil: break
-            }
+            guard let drag else { return }
+            setFrameOrigin(CGPoint(x: drag.origin.x + pointer.x - drag.pointer.x,
+                                   y: drag.origin.y + pointer.y - drag.pointer.y))
+            positionControls()
         case .leftMouseUp:
             drag = nil
             positionControls()
@@ -190,20 +175,13 @@ final class PinnedShotPanel: NSPanel {
         let row = workArea.flatMap {
             PinnedShotGeometry.controlRow(around: frame, in: $0, size: PinnedShotControls.rowSize)
         }
-        // Keep delivering the drag to the same handle even when crossing an edge.
-        if case .resize = drag {
-            if let rowPanel {
-                let current = rowPanel.frame
-                let y = current.midY > frame.midY ? frame.maxY : frame.minY - current.height
-                rowPanel.setFrameOrigin(CGPoint(x: current.minX, y: y))
-            }
-        } else if let row, isVisible, PinnedShotGeometry.showsControls(size: frame.size) {
+        if let row, isVisible, PinnedShotGeometry.showsControls(size: frame.size) {
             moveControlsToRow(row)
         } else {
             restoreControlsToSurface()
         }
         let bounds = rowPanel?.contentView?.bounds ?? surface.bounds
-        controls.arrange(in: bounds, detached: rowPanel != nil, mode: mode, percent: percent)
+        controls.arrange(in: bounds, detached: rowPanel != nil, percent: percent)
         refreshHover()
     }
 
