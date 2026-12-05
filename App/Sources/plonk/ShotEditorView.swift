@@ -80,6 +80,7 @@ struct ShotEditorView: View {
             } label: {
                 Image(systemName: "arrow.uturn.backward")
             }
+            .keyboardShortcut("z", modifiers: .command)
             .disabled(!history.canUndo)
             .help(String(localized: .shotEditorUndo))
 
@@ -88,6 +89,7 @@ struct ShotEditorView: View {
             } label: {
                 Image(systemName: "arrow.uturn.forward")
             }
+            .keyboardShortcut("z", modifiers: [.command, .shift])
             .disabled(!history.canRedo)
             .help(String(localized: .shotEditorRedo))
         }
