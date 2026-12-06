@@ -11,14 +11,17 @@ struct PinnedShotPanelTests {
         let panel = PinnedShotPanel(placement: .init(frame: frame, percent: 100),
                                     originalSize: frame.size, mode: .still)
         defer { panel.close() }
-        let pointer = CGPoint(x: frame.minX + 50, y: frame.minY + 90)
-        let outside = CGPoint(x: frame.maxX + 30, y: frame.maxY + 30)
+        let initialFrame = panel.frame
+        let pointer = CGPoint(x: initialFrame.minX + 50, y: initialFrame.minY + 90)
+        let outside = CGPoint(x: initialFrame.maxX + 30, y: initialFrame.maxY + 30)
 
         panel.magnifyPreview(0.05, phase: .began, at: pointer)
         #expect(panel.percent == 100)
         panel.magnifyPreview(0.06, phase: .changed, at: outside)
         #expect(panel.percent == 110)
-        #expect(panel.frame.minX == frame.minX - 5 && panel.frame.minY == frame.minY - 9)
+        // AppKit can round the window origin when applying a frame.
+        #expect(abs(panel.frame.minX - (initialFrame.minX - 5)) <= 1)
+        #expect(abs(panel.frame.minY - (initialFrame.minY - 9)) <= 1)
         panel.magnifyPreview(0, phase: .ended, at: outside)
 
         panel.magnifyPreview(-0.2, phase: .began, at: outside)
