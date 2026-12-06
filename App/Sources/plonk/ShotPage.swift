@@ -33,6 +33,13 @@ struct ShotPage: View {
                     .labelsHidden()
                     .fixedSize()
                 }
+                SettingRow(title: .shotPinMode) {
+                    Picker("", selection: model.binding(\.shotPinMode)) {
+                        ForEach(ShotPinMode.allCases, id: \.self) { mode in Text(mode.title).tag(mode) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
             }
             SettingsCard(title: .annotationDefaultStyles) {
                 ForEach(Annotation.Kind.styleOrder) { kind in
@@ -45,13 +52,7 @@ struct ShotPage: View {
             }
             SettingsCard(title: .commonShortcuts) {
                 SettingBlock {
-                    ShortcutRows(model: model,
-                                 actions: HotkeyAction.owned(by: "shot").filter { $0.group != .crop })
-                }
-            }
-            SettingsCard(title: .shotPinPart, note: .shotPinPartHelp) {
-                SettingBlock {
-                    ShortcutRows(model: model, actions: HotkeyAction.owned(by: "shot", group: .crop))
+                    ShortcutRows(model: model, actions: HotkeyAction.owned(by: "shot"))
                 }
             }
             SettingsCard(title: .shotText, note: .shotTextHelp) {

@@ -79,7 +79,7 @@ sed -i '' 's|rectangle://execute-action|plonk://execute-action|g' your-script.sh
 `previous-display`, `larger` and `smaller` are spelled exactly as Rectangle
 spells them, and `restore` works as well as `unsnap`. Past that the
 names are Plonk's own: `zone-1` to `zone-9`, `zone-set-1` to `zone-set-9`,
-`cycle-zone`, `focus-left`, `capture-text`, `ruler`, `crop-live`, and one for
+`cycle-zone`, `focus-left`, `capture-text`, `ruler`, and one for
 every other shortcut.
 
 One answer you can get instead of a window moving, and it says so on screen

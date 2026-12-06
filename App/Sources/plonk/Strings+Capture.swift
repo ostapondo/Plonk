@@ -9,8 +9,6 @@ extension LocalizedStringResource {
     static let shotCaptureWindow = Self.key("shot.captureWindow")
     static let shotCaptureScreen = Self.key("shot.captureScreen")
     static let shotCaptureHelp = Self.key("shot.captureHelp")
-    static let shotPinPart = Self.key("shot.pinPart")
-    static let shotPinPartHelp = Self.key("shot.pinPartHelp")
     static let shotLanguage = Self.key("shot.language")
     static let shotLanguageAutomatic = Self.key("shot.languageAutomatic")
     static let shotText = Self.key("shot.text")

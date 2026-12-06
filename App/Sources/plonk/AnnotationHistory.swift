@@ -81,4 +81,20 @@ struct AnnotationHistory {
         Self(annotations: annotations.map { $0.rebased(to: crop) },
              redoStack: redoStack.map { $0.rebased(to: crop) })
     }
+
+    func remappingMosaics(from source: CGRect, to destination: CGRect) -> Self {
+        guard source != destination else { return self }
+        let scaleX = destination.width / source.width
+        let scaleY = destination.height / source.height
+        func remap(_ mark: Annotation) -> Annotation {
+            guard let patch = mark.mosaic else { return mark }
+            let rect = CGRect(x: destination.minX + (patch.rect.minX - source.minX) * scaleX,
+                              y: destination.minY + (patch.rect.minY - source.minY) * scaleY,
+                              width: patch.rect.width * scaleX, height: patch.rect.height * scaleY)
+            var mark = mark
+            mark.mosaic = ShotMosaic(rect: rect, image: patch.image)
+            return mark
+        }
+        return Self(annotations: annotations.map(remap), redoStack: redoStack.map(remap))
+    }
 }

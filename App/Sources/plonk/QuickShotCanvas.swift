@@ -6,7 +6,7 @@ final class QuickShotCanvas: NSView {
     private let mosaicSource: ShotMosaicSource
     private let annotation: ShotAnnotationState
     private let safeArea: CGRect
-    private let fixed: Bool
+    private let fixed: Bool, pinMode: ShotPinMode?
     private let backdrop: QuickShotBackdrop
     private let markup: QuickShotMarkupView
     private var history = AnnotationHistory()
@@ -14,7 +14,9 @@ final class QuickShotCanvas: NSView {
     private var aspectRatio: CGFloat?
     private var gesture: QuickShotGesture?
     private var pointerArea: NSTrackingArea?
-    private lazy var controls = QuickShotControls(fixed: fixed, safeArea: safeArea) { [weak self] in self?.perform($0) }
+    private lazy var controls = QuickShotControls(fixed: fixed, safeArea: safeArea, pinMode: pinMode) {
+        [weak self] in self?.perform($0)
+    }
     private var accentObservation: AnyCancellable?
     var onCancel: (() -> Void)?
     var onSelect: (() -> Void)?
@@ -25,12 +27,13 @@ final class QuickShotCanvas: NSView {
     var onOutput: ((QuickShotOutput, ShotCrop) -> Void)?
 
     init(bitmap: ShotBitmap, size: CGSize, safeArea: CGRect, fixed: Bool, model: AppModel = AppModel(),
-         annotation: ShotAnnotationState? = nil) {
+         annotation: ShotAnnotationState? = nil, pinMode: ShotPinMode? = nil) {
         self.bitmap = bitmap
         mosaicSource = ShotMosaicSource(bitmap: bitmap)
         self.annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         self.safeArea = safeArea
         self.fixed = fixed
+        self.pinMode = pinMode
         let frame = CGRect(origin: .zero, size: size)
         backdrop = QuickShotBackdrop(frame: frame, fixed: fixed)
         markup = QuickShotMarkupView(frame: frame, image: bitmap.image, mosaicSource: mosaicSource)
@@ -65,11 +68,10 @@ final class QuickShotCanvas: NSView {
         }
         dimensions.onSizeChange = { [weak self] in
             guard let self, let selection, !controls.dimensions.isHidden else { return }
-            controls.place(over: geometry.viewRect(selection), annotation: self.annotation)
+            controls.place(over: geometry.viewRect(selection), on: bounds, annotation: self.annotation)
         }
         refresh()
     }
-
     required init?(coder: NSCoder) { nil }
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
@@ -95,7 +97,6 @@ final class QuickShotCanvas: NSView {
         let region = if let draft = drawingRegion { geometry.selection(from: draft.start, to: draft.end) } else { selection }
         return region.map(geometry.viewRect)
     }
-
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let pointerArea { removeTrackingArea(pointerArea) }
@@ -211,7 +212,6 @@ final class QuickShotCanvas: NSView {
         if case .mark = gesture, history.updateShiftConstraint(in: constraintSize(for: event)) { refresh() }
         super.flagsChanged(with: event)
     }
-
     private func constraintSize(for event: NSEvent) -> CGSize? {
         event.modifierFlags.contains(.shift) ? bitmap.size : nil
     }
@@ -273,7 +273,7 @@ final class QuickShotCanvas: NSView {
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }
         controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)
-        controls.place(over: frame, annotation: annotation)
+        controls.place(over: frame, on: bounds, annotation: annotation)
     }
 
     private func perform(_ action: QuickShotToolbar.Action) {
@@ -287,7 +287,7 @@ final class QuickShotCanvas: NSView {
             history.cancel()
             gesture = nil
         case .output(let action):
-            guard hasSelection, gesture == nil else { return }
+            guard hasSelection, gesture == nil, action != .pin || pinMode != nil else { return }
             guard let crop = selectedCrop else {
                 HUD.shared.show(.shotEditorRenderFailed)
                 return

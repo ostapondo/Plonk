@@ -3,6 +3,7 @@ import CoreGraphics
 enum QuickShotLayout {
     static let controlInset: CGFloat = 12
     static let selectionToolbarGap: CGFloat = 12
+    static let pinButtonSide: CGFloat = 32
     struct MagnifierPlacement {
         let frame: CGRect
         let drawingOffset: CGPoint
@@ -163,6 +164,34 @@ enum QuickShotLayout {
                            y: max(selection.minY, area.minY) + handle,
                            width: dimensions.width, height: dimensions.height)
         return (label, bar)
+    }
+
+    static func pinButton(beside selection: CGRect, on display: CGRect, area: CGRect,
+                          avoiding obstacles: [CGRect]) -> CGRect {
+        let side = pinButtonSide
+        let edgeGap: CGFloat = 8
+        if selection == display {
+            return CGRect(x: display.maxX - edgeGap - side, y: display.minY + edgeGap, width: side, height: side)
+        }
+
+        let area = area.insetBy(dx: controlInset, dy: controlInset)
+        let cornerOutset: CGFloat = 4
+        let gap = cornerOutset + edgeGap
+        let yLimit = area.minY...max(area.minY, area.maxY - side)
+        let xLimit = area.minX...max(area.minX, area.maxX - side)
+        let top = (selection.minY - cornerOutset).clamped(to: yLimit)
+        let trailing = (selection.maxX - gap - side).clamped(to: xLimit)
+        let right = CGRect(x: selection.maxX + gap, y: top, width: side, height: side)
+        let leftTop = selection.minY.clamped(to: display.minY...max(display.minY, display.maxY - side))
+        let left = CGRect(x: selection.minX - edgeGap - side, y: leftTop, width: side, height: side)
+        let above = CGRect(x: trailing, y: selection.minY - gap - side, width: side, height: side)
+        let inside = CGRect(x: trailing, y: (selection.minY + gap).clamped(to: yLimit), width: side, height: side)
+        func fits(_ frame: CGRect, in bounds: CGRect) -> Bool {
+            bounds.contains(frame) && !obstacles.contains { $0.intersects(frame) }
+        }
+        if fits(right, in: area) { return right }
+        if fits(left, in: display) { return left }
+        return fits(above, in: area) ? above : inside
     }
 
     private static func regionToolbar(_ size: CGSize, outside selection: CGRect, in area: CGRect) -> CGRect {

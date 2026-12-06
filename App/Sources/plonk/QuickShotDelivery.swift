@@ -2,6 +2,13 @@ import AppKit
 
 @MainActor
 final class QuickShotDelivery {
+    typealias Pin = @MainActor (ShotPinMode, PinnedShotSource, PinnedShotDocument) async -> Bool
+
+    let pinMode: ShotPinMode?
+    private let onPin: Pin?
+    private var pinTask: Task<Void, Never>?
+    var isPinPending: Bool { pinTask != nil }
+
     private let folder: () -> String
     private let annotation: ShotAnnotationState
     private let rememberRegion: (ShotRegionRecord) -> Void
@@ -20,7 +27,8 @@ final class QuickShotDelivery {
          rememberRegion: @escaping (ShotRegionRecord) -> Void,
          onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
          onFinish: @escaping (Bool, String?) -> Void,
-         afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?) {
+         afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?,
+         pinMode: ShotPinMode?, onPin: Pin?) {
         self.folder = folder
         self.annotation = annotation
         self.rememberRegion = rememberRegion
@@ -28,6 +36,8 @@ final class QuickShotDelivery {
         self.onFinish = onFinish
         self.afterCapture = afterCapture
         self.onImage = onImage
+        self.pinMode = afterCapture == .quickActions && onImage == nil && onPin != nil ? pinMode : nil
+        self.onPin = onPin
     }
 
     func completeSelection(in window: QuickShotWindow) -> Bool {
@@ -48,13 +58,18 @@ final class QuickShotDelivery {
     }
 
     func cancelPendingCapture() {
+        pinTask?.cancel()
+        pinTask = nil
         let completion = onImage
         onImage = nil
         completion?(nil)
     }
 
     func perform(_ action: QuickShotOutput, crop: ShotCrop, in window: QuickShotWindow) {
+        guard !isPinPending else { return }
         switch action {
+        case .pin:
+            pin(crop, in: window)
         case .editor:
             remember(crop, in: window)
             close(false)
@@ -80,6 +95,23 @@ final class QuickShotDelivery {
                 guard let self, let window, isOpen(), window.canvas.hasSelection, response == .OK,
                       let url = panel.url else { return }
                 save(crop, in: window, to: .path(url.path))
+            }
+        }
+    }
+
+    private func pin(_ crop: ShotCrop, in window: QuickShotWindow) {
+        guard let pinMode, let onPin, let source = window.pinSource(for: crop) else { return }
+        let document = PinnedShotDocument(crop: crop, annotation: annotation)
+        pinTask = Task { [weak self, weak window] in
+            guard !Task.isCancelled else { return }
+            let shown = await onPin(pinMode, source, document)
+            guard let self, let window, isOpen(), !Task.isCancelled else { return }
+            pinTask = nil
+            if shown {
+                remember(crop, in: window)
+                close(true)
+            } else {
+                HUD.shared.show(.shotCaptureFailed)
             }
         }
     }
