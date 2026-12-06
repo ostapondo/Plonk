@@ -23,6 +23,9 @@ final class QuickShotToolbar: NSView {
     /// Shared with the style panel, which reads as part of the toolbar.
     static let surface = NSColor(srgbRed: 41 / 255, green: 45 / 255, blue: 52 / 255, alpha: 1)
     static let edge = NSColor.white.withAlphaComponent(0.13)
+    private static let scrollingIcon = Localization.bundle
+        .url(forResource: "ScrollingCapture", withExtension: "svg", subdirectory: "icon")
+        .flatMap(NSImage.init(contentsOf:))
 
     var accent = NSColor.controlAccentColor {
         didSet { tintTools() }
@@ -94,6 +97,7 @@ final class QuickShotToolbar: NSView {
 
     private func addScroll(selected: Bool, _ perform: @escaping (Action) -> Void) {
         let button = QuickShotButton(symbol: "macwindow.badge.plus", title: .shotScroll) { perform(.scroll) }
+        button.setTemplateImage(Self.scrollingIcon, side: 24)
         button.isSelectedTool = selected
         scroll = button
         addSubview(button)
