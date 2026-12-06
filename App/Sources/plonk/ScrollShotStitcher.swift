@@ -20,7 +20,7 @@ struct ScrollShotStitcher {
         width > 0 && height > 0 && height <= maximumHeight && height <= maximumPixels / width
     }
 
-    mutating func append(_ frame: CGImage) -> Update {
+    mutating func append(_ frame: CGImage, requiresReference: Bool = false) -> Update {
         guard let previous else {
             guard acceptsSize(width: frame.width, height: frame.height) else { return .full }
             guard let samples = Self.samples(frame) else { return .rejected }
@@ -29,7 +29,9 @@ struct ScrollShotStitcher {
         }
         guard frame.width == previous.width, frame.height == previous.height,
               let samples = Self.samples(frame) else { return .rejected }
-        if Self.matches(previousSamples, samples, offset: 0) { return .unchanged }
+        let overlap = ScrollShotOverlap(previous: previousSamples, current: samples, height: frame.height)
+        if overlap.matches(displacement: 0) { return .unchanged }
+        guard !requiresReference else { return .rejected }
 
         let request = VNTranslationalImageRegistrationRequest(targetedCGImage: frame)
         let handler = VNImageRequestHandler(cgImage: previous)
@@ -38,11 +40,7 @@ struct ScrollShotStitcher {
               transform.ty.isFinite, abs(transform.ty) < CGFloat(frame.height) else { return .rejected }
 
         let displacement = Int(abs(transform.ty).rounded())
-        let rowBytes = samples.count / frame.height
-        let offset = displacement * rowBytes
-        guard displacement > 0, displacement <= frame.height * 3 / 4,
-              Self.matches(previousSamples, samples, offset: offset),
-              !Self.matches(samples, previousSamples, offset: offset) else { return .rejected }
+        guard overlap.confirms(downwardDisplacement: displacement) else { return .rejected }
         guard acceptsSize(width: frame.width, height: snapshot.height + displacement) else { return .full }
 
         let newRows = CGRect(x: 0, y: frame.height - displacement, width: frame.width, height: displacement)
@@ -73,23 +71,5 @@ struct ScrollShotStitcher {
             return true
         }
         return drawn ? bytes : nil
-    }
-
-    private static func matches(_ old: [UInt8], _ new: [UInt8], offset: Int) -> Bool {
-        let count = old.count - offset
-        let maximumError = count
-        let maximumChanged = count / 400
-        var error = 0
-        var changed = 0
-        for index in stride(from: 0, to: count, by: 4) {
-            let oldIndex = index + offset
-            let red = abs(Int(old[oldIndex]) - Int(new[index]))
-            let green = abs(Int(old[oldIndex + 1]) - Int(new[index + 1]))
-            let blue = abs(Int(old[oldIndex + 2]) - Int(new[index + 2]))
-            error += red + green + blue
-            if max(red, green, blue) > 20 { changed += 1 }
-            if error > maximumError || changed > maximumChanged { return false }
-        }
-        return true
     }
 }

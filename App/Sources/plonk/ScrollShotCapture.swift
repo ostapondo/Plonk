@@ -2,12 +2,15 @@ import CoreImage
 import ScreenCaptureKit
 
 enum ScrollShotCapture {
+    enum Sampling { case manual, awaitingReference, automatic, stopped }
+    typealias OnFrame = @MainActor (ScrollShotStitcher.Update, ScrollShotImage?, CGImage?, UInt64) -> Sampling
+
     private enum Failure: Error {
         case displayUnavailable
     }
 
     static func run(displayID: CGDirectDisplayID, source: CGRect, pixels: CGSize,
-                    onFrame: @MainActor @escaping (ScrollShotStitcher.Update, ScrollShotImage?, CGImage?) -> Void)
+                    onFrame: @escaping OnFrame)
         async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         try Task.checkCancellation()
@@ -41,25 +44,35 @@ enum ScrollShotCapture {
     }
 
     private static func process(
-        _ frames: AsyncThrowingStream<CVPixelBuffer, Error>, pixels: CGSize,
-        onFrame: @MainActor @escaping (ScrollShotStitcher.Update, ScrollShotImage?, CGImage?) -> Void
+        _ frames: AsyncThrowingStream<ScrollShotStreamOutput.Frame, Error>, pixels: CGSize,
+        onFrame: OnFrame
     ) async throws {
         let context = CIContext()
+        let clock = ContinuousClock()
         var stitcher = ScrollShotStitcher()
-        for try await buffer in frames {
+        var sampling = Sampling.manual
+        var iterator = frames.makeAsyncIterator()
+        while let frame = try await iterator.next() {
+            let nextCheck = clock.now.advanced(by: .milliseconds(200))
             try Task.checkCancellation()
+            let buffer = frame.pixels
             guard CVPixelBufferGetWidth(buffer) == Int(pixels.width),
                   CVPixelBufferGetHeight(buffer) == Int(pixels.height),
                   let image = ScreenStreamFrame.image(from: buffer, using: context) else { continue }
-            let update = stitcher.append(image)
+            var candidate = stitcher
+            let update = candidate.append(image, requiresReference: sampling == .awaitingReference)
             if update == .accepted {
-                let snapshot = stitcher.snapshot
+                let snapshot = candidate.snapshot
                 let preview = snapshot.render(fitting: CGSize(width: 320, height: 1_600))
-                await onFrame(update, snapshot, preview)
+                try Task.checkCancellation()
+                sampling = await onFrame(update, snapshot, preview, frame.displayTime)
+                if sampling != .stopped && sampling != .awaitingReference { stitcher = candidate }
             } else {
-                await onFrame(update, nil, nil)
+                try Task.checkCancellation()
+                sampling = await onFrame(update, nil, nil, frame.displayTime)
             }
-            if update == .full { return }
+            if sampling == .stopped { return }
+            if sampling == .automatic { try await clock.sleep(until: nextCheck) }
         }
     }
 }

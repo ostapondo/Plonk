@@ -20,13 +20,11 @@ final class QuickShotToolbar: NSView {
     private var tools: [(QuickShotButton, Annotation.Kind?)] = []
     private let undo: QuickShotButton
     private let redo: QuickShotButton
+    private let isSecondary: Bool
     /// Shared with the style panel, which reads as part of the toolbar.
     static let surface = NSColor(srgbRed: 41 / 255, green: 45 / 255, blue: 52 / 255, alpha: 1)
     static let edge = NSColor.white.withAlphaComponent(0.13)
-    private static let scrollingIcon = Localization.bundle
-        .url(forResource: "ScrollingCapture", withExtension: "svg", subdirectory: "icon")
-        .flatMap(NSImage.init(contentsOf:))
-
+    private static let scrollingInk = NSColor(srgbRed: 228 / 255, green: 232 / 255, blue: 238 / 255, alpha: 1)
     var accent = NSColor.controlAccentColor {
         didSet { tintTools() }
     }
@@ -36,17 +34,20 @@ final class QuickShotToolbar: NSView {
     }
 
     init(mode: Mode, perform: @escaping (Action) -> Void) {
+        if case .scrolling = mode { isSecondary = true } else { isSecondary = false }
         undo = QuickShotButton(symbol: "arrow.uturn.backward", title: .shotEditorUndo) { perform(.undo) }
         redo = QuickShotButton(symbol: "arrow.uturn.forward", title: .shotEditorRedo) { perform(.redo) }
         super.init(frame: .zero)
         wantsLayer = true
-        layer?.backgroundColor = Self.surface.cgColor
-        layer?.cornerRadius = 21
+        layer?.backgroundColor = (isSecondary ? NSColor(srgbRed: 43 / 255, green: 47 / 255, blue: 53 / 255, alpha: 1)
+            : Self.surface).cgColor
+        layer?.cornerRadius = isSecondary ? 22 : 21
         layer?.borderWidth = 1
-        layer?.borderColor = Self.edge.cgColor
+        layer?.borderColor = (isSecondary ? NSColor(srgbRed: 80 / 255, green: 84 / 255, blue: 90 / 255, alpha: 1)
+            : Self.edge).cgColor
         layer?.shadowColor = NSColor.black.cgColor
-        layer?.shadowOpacity = 0.4
-        layer?.shadowRadius = 8
+        layer?.shadowOpacity = isSecondary ? 0.3 : 0.4
+        layer?.shadowRadius = isSecondary ? 5 : 8
         layer?.shadowOffset = CGSize(width: 0, height: -5)
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
@@ -57,14 +58,13 @@ final class QuickShotToolbar: NSView {
             addPrimary(fixed: fixed, allowsScrolling: allowsScrolling, perform: perform)
         case .scrolling:
             addCancel(perform)
-            addOutput(.pin, perform)
             addOutput(.recognize, perform)
             addOutput(.editor, perform)
             addScroll(selected: true, perform)
-            addOutput(.save, perform, symbol: "square.and.arrow.down")
+            addOutput(.save, perform)
             addOutput(.copy, perform)
             setOutputEnabled(false)
-            tintTools()
+            setScrollToggle(enabled: false, mode: .manual)
         }
     }
 
@@ -92,34 +92,58 @@ final class QuickShotToolbar: NSView {
     }
 
     private func addCancel(_ perform: @escaping (Action) -> Void) {
-        addSubview(QuickShotButton(symbol: "xmark", title: .commonCancel, cancel: true) { perform(.cancel) })
+        let button = QuickShotButton(symbol: "xmark", title: .commonCancel, cancel: true) { perform(.cancel) }
+        if isSecondary {
+            button.setIcon(QuickShotIcon.image("Close"))
+            button.contentTintColor = NSColor(srgbRed: 1, green: 92 / 255, blue: 103 / 255, alpha: 1)
+        }
+        addSubview(button)
     }
 
     private func addScroll(selected: Bool, _ perform: @escaping (Action) -> Void) {
-        let button = QuickShotButton(symbol: "macwindow.badge.plus", title: .shotScroll) { perform(.scroll) }
-        button.setTemplateImage(Self.scrollingIcon, side: 24)
+        let button = QuickShotButton(symbol: "macwindow.badge.plus", title: .shotScrollTitle) { perform(.scroll) }
+        button.setIcon(QuickShotIcon.image("ScrollingCapture"))
+        button.contentTintColor = selected ? QuickShotBackdrop.accent : Self.scrollingInk
+        button.toolTip = String(localized: .shotScroll)
         button.isSelectedTool = selected
         scroll = button
         addSubview(button)
     }
 
-    private func addOutput(_ output: QuickShotOutput, _ perform: @escaping (Action) -> Void, symbol: String? = nil) {
+    private func addOutput(_ output: QuickShotOutput, _ perform: @escaping (Action) -> Void) {
         let presentation: (String, LocalizedStringResource)
         switch output {
-        case .pin: presentation = ("pin.fill", .shotScrollPin)
         case .recognize: presentation = ("text.viewfinder", .shotText)
         case .editor: presentation = ("macwindow", .shotAfterEditor)
-        case .save: presentation = ("folder", .shotEditorSaveToFolder)
+        case .save: presentation = isSecondary ? ("square.and.arrow.down", .shotScrollSave)
+            : ("folder", .shotEditorSaveToFolder)
         case .saveAs: presentation = ("square.and.arrow.down", .shotEditorSaveAs)
         case .copy: presentation = ("doc.on.doc", .shotEditorCopy)
         }
-        let button = QuickShotButton(symbol: symbol ?? presentation.0, title: presentation.1) { perform(.output(output)) }
+        let button = QuickShotButton(symbol: presentation.0, title: presentation.1) { perform(.output(output)) }
+        if isSecondary {
+            let icon: NSImage?
+            switch output {
+            case .recognize: icon = QuickShotIcon.image("RecognizeText")
+            case .editor: icon = QuickShotIcon.image("OpenInEditor")
+            case .save: icon = QuickShotIcon.image("Download")
+            case .copy: icon = QuickShotIcon.image("Copy")
+            case .saveAs: icon = nil
+            }
+            button.setIcon(icon)
+            button.contentTintColor = Self.scrollingInk
+        }
         outputButtons.append(button)
         addSubview(button)
     }
 
     func setOutputEnabled(_ enabled: Bool) {
         outputButtons.forEach { $0.isEnabled = enabled }
+    }
+
+    func setScrollToggle(enabled: Bool, mode: ShotScrollMode) {
+        scroll?.isEnabled = enabled
+        scroll?.toolTip = String(localized: mode == .manual ? .shotScrollStartAutomatic : .shotScrollResumeManual)
     }
 
     required init?(coder: NSCoder) { nil }
@@ -147,7 +171,6 @@ final class QuickShotToolbar: NSView {
     }
 
     private func tintTools() {
-        scroll?.contentTintColor = scroll?.isSelectedTool == true ? QuickShotBackdrop.accent : QuickShotButton.toolInk
         for (button, kind) in tools where kind != nil {
             button.contentTintColor = button.isSelectedTool == true ? accent : QuickShotButton.toolInk
         }
@@ -155,7 +178,7 @@ final class QuickShotToolbar: NSView {
 
     func fittedSize(availableWidth: CGFloat) -> CGSize {
         let layout = QuickShotLayout.toolbar(dividers: subviews.map { !($0 is QuickShotButton) },
-                                             availableWidth: availableWidth)
+                                             availableWidth: availableWidth, secondary: isSecondary)
         for (view, slot) in zip(subviews, layout.frames) {
             view.frame = view is QuickShotButton ? slot
                 : CGRect(x: slot.midX, y: slot.midY - 7.5, width: 1, height: 15)

@@ -4,6 +4,17 @@ import Testing
 @testable import plonk
 
 struct ScrollShotStitcherTests {
+    @Test func manualRecoveryRequiresTheReferenceFrameBeforeAppending() throws {
+        let page = try pageImage()
+        let first = try #require(page.cropping(to: CGRect(x: 0, y: 0, width: 128, height: 128)))
+        let near = try #require(page.cropping(to: CGRect(x: 0, y: 36, width: 128, height: 128)))
+        var stitcher = ScrollShotStitcher()
+        #expect(stitcher.append(first) == .accepted)
+        #expect(stitcher.append(near, requiresReference: true) == .rejected)
+        #expect(stitcher.append(first, requiresReference: true) == .unchanged)
+        #expect(stitcher.append(near) == .accepted)
+    }
+
     @Test func appendsOnlyNewRowsAfterVerifiedOverlap() throws {
         let page = try pageImage()
         let first = try #require(page.cropping(to: CGRect(x: 0, y: 0, width: 128, height: 128)))

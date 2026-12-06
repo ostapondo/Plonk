@@ -124,9 +124,7 @@ extension AppDelegate {
                                           mosaicSource: crop.mosaicSource, scrollable: crop.scrollable)
         }, onFinish: { [weak self] copied, path in
             self?.finishShot(copied: copied, path: path)
-        }, onImage: onImage, onPin: { [weak self] image in
-            self?.crops.pinScreenshot(image)
-        }, onRecognize: { [weak self] image in
+        }, onImage: onImage, onRecognize: { [weak self] image in
             self?.recognizeShotText(image)
         })
         quickShot = session

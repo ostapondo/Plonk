@@ -5,7 +5,7 @@ extension QuickShotSession {
     func beginScrolling(in window: QuickShotWindow, displayID: CGDirectDisplayID) {
         guard onClose != nil, scrolling == nil, let region = window.canvas.scrollSelection,
               let source = window.canvas.regionFrame else { return }
-        guard AXIsProcessTrusted() else {
+        guard AXIsProcessTrusted(), CGPreflightPostEventAccess() else {
             HUD.shared.show(.shotScrollAccessibility)
             return
         }
@@ -19,8 +19,10 @@ extension QuickShotSession {
             return
         }
 
+        let origin = CGSpace.flip(window.frame).origin
         let scroll = ScrollShotSession(frame: window.canvas.bounds, source: source,
-                                       safeArea: window.safeArea, region: region)
+                                       sourceOnDesktop: source.offsetBy(dx: origin.x, dy: origin.y),
+                                       safeArea: window.safeArea, region: region, defaultMode: model.config.shotScrollMode)
         scrolling = scroll
         scroll.onCancel = { [weak self, weak scroll, weak window] in
             guard let self, let scroll, let window, scrolling === scroll else { return }

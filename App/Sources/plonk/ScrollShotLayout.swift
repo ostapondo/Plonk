@@ -20,9 +20,27 @@ enum ScrollShotLayout {
         let inset = visible.insetBy(dx: min(gap, visible.width / 4), dy: min(gap, visible.height / 4))
         let insetBottom = toolbar.intersects(inset) ? min(inset.maxY, toolbar.minY - gap) : inset.maxY
         guard inset.width > 0, insetBottom > inset.minY else { return .zero }
-        let size = fit(image, width: min(120, inset.width * 0.5), height: insetBottom - inset.minY)
+        let size = fit(image, width: min(144, inset.width * 0.5), height: insetBottom - inset.minY)
         return CGRect(x: inset.maxX - size.width, y: insetBottom - size.height,
                       width: size.width, height: size.height)
+    }
+
+    static func status(size: CGSize, toolbar: CGRect, area: CGRect, avoiding obstacles: [CGRect]) -> CGRect {
+        let gap: CGFloat = 8
+        let area = area.insetBy(dx: gap, dy: gap)
+        let width = min(size.width, area.width)
+        let middleY = toolbar.midY - size.height / 2
+        let alignedX = (toolbar.maxX - width).clamped(to: area.minX...max(area.minX, area.maxX - width))
+        let origins = [
+            CGPoint(x: toolbar.minX - gap - width, y: middleY),
+            CGPoint(x: toolbar.maxX + gap, y: middleY),
+            CGPoint(x: alignedX, y: toolbar.maxY + gap),
+            CGPoint(x: alignedX, y: toolbar.minY - gap - size.height),
+        ]
+        let fitted = CGSize(width: width, height: size.height)
+        let candidates = origins.map { CGRect(origin: $0, size: fitted) }.filter(area.contains)
+        return candidates.first { candidate in !obstacles.contains { $0.intersects(candidate) } }
+            ?? candidates.last ?? CGRect(origin: CGPoint(x: alignedX, y: area.minY), size: fitted)
     }
 
     private static func fit(_ image: CGSize, width: CGFloat, height: CGFloat) -> CGSize {

@@ -87,10 +87,10 @@ final class QuickShotWindow: NSPanel {
 
     override func sendEvent(_ event: NSEvent) {
         if contentView !== canvas {
-            if event.type == .scrollWheel {
-                (contentView as? ScrollShotView)?.scrollWheel(with: event)
-            } else {
-                super.sendEvent(event)
+            switch event.type {
+            case .scrollWheel: (contentView as? ScrollShotView)?.scrollWheel(with: event)
+            case .rightMouseDown: (contentView as? ScrollShotView)?.rightMouseDown(with: event)
+            default: super.sendEvent(event)
             }
             return
         }

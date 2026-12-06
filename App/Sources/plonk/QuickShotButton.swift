@@ -34,10 +34,8 @@ final class QuickShotButton: NSButton {
             .withSymbolConfiguration(.init(pointSize: 17, weight: .medium))
     }
 
-    func setTemplateImage(_ source: NSImage?, side: CGFloat) {
-        guard let icon = source?.copy() as? NSImage else { return }
-        icon.isTemplate = true
-        icon.size = CGSize(width: side, height: side)
+    func setIcon(_ icon: NSImage?) {
+        guard let icon else { return }
         image = icon
         imageScaling = .scaleNone
     }

@@ -32,19 +32,51 @@ struct ScrollShotIntegrationTests {
         let toolbar = QuickShotToolbar(mode: .scrolling) { action = $0 }
         let buttons = toolbar.subviews.compactMap { $0 as? QuickShotButton }
         let titles: [LocalizedStringResource] = [
-            .commonCancel, .shotScrollPin, .shotText, .shotAfterEditor, .shotScroll, .shotEditorSaveToFolder,
+            .commonCancel, .shotText, .shotAfterEditor, .shotScrollTitle, .shotScrollSave,
             .shotEditorCopy,
         ]
         #expect(buttons.compactMap { $0.accessibilityLabel() } == titles.map { String(localized: $0) })
-        #expect(buttons.map(\.isEnabled) == [true, false, false, false, true, false, false])
-        #expect(buttons.first(where: { $0.isSelectedTool == true })?.accessibilityLabel() == String(localized: .shotScroll))
-        for button in buttons { #expect(button.image != nil) }
+        #expect(buttons.map(\.isEnabled) == [true, false, false, false, false, false])
+        #expect(buttons.first(where: { $0.isSelectedTool == true })?.accessibilityLabel()
+                == String(localized: .shotScrollTitle))
+        #expect(toolbar.fittedSize(availableWidth: 600) == CGSize(width: 232, height: 44))
+        for button in buttons { #expect(button.image?.size == CGSize(width: 24, height: 24)) }
 
         toolbar.setOutputEnabled(true)
+        toolbar.setScrollToggle(enabled: true, mode: .manual)
         let enabled = buttons.allSatisfy { $0.isEnabled }
         #expect(enabled)
         buttons.first(where: { $0.accessibilityLabel() == String(localized: .shotEditorCopy) })?.performClick(nil)
         #expect(action == .output(.copy))
+    }
+
+    @Test func modeMenuTracksSelectionAndDisablesAutomaticDuringManualRecovery() throws {
+        _ = NSApplication.shared
+        let overlay = ScrollShotView(frame: CGRect(x: 0, y: 0, width: 700, height: 500),
+                                     selection: CGRect(x: 60, y: 80, width: 400, height: 300),
+                                     safeArea: CGRect(x: 0, y: 0, width: 700, height: 500))
+        var progress = ScrollShotProgress()
+        #expect(overlay.modeMenu() == nil)
+        progress.receive(.accepted)
+        overlay.update(progress)
+        var menu = try #require(overlay.modeMenu())
+        #expect(menu.items.map(\.title) == ShotScrollMode.allCases.map { String(localized: $0.title) })
+        #expect(menu.items.map(\.state) == [.on, .off])
+        #expect(menu.items.map(\.isEnabled) == [true, true])
+
+        progress.select(.automatic)
+        overlay.update(progress)
+        menu = try #require(overlay.modeMenu())
+        #expect(menu.items.map(\.state) == [.off, .on])
+        progress.receive(.rejected)
+        progress.select(.manual)
+        overlay.update(progress)
+        menu = try #require(overlay.modeMenu())
+        #expect(menu.items.map(\.state) == [.on, .off])
+        #expect(menu.items.map(\.isEnabled) == [true, false])
+        progress.receive(.full)
+        overlay.update(progress)
+        #expect(overlay.modeMenu() == nil)
     }
 
     @Test func swappingTheOverlayRestoresTheSameSelectionAndMarks() throws {
@@ -52,6 +84,10 @@ struct ScrollShotIntegrationTests {
         let canvas = window.canvas
         let selection = CGRect(x: 140, y: 160, width: 360, height: 200)
         canvas.select(selection)
+        let originalDimensions = try #require(canvas.subviews.compactMap { $0 as? QuickShotDimensions }.first)
+        let lock = try #require(originalDimensions.subviews.compactMap { $0 as? QuickShotAspectLock }.first)
+        lock.performClick(nil)
+        #expect(lock.isLocked)
         canvas.annotation.tool = .pen
         let start = CGPoint(x: 0.2, y: 0.24)
         let end = CGPoint(x: 0.4, y: 0.32)
@@ -65,12 +101,22 @@ struct ScrollShotIntegrationTests {
 
         window.showScrollOverlay(overlay)
         #expect(window.contentView === overlay)
-        #expect(!overlay.subviews.contains { $0 is QuickShotDimensions })
+        let dimensions = try #require(overlay.subviews.compactMap { $0 as? QuickShotDimensions }.first)
+        let fields = dimensions.subviews.compactMap { $0 as? QuickShotDimensionField }
+        #expect(fields.map(\.stringValue) == ["180", "100"])
+        #expect(fields.allSatisfy { !$0.isEditable && !$0.isSelectable && !$0.acceptsFirstResponder })
+        #expect(!dimensions.subviews.contains { $0 is QuickShotAspectLock })
+        overlay.updatePreview(try makeBitmap(width: 360, height: 2_400).image,
+                              size: CGSize(width: 360, height: 2_400))
+        #expect(fields.map(\.stringValue) == ["180", "100"])
         window.restoreCanvas()
         #expect(window.contentView === canvas)
         #expect(window.canvas.scrollSelection == selection)
         #expect(window.canvas.selectedCrop?.history.annotations == old.history.annotations)
         #expect(window.canvas.annotation.tool == .pen)
+        #expect(lock.isLocked)
+        let restoredFields = originalDimensions.subviews.compactMap { $0 as? QuickShotDimensionField }
+        #expect(restoredFields.map(\.isEditable) == [true, true])
     }
 
     @Test func theMarkedResultUsesNativeLongImagePixelsAndFreshHistory() throws {

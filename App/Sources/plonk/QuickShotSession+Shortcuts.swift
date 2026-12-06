@@ -3,13 +3,13 @@ import AppKit
 extension QuickShotSession {
     func handleShortcut(_ event: NSEvent) -> Bool {
         if let scrolling {
-            scrolling.handleKey(event)
-            return true
+            return scrolling.handleKey(event)
         }
         guard let window = windows.first(where: \.isKeyWindow), let command = window.shortcut(for: event) else {
             return false
         }
         switch command {
+        case .toggleScrolling: return false
         case .selectDisplay:
             if NSEvent.pressedMouseButtons & 1 == 0, let target = windowUnderPointer {
                 selectEntireDisplay(in: target)

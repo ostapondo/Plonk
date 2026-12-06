@@ -54,22 +54,13 @@ final class CropAndLock: NSObject {
                     completion(.failure(CropError.captureFailed))
                     return
                 }
-                self.pin(image, region: region)
+                let panel = CroppedPanel.still(image: image, region: region) { [weak self] panel in
+                    self?.panels.removeAll { $0 === panel }
+                }
+                self.panels.append(panel)
                 completion(.success("still"))
             }
         }
-    }
-
-    func pinScreenshot(_ image: NSImage) {
-        let region = ImageFit.rect(for: image.size, in: CGSize(width: 640, height: 800))
-        pin(image, region: region, preservesAspect: true)
-    }
-
-    private func pin(_ image: NSImage, region: CGRect, preservesAspect: Bool = false) {
-        let panel = CroppedPanel.still(image: image, region: region, preservesAspect: preservesAspect) { [weak self] panel in
-            self?.panels.removeAll { $0 === panel }
-        }
-        panels.append(panel)
     }
 
     /// Pinned crops float over the desk, so a capture has to hide them or it
@@ -137,11 +128,9 @@ final class CroppedPanel: NSPanel {
         return panel
     }
 
-    static func still(image: NSImage, region: CGRect, preservesAspect: Bool,
-                      onClose: @escaping (CroppedPanel) -> Void) -> CroppedPanel {
+    static func still(image: NSImage, region: CGRect, onClose: @escaping (CroppedPanel) -> Void) -> CroppedPanel {
         let panel = CroppedPanel(region: region, title: String(localized: .windowCropStill))
         panel.onClose = onClose
-        if preservesAspect { panel.imageLayer.contentsGravity = .resizeAspect }
         panel.imageLayer.contents = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
         panel.orderFrontRegardless()
         return panel

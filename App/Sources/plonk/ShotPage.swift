@@ -33,6 +33,13 @@ struct ShotPage: View {
                     .labelsHidden()
                     .fixedSize()
                 }
+                SettingRow(title: .shotScrollTitle) {
+                    Picker("", selection: model.binding(\.shotScrollMode)) {
+                        ForEach(ShotScrollMode.allCases, id: \.self) { mode in Text(mode.title).tag(mode) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
             }
             SettingsCard(title: .annotationDefaultStyles) {
                 ForEach(Annotation.Kind.styleOrder) { kind in

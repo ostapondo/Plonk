@@ -102,12 +102,13 @@ enum QuickShotLayout {
                               above: useAbove, beside: beside)
     }
 
-    static func toolbar(dividers: [Bool], availableWidth: CGFloat) -> (size: CGSize, frames: [CGRect]) {
-        let inset: CGFloat = 7
-        let padding: CGFloat = 5
-        let buttonWidth: CGFloat = availableWidth <= 620 ? 30 : 34
+    static func toolbar(dividers: [Bool], availableWidth: CGFloat, secondary: Bool = false)
+        -> (size: CGSize, frames: [CGRect]) {
+        let inset: CGFloat = secondary ? 8 : 7
+        let padding: CGFloat = secondary ? 6 : 5
+        let buttonWidth: CGFloat = secondary ? 36 : (availableWidth <= 620 ? 30 : 34)
         let buttonHeight: CGFloat = 32
-        let gap: CGFloat = 3
+        let gap: CGFloat = secondary ? 0 : 3
         let limit = max(availableWidth - inset, buttonWidth + inset)
         var x = inset
         var y = padding
@@ -147,8 +148,9 @@ enum QuickShotLayout {
         let bar = regionToolbar(toolbar, outside: selection, in: area, trailing: trailingToolbar)
         let xLimit = area.minX...max(area.minX, area.maxX - dimensions.width)
         let x = selection.minX.clamped(to: xLimit)
-        let below = max(area.minY, selection.maxY + 10)
-        let candidates = [selection.minY - 10 - dimensions.height,
+        let dimensionsGap: CGFloat = trailingToolbar ? 4 : 10
+        let below = max(area.minY, selection.maxY + dimensionsGap)
+        let candidates = [selection.minY - dimensionsGap - dimensions.height,
                           below, max(below, bar.maxY + 8), bar.minY - 8 - dimensions.height]
         for y in candidates {
             let label = CGRect(origin: CGPoint(x: x, y: y), size: dimensions)
@@ -178,10 +180,6 @@ enum QuickShotLayout {
         let left = selection.minX - area.minX
         let right = area.maxX - selection.maxX
         guard max(left, right) >= size.width + gap, lowestY >= area.minY else {
-            let above = selection.minY - gap - size.height
-            if trailing, above >= area.minY {
-                return CGRect(origin: CGPoint(x: alignedX, y: above), size: size)
-            }
             return bottomToolbar(size, in: area)
         }
         let x = left >= right ? selection.minX - gap - size.width : selection.maxX + gap

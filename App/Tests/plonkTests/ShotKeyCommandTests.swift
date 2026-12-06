@@ -13,6 +13,13 @@ struct ShotKeyCommandTests {
         #expect(command(kVK_Escape, "\u{1B}", []) == .cancel)
     }
 
+    @Test func spaceOnlyTogglesScrollingOnItsFirstUnmodifiedPress() {
+        #expect(command(kVK_Space, " ", []) == .toggleScrolling)
+        #expect(command(kVK_Space, " ", [], repeating: true) == nil)
+        #expect(command(kVK_Space, " ", .command) == nil)
+        #expect(ShotKeyCommand.toggleScrolling.toolbarAction == nil)
+    }
+
     @Test(arguments: [kVK_Return, kVK_ANSI_KeypadEnter]) func returnCopies(_ code: Int) {
         #expect(command(code, "\r", .numericPad) == .copy)
     }

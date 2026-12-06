@@ -1,8 +1,14 @@
 import ScreenCaptureKit
 
 final class ScrollShotStreamOutput: NSObject, SCStreamOutput, SCStreamDelegate {
-    let frames: AsyncThrowingStream<CVPixelBuffer, Error>
-    private let continuation: AsyncThrowingStream<CVPixelBuffer, Error>.Continuation
+    struct Frame {
+        let pixels: CVPixelBuffer
+        let displayTime: UInt64
+    }
+
+    let frames: AsyncThrowingStream<Frame, Error>
+    private let continuation: AsyncThrowingStream<Frame, Error>.Continuation
+    private var latestPixels: CVPixelBuffer?
 
     override init() {
         (frames, continuation) = AsyncThrowingStream.makeStream(bufferingPolicy: .bufferingNewest(1))
@@ -16,8 +22,17 @@ final class ScrollShotStreamOutput: NSObject, SCStreamOutput, SCStreamDelegate {
             continuation.finish()
             return
         }
-        guard ScreenStreamFrame.hasImage(status), let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        continuation.yield(pixels)
+        if ScreenStreamFrame.hasImage(status), let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) {
+            latestPixels = pixels
+        } else if status != .idle {
+            latestPixels = nil
+        }
+        guard let pixels = latestPixels,
+              let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false)
+                  as? [[SCStreamFrameInfo: Any]],
+              let displayTime = (attachments.first?[.displayTime] as? NSNumber)?.uint64Value else { return }
+        // An idle refresh confirms that the latest complete frame still represents the display.
+        continuation.yield(Frame(pixels: pixels, displayTime: displayTime))
     }
 
     func stream(_ stream: SCStream, didStopWithError error: Error) {

@@ -25,7 +25,7 @@ final class QuickShotSession: NSObject {
          onClose: @escaping () -> Void,
          onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
          onFinish: @escaping (Bool, String?) -> Void, onImage: ((NSImage?) -> Void)? = nil,
-         onPin: @escaping (NSImage) -> Void = { _ in }, onRecognize: @escaping (NSImage) -> Void = { _ in }) {
+         onRecognize: @escaping (NSImage) -> Void = { _ in }) {
         self.previousApp = previousApp
         self.model = model
         self.lastRegion = lastRegion
@@ -33,7 +33,7 @@ final class QuickShotSession: NSObject {
         delivery = QuickShotDelivery(folder: folder, annotation: annotation, rememberRegion: rememberRegion,
                                      onEditor: onEditor, onFinish: onFinish,
                                      afterCapture: model.config.shotAfterCapture, onImage: onImage,
-                                     onPin: onPin, onRecognize: onRecognize)
+                                     onRecognize: onRecognize)
         self.onClose = onClose
         super.init()
         delivery.close = { [weak self] in self?.close(restoreFocus: $0) }
