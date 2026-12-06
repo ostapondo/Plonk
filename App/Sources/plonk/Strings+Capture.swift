@@ -22,6 +22,14 @@ extension LocalizedStringResource {
     static let shotAfterQuickActions = Self.key("shot.afterQuickActions")
     static let shotAfterEditor = Self.key("shot.afterEditor")
     static let shotCaptureFailed = Self.key("shot.captureFailed")
+    static let shotScroll = Self.key("shot.scroll")
+    static let shotScrollAccessibility = Self.key("shot.scrollAccessibility")
+    static let shotScrollTooSmall = Self.key("shot.scrollTooSmall")
+    static let shotScrollFailed = Self.key("shot.scrollFailed")
+    static let shotScrollPin = Self.key("shot.scrollPin")
+    static func shotScrollDimensions(_ width: String, _ height: String) -> Self {
+        Self.key("shot.scrollDimensions \(width) \(height)")
+    }
     static let shotCopyFailed = Self.key("shot.copyFailed")
     static let shotSelectDisplayHint = Self.key("shot.selectDisplayHint")
     static let shotCopyColorHint = Self.key("shot.copyColorHint")

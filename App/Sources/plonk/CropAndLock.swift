@@ -54,13 +54,22 @@ final class CropAndLock: NSObject {
                     completion(.failure(CropError.captureFailed))
                     return
                 }
-                let panel = CroppedPanel.still(image: image, region: region) { [weak self] panel in
-                    self?.panels.removeAll { $0 === panel }
-                }
-                self.panels.append(panel)
+                self.pin(image, region: region)
                 completion(.success("still"))
             }
         }
+    }
+
+    func pinScreenshot(_ image: NSImage) {
+        let region = ImageFit.rect(for: image.size, in: CGSize(width: 640, height: 800))
+        pin(image, region: region, preservesAspect: true)
+    }
+
+    private func pin(_ image: NSImage, region: CGRect, preservesAspect: Bool = false) {
+        let panel = CroppedPanel.still(image: image, region: region, preservesAspect: preservesAspect) { [weak self] panel in
+            self?.panels.removeAll { $0 === panel }
+        }
+        panels.append(panel)
     }
 
     /// Pinned crops float over the desk, so a capture has to hide them or it
@@ -128,9 +137,11 @@ final class CroppedPanel: NSPanel {
         return panel
     }
 
-    static func still(image: NSImage, region: CGRect, onClose: @escaping (CroppedPanel) -> Void) -> CroppedPanel {
+    static func still(image: NSImage, region: CGRect, preservesAspect: Bool,
+                      onClose: @escaping (CroppedPanel) -> Void) -> CroppedPanel {
         let panel = CroppedPanel(region: region, title: String(localized: .windowCropStill))
         panel.onClose = onClose
+        if preservesAspect { panel.imageLayer.contentsGravity = .resizeAspect }
         panel.imageLayer.contents = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
         panel.orderFrontRegardless()
         return panel
@@ -196,9 +207,8 @@ private final class StreamOutput: NSObject, SCStreamOutput {
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen, sampleBuffer.isValid,
-              let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        let ciImage = CIImage(cvImageBuffer: pixels)
-        guard let image = context.createCGImage(ciImage, from: ciImage.extent) else { return }
+              let pixels = CMSampleBufferGetImageBuffer(sampleBuffer),
+              let image = ScreenStreamFrame.image(from: pixels, using: context) else { return }
         DispatchQueue.main.async { [weak self] in self?.onFrame?(image) }
     }
 }

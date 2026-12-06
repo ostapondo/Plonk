@@ -7,8 +7,8 @@ struct QuickShotControls {
     private let stylePanel = QuickShotStylePanel()
     private let safeArea: CGRect
 
-    init(fixed: Bool, safeArea: CGRect, perform: @escaping (QuickShotToolbar.Action) -> Void) {
-        toolbar = QuickShotToolbar(fixed: fixed, perform: perform)
+    init(fixed: Bool, allowsScrolling: Bool, safeArea: CGRect, perform: @escaping (QuickShotToolbar.Action) -> Void) {
+        toolbar = QuickShotToolbar(fixed: fixed, allowsScrolling: allowsScrolling, perform: perform)
         self.safeArea = safeArea
         dimensions.isHidden = fixed
         hint = fixed ? nil : QuickShotTips([.shotSelectDisplayHint, .shotCopyColorHint])

@@ -6,9 +6,17 @@ final class QuickShotToolbar: NSView {
         case undo
         case redo
         case cancel
+        case scroll
         case output(QuickShotOutput)
     }
 
+    enum Mode {
+        case primary(fixed: Bool, allowsScrolling: Bool)
+        case scrolling
+    }
+
+    private var scroll: QuickShotButton?
+    private var outputButtons: [QuickShotButton] = []
     private var tools: [(QuickShotButton, Annotation.Kind?)] = []
     private let undo: QuickShotButton
     private let redo: QuickShotButton
@@ -20,7 +28,11 @@ final class QuickShotToolbar: NSView {
         didSet { tintTools() }
     }
 
-    init(fixed: Bool, perform: @escaping (Action) -> Void) {
+    convenience init(fixed: Bool, allowsScrolling: Bool = false, perform: @escaping (Action) -> Void) {
+        self.init(mode: .primary(fixed: fixed, allowsScrolling: allowsScrolling), perform: perform)
+    }
+
+    init(mode: Mode, perform: @escaping (Action) -> Void) {
         undo = QuickShotButton(symbol: "arrow.uturn.backward", title: .shotEditorUndo) { perform(.undo) }
         redo = QuickShotButton(symbol: "arrow.uturn.forward", title: .shotEditorRedo) { perform(.redo) }
         super.init(frame: .zero)
@@ -37,6 +49,23 @@ final class QuickShotToolbar: NSView {
         setAccessibilityRole(.group)
         setAccessibilityLabel(String(localized: .shotAfterQuickActions))
 
+        switch mode {
+        case .primary(let fixed, let allowsScrolling):
+            addPrimary(fixed: fixed, allowsScrolling: allowsScrolling, perform: perform)
+        case .scrolling:
+            addCancel(perform)
+            addOutput(.pin, perform)
+            addOutput(.recognize, perform)
+            addOutput(.editor, perform)
+            addScroll(selected: true, perform)
+            addOutput(.save, perform, symbol: "square.and.arrow.down")
+            addOutput(.copy, perform)
+            setOutputEnabled(false)
+            tintTools()
+        }
+    }
+
+    private func addPrimary(fixed: Bool, allowsScrolling: Bool, perform: @escaping (Action) -> Void) {
         if !fixed {
             let move = QuickShotButton(symbol: "arrow.up.and.down.and.arrow.left.and.right", title: .shotSelectionMove) {
                 perform(.tool(nil))
@@ -51,16 +80,42 @@ final class QuickShotToolbar: NSView {
         addSubview(undo)
         addSubview(redo)
         addDivider()
+        addCancel(perform)
+        addOutput(.editor, perform)
+        if allowsScrolling { addScroll(selected: false, perform) }
+        addOutput(.save, perform)
+        addOutput(.saveAs, perform)
+        addOutput(.copy, perform)
+    }
+
+    private func addCancel(_ perform: @escaping (Action) -> Void) {
         addSubview(QuickShotButton(symbol: "xmark", title: .commonCancel, cancel: true) { perform(.cancel) })
-        let actions: [(String, LocalizedStringResource, QuickShotOutput)] = [
-            ("macwindow", .shotAfterEditor, .editor),
-            ("folder", .shotEditorSaveToFolder, .save),
-            ("square.and.arrow.down", .shotEditorSaveAs, .saveAs),
-            ("doc.on.doc", .shotEditorCopy, .copy),
-        ]
-        for (symbol, title, output) in actions {
-            addSubview(QuickShotButton(symbol: symbol, title: title) { perform(.output(output)) })
+    }
+
+    private func addScroll(selected: Bool, _ perform: @escaping (Action) -> Void) {
+        let button = QuickShotButton(symbol: "macwindow.badge.plus", title: .shotScroll) { perform(.scroll) }
+        button.isSelectedTool = selected
+        scroll = button
+        addSubview(button)
+    }
+
+    private func addOutput(_ output: QuickShotOutput, _ perform: @escaping (Action) -> Void, symbol: String? = nil) {
+        let presentation: (String, LocalizedStringResource)
+        switch output {
+        case .pin: presentation = ("pin.fill", .shotScrollPin)
+        case .recognize: presentation = ("text.viewfinder", .shotText)
+        case .editor: presentation = ("macwindow", .shotAfterEditor)
+        case .save: presentation = ("folder", .shotEditorSaveToFolder)
+        case .saveAs: presentation = ("square.and.arrow.down", .shotEditorSaveAs)
+        case .copy: presentation = ("doc.on.doc", .shotEditorCopy)
         }
+        let button = QuickShotButton(symbol: symbol ?? presentation.0, title: presentation.1) { perform(.output(output)) }
+        outputButtons.append(button)
+        addSubview(button)
+    }
+
+    func setOutputEnabled(_ enabled: Bool) {
+        outputButtons.forEach { $0.isEnabled = enabled }
     }
 
     required init?(coder: NSCoder) { nil }
@@ -88,6 +143,7 @@ final class QuickShotToolbar: NSView {
     }
 
     private func tintTools() {
+        scroll?.contentTintColor = scroll?.isSelectedTool == true ? QuickShotBackdrop.accent : QuickShotButton.toolInk
         for (button, kind) in tools where kind != nil {
             button.contentTintColor = button.isSelectedTool == true ? accent : QuickShotButton.toolInk
         }

@@ -79,8 +79,14 @@ struct ShotKeyCommandTests {
         #expect(command(kVK_ANSI_S, "і", .command) == .save)
     }
 
-    @Test func ordinaryTypingIsLeftToAppKit() {
-        #expect(command(kVK_ANSI_S, "s", []) == nil)
+    @Test func scrollingCaptureFollowsTheTypedLetter() {
+        #expect(command(kVK_ANSI_S, "s", []) == .scroll)
+        #expect(command(kVK_ANSI_Semicolon, "S", .capsLock) == .scroll)
+        #expect(command(kVK_ANSI_S, "ы", []) == .scroll)
+        #expect(command(kVK_ANSI_S, "o", []) == nil)
+        #expect(command(kVK_ANSI_S, "S", .shift) == nil)
+        #expect(command(kVK_ANSI_S, "s", [], repeating: true) == nil)
+        #expect(ShotKeyCommand.scroll.toolbarAction == .scroll)
     }
 
     @Test func restoreRegionFollowsTheTypedLetter() {

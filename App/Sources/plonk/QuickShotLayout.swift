@@ -141,10 +141,10 @@ enum QuickShotLayout {
         return (CGRect(x: area.midX - size.width / 2, y: top, width: size.width, height: size.height), bar)
     }
 
-    static func place(dimensions: CGSize, toolbar: CGSize, selection: CGRect, area: CGRect)
+    static func place(dimensions: CGSize, toolbar: CGSize, selection: CGRect, area: CGRect, trailingToolbar: Bool = false)
         -> (dimensions: CGRect, toolbar: CGRect) {
         let area = area.insetBy(dx: controlInset, dy: controlInset)
-        let bar = regionToolbar(toolbar, outside: selection, in: area)
+        let bar = regionToolbar(toolbar, outside: selection, in: area, trailing: trailingToolbar)
         let xLimit = area.minX...max(area.minX, area.maxX - dimensions.width)
         let x = selection.minX.clamped(to: xLimit)
         let below = max(area.minY, selection.maxY + 10)
@@ -158,25 +158,30 @@ enum QuickShotLayout {
         }
 
         // An interactive badge inside the selection must leave its top handles reachable.
-        let handle = ShotSelection.handleLength
-        let label = CGRect(x: (selection.minX + handle).clamped(to: xLimit),
-                           y: max(selection.minY, area.minY) + handle,
+        let inset = trailingToolbar ? 0 : ShotSelection.handleLength
+        let label = CGRect(x: (selection.minX + inset).clamped(to: xLimit),
+                           y: max(selection.minY, area.minY) + inset,
                            width: dimensions.width, height: dimensions.height)
         return (label, bar)
     }
 
-    private static func regionToolbar(_ size: CGSize, outside selection: CGRect, in area: CGRect) -> CGRect {
-        let gap = selectionToolbarGap
+    private static func regionToolbar(_ size: CGSize, outside selection: CGRect, in area: CGRect, trailing: Bool) -> CGRect {
+        let gap = trailing ? 8 : selectionToolbarGap
         let lowestY = area.maxY - size.height
         let below = selection.maxY + gap
+        let preferred = trailing ? selection.maxX - size.width : selection.midX - size.width / 2
+        let alignedX = preferred.clamped(to: area.minX...max(area.minX, area.maxX - size.width))
         if below >= area.minY, below <= lowestY {
-            let x = (selection.midX - size.width / 2).clamped(to: area.minX...max(area.minX, area.maxX - size.width))
-            return CGRect(origin: CGPoint(x: x, y: below), size: size)
+            return CGRect(origin: CGPoint(x: alignedX, y: below), size: size)
         }
 
         let left = selection.minX - area.minX
         let right = area.maxX - selection.maxX
         guard max(left, right) >= size.width + gap, lowestY >= area.minY else {
+            let above = selection.minY - gap - size.height
+            if trailing, above >= area.minY {
+                return CGRect(origin: CGPoint(x: alignedX, y: above), size: size)
+            }
             return bottomToolbar(size, in: area)
         }
         let x = left >= right ? selection.minX - gap - size.width : selection.maxX + gap

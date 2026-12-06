@@ -70,6 +70,12 @@
 "shot.copyColorHint" = "按 C 复制颜色";
 "shot.restoreRegionHint" = "按 R 恢复上次选区";
 "shot.copyFailed" = "无法复制截图。";
+"shot.scroll" = "滚动截图（S）";
+"shot.scrollAccessibility" = "请在系统设置中授予 Plonk 辅助功能权限，再启动滚动截图。";
+"shot.scrollTooSmall" = "请选择至少 32 × 32 像素的区域。";
+"shot.scrollFailed" = "无法开始滚动截图。";
+"shot.scrollPin" = "固定";
+"shot.scrollDimensions %@ %@" = "%@ × %@ pt";
 "shot.selectionWidth" = "选区宽度";
 "shot.selectionHeight" = "选区高度";
 "shot.selectionPixels" = "px";

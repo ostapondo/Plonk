@@ -6,6 +6,8 @@ final class QuickShotDelivery {
     private let annotation: ShotAnnotationState
     private let rememberRegion: (ShotRegionRecord) -> Void
     private let onEditor: (ShotCrop, ShotAnnotationState) -> Void
+    private let onPin: (NSImage) -> Void
+    private let onRecognize: (NSImage) -> Void
     private let onFinish: (Bool, String?) -> Void
     private let afterCapture: ShotAfterCapture
     private var onImage: ((NSImage?) -> Void)?
@@ -20,12 +22,15 @@ final class QuickShotDelivery {
          rememberRegion: @escaping (ShotRegionRecord) -> Void,
          onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
          onFinish: @escaping (Bool, String?) -> Void,
-         afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?) {
+         afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?,
+         onPin: @escaping (NSImage) -> Void, onRecognize: @escaping (NSImage) -> Void) {
         self.folder = folder
         self.annotation = annotation
         self.rememberRegion = rememberRegion
         self.onEditor = onEditor
         self.onFinish = onFinish
+        self.onPin = onPin
+        self.onRecognize = onRecognize
         self.afterCapture = afterCapture
         self.onImage = onImage
     }
@@ -55,6 +60,11 @@ final class QuickShotDelivery {
 
     func perform(_ action: QuickShotOutput, crop: ShotCrop, in window: QuickShotWindow) {
         switch action {
+        case .pin, .recognize:
+            guard let image = render(crop) else { return }
+            remember(crop, in: window)
+            close(true)
+            (action == .pin ? onPin : onRecognize)(image)
         case .editor:
             remember(crop, in: window)
             close(false)
@@ -103,6 +113,6 @@ final class QuickShotDelivery {
 
     private func remember(_ crop: ShotCrop, in window: QuickShotWindow) {
         guard remembersRegion, let display = window.regionDisplay else { return }
-        rememberRegion(ShotRegionRecord(display: display, rect: crop.rect))
+        rememberRegion(ShotRegionRecord(display: display, rect: window.scrollRegion ?? crop.rect))
     }
 }
