@@ -22,11 +22,11 @@ struct ScrollShotProgress {
     var canOutput: Bool { canOpenModeMenu || phase == .limit || phase == .interrupted }
     var isCapturing: Bool { phase == .preparing || canOpenModeMenu }
 
-    var status: LocalizedStringResource {
+    var status: LocalizedStringResource? {
         switch phase {
         case .preparing: .shotScrollPreparing
         case .scrolling where targetMissing: .shotScrollTargetLeft
-        case .scrolling: mode == .automatic ? .shotScrollRunning : .shotScrollManual
+        case .scrolling: mode == .automatic ? .shotScrollRunning : nil
         case .paused where targetMissing: .shotScrollTargetLeft
         case .paused: .shotScrollPaused
         case .retrying: .shotScrollRetrying

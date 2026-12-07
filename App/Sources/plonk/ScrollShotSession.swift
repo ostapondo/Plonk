@@ -16,6 +16,7 @@ final class ScrollShotSession {
     private var generation: Task<Void, Never>?
     private var closed = false
     var onCancel: (() -> Void)?
+    var onRestoreSelection: (() -> Void)?
     var onFinish: ((CGImage, QuickShotOutput?) -> Void)?
 
     init(frame: CGRect, source: CGRect, sourceOnDesktop: CGRect, safeArea: CGRect, region: CGRect,
@@ -53,7 +54,7 @@ final class ScrollShotSession {
         let command = ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
                                      flags: event.modifierFlags, repeating: event.isARepeat)
         switch command {
-        case .cancel: onCancel?()
+        case .cancel: perform(.cancel)
         case .copy: finish(output: nil)
         case .toggleScrolling: selectMode(progress.mode.other)
         default: break
@@ -105,7 +106,7 @@ final class ScrollShotSession {
         guard !closed, progress.isCapturing else { return }
         stopCapture()
         if progress.interrupt() == .restoreSelection {
-            onCancel?()
+            onRestoreSelection?()
             HUD.shared.show(.shotScrollFailed)
         } else {
             updateControls()
@@ -134,7 +135,7 @@ final class ScrollShotSession {
             }
             guard !Task.isCancelled, let self, !closed else { return }
             guard let image else {
-                onCancel?()
+                onRestoreSelection?()
                 HUD.shared.show(.shotEditorRenderFailed)
                 return
             }

@@ -30,7 +30,7 @@ struct ScrollShotProgressTests {
 
         progress.receive(.unchanged, attemptedScroll: true)
         #expect(progress.mode == .manual)
-        #expect(progress.status == .shotScrollManual)
+        #expect(progress.status == nil)
         #expect(progress.canForwardScroll)
     }
 

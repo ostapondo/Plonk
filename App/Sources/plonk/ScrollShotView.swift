@@ -89,7 +89,8 @@ final class ScrollShotView: NSView {
         self.progress = progress
         toolbar.setOutputEnabled(progress.canOutput)
         toolbar.setScrollToggle(enabled: progress.canSwitch(to: progress.mode.other), mode: progress.mode)
-        let title = String(localized: progress.status)
+        let title = progress.status.map { String(localized: $0) } ?? ""
+        status.isHidden = title.isEmpty
         if title != status.stringValue {
             status.stringValue = title
             layoutStatus()
@@ -97,6 +98,7 @@ final class ScrollShotView: NSView {
     }
 
     private func layoutStatus() {
+        guard !status.isHidden else { return }
         status.frame = ScrollShotLayout.status(size: CGSize(width: status.intrinsicContentSize.width + 16, height: 22),
                                               toolbar: toolbar.frame, area: safeArea,
                                               avoiding: [selection, dimensions.frame, preview.frame])

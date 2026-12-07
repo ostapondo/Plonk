@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Testing
 @testable import plonk
 
@@ -32,14 +33,13 @@ struct ScrollShotIntegrationTests {
         let toolbar = QuickShotToolbar(mode: .scrolling) { action = $0 }
         let buttons = toolbar.subviews.compactMap { $0 as? QuickShotButton }
         let titles: [LocalizedStringResource] = [
-            .commonCancel, .shotText, .shotAfterEditor, .shotScrollTitle, .shotScrollSave,
-            .shotEditorCopy,
+            .commonCancel, .shotAfterEditor, .shotScrollTitle, .shotScrollSave, .shotEditorCopy,
         ]
         #expect(buttons.compactMap { $0.accessibilityLabel() } == titles.map { String(localized: $0) })
-        #expect(buttons.map(\.isEnabled) == [true, false, false, false, false, false])
+        #expect(buttons.map(\.isEnabled) == [true, false, false, false, false])
         #expect(buttons.first(where: { $0.isSelectedTool == true })?.accessibilityLabel()
                 == String(localized: .shotScrollTitle))
-        #expect(toolbar.fittedSize(availableWidth: 600) == CGSize(width: 232, height: 44))
+        #expect(toolbar.fittedSize(availableWidth: 600) == CGSize(width: 196, height: 44))
         for button in buttons { #expect(button.image?.size == CGSize(width: 24, height: 24)) }
 
         toolbar.setOutputEnabled(true)
@@ -55,10 +55,12 @@ struct ScrollShotIntegrationTests {
         let overlay = ScrollShotView(frame: CGRect(x: 0, y: 0, width: 700, height: 500),
                                      selection: CGRect(x: 60, y: 80, width: 400, height: 300),
                                      safeArea: CGRect(x: 0, y: 0, width: 700, height: 500))
+        let status = try #require(overlay.subviews.compactMap { $0 as? NSTextField }.first)
         var progress = ScrollShotProgress()
         #expect(overlay.modeMenu() == nil)
         progress.receive(.accepted)
         overlay.update(progress)
+        #expect(status.isHidden)
         var menu = try #require(overlay.modeMenu())
         #expect(menu.items.map(\.title) == ShotScrollMode.allCases.map { String(localized: $0.title) })
         #expect(menu.items.map(\.state) == [.on, .off])
@@ -66,17 +68,52 @@ struct ScrollShotIntegrationTests {
 
         progress.select(.automatic)
         overlay.update(progress)
+        #expect(!status.isHidden)
         menu = try #require(overlay.modeMenu())
         #expect(menu.items.map(\.state) == [.off, .on])
         progress.receive(.rejected)
         progress.select(.manual)
         overlay.update(progress)
+        #expect(!status.isHidden)
         menu = try #require(overlay.modeMenu())
         #expect(menu.items.map(\.state) == [.on, .off])
         #expect(menu.items.map(\.isEnabled) == [true, false])
         progress.receive(.full)
         overlay.update(progress)
         #expect(overlay.modeMenu() == nil)
+    }
+
+    @Test(arguments: [true, false]) func cancelClosesTheWholeCapture(viaKeyboard: Bool) throws {
+        let window = try makeWindow()
+        var closes = 0
+        let session = QuickShotSession(previousApp: nil, model: AppModel(), lastRegion: nil,
+                                       rememberRegion: { _ in }, folder: { "" }, onClose: { closes += 1 },
+                                       onEditor: { _, _ in }, onFinish: { _, _ in })
+        session.windows = [window]
+        let region = CGRect(x: 140, y: 160, width: 360, height: 200)
+        window.canvas.select(region)
+        let source = try #require(window.canvas.regionFrame)
+        let scroll = ScrollShotSession(frame: window.canvas.bounds, source: source, sourceOnDesktop: source,
+                                       safeArea: window.safeArea, region: region, defaultMode: .manual)
+        session.showScrolling(scroll, in: window)
+
+        if viaKeyboard {
+            let escape = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                     timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                                     characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}",
+                                                     isARepeat: false, keyCode: UInt16(kVK_Escape)))
+            #expect(session.handleShortcut(escape))
+        } else {
+            let toolbar = try #require(scroll.view.subviews.compactMap { $0 as? QuickShotToolbar }.first)
+            let cancel = try #require(toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
+                $0.accessibilityLabel() == String(localized: .commonCancel)
+            })
+            cancel.performClick(nil)
+        }
+
+        #expect(closes == 1)
+        #expect(session.scrolling == nil)
+        #expect(session.windows.isEmpty)
     }
 
     @Test func swappingTheOverlayRestoresTheSameSelectionAndMarks() throws {

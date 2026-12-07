@@ -58,7 +58,6 @@ final class QuickShotToolbar: NSView {
             addPrimary(fixed: fixed, allowsScrolling: allowsScrolling, perform: perform)
         case .scrolling:
             addCancel(perform)
-            addOutput(.recognize, perform)
             addOutput(.editor, perform)
             addScroll(selected: true, perform)
             addOutput(.save, perform)
@@ -113,7 +112,6 @@ final class QuickShotToolbar: NSView {
     private func addOutput(_ output: QuickShotOutput, _ perform: @escaping (Action) -> Void) {
         let presentation: (String, LocalizedStringResource)
         switch output {
-        case .recognize: presentation = ("text.viewfinder", .shotText)
         case .editor: presentation = ("macwindow", .shotAfterEditor)
         case .save: presentation = isSecondary ? ("square.and.arrow.down", .shotScrollSave)
             : ("folder", .shotEditorSaveToFolder)
@@ -124,7 +122,6 @@ final class QuickShotToolbar: NSView {
         if isSecondary {
             let icon: NSImage?
             switch output {
-            case .recognize: icon = QuickShotIcon.image("RecognizeText")
             case .editor: icon = QuickShotIcon.image("OpenInEditor")
             case .save: icon = QuickShotIcon.image("Download")
             case .copy: icon = QuickShotIcon.image("Copy")

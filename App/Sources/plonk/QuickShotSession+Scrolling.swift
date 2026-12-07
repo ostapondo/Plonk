@@ -23,8 +23,17 @@ extension QuickShotSession {
         let scroll = ScrollShotSession(frame: window.canvas.bounds, source: source,
                                        sourceOnDesktop: source.offsetBy(dx: origin.x, dy: origin.y),
                                        safeArea: window.safeArea, region: region, defaultMode: model.config.shotScrollMode)
+        showScrolling(scroll, in: window)
+        scroll.start(displayID: displayID)
+    }
+
+    func showScrolling(_ scroll: ScrollShotSession, in window: QuickShotWindow) {
         scrolling = scroll
-        scroll.onCancel = { [weak self, weak scroll, weak window] in
+        scroll.onCancel = { [weak self, weak scroll] in
+            guard let self, let scroll, scrolling === scroll else { return }
+            close(restoreFocus: true)
+        }
+        scroll.onRestoreSelection = { [weak self, weak scroll, weak window] in
             guard let self, let scroll, let window, scrolling === scroll else { return }
             scroll.close()
             scrolling = nil
@@ -41,7 +50,6 @@ extension QuickShotSession {
         for panel in windows { panel.showScrollOverlay(panel === window ? scroll.view : nil) }
         window.makeKey()
         window.makeFirstResponder(scroll.view)
-        scroll.start(displayID: displayID)
     }
 
     private func finishScrolling(_ scroll: ScrollShotSession, image: CGImage, output: QuickShotOutput?,
