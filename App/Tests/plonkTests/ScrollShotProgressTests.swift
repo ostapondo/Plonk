@@ -22,29 +22,32 @@ struct ScrollShotProgressTests {
         progress.receive(.accepted)
         #expect(progress.mode == .automatic)
         #expect(progress.canPostAutomatically)
-        #expect(!progress.canForwardScroll)
+        #expect(!progress.canPassManualScroll)
 
-        for _ in 0..<2 { progress.receive(.unchanged, attemptedScroll: true) }
+        for _ in 0..<2 { progress.receive(.unchanged, observation: .batch(points: 16)) }
         for _ in 0..<4 { progress.receive(.unchanged) }
         #expect(progress.mode == .automatic)
 
-        progress.receive(.unchanged, attemptedScroll: true)
+        let reason = progress.receive(.unchanged, observation: .batch(points: 16))
+        #expect(reason == .noMovement)
         #expect(progress.mode == .manual)
-        #expect(progress.status == nil)
-        #expect(progress.canForwardScroll)
+        #expect(progress.canPassManualScroll)
     }
 
     @Test func automaticRetriesInPlaceAndThenAllowsManualRecovery() {
         var progress = ScrollShotProgress(defaultMode: .automatic)
         progress.receive(.accepted)
-        progress.receive(.rejected)
+        progress.receive(.rejected, observation: .batch(points: 16))
         #expect(progress.phase == .retrying)
         #expect(!progress.canPostAutomatically)
         #expect(progress.canSwitch(to: .manual))
-        progress.receive(.unchanged)
+        progress.receive(.unchanged, observation: .retry)
         #expect(progress.canPostAutomatically)
 
-        for _ in 0..<4 { progress.receive(.rejected) }
+        progress.receive(.rejected, observation: .batch(points: 16))
+        for _ in 0..<2 { progress.receive(.rejected, observation: .retry) }
+        let reason = progress.receive(.rejected, observation: .retry)
+        #expect(reason == .unmatched)
         #expect(progress.mode == .manual)
         #expect(progress.phase == .paused)
         #expect(!progress.canSwitch(to: .automatic))
@@ -57,12 +60,13 @@ struct ScrollShotProgressTests {
         var progress = ScrollShotProgress(defaultMode: .automatic)
         progress.receive(.accepted)
         for _ in 0..<3 {
-            progress.receive(.rejected)
-            progress.receive(.unchanged)
+            progress.receive(.rejected, observation: .batch(points: 16))
+            progress.receive(.unchanged, observation: .retry)
         }
-        progress.receive(.rejected)
+        progress.receive(.rejected, observation: .batch(points: 16))
         #expect(progress.mode == .automatic)
-        progress.receive(.unchanged)
+        let reason = progress.receive(.unchanged, observation: .retry)
+        #expect(reason == .unmatched)
         #expect(progress.mode == .manual)
         #expect(progress.phase == .paused)
     }
@@ -70,10 +74,10 @@ struct ScrollShotProgressTests {
     @Test func switchingDuringRetryPreservesTheNeedToRecover() {
         var progress = ScrollShotProgress(defaultMode: .automatic)
         progress.receive(.accepted)
-        progress.receive(.rejected)
+        progress.receive(.rejected, observation: .batch(points: 16))
         progress.select(.manual)
         #expect(progress.phase == .paused)
-        #expect(progress.canForwardScroll)
+        #expect(progress.canPassManualScroll)
         #expect(!progress.canSwitch(to: .automatic))
     }
 
@@ -83,17 +87,16 @@ struct ScrollShotProgressTests {
         progress.targetLeft()
         progress.receive(.unchanged)
         #expect(progress.mode == .manual)
-        #expect(progress.status == .shotScrollTargetLeft)
         #expect(progress.canOutput)
-        #expect(progress.canForwardScroll)
-        #expect(progress.waitsForReference(for: .accepted))
+        #expect(progress.canPassManualScroll)
+        #expect(progress.requiresReference)
         progress.resumedManualInput()
-        #expect(!progress.waitsForReference(for: .accepted))
+        #expect(!progress.requiresReference)
     }
 
     @Test func preparationBlocksOutputAndScrolling() {
         var progress = ScrollShotProgress()
-        #expect(!progress.canForwardScroll)
+        #expect(!progress.canPassManualScroll)
         let blocked = progress.beginOutput()
         #expect(!blocked)
         let disposition = progress.interrupt()
@@ -106,18 +109,18 @@ struct ScrollShotProgressTests {
         #expect(progress.phase == .scrolling)
         progress.receive(.rejected)
         #expect(progress.phase == .paused)
-        #expect(progress.canForwardScroll)
+        #expect(progress.canPassManualScroll)
         progress.receive(.unchanged)
         #expect(progress.phase == .scrolling)
     }
 
-    @Test func limitAndInterruptionKeepOutputAvailableAndStopForwarding() {
+    @Test func limitAndInterruptionKeepOutputAvailableAndBlockScrolling() {
         var limit = ScrollShotProgress()
         limit.receive(.accepted)
         limit.receive(.full)
         limit.receive(.accepted)
         #expect(limit.phase == .limit)
-        #expect(!limit.canForwardScroll)
+        #expect(!limit.canPassManualScroll)
         let availableAtLimit = limit.beginOutput()
         #expect(availableAtLimit)
 
@@ -127,7 +130,7 @@ struct ScrollShotProgressTests {
         #expect(disposition == .keepResult)
         interruption.receive(.accepted)
         #expect(interruption.phase == .interrupted)
-        #expect(!interruption.canForwardScroll)
+        #expect(!interruption.canPassManualScroll)
         let availableAfterInterruption = interruption.beginOutput()
         #expect(availableAfterInterruption)
     }
@@ -139,7 +142,7 @@ struct ScrollShotProgressTests {
         #expect(began)
         let blocked = progress.beginOutput()
         #expect(!blocked)
-        #expect(!progress.canForwardScroll)
+        #expect(!progress.canPassManualScroll)
         progress.receive(.rejected)
         #expect(progress.phase == .generating)
     }

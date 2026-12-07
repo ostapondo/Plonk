@@ -12,7 +12,7 @@ struct ScrollShotOverlapTests {
         #expect(overlap.matches(displacement: 16))
         #expect(overlap.matches(displacement: 32))
         #expect(!overlap.matches(displacement: -16))
-        #expect(!overlap.confirms(downwardDisplacement: 16))
+        #expect(overlap.align(knownFooter: nil) == nil)
     }
 
     @Test func eachHalfMustAgreeWithTheCandidateOffset() {

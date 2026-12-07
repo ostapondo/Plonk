@@ -2,15 +2,23 @@ import CoreImage
 import ScreenCaptureKit
 
 enum ScrollShotCapture {
-    enum Sampling { case manual, awaitingReference, automatic, stopped }
-    typealias OnFrame = @MainActor (ScrollShotStitcher.Update, ScrollShotImage?, CGImage?, UInt64) -> Sampling
+    struct Check {
+        let revision: UInt64
+        let requiresReference: Bool
+        let automatic: ScrollShotAutoCycle.Observation?
+    }
+
+    enum Disposition { case keep, discard, stop }
+    typealias CheckFrame = @MainActor (UInt64) -> Check?
+    typealias OnFrame = @MainActor (ScrollShotStitcher.Update, ScrollShotImage?, CGImage?, UInt64, Check) -> Disposition
 
     private enum Failure: Error {
         case displayUnavailable
+        case frameUnavailable
     }
 
     static func run(displayID: CGDirectDisplayID, source: CGRect, pixels: CGSize,
-                    onFrame: @escaping OnFrame)
+                    checkFrame: @escaping CheckFrame, onFrame: @escaping OnFrame)
         async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         try Task.checkCancellation()
@@ -24,7 +32,7 @@ enum ScrollShotCapture {
                                    sampleHandlerQueue: DispatchQueue(label: "dev.plonk.scroll-shot"))
         try await stream.startCapture()
         do {
-            try await process(output.frames, pixels: pixels, onFrame: onFrame)
+            try await process(output.frames, pixels: pixels, checkFrame: checkFrame, onFrame: onFrame)
         } catch {
             try? await stream.stopCapture()
             throw error
@@ -45,34 +53,29 @@ enum ScrollShotCapture {
 
     private static func process(
         _ frames: AsyncThrowingStream<ScrollShotStreamOutput.Frame, Error>, pixels: CGSize,
-        onFrame: OnFrame
+        checkFrame: CheckFrame, onFrame: OnFrame
     ) async throws {
         let context = CIContext()
-        let clock = ContinuousClock()
         var stitcher = ScrollShotStitcher()
-        var sampling = Sampling.manual
-        var iterator = frames.makeAsyncIterator()
-        while let frame = try await iterator.next() {
-            let nextCheck = clock.now.advanced(by: .milliseconds(200))
+        for try await frame in frames {
             try Task.checkCancellation()
             let buffer = frame.pixels
             guard CVPixelBufferGetWidth(buffer) == Int(pixels.width),
                   CVPixelBufferGetHeight(buffer) == Int(pixels.height),
-                  let image = ScreenStreamFrame.image(from: buffer, using: context) else { continue }
-            var candidate = stitcher
-            let update = candidate.append(image, requiresReference: sampling == .awaitingReference)
-            if update == .accepted {
-                let snapshot = candidate.snapshot
-                let preview = snapshot.render(fitting: CGSize(width: 320, height: 1_600))
-                try Task.checkCancellation()
-                sampling = await onFrame(update, snapshot, preview, frame.displayTime)
-                if sampling != .stopped && sampling != .awaitingReference { stitcher = candidate }
-            } else {
-                try Task.checkCancellation()
-                sampling = await onFrame(update, nil, nil, frame.displayTime)
+                  let check = await checkFrame(frame.displayTime) else { continue }
+            guard let image = ScreenStreamFrame.image(from: buffer, using: context) else {
+                throw Failure.frameUnavailable
             }
-            if sampling == .stopped { return }
-            if sampling == .automatic { try await clock.sleep(until: nextCheck) }
+            var candidate = stitcher
+            let update = candidate.append(image, requiresReference: check.requiresReference)
+            let snapshot = update == .accepted ? candidate.snapshot : nil
+            let preview = snapshot?.render(fitting: CGSize(width: 320, height: 1_600))
+            try Task.checkCancellation()
+            switch await onFrame(update, snapshot, preview, frame.displayTime, check) {
+            case .keep: stitcher = candidate
+            case .discard: break
+            case .stop: return
+            }
         }
     }
 }

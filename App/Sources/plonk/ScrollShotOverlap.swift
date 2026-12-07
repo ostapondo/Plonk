@@ -1,34 +1,70 @@
 struct ScrollShotOverlap {
+    struct Alignment {
+        let displacement: Int
+        let footer: Int
+    }
+
     let previous: [UInt8]
     let current: [UInt8]
     let height: Int
 
-    func confirms(downwardDisplacement proposed: Int) -> Bool {
-        let limit = height * 3 / 4
-        guard proposed > 0, proposed <= limit, matches(displacement: proposed) else { return false }
-        // Vision returns one candidate, including when repeating rows can fit more than one.
-        for displacement in -limit...limit where displacement != 0 && displacement != proposed {
-            if matches(displacement: displacement) { return false }
+    private var rowBytes: Int { previous.count / height }
+
+    func align(knownFooter: Int?) -> Alignment? {
+        let top = stationaryInset(fromBottom: false)
+        let bottom = knownFooter ?? stationaryInset(fromBottom: true)
+        guard bottom == 0 || matchesBand(oldStart: height - bottom, newStart: height - bottom, rows: bottom)
+        else { return nil }
+        let limit = (height - top - bottom) * 3 / 4
+        var displacement: Int?
+        for shift in -limit...limit where shift != 0 && matches(displacement: shift, top: top, bottom: bottom) {
+            guard shift > 0, displacement == nil else { return nil }
+            displacement = shift
         }
-        return true
+        return displacement.map { Alignment(displacement: $0, footer: bottom) }
     }
 
-    func matches(displacement: Int) -> Bool {
-        let rows = height - abs(displacement)
-        let oldStart = max(0, displacement)
-        let newStart = max(0, -displacement)
+    func matches(displacement: Int, top: Int = 0, bottom: Int = 0) -> Bool {
+        let rows = height - top - bottom - abs(displacement)
+        guard rows >= 2 else { return false }
+        let oldStart = top + max(0, displacement)
+        let newStart = top + max(0, -displacement)
         let half = rows / 2
         return matchesBand(oldStart: oldStart, newStart: newStart, rows: half)
             && matchesBand(oldStart: oldStart + half, newStart: newStart + half, rows: rows - half)
     }
 
+    private func stationaryInset(fromBottom: Bool) -> Int {
+        var inset = 0
+        var hasDetail = false
+        while inset < height / 3 {
+            let row = fromBottom ? height - inset - 1 : inset
+            guard matchesBand(oldStart: row, newStart: row, rows: 1) else { break }
+            hasDetail = hasDetail || containsHorizontalDetail(row: row)
+            inset += 1
+        }
+        return hasDetail ? inset : 0
+    }
+
+    private func containsHorizontalDetail(row: Int) -> Bool {
+        let start = row * rowBytes
+        let required = max(2, rowBytes / 96)
+        var edges = 0
+        for offset in stride(from: start + 4, to: start + rowBytes, by: 4) {
+            let difference = abs(Int(previous[offset]) - Int(previous[offset - 4]))
+                + abs(Int(previous[offset + 1]) - Int(previous[offset - 3]))
+                + abs(Int(previous[offset + 2]) - Int(previous[offset - 2]))
+            if difference > 48 { edges += 1 }
+            if edges >= required { return true }
+        }
+        return false
+    }
+
     private func matchesBand(oldStart: Int, newStart: Int, rows: Int) -> Bool {
-        let rowBytes = previous.count / height
         let maximumError = rows * rowBytes
         let maximumChanged = maximumError / 400
         var error = 0
         var changed = 0
-        // Spread the first rows checked across the band to reject wrong offsets quickly.
         for start in 0..<min(8, rows) {
             for row in stride(from: start, to: rows, by: 8) {
                 let oldRow = (oldStart + row) * rowBytes

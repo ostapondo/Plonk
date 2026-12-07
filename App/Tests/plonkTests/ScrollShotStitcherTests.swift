@@ -64,6 +64,40 @@ struct ScrollShotStitcherTests {
         #expect(try rgb(final) == expectedFinal)
     }
 
+    @Test(arguments: [(true, false), (false, true), (true, true)])
+    func autoScrollReachesTheLastRowAndKeepsOneCopyOfFixedChrome(header: Bool, footer: Bool) throws {
+        let page = try pageImage()
+        let top = try #require(page.cropping(to: CGRect(x: 0, y: 164, width: page.width, height: 12)))
+        let bottom = try #require(page.cropping(to: CGRect(x: 0, y: 20, width: page.width, height: 16)))
+        let bodyHeight = 88
+        func frame(with body: CGImage) throws -> CGImage {
+            var image = ScrollShotImage()
+            if header { image.append(top) }
+            image.append(body)
+            if footer { image.append(bottom) }
+            return try #require(image.render())
+        }
+        var stitcher = ScrollShotStitcher()
+        var progress = ScrollShotProgress(defaultMode: .automatic)
+        let last = page.height - bodyHeight
+        for y in [0, 17, 35, 51, 68, 84, 102, 118, 134, last] {
+            let body = try #require(page.cropping(to: CGRect(x: 0, y: y, width: page.width, height: bodyHeight)))
+            let update = stitcher.append(try frame(with: body))
+            #expect(update == .accepted)
+            progress.receive(update, observation: y == 0 ? nil : .batch(points: 17))
+            #expect(progress.mode == .automatic)
+        }
+        let end = try #require(page.cropping(to: CGRect(x: 0, y: last, width: page.width, height: bodyHeight)))
+        for _ in 0..<3 {
+            let update = stitcher.append(try frame(with: end))
+            #expect(update == .unchanged)
+            progress.receive(update, observation: .batch(points: 17))
+        }
+        #expect(progress.mode == .manual)
+        let result = try #require(stitcher.snapshot.render())
+        #expect(try rgb(result) == rgb(frame(with: page)))
+    }
+
     @Test(arguments: [true, false])
     func stopsAtTheHeightOrAreaLimitWithoutChangingTheAcceptedImage(_ heightLimit: Bool) throws {
         let page = try pageImage()

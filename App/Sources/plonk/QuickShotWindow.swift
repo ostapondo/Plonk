@@ -48,14 +48,15 @@ final class QuickShotWindow: NSPanel {
 
     func showScrollOverlay(_ view: ScrollShotView?) {
         if canvasAppearance == nil { canvasAppearance = (backgroundColor, isOpaque) }
-        // The backdrop and clear portions of the panel both receive input.
-        backgroundColor = NSColor.black.withAlphaComponent(0.01)
+        backgroundColor = .clear
         isOpaque = false
+        ignoresMouseEvents = true
         contentView = view ?? NSView(frame: canvas.bounds)
         initialFirstResponder = view
     }
 
     func restoreCanvas() {
+        ignoresMouseEvents = false
         if let canvasAppearance {
             backgroundColor = canvasAppearance.background
             isOpaque = canvasAppearance.opaque
@@ -87,11 +88,7 @@ final class QuickShotWindow: NSPanel {
 
     override func sendEvent(_ event: NSEvent) {
         if contentView !== canvas {
-            switch event.type {
-            case .scrollWheel: (contentView as? ScrollShotView)?.scrollWheel(with: event)
-            case .rightMouseDown: (contentView as? ScrollShotView)?.rightMouseDown(with: event)
-            default: super.sendEvent(event)
-            }
+            super.sendEvent(event)
             return
         }
         if event.type == .leftMouseDown, attachedSheet == nil {

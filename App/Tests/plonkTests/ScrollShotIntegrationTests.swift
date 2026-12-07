@@ -55,12 +55,10 @@ struct ScrollShotIntegrationTests {
         let overlay = ScrollShotView(frame: CGRect(x: 0, y: 0, width: 700, height: 500),
                                      selection: CGRect(x: 60, y: 80, width: 400, height: 300),
                                      safeArea: CGRect(x: 0, y: 0, width: 700, height: 500))
-        let status = try #require(overlay.subviews.compactMap { $0 as? NSTextField }.first)
         var progress = ScrollShotProgress()
         #expect(overlay.modeMenu() == nil)
         progress.receive(.accepted)
         overlay.update(progress)
-        #expect(status.isHidden)
         var menu = try #require(overlay.modeMenu())
         #expect(menu.items.map(\.title) == ShotScrollMode.allCases.map { String(localized: $0.title) })
         #expect(menu.items.map(\.state) == [.on, .off])
@@ -68,13 +66,12 @@ struct ScrollShotIntegrationTests {
 
         progress.select(.automatic)
         overlay.update(progress)
-        #expect(!status.isHidden)
         menu = try #require(overlay.modeMenu())
         #expect(menu.items.map(\.state) == [.off, .on])
-        progress.receive(.rejected)
+        progress.receive(.rejected, observation: .batch(points: 16))
         progress.select(.manual)
         overlay.update(progress)
-        #expect(!status.isHidden)
+        #expect(!overlay.subviews.contains { $0 is NSTextField })
         menu = try #require(overlay.modeMenu())
         #expect(menu.items.map(\.state) == [.on, .off])
         #expect(menu.items.map(\.isEnabled) == [true, false])
@@ -96,6 +93,11 @@ struct ScrollShotIntegrationTests {
         let scroll = ScrollShotSession(frame: window.canvas.bounds, source: source, sourceOnDesktop: source,
                                        safeArea: window.safeArea, region: region, defaultMode: .manual)
         session.showScrolling(scroll, in: window)
+        let controls = try #require(scroll.view.toolbar.window as? ScrollShotControls)
+        #expect(window.ignoresMouseEvents)
+        #expect(!controls.ignoresMouseEvents)
+        #expect(!controls.canBecomeKey)
+        #expect(controls.level.rawValue > window.level.rawValue)
 
         if viaKeyboard {
             let escape = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
@@ -104,8 +106,7 @@ struct ScrollShotIntegrationTests {
                                                      isARepeat: false, keyCode: UInt16(kVK_Escape)))
             #expect(session.handleShortcut(escape))
         } else {
-            let toolbar = try #require(scroll.view.subviews.compactMap { $0 as? QuickShotToolbar }.first)
-            let cancel = try #require(toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
+            let cancel = try #require(scroll.view.toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
                 $0.accessibilityLabel() == String(localized: .commonCancel)
             })
             cancel.performClick(nil)
@@ -138,6 +139,7 @@ struct ScrollShotIntegrationTests {
 
         window.showScrollOverlay(overlay)
         #expect(window.contentView === overlay)
+        #expect(window.ignoresMouseEvents)
         let dimensions = try #require(overlay.subviews.compactMap { $0 as? QuickShotDimensions }.first)
         let fields = dimensions.subviews.compactMap { $0 as? QuickShotDimensionField }
         #expect(fields.map(\.stringValue) == ["180", "100"])
@@ -148,6 +150,7 @@ struct ScrollShotIntegrationTests {
         #expect(fields.map(\.stringValue) == ["180", "100"])
         window.restoreCanvas()
         #expect(window.contentView === canvas)
+        #expect(!window.ignoresMouseEvents)
         #expect(window.canvas.scrollSelection == selection)
         #expect(window.canvas.selectedCrop?.history.annotations == old.history.annotations)
         #expect(window.canvas.annotation.tool == .pen)

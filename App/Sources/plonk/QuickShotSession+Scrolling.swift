@@ -23,6 +23,10 @@ extension QuickShotSession {
         let scroll = ScrollShotSession(frame: window.canvas.bounds, source: source,
                                        sourceOnDesktop: source.offsetBy(dx: origin.x, dy: origin.y),
                                        safeArea: window.safeArea, region: region, defaultMode: model.config.shotScrollMode)
+        guard scroll.installInputTap() else {
+            HUD.shared.show(.shotScrollAccessibility)
+            return
+        }
         showScrolling(scroll, in: window)
         scroll.start(displayID: displayID)
     }
@@ -48,6 +52,7 @@ extension QuickShotSession {
 
         magnifier.stop()
         for panel in windows { panel.showScrollOverlay(panel === window ? scroll.view : nil) }
+        scroll.showControls(over: window)
         window.makeKey()
         window.makeFirstResponder(scroll.view)
     }

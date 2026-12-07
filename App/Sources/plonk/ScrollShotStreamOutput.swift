@@ -9,6 +9,7 @@ final class ScrollShotStreamOutput: NSObject, SCStreamOutput, SCStreamDelegate {
     let frames: AsyncThrowingStream<Frame, Error>
     private let continuation: AsyncThrowingStream<Frame, Error>.Continuation
     private var latestPixels: CVPixelBuffer?
+    private var lastDisplayTime: UInt64 = 0
 
     override init() {
         (frames, continuation) = AsyncThrowingStream.makeStream(bufferingPolicy: .bufferingNewest(1))
@@ -22,16 +23,17 @@ final class ScrollShotStreamOutput: NSObject, SCStreamOutput, SCStreamDelegate {
             continuation.finish()
             return
         }
+        guard let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false)
+                  as? [[SCStreamFrameInfo: Any]],
+              let displayTime = (attachments.first?[.displayTime] as? NSNumber)?.uint64Value,
+              displayTime > lastDisplayTime else { return }
+        lastDisplayTime = displayTime
         if ScreenStreamFrame.hasImage(status), let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) {
             latestPixels = pixels
         } else if status != .idle {
             latestPixels = nil
         }
-        guard let pixels = latestPixels,
-              let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false)
-                  as? [[SCStreamFrameInfo: Any]],
-              let displayTime = (attachments.first?[.displayTime] as? NSNumber)?.uint64Value else { return }
-        // An idle refresh confirms that the latest complete frame still represents the display.
+        guard let pixels = latestPixels else { return }
         continuation.yield(Frame(pixels: pixels, displayTime: displayTime))
     }
 

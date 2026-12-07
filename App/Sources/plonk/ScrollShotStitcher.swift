@@ -1,5 +1,4 @@
 import CoreGraphics
-import Vision
 
 struct ScrollShotStitcher {
     enum Update: Equatable { case accepted, unchanged, rejected, full }
@@ -7,8 +6,8 @@ struct ScrollShotStitcher {
     static let minimumSide = 32
     private let maximumHeight: Int
     private let maximumPixels: Int
-    private var previous: CGImage?
     private var previousSamples: [UInt8] = []
+    private var footer: Int?
     private(set) var snapshot = ScrollShotImage()
 
     init(maximumHeight: Int = 24_000, maximumPixels: Int = 40_000_000) {
@@ -21,45 +20,34 @@ struct ScrollShotStitcher {
     }
 
     mutating func append(_ frame: CGImage, requiresReference: Bool = false) -> Update {
-        guard let previous else {
+        if previousSamples.isEmpty {
             guard acceptsSize(width: frame.width, height: frame.height) else { return .full }
             guard let samples = Self.samples(frame) else { return .rejected }
-            accept(frame, samples: samples, strip: frame)
+            previousSamples = samples
+            snapshot.append(frame)
             return .accepted
         }
-        guard frame.width == previous.width, frame.height == previous.height,
+        guard frame.width == snapshot.width,
+              previousSamples.count == min(192, frame.width) * frame.height * 4,
               let samples = Self.samples(frame) else { return .rejected }
         let overlap = ScrollShotOverlap(previous: previousSamples, current: samples, height: frame.height)
         if overlap.matches(displacement: 0) { return .unchanged }
-        guard !requiresReference else { return .rejected }
-
-        let request = VNTranslationalImageRegistrationRequest(targetedCGImage: frame)
-        let handler = VNImageRequestHandler(cgImage: previous)
-        guard (try? handler.perform([request])) != nil, let transform = request.results?.first?.alignmentTransform,
-              transform.tx.isFinite, abs(transform.tx) < 0.75,
-              transform.ty.isFinite, abs(transform.ty) < CGFloat(frame.height) else { return .rejected }
-
-        let displacement = Int(abs(transform.ty).rounded())
-        guard overlap.confirms(downwardDisplacement: displacement) else { return .rejected }
+        guard !requiresReference, let alignment = overlap.align(knownFooter: footer) else { return .rejected }
+        let displacement = alignment.displacement
         guard acceptsSize(width: frame.width, height: snapshot.height + displacement) else { return .full }
 
-        let newRows = CGRect(x: 0, y: frame.height - displacement, width: frame.width, height: displacement)
-        // Copy the strip so it does not keep the whole source frame alive.
+        let height = displacement + alignment.footer
+        let newRows = CGRect(x: 0, y: frame.height - height, width: frame.width, height: height)
         guard let strip = frame.cropping(to: newRows),
-              let storage = ScrollShotImage.canvas(width: frame.width, height: displacement) else { return .full }
-        storage.draw(strip, in: CGRect(x: 0, y: 0, width: frame.width, height: displacement))
-        guard let compact = storage.makeImage() else { return .full }
-        accept(frame, samples: samples, strip: compact)
+              let storage = ScrollShotImage.canvas(width: frame.width, height: height) else { return .full }
+        storage.draw(strip, in: CGRect(x: 0, y: 0, width: frame.width, height: height))
+        guard let compact = storage.makeImage(), snapshot.replaceTail(alignment.footer, with: compact)
+        else { return .full }
+        previousSamples = samples
+        footer = alignment.footer
         return .accepted
     }
 
-    private mutating func accept(_ frame: CGImage, samples: [UInt8], strip: CGImage) {
-        previous = frame
-        previousSamples = samples
-        snapshot.append(strip)
-    }
-
-    // Keep every scanline for exact vertical offsets and sample RGB across the width.
     private static func samples(_ image: CGImage) -> [UInt8]? {
         let width = min(192, image.width)
         var bytes = [UInt8](repeating: 0, count: width * image.height * 4)

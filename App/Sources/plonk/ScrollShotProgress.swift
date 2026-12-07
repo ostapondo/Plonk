@@ -1,8 +1,7 @@
-import Foundation
-
 struct ScrollShotProgress {
     enum Phase { case preparing, scrolling, paused, retrying, limit, interrupted, generating }
     enum Interruption { case restoreSelection, keepResult }
+    enum AutomaticStop: String { case noMovement, unmatched }
 
     private(set) var phase: Phase = .preparing
     private(set) var mode: ShotScrollMode = .manual
@@ -17,24 +16,11 @@ struct ScrollShotProgress {
     }
 
     var canOpenModeMenu: Bool { phase == .scrolling || phase == .paused || phase == .retrying }
-    var canForwardScroll: Bool { mode == .manual && canOpenModeMenu }
+    var canPassManualScroll: Bool { mode == .manual && canOpenModeMenu }
     var canPostAutomatically: Bool { mode == .automatic && phase == .scrolling }
     var canOutput: Bool { canOpenModeMenu || phase == .limit || phase == .interrupted }
     var isCapturing: Bool { phase == .preparing || canOpenModeMenu }
-
-    var status: LocalizedStringResource? {
-        switch phase {
-        case .preparing: .shotScrollPreparing
-        case .scrolling where targetMissing: .shotScrollTargetLeft
-        case .scrolling: mode == .automatic ? .shotScrollRunning : nil
-        case .paused where targetMissing: .shotScrollTargetLeft
-        case .paused: .shotScrollPaused
-        case .retrying: .shotScrollRetrying
-        case .limit: .shotScrollLimit
-        case .interrupted: .shotScrollInterrupted
-        case .generating: .shotScrollGenerating
-        }
-    }
+    var requiresReference: Bool { phase == .paused || targetMissing }
 
     func canSwitch(to desired: ShotScrollMode) -> Bool {
         canOpenModeMenu && (desired == .manual || phase != .paused)
@@ -57,50 +43,53 @@ struct ScrollShotProgress {
         targetMissing = false
     }
 
-    func waitsForReference(for update: ScrollShotStitcher.Update) -> Bool {
-        (phase == .paused && update != .unchanged)
-            || (targetMissing && (update == .accepted || update == .full))
-    }
-
-    mutating func receive(_ update: ScrollShotStitcher.Update, attemptedScroll: Bool = false) {
-        guard isCapturing else { return }
+    @discardableResult
+    mutating func receive(_ update: ScrollShotStitcher.Update,
+                          observation: ScrollShotAutoCycle.Observation? = nil) -> AutomaticStop? {
+        guard isCapturing, mode == .manual || observation != nil else { return nil }
         if update == .accepted {
             if phase == .preparing { mode = defaultMode }
             phase = .scrolling
             targetMissing = false
             resetAttempts()
-            return
+            return nil
         }
-        guard phase != .preparing else { return }
+        guard phase != .preparing else { return nil }
         if update == .full {
             phase = .limit
-        } else if mode == .automatic {
-            receiveAutomatic(update, attemptedScroll: attemptedScroll)
+        } else if let observation {
+            return resolveAutomatic(update, observation: observation)
         } else {
             phase = update == .rejected ? .paused : .scrolling
         }
+        return nil
     }
 
-    private mutating func receiveAutomatic(_ update: ScrollShotStitcher.Update, attemptedScroll: Bool) {
+    private mutating func resolveAutomatic(_ update: ScrollShotStitcher.Update,
+                                           observation: ScrollShotAutoCycle.Observation) -> AutomaticStop? {
         if recoveryChecks > 0 || update == .rejected { recoveryChecks += 1 }
         if update == .rejected {
-            // The initial failure starts the retry sequence.
-            if phase == .retrying { retryFailures += 1 }
+            if observation == .retry { retryFailures += 1 }
             phase = .retrying
             stalls = 0
         }
-        if retryFailures == 3 || recoveryChecks == 8 {
+        if retryFailures >= 3 || recoveryChecks >= 8 {
             phase = .retrying
             select(.manual)
+            return .unmatched
         } else if update == .unchanged {
-            if phase == .retrying {
+            if observation == .retry {
                 retryFailures = 0
                 phase = .scrolling
-            } else if attemptedScroll {
+            } else {
                 stalls += 1
-                if stalls == 3 { select(.manual) }
+                if stalls >= 3 {
+                    select(.manual)
+                    return .noMovement
+                }
             }
         }
+        return nil
     }
 
     private mutating func resetAttempts() {

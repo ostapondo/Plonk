@@ -10,6 +10,18 @@ struct ScrollShotImage: Sendable {
         height += strip.height
     }
 
+    mutating func replaceTail(_ rows: Int, with strip: CGImage) -> Bool {
+        if rows > 0 {
+            guard let last = strips.last,
+                  let remaining = last.cropping(to: CGRect(x: 0, y: 0, width: last.width, height: last.height - rows))
+            else { return false }
+            strips[strips.count - 1] = remaining
+            height -= rows
+        }
+        append(strip)
+        return true
+    }
+
     func render(fitting limit: CGSize? = nil) -> CGImage? {
         guard width > 0 else { return nil }
         if limit == nil, strips.count == 1 { return strips.first }
