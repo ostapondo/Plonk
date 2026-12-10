@@ -98,6 +98,7 @@
 "shot.pinLiveAction" = "动态固定";
 "shot.pinUnpin" = "取消置顶";
 "shot.pinAgain" = "再次固定";
+"shot.pinEditorOpen" = "请先完成或关闭已打开的截图编辑器";
 "shot.language" = "语言";
 "shot.languageAutomatic" = "系统语言";
 "shot.text" = "文字识别";

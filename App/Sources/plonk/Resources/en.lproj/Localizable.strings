@@ -105,6 +105,7 @@
 "shot.pinLiveAction" = "Pin Dynamic";
 "shot.pinUnpin" = "Unpin";
 "shot.pinAgain" = "Pin Again";
+"shot.pinEditorOpen" = "Finish or close the open screenshot editor first";
 "shot.language" = "Language";
 "shot.languageAutomatic" = "Automatic";
 "shot.text" = "Text";

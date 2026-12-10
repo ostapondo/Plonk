@@ -14,8 +14,9 @@ What changed in each release, from a user's side. The commit log has the rest.
   it. Hover to see the current zoom and the 32-point circular window
   controls. Unpin a static screenshot to
   continue editing its annotations, then use the editor toolbar’s pin button
-  to restore its previous position and zoom. This replaces the two global pin
-  shortcuts.
+  to restore its previous position and zoom. If a screenshot editor is
+  already open, Unpin brings it forward and says so instead of opening a
+  second one. This replaces the two global pin shortcuts.
 - **Add editable text to screenshots.** Select the `A` tool to place and edit
   multiline text in Quick Actions and the screenshot editor. In Quick Actions,
   drag the size dial to adjust font size. One undo restores the selected text's

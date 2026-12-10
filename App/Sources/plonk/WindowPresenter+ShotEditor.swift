@@ -6,7 +6,14 @@ extension WindowPresenter {
     func showShotEditor(image: NSImage, history: AnnotationHistory = .init(), annotation: ShotAnnotationState? = nil,
                         mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil,
                         onRepin: ((AnnotationHistory) -> Bool)? = nil) -> Bool {
-        if onRepin != nil && shotEditor != nil { return false }
+        if onRepin != nil, let open = shotEditor {
+            // The open editor may hold unsaved marks, so the pin waits and stays where it is.
+            NSApp.activate(ignoringOtherApps: true)
+            open.deminiaturize(nil)
+            open.makeKeyAndOrderFront(nil)
+            HUD.shared.show(.shotPinEditorOpen)
+            return false
+        }
         shotEditor?.close()
         let window = NSWindow(
             contentRect: .zero,
