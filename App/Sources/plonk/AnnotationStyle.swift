@@ -36,25 +36,22 @@ extension AnnotationStyle {
 
 extension Annotation.Kind {
     static let styleOrder: [Self] = [.rectangle, .ellipse, .line, .arrow, .highlight, .pen, .regionHighlight]
-    static let quickShotOrder: [Self] = [.rectangle, .ellipse, .line, .arrow, .pen, .highlight, .mosaic, .regionHighlight]
+    static let quickShotOrder: [Self] = [
+        .rectangle, .ellipse, .line, .arrow, .pen, .highlight, .mosaic, .regionHighlight, .text,
+    ]
 
-    var widthRange: ClosedRange<Int> {
+    var sizeControl: AnnotationSize {
         switch self {
-        case .mosaic: return 4...64
-        case .highlight: return 5...9999
-        case .regionHighlight: return 0...9999
-        default: return 1...9999
+        case .text: .font
+        case .mosaic: .mosaicBlock
+        case .regionHighlight: .regionBorder
+        case .highlight: .stroke(5...9999)
+        default: .stroke(1...9999)
         }
     }
+
+    var widthRange: ClosedRange<Int> { sizeControl.range }
 
     var stylePath: WritableKeyPath<Config, AnnotationStyle>? {
         AnnotationStyles.path(for: self).map { (\Config.shotAnnotationStyles).appending(path: $0) }
-    }
-
-    func sizeValueLabel(_ value: Int) -> LocalizedStringResource {
-        switch self {
-        case .mosaic, .regionHighlight: return .annotationPixelValue(value)
-        default: return .annotationWidthValue(value)
-        }
-    }
-}
+    }}

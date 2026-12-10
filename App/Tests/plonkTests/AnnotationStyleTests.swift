@@ -223,8 +223,8 @@ struct AnnotationStyleTests {
         case .arrow: \.arrow
         case .highlight: \.highlight
         case .pen: \.pen
-        case .mosaic: nil
         case .regionHighlight: \.regionHighlight
+        case .mosaic, .text: nil
         }
     }
 

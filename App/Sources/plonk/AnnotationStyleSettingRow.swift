@@ -19,17 +19,29 @@ struct AnnotationStyleSettingRow: View {
     var body: some View {
         SettingBlock {
             HStack(alignment: .top, spacing: 12) {
-                Label { Text(kind.title) } icon: { Image(systemName: kind.symbol) }
-                    .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
+                Label {
+                    Text(kind.title)
+                } icon: {
+                    if kind == .text {
+                        Text(.annotationTextGlyph)
+                    } else {
+                        Image(systemName: kind.symbol)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
                 if let color {
                     AnnotationPalette(selection: color)
                 }
-                let unit: LocalizedStringResource = kind == .mosaic || kind == .regionHighlight
-                    ? .annotationPixelUnit : .annotationWidthUnit
-                SettingsNumberInput(title: kind == .mosaic ? .mosaicBlockSize : .annotationWidthTitle(kind.title),
-                                    edit: edit, value: Decimal(width), unit: unit,
+                SettingsNumberInput(title: title, edit: edit, value: Decimal(width), unit: kind.sizeControl.unit,
                                     allowsStepping: true) { width = NSDecimalNumber(decimal: $0).intValue }
             }
+        }
+    }
+
+    private var title: LocalizedStringResource {
+        switch kind.sizeControl {
+        case .stroke, .regionBorder: .annotationWidthTitle(kind.title)
+        case .mosaicBlock, .font: kind.sizeControl.title
         }
     }
 }

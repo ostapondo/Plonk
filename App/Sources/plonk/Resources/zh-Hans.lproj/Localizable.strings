@@ -808,3 +808,6 @@
 
 /* Stand-in for an app that will not say what it is called. */
 "guide.thisApp" = "此应用";
+"editor.toolText" = "文字";
+"annotation.textGlyph" = "A";
+"annotation.fontSize" = "字号";

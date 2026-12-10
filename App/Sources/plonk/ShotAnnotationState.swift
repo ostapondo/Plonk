@@ -16,7 +16,7 @@ final class ShotAnnotationState: ObservableObject {
     @discardableResult
     func beginMark(in history: inout AnnotationHistory, at point: CGPoint, viewWidth: CGFloat,
                    pixelWidth: CGFloat? = nil) -> Bool {
-        guard let tool else { return false }
+        guard let tool, tool != .text else { return false }
         if let path = AnnotationStyles.path(for: tool) {
             let referenceWidth = tool == .regionHighlight ? pixelWidth ?? viewWidth : viewWidth
             history.begin(tool, at: point, style: styles[keyPath: path], referenceWidth: referenceWidth)

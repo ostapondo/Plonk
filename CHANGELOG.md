@@ -6,6 +6,18 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Add editable text to screenshots.** Select the `A` tool to place and edit
+  multiline text in Quick Actions and the screenshot editor. In Quick Actions,
+  drag the size dial to adjust font size. One undo restores the selected text's
+  size from before the drag. Set the default color and font size in
+  the Text row above Mosaic in Screenshot settings. New text on the same
+  screenshot uses the last color and font size you adjusted. The edit box fits
+  the longest line, and selection highlights follow the text on each line.
+  The box also resizes while you compose text with an input method.
+  Click existing text to select it, or double-click to place the caret and edit
+  it. New, selected, and reopened text use the same outline.
+  Text stays editable when you open the editor from Quick Actions and is included
+  in copied and saved images.
 - **Type precise values in settings.** Screenshot default styles and measurement
   settings apply valid numbers after a short pause and show the value and allowed
   range when an entry is out of bounds. Preview a custom gap in the zone layout

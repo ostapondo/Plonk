@@ -67,6 +67,21 @@ struct ShotRegionHighlightTests {
         #expect(cropped.annotations.last?.colorIndex == AnnotationColor.green.index)
     }
 
+    @Test func undoingLaterTextLeavesTheHighlightEditableUntilItsOwnUndo() {
+        var history = AnnotationHistory()
+        history.begin(.regionHighlight, at: .zero, color: 0, width: 0)
+        history.end(at: CGPoint(x: 0.5, y: 0.5))
+        history.commitText(.text(at: CGPoint(x: 0.75, y: 0.75), content: "note", style: .init(), captureWidth: 400))
+        history.undo()
+        history.applyRegionHighlightStyle(.init(width: 4, color: .blue), pixelWidth: 400)
+        #expect(history.annotations.map { $0.width * 400 } == [4])
+        history.undo()
+        history.redo()
+        history.applyRegionHighlightStyle(.init(width: 8, color: .green), pixelWidth: 400)
+        #expect(history.annotations.map { $0.width * 400 } == [4])
+        #expect(history.annotations.first?.colorIndex == AnnotationColor.blue.index)
+    }
+
     @Test func overlappingDraftAndCommittedRegionsStayBrightAndShadeOnlyOnce() throws {
         let size = CGSize(width: 64, height: 48)
         let bounds = CGRect(origin: .zero, size: size)

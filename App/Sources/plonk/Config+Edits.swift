@@ -69,6 +69,7 @@ extension Config {
                 self[keyPath: path].width = self[keyPath: path].width.clamped(to: kind.widthRange)
             }
         }
+        shotAnnotationStyles.text.width = shotAnnotationStyles.text.width.clamped(to: Annotation.Kind.text.widthRange)
         shotAnnotationStyles.mosaicBlockSize = shotAnnotationStyles.mosaicBlockSize.clamped(
             to: Annotation.Kind.mosaic.widthRange)
         // A rule with nothing to match, a zone below one, or the same app
