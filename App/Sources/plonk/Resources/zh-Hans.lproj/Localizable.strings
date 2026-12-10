@@ -175,8 +175,6 @@
 "mouse.dimmingHelp" = "亮区以外的屏幕变暗的程度。";
 "mouse.shortcutsHelp" = "聚焦鼠标位置时，屏幕会短暂变暗，只保留鼠标周围的亮区。切换显示器的快捷键会将鼠标移到下一台显示器中央，并提示鼠标位置。";
 
-/* The points field the settings forms are built from. */
-
 /* Shortcuts: what each bindable action is called, and the headings they are
    filed under. The group headings double as palette sections. */
 "shortcut.leftHalf" = "左半屏";

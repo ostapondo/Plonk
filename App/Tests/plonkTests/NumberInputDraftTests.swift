@@ -3,7 +3,7 @@ import Testing
 @testable import plonk
 
 struct NumberInputDraftTests {
-    @Test(arguments: ["12px", "-12", "+12", "1.2.3", " 12", "12\n", "1,2", "١٢", "１２．３"])
+    @Test(arguments: ["12px", "-12", "+12", "1.2.3", " 12", "12\n", "1,2", "١٢", "１２．３", "1.5", "."])
     func rejectsTheWholeInvalidEdit(_ text: String) {
         var field = NumberInputDraft(value: 4)
         let edited = field.edit(text)
@@ -29,14 +29,14 @@ struct NumberInputDraftTests {
     }
 
     @Test func onlyConfirmationMayUseTheEmptyDefault() {
-        var field = NumberInputDraft(value: 5, minimum: 1, maximum: 12, emptyValue: 1)
+        var field = NumberInputDraft(value: 5, precision: 1, minimum: 1, maximum: 12, emptyValue: 1)
         field.edit("")
         #expect(field.validate(.editing) == .empty)
         #expect(field.validate(.confirmation) == .value(1))
         field.edit(".")
         #expect(field.validate(.confirmation) == .invalid(.required))
         field.edit(".9")
-        #expect(field.validate(.confirmation) == .invalid(.outOfRange(0)))
+        #expect(field.validate(.confirmation) == .invalid(.outOfRange(Decimal(string: "0.9")!)))
         field.edit("13")
         #expect(field.validate(.confirmation) == .invalid(.outOfRange(13)))
         field.restore()
@@ -52,14 +52,14 @@ struct NumberInputDraftTests {
         #expect(field.value == Decimal(string: "12.5")!)
         field.edit("")
         #expect(field.validate(.confirmation) == .invalid(.required))
-        field.edit("12.987")
-        #expect(field.validate(.confirmation) == .value(12))
+        let fraction = field.edit("12.987")
+        #expect(!fraction)
     }
 
     @Test func integerLimitsAreExactAndBoundariesMayBeOmitted() {
         var field = NumberInputDraft(value: 0)
         #expect(field.validate(.confirmation) == .value(0))
-        field.edit("\(Int.max).9")
+        field.edit("\(Int.max)")
         #expect(field.validate(.confirmation) == .value(Decimal(Int.max)))
         field.edit("\(Int.max)0")
         #expect(field.validate(.confirmation) == .invalid(.overflow))
@@ -82,7 +82,7 @@ struct NumberInputDraftTests {
         #expect(field.step(by: 1) == .value(13))
         field.edit("2")
         #expect(field.step(by: 1) == .value(5))
-        field.edit(".")
+        field.edit("")
         #expect(field.step(by: -10) == .value(6))
         field.edit(String(Int.max))
         #expect(field.step(by: 1) == .value(9999))

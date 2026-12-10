@@ -49,7 +49,8 @@ struct NumberInputDraft {
 
     @discardableResult
     mutating func edit(_ proposed: String) -> Bool {
-        guard let accepted = Self.normalized(proposed), text != accepted else { return false }
+        guard let accepted = Self.normalized(proposed), text != accepted,
+              precision > 0 || !accepted.contains(".") else { return false }
         text = accepted
         isEdited = true
         error = nil

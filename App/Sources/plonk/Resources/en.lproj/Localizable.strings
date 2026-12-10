@@ -182,8 +182,6 @@
 "mouse.dimmingHelp" = "How far the rest of the desk goes down while the circle is up";
 "mouse.shortcutsHelp" = "Finding the pointer dims everything but a circle round it, briefly. Jumping warps it to the middle of the next display and flashes it there, which beats pushing a mouse across three monitors.";
 
-/* The points field the settings forms are built from. */
-
 /* Shortcuts: what each bindable action is called, and the headings they are
    filed under. The group headings double as palette sections. */
 "shortcut.leftHalf" = "Left Half";
