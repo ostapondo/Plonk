@@ -10,15 +10,19 @@ final class QuickShotWindow: NSPanel {
     let restorableRegion: CGRect?
     var onRegionPointerChange: ((CGPoint) -> Void)?
     private var interactingWithStyle = false
+    private let pinDisplayID: CGDirectDisplayID?
+    var isPinPending: () -> Bool = { false }
 
     /// `regionDisplay` is nil for a window capture, which never offers or keeps a region.
     init(frame: CGRect, visibleFrame visible: CGRect, bitmap: ShotBitmap, fixed: Bool, model: AppModel,
          annotation: ShotAnnotationState, regionDisplay: ShotRegionRecord.Display? = nil,
-         lastRegion: ShotRegionRecord? = nil, allowsColorCopy: Bool = true) {
+         lastRegion: ShotRegionRecord? = nil, allowsColorCopy: Bool = true, pinMode: ShotPinMode? = nil,
+         pinDisplayID: CGDirectDisplayID? = nil) {
         let safeArea = CGRect(x: visible.minX - frame.minX, y: frame.maxY - visible.maxY,
                               width: visible.width, height: visible.height)
         canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: safeArea, fixed: fixed,
-                                 model: model, annotation: annotation)
+                                 model: model, annotation: annotation, pinMode: pinMode)
+        self.pinDisplayID = pinDisplayID
         magnifier = fixed ? nil : QuickShotMagnifier(image: bitmap.image)
         self.regionDisplay = fixed ? nil : regionDisplay
         restorableRegion = lastRegion?.rect(on: self.regionDisplay)
@@ -53,7 +57,18 @@ final class QuickShotWindow: NSPanel {
         canvas.convert(convertPoint(fromScreen: screenPoint), from: nil)
     }
 
+    func pinSource(for crop: ShotCrop) -> PinnedShotSource? {
+        guard let pinDisplayID, let regionDisplay else { return nil }
+        return PinnedShotSource(displayID: pinDisplayID, displayFrame: frame,
+                                bitmapSize: regionDisplay.pixels, pixelSelection: crop.rect)
+    }
+
     override func sendEvent(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown, .rightMouseUp:
+            if isPinPending() { return }
+        default: break
+        }
         if event.type == .leftMouseDown, attachedSheet == nil {
             interactingWithStyle = canvas.handlesStyleClick(at: event.locationInWindow)
             if !interactingWithStyle, canvas.selectDimension(at: event.locationInWindow) { return }

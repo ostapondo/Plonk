@@ -25,7 +25,7 @@ extension QuickShotCanvas {
         }
         dimensions.onSizeChange = { [weak self] in
             guard let self, let selection, !controls.dimensions.isHidden else { return }
-            controls.place(over: geometry.viewRect(selection), annotation: self.annotation, marks: marks)
+            controls.place(over: geometry.viewRect(selection), on: bounds, annotation: self.annotation, marks: marks)
         }
     }
 
@@ -68,6 +68,6 @@ extension QuickShotCanvas {
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }
         controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)
-        controls.place(over: frame, annotation: annotation, marks: marks)
+        controls.place(over: frame, on: bounds, annotation: annotation, marks: marks)
     }
 }

@@ -100,6 +100,40 @@ struct QuickShotRegionTests {
         #expect(pixels.colorAt(x: 0, y: 0)?.redComponent == 1)
     }
 
+    @Test(arguments: [ShotPinMode.still, .live])
+    func pinButtonAppearsBesideTheSelectionAndDeliversItsCrop(_ mode: ShotPinMode) throws {
+        _ = NSApplication.shared
+        let frame = CGRect(x: 0, y: 0, width: 800, height: 500)
+        let context = try #require(CGContext(
+            data: nil, width: 800, height: 500, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
+        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, fixed: false, pinMode: mode)
+        let pin = try #require(canvas.subviews.compactMap { $0 as? QuickShotButton }.first)
+        let toolbar = try #require(canvas.subviews.compactMap { $0 as? QuickShotToolbar }.first)
+        let selection = CGRect(x: 100, y: 80, width: 200, height: 160)
+
+        #expect(pin.isHidden)
+        canvas.select(selection)
+        #expect(!pin.isHidden)
+        #expect(pin.accessibilityLabel() == String(localized: mode.actionTitle))
+        #expect(pin.frame == CGRect(x: 312, y: 76, width: 32, height: 32))
+        #expect(pin.image?.size == CGSize(width: 24, height: 24))
+        #expect(pin.image?.isTemplate == true)
+        #expect(!toolbar.subviews.compactMap { $0 as? QuickShotButton }.contains {
+            $0.accessibilityLabel() == pin.accessibilityLabel()
+        })
+
+        var crop: ShotCrop?
+        canvas.onOutput = { action, value in
+            if action == .pin { crop = value }
+        }
+        pin.performClick(nil)
+        #expect(crop?.rect == selection)
+        canvas.clearSelection()
+        #expect(pin.isHidden)
+    }
+
     @Test func addingATipGrowsTheHintUpwards() {
         let tips = QuickShotTips([.shotSelectDisplayHint, .shotCopyColorHint])
         tips.setFrameOrigin(CGPoint(x: 12, y: 400))

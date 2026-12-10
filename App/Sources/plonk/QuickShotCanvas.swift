@@ -6,14 +6,16 @@ final class QuickShotCanvas: NSView {
     private let mosaicSource: ShotMosaicSource
     let annotation: ShotAnnotationState
     private let safeArea: CGRect
-    let fixed: Bool
+    let fixed: Bool, pinMode: ShotPinMode?
     let markup: QuickShotMarkupView
     let marks = ShotMarkup()
     var selection: CGRect?
     var aspectRatio: CGFloat?
     private var gesture: QuickShotGesture?
     private var pointerArea: NSTrackingArea?
-    lazy var controls = QuickShotControls(fixed: fixed, safeArea: safeArea) { [weak self] in self?.perform($0) }
+    lazy var controls = QuickShotControls(fixed: fixed, safeArea: safeArea, pinMode: pinMode) {
+        [weak self] in self?.perform($0)
+    }
     private var accentObservation: AnyCancellable?
     private var highlightStyleObservation: AnyCancellable?
     var onCancel: (() -> Void)?
@@ -25,12 +27,13 @@ final class QuickShotCanvas: NSView {
     var onOutput: ((QuickShotOutput, ShotCrop) -> Void)?
 
     init(bitmap: ShotBitmap, size: CGSize, safeArea: CGRect, fixed: Bool, model: AppModel = AppModel(),
-         annotation: ShotAnnotationState? = nil) {
+         annotation: ShotAnnotationState? = nil, pinMode: ShotPinMode? = nil) {
         self.bitmap = bitmap
         mosaicSource = ShotMosaicSource(bitmap: bitmap)
         self.annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         self.safeArea = safeArea
         self.fixed = fixed
+        self.pinMode = pinMode
         let frame = CGRect(origin: .zero, size: size)
         markup = QuickShotMarkupView(frame: frame, image: bitmap.image, mosaicSource: mosaicSource)
         super.init(frame: frame)
@@ -278,7 +281,7 @@ final class QuickShotCanvas: NSView {
             marks.history.cancel()
             gesture = nil
         case .output(let action):
-            guard hasSelection, gesture == nil else { return }
+            guard hasSelection, gesture == nil, action != .pin || pinMode != nil else { return }
             if action != .editor {
                 marks.finishText()
                 window?.makeFirstResponder(self)

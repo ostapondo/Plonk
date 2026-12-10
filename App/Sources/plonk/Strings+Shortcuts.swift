@@ -27,8 +27,6 @@ extension LocalizedStringResource {
     static let shortcutFocusDown = Self.key("shortcut.focusDown")
     static let shortcutFindPointer = Self.key("shortcut.findPointer")
     static let shortcutJumpPointer = Self.key("shortcut.jumpPointer")
-    static let shortcutCropLive = Self.key("shortcut.cropLive")
-    static let shortcutCropStill = Self.key("shortcut.cropStill")
     static let shortcutRuler = Self.key("shortcut.ruler")
     static let shortcutGuide = Self.key("shortcut.guide")
     static let shortcutCommandPalette = Self.key("shortcut.commandPalette")
@@ -51,7 +49,6 @@ extension LocalizedStringResource {
     static let shortcutGroupFocus = Self.key("shortcut.group.focus")
     static let shortcutGroupPointer = Self.key("shortcut.group.pointer")
     static let shortcutGroupGuide = Self.key("shortcut.group.guide")
-    static let shortcutGroupCrop = Self.key("shortcut.group.crop")
     static let shortcutGroupRuler = Self.key("shortcut.group.ruler")
     static let shortcutGroupOther = Self.key("shortcut.group.other")
 

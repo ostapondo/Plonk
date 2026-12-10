@@ -72,12 +72,6 @@ extension LocalizedStringResource {
 
     static let windowZones = Self.key("window.zones")
     static let windowScreenshot = Self.key("window.screenshot")
-    static let windowCropLive = Self.key("window.cropLive")
-    static let windowCropStill = Self.key("window.cropStill")
-
-    static func windowCropTitle(_ kind: String) -> LocalizedStringResource {
-        Self.key("window.cropTitle \(kind)")
-    }
 
     static let editMenu = Self.key("edit.menu")
     static let editUndo = Self.key("edit.undo")

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AnnotationLayer: View {
-    let image: Image
+    let image: Image?
     let annotations: [Annotation]
     var live: Annotation?
     var selectedText: UUID?
@@ -14,7 +14,7 @@ struct AnnotationLayer: View {
     var body: some View {
         Canvas { context, size in
             let bounds = CGRect(origin: .zero, size: size)
-            context.draw(image, in: bounds)
+            if let image { context.draw(image, in: bounds) }
             let drawingArea = clip ?? bounds
             var drawing = context
             drawing.clip(to: Path(drawingArea))
