@@ -19,7 +19,7 @@ struct AnnotationSizeControl: View {
     }
 
     private var valueLabel: LocalizedStringResource {
-        kind == .mosaic ? .mosaicBlockSizeValue(value) : .annotationWidthValue(value)
+        kind.sizeValueLabel(value)
     }
 
     var body: some View {

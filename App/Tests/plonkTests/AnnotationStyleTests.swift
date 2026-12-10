@@ -72,8 +72,9 @@ struct AnnotationStyleTests {
 
     @Test(arguments: Annotation.Kind.styleOrder)
     func minimumAndMaximumRespectTheTool(_ kind: Annotation.Kind) {
+        let minimum = [.highlight: 5, .regionHighlight: 0][kind] ?? 1
         #expect(AnnotationStyle.draggedWidth(from: 8, horizontal: -100, vertical: 0, in: kind.widthRange)
-            == (kind == .highlight ? 5 : 1))
+            == minimum)
         #expect(AnnotationStyle.draggedWidth(from: 9998, horizontal: 8, vertical: 0, in: kind.widthRange) == 9999)
     }
 
@@ -84,7 +85,7 @@ struct AnnotationStyleTests {
                                AnnotationStyle(width: 16, color: .red),
                                AnnotationStyle(width: 16, color: .green)].enumerated() {
             let y = CGFloat(index + 1) / 8
-            history.begin(kind, at: CGPoint(x: 0.125, y: y), style: style, viewWidth: 1024)
+            history.begin(kind, at: CGPoint(x: 0.125, y: y), style: style, referenceWidth: 1024)
             history.end(at: CGPoint(x: 0.5, y: y + 0.0625))
         }
 
@@ -140,9 +141,10 @@ struct AnnotationStyleTests {
 
     private func draw(_ kind: Annotation.Kind, y: CGFloat, style: AnnotationStyle,
                       into history: inout AnnotationHistory, shapeHeight: CGFloat) {
-        let bottom = kind == .rectangle || kind == .ellipse ? y + shapeHeight : y
+        let isShape = kind == .rectangle || kind == .ellipse || kind == .regionHighlight
+        let bottom = isShape ? y + shapeHeight : y
         history.begin(kind, at: ImageFit.unitPoint(CGPoint(x: 240, y: y), in: sourceImage),
-                      style: style, viewWidth: sourceImage.width)
+                      style: style, referenceWidth: sourceImage.width)
         history.end(at: ImageFit.unitPoint(CGPoint(x: 1060, y: bottom), in: sourceImage))
     }
 
@@ -222,6 +224,7 @@ struct AnnotationStyleTests {
         case .highlight: \.highlight
         case .pen: \.pen
         case .mosaic: nil
+        case .regionHighlight: \.regionHighlight
         }
     }
 

@@ -24,9 +24,10 @@ struct AnnotationStyleSettingRow: View {
                 if let color {
                     AnnotationPalette(selection: color)
                 }
+                let unit: LocalizedStringResource = kind == .mosaic || kind == .regionHighlight
+                    ? .annotationPixelUnit : .annotationWidthUnit
                 SettingsNumberInput(title: kind == .mosaic ? .mosaicBlockSize : .annotationWidthTitle(kind.title),
-                                    edit: edit, value: Decimal(width),
-                                    unit: kind == .mosaic ? .annotationBlockSizeUnit : .annotationWidthUnit,
+                                    edit: edit, value: Decimal(width), unit: unit,
                                     allowsStepping: true) { width = NSDecimalNumber(decimal: $0).intValue }
             }
         }

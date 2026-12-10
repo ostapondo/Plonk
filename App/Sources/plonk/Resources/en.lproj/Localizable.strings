@@ -627,15 +627,16 @@
 "tool.rectangle" = "Rectangle";
 "tool.ellipse" = "Ellipse";
 "tool.highlight" = "Highlight";
+"tool.regionHighlight" = "Highlight Region";
 "tool.mosaic" = "Mosaic";
 
 /* Annotation styles: each tool's default colour and width. */
 "annotation.defaultStyles" = "Default Styles";
 "annotation.colors" = "Annotation Colors";
 "annotation.widthUnit" = "pt";
-"annotation.blockSizeUnit" = "px";
+"annotation.pixelUnit" = "px";
 "annotation.mosaicBlockSize" = "Pixel Block Size";
-"annotation.mosaicBlockSizeValue %lld" = "%lld px";
+"annotation.pixelValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthTitle %@" = "%@ line width";
 "annotation.sizeDragHelp" = "Drag right or down to increase,\nleft or up to decrease.";

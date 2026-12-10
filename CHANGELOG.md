@@ -10,6 +10,10 @@ What changed in each release, from a user's side. The commit log has the rest.
   settings apply valid numbers after a short pause and show the value and allowed
   range when an entry is out of bounds. Preview a custom gap in the zone layout
   editor before saving it with the rest of the layout.
+- **Highlight regions in a screenshot.** In Quick Actions or the editor,
+  choose Highlight Region and draw one or more rectangles. They stay bright
+  while the rest of the screenshot is dimmed. Set an optional border for each
+  region and adjust the default color and width in Screenshot settings.
 - **Draw straight lines on screenshots.** The line tool sits beside the arrow
   in Quick Actions and the editor, with its own default color and width.
   Hold Shift while drawing a line or arrow to snap it to the nearest 15°
@@ -106,6 +110,8 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Fixed
 
+- Rectangle marks with zero width or height in `annotate_screenshot` appear
+  as horizontal or vertical strokes in the saved screenshot.
 - Press Command-W to close the screenshot editor, Settings or any other Plonk
   window, on any keyboard layout.
 - Clicking while a screenshot mark is still being drawn no longer starts a
