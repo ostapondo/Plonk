@@ -20,6 +20,17 @@
 "common.milliseconds" = "ms";
 "common.separator" = " · ";
 
+/* Numeric fields. */
+"numberInput.requiredInteger" = "Enter a whole number.";
+"numberInput.requiredNumber" = "Enter a number.";
+"numberInput.integerOverflow" = "The whole number is too large.";
+"numberInput.numberOverflow" = "The number is too large.";
+"numberInput.integerRange %@ %@ %@" = "%1$@ is out of range. Enter a whole number from %2$@ to %3$@.";
+"numberInput.numberRange %@ %@ %@" = "%1$@ is out of range. Enter a number from %2$@ to %3$@.";
+"numberInput.minimum %@ %@" = "%1$@ is below the minimum of %2$@.";
+"numberInput.maximum %@ %@" = "%1$@ is above the maximum of %2$@.";
+"numberInput.withUnit %@ %@" = "%1$@ %2$@";
+
 /* Pulse: keep the Mac awake, and optionally keep you shown as available. */
 "awake.subtitle" = "One session: hold the Mac up, and optionally hold your chat status at available.";
 "awake.keepNow" = "Keep awake now";
@@ -87,8 +98,14 @@
 "shot.captureWindow" = "Capture Window";
 "shot.captureScreen" = "Capture Whole Screen";
 "shot.captureHelp" = "Use Quick Actions to adjust a region or mark up, copy, and save a screenshot. Open the editor to keep working. Screenshots require Screen Recording access.";
-"shot.pinPart" = "Pin Part of the Screen";
-"shot.pinPartHelp" = "Drag out a region and it floats above everything else. Live mirrors what is underneath — a build log, a chart, a call — so it can be watched while you work on top of it. Still freezes it, which costs nothing and works on windows a stream will not follow. Close the panel to stop it.";
+"shot.pinMode" = "Pin Screenshot";
+"shot.pinStatic" = "Static";
+"shot.pinDynamic" = "Dynamic";
+"shot.pinStillAction" = "Pin Static";
+"shot.pinLiveAction" = "Pin Dynamic";
+"shot.pinUnpin" = "Unpin";
+"shot.pinAgain" = "Pin Again";
+"shot.pinEditorOpen" = "Finish or close the open screenshot editor first";
 "shot.language" = "Language";
 "shot.languageAutomatic" = "Automatic";
 "shot.text" = "Text";
@@ -171,10 +188,6 @@
 "mouse.dimmingHelp" = "How far the rest of the desk goes down while the circle is up";
 "mouse.shortcutsHelp" = "Finding the pointer dims everything but a circle round it, briefly. Jumping warps it to the middle of the next display and flashes it there, which beats pushing a mouse across three monitors.";
 
-/* The points field the settings forms are built from. */
-"points.notWhole %@" = "%@ has to be a whole number of points.";
-"points.outOfRange %@ %lld %lld" = "%1$@ has to be between %2$lld and %3$lld.";
-
 /* Shortcuts: what each bindable action is called, and the headings they are
    filed under. The group headings double as palette sections. */
 "shortcut.leftHalf" = "Left Half";
@@ -200,8 +213,6 @@
 "shortcut.focusDown" = "Focus the window below";
 "shortcut.findPointer" = "Find the pointer";
 "shortcut.jumpPointer" = "Jump the pointer to the next screen";
-"shortcut.cropLive" = "Pin a live crop on top";
-"shortcut.cropStill" = "Pin a still crop on top";
 "shortcut.ruler" = "Measure the screen";
 "shortcut.guide" = "Show this app's shortcuts";
 "shortcut.commandPalette" = "Open the command palette";
@@ -223,7 +234,6 @@
 "shortcut.group.focus" = "Focus";
 "shortcut.group.pointer" = "Pointer";
 "shortcut.group.guide" = "Guide";
-"shortcut.group.crop" = "Crop";
 "shortcut.group.ruler" = "Ruler";
 "shortcut.group.other" = "Other";
 "shortcut.unbound" = "None";
@@ -618,18 +628,18 @@
 "tool.rectangle" = "Rectangle";
 "tool.ellipse" = "Ellipse";
 "tool.highlight" = "Highlight";
+"tool.regionHighlight" = "Highlight Region";
 "tool.mosaic" = "Mosaic";
 
 /* Annotation styles: each tool's default colour and width. */
 "annotation.defaultStyles" = "Default Styles";
 "annotation.colors" = "Annotation Colors";
 "annotation.widthUnit" = "pt";
-"annotation.blockSizeUnit" = "px";
+"annotation.pixelUnit" = "px";
 "annotation.mosaicBlockSize" = "Pixel Block Size";
-"annotation.mosaicBlockSizeRange" = "Enter a whole number from 4 to 64 px.";
-"annotation.mosaicBlockSizeValue %lld" = "%lld px";
+"annotation.pixelValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
-"annotation.widthRange %lld %lld" = "Enter a whole number from %lld to %lld pt.";
+"annotation.widthTitle %@" = "%@ line width";
 "annotation.sizeDragHelp" = "Drag right or down to increase,\nleft or up to decrease.";
 "annotation.red" = "Red";
 "annotation.orange" = "Orange";
@@ -668,9 +678,6 @@
 /* Window titles, and the panels a crop opens in. */
 "window.zones" = "Zones";
 "window.screenshot" = "Screenshot";
-"window.cropLive" = "Live";
-"window.cropStill" = "Still";
-"window.cropTitle %@" = "Plonk — %@";
 
 /* The Edit menu, which exists so the standard editing keys work in the app's
    own text fields. */
@@ -808,3 +815,6 @@
 
 /* Stand-in for an app that will not say what it is called. */
 "guide.thisApp" = "This app";
+"editor.toolText" = "Text";
+"annotation.textGlyph" = "A";
+"annotation.fontSize" = "Font size";

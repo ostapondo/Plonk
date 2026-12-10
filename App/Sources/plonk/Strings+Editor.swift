@@ -21,6 +21,7 @@ extension LocalizedStringResource {
     static let toolRectangle = Self.key("tool.rectangle")
     static let toolEllipse = Self.key("tool.ellipse")
     static let toolHighlight = Self.key("tool.highlight")
+    static let toolRegionHighlight = Self.key("tool.regionHighlight")
     static let toolMosaic = Self.key("tool.mosaic")
 
     static let guideFilter = Self.key("guide.filter")
@@ -71,12 +72,6 @@ extension LocalizedStringResource {
 
     static let windowZones = Self.key("window.zones")
     static let windowScreenshot = Self.key("window.screenshot")
-    static let windowCropLive = Self.key("window.cropLive")
-    static let windowCropStill = Self.key("window.cropStill")
-
-    static func windowCropTitle(_ kind: String) -> LocalizedStringResource {
-        Self.key("window.cropTitle \(kind)")
-    }
 
     static let editMenu = Self.key("edit.menu")
     static let editUndo = Self.key("edit.undo")
