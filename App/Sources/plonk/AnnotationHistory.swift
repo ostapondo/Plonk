@@ -1,18 +1,20 @@
 import CoreGraphics
+import Foundation
 
 struct AnnotationHistory {
     private(set) var annotations: [Annotation] = []
-    private var redoStack: [Annotation] = []
+    private var undoStack: [Change] = []
+    private var redoStack: [Change] = []
     private(set) var live: Annotation?
     private var lastDragPoint: CGPoint?
+    private var editableHighlight: UUID?
 
-    var canUndo: Bool { !annotations.isEmpty }
+    var canUndo: Bool { !undoStack.isEmpty }
     var canRedo: Bool { !redoStack.isEmpty }
 
-    /// `viewWidth` is how wide the image is drawn on screen, in points: a width is what the
-    /// stroke looks like while drawing, so 4 reads the same on a Retina and a standard display.
-    mutating func begin(_ kind: Annotation.Kind, at point: CGPoint, style: AnnotationStyle, viewWidth: CGFloat) {
-        begin(kind, at: point, color: style.color.index, width: Double(style.width) / Double(max(viewWidth, 1)))
+    /// The reference width uses the same unit as the style, whether view points or source pixels.
+    mutating func begin(_ kind: Annotation.Kind, at point: CGPoint, style: AnnotationStyle, referenceWidth: CGFloat) {
+        begin(kind, at: point, color: style.color.index, width: Double(style.width) / max(referenceWidth, 1))
     }
 
     mutating func begin(_ kind: Annotation.Kind, at point: CGPoint, color: Int, width: Double) {
@@ -55,13 +57,16 @@ struct AnnotationHistory {
         drag(to: point, constrainedIn: imageSize)
         defer { cancel() }
         guard var mark = live, mark.points.count > 1 else { return }
+        if mark.kind == .rectangle || mark.kind == .regionHighlight {
+            guard !mark.boundingRect(in: CGSize(width: 1, height: 1)).isEmpty else { return }
+        }
         if mark.kind == .mosaic {
             guard let patch = mosaicSource?.render(mark, clippedTo: mosaicClip) else { return }
             mark.points.removeAll()
             mark.mosaic = patch
         }
-        annotations.append(mark)
-        redoStack.removeAll()
+        record(Change(index: annotations.count, before: nil, after: mark))
+        if mark.kind == .regionHighlight { editableHighlight = mark.id }
     }
 
     mutating func cancel() {
@@ -69,16 +74,83 @@ struct AnnotationHistory {
         lastDragPoint = nil
     }
 
+    @discardableResult
+    mutating func commitText(_ mark: Annotation) -> UUID? {
+        guard let text = mark.text else { return nil }
+        let index = annotations.firstIndex { $0.id == mark.id } ?? annotations.count
+        let previous = index < annotations.count ? annotations[index] : nil
+        let updated = text.hasVisibleContent ? mark : nil
+        record(Change(index: index, before: previous, after: updated))
+        return updated?.id
+    }
+
+    mutating func deleteText(id: UUID) {
+        guard let index = annotations.firstIndex(where: { $0.id == id && $0.kind == .text }) else { return }
+        record(Change(index: index, before: annotations[index], after: nil))
+    }
+
+    func text(at point: CGPoint, in image: CGRect, clippedTo clip: CGRect) -> Annotation? {
+        guard clip.contains(point) else { return nil }
+        return annotations.reversed().first { mark in
+            mark.kind == .text && mark.textBounds(in: image).contains(point)
+        }
+    }
+
+    private mutating func record(_ change: Change) {
+        guard change.before != change.after else { return }
+        apply(change.after, replacing: change.before, at: change.index)
+        undoStack.append(change)
+        redoStack.removeAll()
+    }
+
     mutating func undo() {
-        if let mark = annotations.popLast() { redoStack.append(mark) }
+        guard var change = undoStack.popLast() else { return }
+        if change.after != nil {
+            // A region highlight's style is edited in place, so redo restores what is shown now.
+            change.after = annotations[change.index]
+            if change.after?.id == editableHighlight { finishHighlightStyleEditing() }
+        }
+        apply(change.before, replacing: change.after, at: change.index)
+        redoStack.append(change)
     }
 
     mutating func redo() {
-        if let mark = redoStack.popLast() { annotations.append(mark) }
+        guard let change = redoStack.popLast() else { return }
+        apply(change.after, replacing: change.before, at: change.index)
+        undoStack.append(change)
+    }
+
+    private mutating func apply(_ mark: Annotation?, replacing previous: Annotation?, at index: Int) {
+        if previous != nil { annotations.remove(at: index) }
+        if let mark { annotations.insert(mark, at: index) }
+    }
+
+    mutating func finishHighlightStyleEditing() {
+        editableHighlight = nil
+    }
+
+    mutating func applyRegionHighlightStyle(_ style: AnnotationStyle, pixelWidth: CGFloat) {
+        guard let editableHighlight, let index = annotations.lastIndex(where: { $0.id == editableHighlight }) else {
+            return
+        }
+        annotations[index].colorIndex = style.color.index
+        annotations[index].width = Double(style.width) / max(pixelWidth, 1)
     }
 
     func rebased(to crop: CGRect) -> Self {
         Self(annotations: annotations.map { $0.rebased(to: crop) },
-             redoStack: redoStack.map { $0.rebased(to: crop) })
+             undoStack: undoStack.map { $0.rebased(to: crop) },
+             redoStack: redoStack.map { $0.rebased(to: crop) },
+             editableHighlight: editableHighlight)
+    }
+
+    private struct Change {
+        let index: Int
+        let before: Annotation?
+        var after: Annotation?
+
+        func rebased(to crop: CGRect) -> Self {
+            Self(index: index, before: before?.rebased(to: crop), after: after?.rebased(to: crop))
+        }
     }
 }

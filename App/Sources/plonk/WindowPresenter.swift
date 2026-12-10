@@ -1,5 +1,4 @@
 import AppKit
-import Carbon.HIToolbox
 import SwiftUI
 
 // Owns every window the app can put on screen. AppDelegate asks for them by
@@ -200,7 +199,7 @@ final class WindowPresenter: NSObject {
     }
 
     func showShotEditor(image: NSImage, history: AnnotationHistory = .init(), annotation: ShotAnnotationState? = nil,
-                        mosaicSource: ShotMosaicSource? = nil) {
+                        mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil) {
         shotEditor?.close()
         let window = NSWindow(
             contentRect: .zero,
@@ -212,7 +211,8 @@ final class WindowPresenter: NSObject {
         window.delegate = self
         window.contentViewController = NSHostingController(
             rootView: ShotEditorView(model: model, image: image, history: history, annotation: annotation,
-                                     mosaicSource: mosaicSource, defaultFolder: shotFolder()) { [weak self] copied, path in
+                                     mosaicSource: mosaicSource, textDraft: textDraft,
+                                     defaultFolder: shotFolder()) { [weak self] copied, path in
                 self?.shotEditor?.close()
                 self?.onShotFinished?(copied, path)
             }
@@ -279,19 +279,5 @@ extension WindowPresenter: NSWindowDelegate {
         let window = notification.object as? NSWindow
         if window === palette { closeCommandPalette() }
         if window === zoneSetPalette { closeZoneSetPalette() }
-    }
-}
-
-// Borderless windows refuse key status by default; the fullscreen editor needs
-// it for Esc and buttons.
-final class EditorWindow: NSWindow {
-    var onEscape: (() -> Void)?
-    override var canBecomeKey: Bool { true }
-    override func keyDown(with event: NSEvent) {
-        if event.keyCode == kVK_Escape {
-            onEscape?()
-        } else {
-            super.keyDown(with: event)
-        }
     }
 }

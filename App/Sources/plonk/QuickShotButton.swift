@@ -34,6 +34,13 @@ final class QuickShotButton: NSButton {
             .withSymbolConfiguration(.init(pointSize: 17, weight: .medium))
     }
 
+    func setGlyph(_ glyph: LocalizedStringResource) {
+        image = nil
+        imagePosition = .noImage
+        title = String(localized: glyph)
+        font = .systemFont(ofSize: 17, weight: .medium)
+    }
+
     override func resetCursorRects() {
         addCursorRect(bounds, cursor: isEnabled ? .pointingHand : .arrow)
     }
