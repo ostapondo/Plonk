@@ -7,6 +7,9 @@ final class PinnedShotManager {
 
     var annotationDefaults: () -> AnnotationStyles = { Config().shotAnnotationStyles }
     var openEditor: PinnedShot.OpenEditor = { _, _ in false }
+    var startStream: @MainActor (PinnedShotSource) async throws -> (PinnedShotStream, CGImage) = {
+        try await PinnedShotStream.start(source: $0)
+    }
 
     func pin(_ mode: ShotPinMode, source: PinnedShotSource, document: PinnedShotDocument) async -> Bool {
         guard let screen = source.screen, !Task.isCancelled else { return false }
@@ -16,12 +19,12 @@ final class PinnedShotManager {
             return showStill(document, source: source, restoring: initial, on: screen)
         case .live:
             do {
-                let (stream, image) = try await PinnedShotStream.start(source: source)
+                let (stream, image) = try await startStream(source)
                 guard let screen = source.screen, !Task.isCancelled else {
                     stream.stop()
                     return false
                 }
-                show(source: source, restoring: initial, on: screen, document: nil, image: image, stream: stream)
+                show(source: source, restoring: initial, on: screen, document: document, image: image, stream: stream)
                 return true
             } catch {
                 return false
