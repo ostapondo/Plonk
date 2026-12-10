@@ -7,16 +7,18 @@ What changed in each release, from a user's side. The commit log has the rest.
 ### Added
 
 - **Pin a region screenshot from Quick Actions.** Click the pin or press `T`
-  after selecting an area. The button moves to the left when it cannot fit on
+  after selecting an area; this needs "After capture" set to Quick Actions in
+  Screenshot settings. The button moves to the left when it cannot fit on
   the right and sits at the top-right of a full-display selection. Choose a
   static screenshot or a live view in Screenshot settings, and switch modes
-  from a pin’s context menu. Drag to move a pin and scroll or pinch to resize
+  from a pin’s context menu. Marks, text and highlights drawn before pinning
+  stay on the pin. Drag to move a pin and scroll or pinch to resize
   it. Hover to see the current zoom and the 32-point circular window
-  controls. Unpin a static screenshot to
-  continue editing its annotations, then use the editor toolbar’s pin button
+  controls. Unpin a pin to continue editing its annotations (a live pin
+  freezes its current frame), then use the editor toolbar’s pin button
   to restore its previous position and zoom. If a screenshot editor is
   already open, Unpin brings it forward and says so instead of opening a
-  second one. This replaces the two global pin shortcuts.
+  second one. Pins stay visible on every desktop.
 - **Add editable text to screenshots.** Select the `A` tool to place and edit
   multiline text in Quick Actions and the screenshot editor. In Quick Actions,
   drag the size dial to adjust font size. One undo restores the selected text's
@@ -130,6 +132,12 @@ What changed in each release, from a user's side. The commit log has the rest.
   stays in the picture. The Editor setting uses the same capture flow. Set
   After capture to Editor to open the result automatically after selecting
   a region or window or capturing the display under the pointer.
+
+### Removed
+
+- **The crop-and-lock actions.** The `crop-live` and `crop-still` URL actions
+  and their `⌃⌥P` and `⌃⌥⇧P` shortcuts are gone. Pinning now goes through
+  Quick Actions only.
 
 ### Fixed
 

@@ -43,8 +43,12 @@ labelled Z. On a non-Latin layout they fall back to where S, T and Z sit on a US
 keyboard. Save As uses the standard macOS save panel shortcuts while that panel
 has focus.
 
-A focused pin closes with `⌘W`. Press `T` on a static pin to return to the
-editor.
+`T` pins only while "After capture" is set to Quick Actions, and does nothing
+while you are typing text on the screenshot.
+
+A focused pin closes with `⌘W`. Press `T` on a pin to unpin it into the
+screenshot editor; a live pin freezes its current frame first. If an editor is
+already open, that one comes forward instead and the pin stays.
 
 ## Without a key
 
