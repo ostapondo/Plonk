@@ -44,7 +44,9 @@ final class QuickShotToolbar: NSView {
             tools.append((move, nil))
         }
         tools += Annotation.Kind.quickShotOrder.map { kind in
-            (QuickShotButton(symbol: kind.symbol, title: kind.title) { perform(.tool(kind)) }, kind)
+            let button = QuickShotButton(symbol: kind.symbol, title: kind.title) { perform(.tool(kind)) }
+            if kind == .text { button.setGlyph(.annotationTextGlyph) }
+            return (button, kind)
         }
         tools.forEach { addSubview($0.0) }
         addDivider()
@@ -75,11 +77,11 @@ final class QuickShotToolbar: NSView {
         addSubview(divider)
     }
 
-    func update(tool: Annotation.Kind?, history: AnnotationHistory) {
+    func update(tool: Annotation.Kind?, canUndo: Bool, canRedo: Bool) {
         for (button, kind) in tools { button.isSelectedTool = kind == tool }
         tintTools()
-        undo.isEnabled = history.canUndo
-        redo.isEnabled = history.canRedo
+        undo.isEnabled = canUndo
+        redo.isEnabled = canRedo
     }
 
     func anchor(for tool: Annotation.Kind) -> CGRect? {

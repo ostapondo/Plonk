@@ -6,6 +6,39 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Pin a region screenshot from Quick Actions.** Click the pin or press `T`
+  after selecting an area; this needs "After capture" set to Quick Actions in
+  Screenshot settings. The button moves to the left when it cannot fit on
+  the right and sits at the top-right of a full-display selection. Choose a
+  static screenshot or a live view in Screenshot settings, and switch modes
+  from a pin’s context menu. Marks, text and highlights drawn before pinning
+  stay on the pin. Drag to move a pin and scroll or pinch to resize
+  it. Hover to see the current zoom and the 32-point circular window
+  controls. Unpin a pin to continue editing its annotations (a live pin
+  freezes its current frame), then use the editor toolbar’s pin button
+  to restore its previous position and zoom. If a screenshot editor is
+  already open, Unpin brings it forward and says so instead of opening a
+  second one. Pins stay visible on every desktop.
+- **Add editable text to screenshots.** Select the `A` tool to place and edit
+  multiline text in Quick Actions and the screenshot editor. In Quick Actions,
+  drag the size dial to adjust font size. One undo restores the selected text's
+  size from before the drag. Set the default color and font size in
+  the Text row above Mosaic in Screenshot settings. New text on the same
+  screenshot uses the last color and font size you adjusted. The edit box fits
+  the longest line, and selection highlights follow the text on each line.
+  The box also resizes while you compose text with an input method.
+  Click existing text to select it, or double-click to place the caret and edit
+  it. New, selected, and reopened text use the same outline.
+  Text stays editable when you open the editor from Quick Actions and is included
+  in copied and saved images.
+- **Type precise values in settings.** Screenshot default styles and measurement
+  settings apply valid numbers after a short pause and show the value and allowed
+  range when an entry is out of bounds. Preview a custom gap in the zone layout
+  editor before saving it with the rest of the layout.
+- **Highlight regions in a screenshot.** In Quick Actions or the editor,
+  choose Highlight Region and draw one or more rectangles. They stay bright
+  while the rest of the screenshot is dimmed. Set an optional border for each
+  region and adjust the default color and width in Screenshot settings.
 - **Draw straight lines on screenshots.** The line tool sits beside the arrow
   in Quick Actions and the editor, with its own default color and width.
   Hold Shift while drawing a line or arrow to snap it to the nearest 15°
@@ -100,8 +133,17 @@ What changed in each release, from a user's side. The commit log has the rest.
   After capture to Editor to open the result automatically after selecting
   a region or window or capturing the display under the pointer.
 
+### Removed
+
+- **The crop-and-lock actions.** The `crop-live` and `crop-still` URL actions
+  and their `⌃⌥P` and `⌃⌥⇧P` shortcuts are gone. Pinning now goes through
+  Quick Actions only.
+
 ### Fixed
 
+- Command-Z and Shift-Command-Z undo and redo in the screenshot editor.
+- Rectangle marks with zero width or height in `annotate_screenshot` appear
+  as horizontal or vertical strokes in the saved screenshot.
 - Press Command-W to close the screenshot editor, Settings or any other Plonk
   window, on any keyboard layout.
 - Clicking while a screenshot mark is still being drawn no longer starts a

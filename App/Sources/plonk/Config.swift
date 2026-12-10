@@ -118,6 +118,7 @@ struct Config: Codable {
     var awakeSessionEnd: Double?
     var shotFolder = "~/Desktop"
     var shotAfterCapture: ShotAfterCapture = .quickActions
+    var shotPinMode: ShotPinMode = .still
     var shotAnnotationStyles = AnnotationStyles()
     var shotCopyToClipboard = true
     // How different two neighbouring pixels have to be, on one channel of 255,

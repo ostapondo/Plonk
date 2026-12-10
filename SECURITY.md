@@ -13,7 +13,7 @@ prove, and where they stop.
 | | |
 | --- | --- |
 | **Accessibility** | Move and resize windows of other apps, and read their titles, frames and menu shortcuts. It is also what lets the optional grab-and-move intercept a modifier-drag, and what the pointer tools use to watch the mouse without touching it. Granted by you, revocable in System Settings > Privacy & Security |
-| **Screen Recording** | Capture a region, a window or a screen, when a capture is asked for. A region capture takes a snapshot of each display to show the interactive picker, whether it ends in Quick Actions, the editor or text recognition. Full-screen Quick Actions take a snapshot of the display under the pointer. macOS shows its own indicator every time. Reading text off a capture uses the same permission and no other — recognition is Apple's Vision framework, running on this Mac — and so does a pinned live crop, which streams a region to a floating window and writes nothing anywhere |
+| **Screen Recording** | Capture a region, a window or a screen, when a capture is asked for. A region capture takes a snapshot of each display to show the interactive picker, whether it ends in Quick Actions, the editor or text recognition. Full-screen Quick Actions take a snapshot of the display under the pointer. macOS shows its own indicator every time. Reading text off a capture uses the same permission and no other — recognition is Apple's Vision framework, running on this Mac — and so does a live pin, which streams a region to a floating window and writes nothing anywhere |
 | **Microphone / Speech** | Only while a push-to-talk key is held. Transcription happens on this Mac |
 | **Disk** | One directory: `~/Library/Application Support/Plonk/`, plus wherever you save a screenshot, plus a temporary folder while an update is being unpacked |
 | **Login item** | Registered on first launch, through `SMAppService` — see below |
@@ -216,9 +216,11 @@ secret — but it means the guarantee here is narrower than the API's, and worth
 stating rather than leaving to be discovered.
 
 What it can reach: every action that has a keyboard shortcut, which is to say
-window placement, zones, focus, the ruler, the crop and the palette. Anything
-running as you can invoke those, and so can a web page, behind the "Open in
-Plonk?" prompt the browser puts up first.
+window placement, zones, focus, the ruler, the screenshot picker and the
+palette. Anything running as you can invoke those, and so can a web page,
+behind the "Open in Plonk?" prompt the browser puts up first. Pinning a
+screenshot has no action of its own: it happens only from Quick Actions, after
+you choose the region.
 
 What it cannot reach:
 
