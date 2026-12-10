@@ -48,7 +48,10 @@ struct ShotEditorView: View {
                 ForEach(Annotation.Kind.allCases) { choice in
                     let active = choice == annotation.tool
                     Button {
-                        if !active { annotation.tool = choice }
+                        if !active {
+                            history.finishHighlightStyleEditing()
+                            annotation.tool = choice
+                        }
                     } label: {
                         Image(systemName: choice.editorSymbol)
                             .foregroundStyle(active ? Color(nsColor: model.config.appearance.accent) : .primary)
@@ -68,7 +71,12 @@ struct ShotEditorView: View {
             if annotation.tool == .mosaic {
                 AnnotationSizeSlider(value: $annotation.styles.mosaicBlockSize, kind: .mosaic)
             } else if let kind = annotation.tool, let path = AnnotationStyles.path(for: kind) {
-                let style = $annotation.styles[dynamicMember: path]
+                let style = Binding(get: { annotation.styles[keyPath: path] }, set: { value in
+                    annotation.styles[keyPath: path] = value
+                    if kind == .regionHighlight {
+                        history.applyRegionHighlightStyle(value, pixelWidth: imagePixelSize.width)
+                    }
+                })
                 AnnotationPalette(selection: style.color)
                 AnnotationSizeSlider(value: style.width, kind: kind)
             }
@@ -99,7 +107,7 @@ struct ShotEditorView: View {
             // The image is aspect-fitted inside the pane, so gesture points get
             // mapped against that rect and not the pane.
             let viewport = mosaicSource?.viewport
-            let imageSize = viewport?.size ?? image.size
+            let imageSize = imagePixelSize
             let fitted = ImageFit.rect(for: imageSize, in: geo.size)
             AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
                            pixelViewport: viewport, mosaicSource: mosaicSource)
@@ -111,7 +119,7 @@ struct ShotEditorView: View {
                             ? 0 : 1
                     ) { point in
                         annotation.beginMark(in: &history, at: ImageFit.unitPoint(point, in: fitted),
-                                             viewWidth: fitted.width)
+                                             viewWidth: fitted.width, pixelWidth: imageSize.width)
                     } onDrag: { point, shift in
                         history.drag(to: ImageFit.unitPoint(point, in: fitted), constrainedIn: shift ? imageSize : nil)
                     } onEnd: { point, shift in
@@ -125,6 +133,10 @@ struct ShotEditorView: View {
                     .frame(width: geo.size.width, height: geo.size.height)
                 }
         }
+    }
+
+    private var imagePixelSize: CGSize {
+        mosaicSource?.viewport.size ?? image.size
     }
 
     private var footer: some View {

@@ -6,7 +6,7 @@ import SwiftUI
 // Stroke width follows the same rule: a fraction of the canvas width.
 
 struct Annotation: Identifiable, Equatable {
-    enum RenderLayer: CaseIterable {
+    enum RenderLayer {
         case mosaic
         case drawing
     }
@@ -19,6 +19,7 @@ struct Annotation: Identifiable, Equatable {
         case ellipse
         case highlight
         case mosaic
+        case regionHighlight
 
         var id: String { rawValue }
 
@@ -31,6 +32,7 @@ struct Annotation: Identifiable, Equatable {
             case .ellipse: return "circle"
             case .highlight: return "highlighter"
             case .mosaic: return "square.grid.3x3"
+            case .regionHighlight: return "rectangle.dashed"
             }
         }
 
@@ -45,6 +47,7 @@ struct Annotation: Identifiable, Equatable {
             case .ellipse: return .toolEllipse
             case .highlight: return .toolHighlight
             case .mosaic: return .toolMosaic
+            case .regionHighlight: return .toolRegionHighlight
             }
         }
 
@@ -53,16 +56,16 @@ struct Annotation: Identifiable, Equatable {
         var shiftConstraint: AnnotationConstraint? {
             switch self {
             case .line, .arrow: return .lineAngle
-            case .rectangle, .ellipse: return .square
+            case .rectangle, .ellipse, .regionHighlight: return .square
             case .pen, .highlight, .mosaic: return nil
             }
         }
-        var acceptsAPIPoints: Bool { self != .mosaic }
+        var acceptsAPIPoints: Bool { self != .mosaic && self != .regionHighlight }
 
         var renderLayer: RenderLayer {
             switch self {
             case .mosaic: return .mosaic
-            case .rectangle, .ellipse, .line, .arrow, .highlight, .pen: return .drawing
+            case .rectangle, .ellipse, .line, .arrow, .highlight, .pen, .regionHighlight: return .drawing
             }
         }
     }
@@ -171,6 +174,10 @@ enum AnnotationRenderer {
             case .rectangle:
                 context.stroke(Path(annotation.boundingRect(in: size)), with: .color(color),
                                style: StrokeStyle(lineWidth: width))
+            case .regionHighlight:
+                let rect = annotation.boundingRect(in: size)
+                guard width > 0, !rect.isEmpty else { continue }
+                context.stroke(Path(rect), with: .color(color), style: StrokeStyle(lineWidth: width))
             case .ellipse:
                 context.stroke(Path(ellipseIn: annotation.boundingRect(in: size)), with: .color(color),
                                style: StrokeStyle(lineWidth: width))
