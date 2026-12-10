@@ -6,6 +6,10 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Type precise values in settings.** Screenshot default styles and measurement
+  settings apply valid numbers after a short pause and show the value and allowed
+  range when an entry is out of bounds. Preview a custom gap in the zone layout
+  editor before saving it with the rest of the layout.
 - **Highlight regions in a screenshot.** In Quick Actions or the editor,
   choose Highlight Region and draw one or more rectangles. They stay bright
   while the rest of the screenshot is dimmed. Set an optional border for each

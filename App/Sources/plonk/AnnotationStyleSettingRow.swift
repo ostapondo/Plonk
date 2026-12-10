@@ -3,31 +3,32 @@ import SwiftUI
 struct AnnotationStyleSettingRow: View {
     let kind: Annotation.Kind
     @Binding var width: Int
-    var color: Binding<AnnotationColor>? = nil
-    @State private var invalidWidth = false
+    let color: Binding<AnnotationColor>?
+    @StateObject private var edit: SettingsNumberEdit
+
+    init(kind: Annotation.Kind, width: Binding<Int>, color: Binding<AnnotationColor>? = nil) {
+        self.kind = kind
+        _width = width
+        self.color = color
+        _edit = StateObject(wrappedValue: SettingsNumberEdit(NumberInputDraft(
+            value: Decimal(width.wrappedValue), minimum: Decimal(kind.widthRange.lowerBound),
+            maximum: Decimal(kind.widthRange.upperBound)
+        )))
+    }
 
     var body: some View {
         SettingBlock {
-            let widthField = AnnotationWidthField(kind: kind, width: $width, invalid: $invalidWidth)
-            VStack(alignment: .trailing, spacing: 3) {
-                HStack(spacing: 12) {
-                    Label { Text(kind.title) } icon: { Image(systemName: kind.symbol) }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if let color {
-                        AnnotationPalette(selection: color)
-                    }
-                    HStack(spacing: 4) {
-                        widthField.frame(width: 48, height: 22)
-                        Text(kind == .mosaic || kind == .regionHighlight ? .annotationPixelUnit : .annotationWidthUnit)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+            HStack(alignment: .top, spacing: 12) {
+                Label { Text(kind.title) } icon: { Image(systemName: kind.symbol) }
+                    .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
+                if let color {
+                    AnnotationPalette(selection: color)
                 }
-                if invalidWidth {
-                    Text(widthField.rangeMessage)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                }
+                let unit: LocalizedStringResource = kind == .mosaic || kind == .regionHighlight
+                    ? .annotationPixelUnit : .annotationWidthUnit
+                SettingsNumberInput(title: kind == .mosaic ? .mosaicBlockSize : .annotationWidthTitle(kind.title),
+                                    edit: edit, value: Decimal(width), unit: unit,
+                                    allowsStepping: true) { width = NSDecimalNumber(decimal: $0).intValue }
             }
         }
     }
