@@ -6,7 +6,7 @@ import SwiftUI
 // Stroke width follows the same rule: a fraction of the canvas width.
 
 struct Annotation: Identifiable, Equatable {
-    enum RenderLayer: CaseIterable {
+    enum RenderLayer {
         case mosaic
         case drawing
     }
@@ -19,6 +19,8 @@ struct Annotation: Identifiable, Equatable {
         case ellipse
         case highlight
         case mosaic
+        case regionHighlight
+        case text
 
         var id: String { rawValue }
 
@@ -31,6 +33,8 @@ struct Annotation: Identifiable, Equatable {
             case .ellipse: return "circle"
             case .highlight: return "highlighter"
             case .mosaic: return "square.grid.3x3"
+            case .regionHighlight: return "rectangle.dashed"
+            case .text: return "a"
             }
         }
 
@@ -45,6 +49,8 @@ struct Annotation: Identifiable, Equatable {
             case .ellipse: return .toolEllipse
             case .highlight: return .toolHighlight
             case .mosaic: return .toolMosaic
+            case .regionHighlight: return .toolRegionHighlight
+            case .text: return .toolText
             }
         }
 
@@ -53,29 +59,30 @@ struct Annotation: Identifiable, Equatable {
         var shiftConstraint: AnnotationConstraint? {
             switch self {
             case .line, .arrow: return .lineAngle
-            case .rectangle, .ellipse: return .square
-            case .pen, .highlight, .mosaic: return nil
+            case .rectangle, .ellipse, .regionHighlight: return .square
+            case .pen, .highlight, .mosaic, .text: return nil
             }
         }
-        var acceptsAPIPoints: Bool { self != .mosaic }
+        var acceptsAPIPoints: Bool { self != .mosaic && self != .regionHighlight && self != .text }
 
         var renderLayer: RenderLayer {
             switch self {
             case .mosaic: return .mosaic
-            case .rectangle, .ellipse, .line, .arrow, .highlight, .pen: return .drawing
+            case .rectangle, .ellipse, .line, .arrow, .highlight, .pen, .regionHighlight, .text: return .drawing
             }
         }
     }
 
     let id = UUID()
     var kind: Kind
-    /// Pen and highlight keep every sampled point; the rest keep [start, end].
+    /// Pen and highlight keep every sample, text keeps its anchor, and shapes keep their endpoints.
     var points: [CGPoint]
     var colorIndex: Int
     var width: Double
     var arrowHeadWidth: Double = 0.012
     var mosaicBlockSize: Int?
     var mosaic: ShotMosaic?
+    var text: AnnotationText?
 
     static let palette = AnnotationColor.allCases.map(\.paint)
 
@@ -88,6 +95,7 @@ struct Annotation: Identifiable, Equatable {
         mark.points = points.map { ImageFit.unitPoint($0, in: crop) }
         mark.width /= crop.width
         mark.arrowHeadWidth /= crop.width
+        mark.text?.pointFraction /= crop.width
         return mark
     }
 
@@ -171,12 +179,18 @@ enum AnnotationRenderer {
             case .rectangle:
                 context.stroke(Path(annotation.boundingRect(in: size)), with: .color(color),
                                style: StrokeStyle(lineWidth: width))
+            case .regionHighlight:
+                let rect = annotation.boundingRect(in: size)
+                guard width > 0, !rect.isEmpty else { continue }
+                context.stroke(Path(rect), with: .color(color), style: StrokeStyle(lineWidth: width))
             case .ellipse:
                 context.stroke(Path(ellipseIn: annotation.boundingRect(in: size)), with: .color(color),
                                style: StrokeStyle(lineWidth: width))
             case .line, .arrow:
                 context.stroke(linePath(for: annotation, in: size), with: .color(color),
                                style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+            case .text:
+                annotation.drawText(in: context, size: size)
             case .mosaic:
                 guard let mosaic = annotation.mosaic, let pixelViewport else { continue }
                 mosaic.draw(in: context, size: size, viewport: pixelViewport)
@@ -234,6 +248,7 @@ struct AnnotatedImage: View {
     let image: NSImage
     let annotations: [Annotation]
     var live: Annotation?
+    var selectedText: UUID?
     var pixelViewport: CGRect?
     var mosaicSource: ShotMosaicSource?
 
@@ -241,7 +256,7 @@ struct AnnotatedImage: View {
         let size = pixelViewport?.size ?? image.size
         let aspectRatio = size.width > 0 && size.height > 0 ? size.width / size.height : nil
         AnnotationLayer(image: Image(nsImage: image), annotations: annotations, live: live,
-                        pixelViewport: pixelViewport, mosaicSource: mosaicSource)
+                        selectedText: selectedText, pixelViewport: pixelViewport, mosaicSource: mosaicSource)
             .aspectRatio(aspectRatio, contentMode: .fit)
             .clipped()
     }

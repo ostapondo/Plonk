@@ -55,21 +55,21 @@ struct QuickShotControls {
         if !visible { stylePanel.dismiss() }
     }
 
-    func place(over selection: CGRect, on display: CGRect, annotation: ShotAnnotationState) {
+    func place(over selection: CGRect, on display: CGRect, annotation: ShotAnnotationState, marks: ShotMarkup) {
         let position = QuickShotLayout.place(dimensions: dimensions.frame.size, toolbar: fittedToolbarSize(),
                                             selection: selection, area: safeArea)
         dimensions.frame = position.dimensions
         toolbar.frame = position.toolbar
         pinButton?.frame = QuickShotLayout.pinButton(beside: selection, on: display, area: safeArea,
                                                     avoiding: [position.dimensions, position.toolbar])
-        placeStylePanel(annotation, avoiding: selection)
+        placeStylePanel(annotation, marks: marks, avoiding: selection)
     }
 
-    func placeFixed(imageSize: CGSize, annotation: ShotAnnotationState) -> CGRect {
+    func placeFixed(imageSize: CGSize, annotation: ShotAnnotationState, marks: ShotMarkup) -> CGRect {
         let position = QuickShotLayout.fixed(image: imageSize, toolbar: fittedToolbarSize(),
                                              reserve: QuickShotStyleControls.size.height, area: safeArea)
         toolbar.frame = position.toolbar
-        placeStylePanel(annotation, avoiding: position.image)
+        placeStylePanel(annotation, marks: marks, avoiding: position.image)
         return position.image
     }
 
@@ -77,14 +77,14 @@ struct QuickShotControls {
         toolbar.fittedSize(availableWidth: safeArea.width - 2 * QuickShotLayout.controlInset)
     }
 
-    private func placeStylePanel(_ annotation: ShotAnnotationState, avoiding content: CGRect) {
+    private func placeStylePanel(_ annotation: ShotAnnotationState, marks: ShotMarkup, avoiding content: CGRect) {
         guard !toolbar.isHidden, let tool = annotation.tool, let anchor = toolbar.anchor(for: tool) else {
             return stylePanel.dismiss()
         }
         var obstacles = [content]
         if !dimensions.isHidden { obstacles.append(dimensions.frame) }
         if let pinButton, !pinButton.isHidden { obstacles.append(pinButton.frame) }
-        stylePanel.show(tool, annotation: annotation, anchor: anchor, toolbar: toolbar.frame,
+        stylePanel.show(tool, annotation: annotation, marks: marks, anchor: anchor, toolbar: toolbar.frame,
                         avoiding: obstacles, area: safeArea)
     }
 }

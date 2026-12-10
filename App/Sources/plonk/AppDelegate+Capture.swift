@@ -117,7 +117,7 @@ extension AppDelegate {
             refreshHotkeyModel()
         }, onEditor: { [weak self] crop, annotation in
             self?.presenter.showShotEditor(image: crop.image, history: crop.history, annotation: annotation,
-                                          mosaicSource: crop.mosaicSource)
+                                          mosaicSource: crop.mosaicSource, textDraft: crop.textDraft)
         }, onFinish: { [weak self] copied, path in
             self?.finishShot(copied: copied, path: path)
         }, onImage: onImage, pinMode: mode == .region ? model.config.shotPinMode : nil,

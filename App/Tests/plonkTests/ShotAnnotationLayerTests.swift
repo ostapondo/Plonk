@@ -27,7 +27,7 @@ struct ShotAnnotationLayerTests {
         let view = AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
                                   pixelViewport: viewport, mosaicSource: source)
         let quick = QuickShotMarkupView(frame: viewport, image: bitmap.image, mosaicSource: source)
-        quick.show(history, clippedTo: viewport, pixelSelection: viewport)
+        quick.show(ShotMarkup(history: history), clippedTo: viewport, pixelSelection: viewport)
         #expect(try firstMismatch(render(view, size: viewport.size), expected) == nil)
         #expect(try firstMismatch(render(quick.rootView, size: viewport.size), expected) == nil)
 
@@ -48,6 +48,34 @@ struct ShotAnnotationLayerTests {
         #expect(history.annotations.map(\.kind) == [kind, .mosaic])
         let redone = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
         #expect(firstMismatch(redone, expected) == nil)
+    }
+
+    @Test func outputDrawsMultilineTextInTheCroppedOriginalPixels() throws {
+        let context = try #require(CGContext(
+            data: nil, width: 256, height: 180, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setFillColor(NSColor.white.cgColor)
+        context.fill(CGRect(x: 0, y: 0, width: 256, height: 180))
+        let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 128, height: 90))
+        let rect = CGRect(x: 22, y: 6, width: 94, height: 102)
+        var history = AnnotationHistory()
+        history.commitText(.text(at: CGPoint(x: 32.0 / 256, y: 16.0 / 180), content: "HHHHHHHHHHH\nII",
+                                 style: .init(width: 14, color: .black), captureWidth: bitmap.displaySize.width))
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: rect, history: history))
+        let image = try png(crop.rendered())
+        #expect(image.pixelsWide == 94)
+        #expect(image.pixelsHigh == 102)
+
+        let ink = (0..<image.pixelsHigh).flatMap { y in
+            (0..<image.pixelsWide).compactMap { x -> CGPoint? in
+                guard let color = image.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB),
+                      color.redComponent < 0.4 else { return nil }
+                return CGPoint(x: x, y: y)
+            }
+        }
+        #expect(ink.contains { (70..<94).contains($0.x) && (10..<45).contains($0.y) })
+        #expect(ink.contains { (10..<35).contains($0.x) && (45..<80).contains($0.y) })
+        #expect(!ink.contains { $0.x < 10 || $0.y < 10 || $0.y >= 80 })
     }
 
     private func makeBitmap(withDetail: Bool) throws -> ShotBitmap {

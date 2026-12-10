@@ -4,7 +4,8 @@ import SwiftUI
 extension WindowPresenter {
     @discardableResult
     func showShotEditor(image: NSImage, history: AnnotationHistory = .init(), annotation: ShotAnnotationState? = nil,
-                        mosaicSource: ShotMosaicSource? = nil, onRepin: ((AnnotationHistory) -> Bool)? = nil) -> Bool {
+                        mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil,
+                        onRepin: ((AnnotationHistory) -> Bool)? = nil) -> Bool {
         if onRepin != nil && shotEditor != nil { return false }
         shotEditor?.close()
         let window = NSWindow(
@@ -24,7 +25,8 @@ extension WindowPresenter {
         }
         window.contentViewController = NSHostingController(
             rootView: ShotEditorView(model: model, image: image, history: history, annotation: annotation,
-                                     mosaicSource: mosaicSource, defaultFolder: shotFolder(), onRepin: repin) {
+                                     mosaicSource: mosaicSource, textDraft: textDraft, defaultFolder: shotFolder(),
+                                     onRepin: repin) {
                 [weak self] copied, path in
                 self?.shotEditor?.close()
                 self?.onShotFinished?(copied, path)

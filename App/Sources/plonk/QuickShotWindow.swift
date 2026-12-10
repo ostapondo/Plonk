@@ -76,7 +76,7 @@ final class QuickShotWindow: NSPanel {
         super.sendEvent(event)
         if event.type == .leftMouseUp, interactingWithStyle {
             interactingWithStyle = false
-            makeFirstResponder(canvas)
+            canvas.restoreFocusAfterStyleClick()
         }
         switch event.type {
         case .leftMouseDown, .leftMouseDragged, .leftMouseUp:
@@ -87,10 +87,12 @@ final class QuickShotWindow: NSPanel {
     }
 
     func shortcut(for event: NSEvent) -> ShotKeyCommand? {
-        guard isKeyWindow, (event.window == nil || event.window === self),
-              attachedSheet == nil, firstResponder === canvas else { return nil }
-        return ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
-                              flags: event.modifierFlags, repeating: event.isARepeat)
+        guard isKeyWindow, (event.window == nil || event.window === self), attachedSheet == nil else { return nil }
+        let command = ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
+                                     flags: event.modifierFlags, repeating: event.isARepeat)
+        if firstResponder === canvas { return command }
+        // Native text views and field editors handle their own Escape.
+        return command == .cancel && !(firstResponder is NSTextView) ? command : nil
     }
 }
 

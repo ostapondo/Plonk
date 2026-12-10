@@ -45,6 +45,13 @@ final class QuickShotButton: NSButton {
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
+    func setGlyph(_ glyph: LocalizedStringResource) {
+        image = nil
+        imagePosition = .noImage
+        title = String(localized: glyph)
+        font = .systemFont(ofSize: 17, weight: .medium)
+    }
+
     override func resetCursorRects() {
         addCursorRect(bounds, cursor: isEnabled ? .pointingHand : .arrow)
     }

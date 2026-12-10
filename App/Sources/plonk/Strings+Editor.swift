@@ -21,6 +21,7 @@ extension LocalizedStringResource {
     static let toolRectangle = Self.key("tool.rectangle")
     static let toolEllipse = Self.key("tool.ellipse")
     static let toolHighlight = Self.key("tool.highlight")
+    static let toolRegionHighlight = Self.key("tool.regionHighlight")
     static let toolMosaic = Self.key("tool.mosaic")
 
     static let guideFilter = Self.key("guide.filter")
