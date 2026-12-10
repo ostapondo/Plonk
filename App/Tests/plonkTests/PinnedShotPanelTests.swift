@@ -4,6 +4,16 @@ import Testing
 
 @MainActor
 struct PinnedShotPanelTests {
+    @Test func pinStaysVisibleOnEverySpace() {
+        _ = NSApplication.shared
+        let frame = CGRect(x: 100, y: 100, width: 200, height: 150)
+        let panel = PinnedShotPanel(placement: .init(frame: frame, percent: 100),
+                                    originalSize: frame.size, mode: .still)
+        defer { panel.close() }
+        #expect(panel.collectionBehavior.contains(.canJoinAllSpaces))
+        #expect(panel.collectionBehavior.contains(.fullScreenAuxiliary))
+    }
+
     @Test func pinchUsesTheStartingPointerAndAccumulatesInBothDirections() throws {
         _ = NSApplication.shared
         let area = try #require(NSScreen.main?.visibleFrame)

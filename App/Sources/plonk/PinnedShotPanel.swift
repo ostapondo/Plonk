@@ -30,7 +30,7 @@ final class PinnedShotPanel: NSPanel {
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
         isMovable = false
-        collectionBehavior = [.fullScreenAuxiliary]
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         animationBehavior = .none
         contentView = surface
         surface.addSubview(controls)
