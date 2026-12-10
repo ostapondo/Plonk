@@ -37,8 +37,8 @@ extension QuickShotCanvas {
     }
 
     func handleTextClick(at point: CGPoint, count: Int) -> Bool {
-        guard let clip = fixed ? backdrop.frame : regionFrame else { return false }
-        return marks.clickText(at: point, count: count, image: backdrop.frame, clip: clip,
+        guard let clip = fixed ? markup.frame : regionFrame else { return false }
+        return marks.clickText(at: point, count: count, image: markup.frame, clip: clip,
                                captureWidth: bitmap.displaySize.width, session: annotation)
     }
 
@@ -54,7 +54,6 @@ extension QuickShotCanvas {
         controls.toolbar.update(tool: annotation.tool, canUndo: marks.canUndo, canRedo: marks.canRedo)
         if fixed {
             let frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation, marks: marks)
-            backdrop.frame = frame
             markup.frame = frame
             markup.show(marks, clippedTo: markup.bounds, pixelSelection: selection)
             marks.input.setViewport(image: frame, clip: frame)
@@ -63,9 +62,9 @@ extension QuickShotCanvas {
 
         let draft = drawingRegion
         let frame = regionFrame
-        backdrop.selection = frame
-        markup.show(marks, clippedTo: draft == nil ? frame : nil, pixelSelection: selection)
-        marks.input.setViewport(image: backdrop.frame, clip: frame ?? .zero)
+        markup.show(marks, clippedTo: draft == nil ? frame : nil, pixelSelection: selection,
+                    backdrop: QuickShotBackdrop(selection: frame))
+        marks.input.setViewport(image: markup.frame, clip: frame ?? .zero)
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }
         controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)

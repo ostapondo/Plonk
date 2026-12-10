@@ -24,7 +24,7 @@ struct QuickShotTextInputTests {
         window.sendEvent(escape)
         #expect(cancellations == 1)
 
-        let image = try #require(fixed ? canvas.backdrop.frame : canvas.regionFrame)
+        let image = try #require(fixed ? canvas.markup.frame : canvas.regionFrame)
         let point = CGPoint(x: image.midX, y: image.midY)
         #expect(canvas.hitTest(canvas.convert(point, to: canvas.superview)) === canvas)
         for type: NSEvent.EventType in [.leftMouseDown, .leftMouseUp] {

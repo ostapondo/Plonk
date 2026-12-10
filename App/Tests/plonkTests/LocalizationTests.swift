@@ -35,6 +35,15 @@ struct LocalizationTests {
         #expect(text.contains("3"))
     }
 
+    @Test(arguments: ["en", "zh-Hans"])
+    func numberRangeErrorIncludesTheAttemptedReadingAndTheLimits(_ language: String) throws {
+        let resource = LocalizedStringResource.numberInputIntegerRange("65 px", "4", "64 px")
+        let text = String(localized: resource.defaultValue, bundle: try catalog(language), locale: Locale(identifier: language))
+        #expect(text.contains("65 px"))
+        #expect(text.contains(" 4 "))
+        #expect(text.contains("64 px"))
+    }
+
     @Test func waitingHUDNamesTheAgent() {
         #expect(String(localized: .hudWaitingFor("codex")).contains("codex"))
     }

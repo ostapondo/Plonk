@@ -290,8 +290,10 @@ struct ShotTextAnnotationTests {
 
     @Test(arguments: ["8", "144", "145", "7", "", "8.5", "１４４"])
     func fontSizeAcceptsOnlyWholeNumbersInRange(_ draft: String) {
-        let expected = ["8": 8, "144": 144, "１４４": 144]
-        #expect(AnnotationStyle.parseWidth(draft, in: Annotation.Kind.text.widthRange) == expected[draft])
+        let range = Annotation.Kind.text.widthRange
+        var field = NumberInputDraft(value: 24, minimum: Decimal(range.lowerBound), maximum: Decimal(range.upperBound))
+        var accepted: Decimal?
+        if field.edit(draft), case .value(let value) = field.validate(.confirmation) { accepted = value }
+        #expect(accepted == ["8": 8, "144": 144, "１４４": 144][draft])
     }
-
 }

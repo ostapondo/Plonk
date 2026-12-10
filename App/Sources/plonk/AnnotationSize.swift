@@ -2,12 +2,15 @@ import Foundation
 
 enum AnnotationSize {
     case stroke(ClosedRange<Int>)
+    /// A region highlight's border, in native image pixels; zero draws no border.
+    case regionBorder
     case mosaicBlock
     case font
 
     var range: ClosedRange<Int> {
         switch self {
         case .stroke(let range): range
+        case .regionBorder: 0...9999
         case .mosaicBlock: 4...64
         case .font: 8...144
         }
@@ -15,7 +18,7 @@ enum AnnotationSize {
 
     var title: LocalizedStringResource {
         switch self {
-        case .stroke: .shotEditorWidth
+        case .stroke, .regionBorder: .shotEditorWidth
         case .mosaicBlock: .mosaicBlockSize
         case .font: .annotationFontSize
         }
@@ -27,41 +30,26 @@ enum AnnotationSize {
     }
 
     var unit: LocalizedStringResource {
-        if case .mosaicBlock = self { return .annotationBlockSizeUnit }
-        return .annotationWidthUnit
+        switch self {
+        case .mosaicBlock, .regionBorder: .annotationPixelUnit
+        case .stroke, .font: .annotationWidthUnit
+        }
     }
 
     func valueLabel(_ value: Int) -> LocalizedStringResource {
-        if case .mosaicBlock = self { return .mosaicBlockSizeValue(value) }
-        return .annotationWidthValue(value)
-    }
-
-    var rangeMessage: LocalizedStringResource {
-        let range = range
         switch self {
-        case .stroke: return .annotationWidthRange(range.lowerBound, range.upperBound)
-        case .mosaicBlock: return .mosaicBlockSizeRange(range.lowerBound, range.upperBound)
-        case .font: return .annotationFontSizeRange(range.lowerBound, range.upperBound)
+        case .mosaicBlock, .regionBorder: .annotationPixelValue(value)
+        case .stroke, .font: .annotationWidthValue(value)
         }
     }
 
     var usesLinearSlider: Bool {
-        if case .stroke = self { return false }
-        return true
+        switch self {
+        case .stroke, .regionBorder: false
+        case .mosaicBlock, .font: true
+        }
     }
 
-    var normalizesFieldDraft: Bool {
-        if case .mosaicBlock = self { return false }
-        return true
-    }
-
-    var commitsOnBlur: Bool {
-        if case .font = self { return false }
-        return true
-    }
-
-    var keepsInvalidReturnDraft: Bool {
-        if case .stroke = self { return false }
-        return true
-    }
+    /// Offsets the logarithmic slider for a size that can be zero.
+    var logOffset: Double { range.lowerBound == 0 ? 1 : 0 }
 }

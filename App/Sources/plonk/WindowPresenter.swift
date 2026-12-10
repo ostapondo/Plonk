@@ -1,5 +1,4 @@
 import AppKit
-import Carbon.HIToolbox
 import SwiftUI
 
 // Owns every window the app can put on screen. AppDelegate asks for them by
@@ -280,19 +279,5 @@ extension WindowPresenter: NSWindowDelegate {
         let window = notification.object as? NSWindow
         if window === palette { closeCommandPalette() }
         if window === zoneSetPalette { closeZoneSetPalette() }
-    }
-}
-
-// Borderless windows refuse key status by default; the fullscreen editor needs
-// it for Esc and buttons.
-final class EditorWindow: NSWindow {
-    var onEscape: (() -> Void)?
-    override var canBecomeKey: Bool { true }
-    override func keyDown(with event: NSEvent) {
-        if event.keyCode == kVK_Escape {
-            onEscape?()
-        } else {
-            super.keyDown(with: event)
-        }
     }
 }

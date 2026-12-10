@@ -9,47 +9,6 @@ struct AnnotationStyle: Codable, Equatable {
         let steps = ((horizontal + vertical) / 4).rounded(.towardZero)
         return Int((CGFloat(start) + steps).clamped(to: CGFloat(range.lowerBound)...CGFloat(range.upperBound)))
     }
-
-    static let maxWidthDigits = 4
-
-    /// What the field should hold after a keystroke, or nil to refuse it. Full-width digits
-    /// from a CJK input method count as digits, and leading zeros do not count towards the
-    /// limit, so pasting `00012` gives 12. A number that would need a fifth digit is refused
-    /// whole rather than cut down to a different one.
-    static func normalizeWidthDraft(_ draft: String) -> String? {
-        let input = asciiDigits(draft.trimmingCharacters(in: .whitespacesAndNewlines))
-        guard !input.isEmpty, containsOnlyDigits(input) else { return input }
-        let significant = String(input.drop { $0 == "0" })
-        let number = significant.isEmpty ? "0" : significant
-        return number.utf8.count > maxWidthDigits ? nil : number
-    }
-
-    static func parseWidth(_ draft: String) -> Int? {
-        let input = asciiDigits(draft.trimmingCharacters(in: .whitespacesAndNewlines))
-        guard !input.isEmpty, containsOnlyDigits(input) else { return nil }
-        return Int(input)
-    }
-
-    static func parseWidth(_ draft: String, in range: ClosedRange<Int>) -> Int? {
-        guard let value = parseWidth(draft), range.contains(value) else { return nil }
-        return value
-    }
-
-    static func steppedWidth(from value: Int, by amount: Int, in range: ClosedRange<Int>) -> Int {
-        // An uncommitted draft may be as large as Int.max.
-        let (next, overflow) = value.addingReportingOverflow(amount)
-        return overflow ? range.upperBound : next.clamped(to: range)
-    }
-
-    private static func asciiDigits(_ input: String) -> String {
-        String(String.UnicodeScalarView(input.unicodeScalars.map { scalar in
-            (0xFF10...0xFF19).contains(scalar.value) ? Unicode.Scalar(scalar.value - 0xFF10 + 48) ?? scalar : scalar
-        }))
-    }
-
-    private static func containsOnlyDigits(_ input: String) -> Bool {
-        input.utf8.allSatisfy { (48...57).contains($0) }
-    }
 }
 
 extension AnnotationStyle {
@@ -76,13 +35,16 @@ extension AnnotationStyle {
 }
 
 extension Annotation.Kind {
-    static let styleOrder: [Self] = [.rectangle, .ellipse, .line, .arrow, .highlight, .pen]
-    static let quickShotOrder: [Self] = [.rectangle, .ellipse, .line, .arrow, .pen, .highlight, .mosaic, .text]
+    static let styleOrder: [Self] = [.rectangle, .ellipse, .line, .arrow, .highlight, .pen, .regionHighlight]
+    static let quickShotOrder: [Self] = [
+        .rectangle, .ellipse, .line, .arrow, .pen, .highlight, .mosaic, .regionHighlight, .text,
+    ]
 
     var sizeControl: AnnotationSize {
         switch self {
         case .text: .font
         case .mosaic: .mosaicBlock
+        case .regionHighlight: .regionBorder
         case .highlight: .stroke(5...9999)
         default: .stroke(1...9999)
         }
@@ -92,5 +54,4 @@ extension Annotation.Kind {
 
     var stylePath: WritableKeyPath<Config, AnnotationStyle>? {
         AnnotationStyles.path(for: self).map { (\Config.shotAnnotationStyles).appending(path: $0) }
-    }
-}
+    }}

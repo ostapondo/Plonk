@@ -29,12 +29,14 @@ struct AnnotationSizeSlider: View {
                     @unknown default: break
                     }
                 }
+            } else {
+                slider
+            }
+            if kind == .mosaic || kind == .regionHighlight {
                 Text(valueLabel)
                     .monospacedDigit()
                     .fixedSize()
                     .accessibilityHidden(true)
-            } else {
-                slider
             }
         }
     }
@@ -58,11 +60,13 @@ struct AnnotationSizeSlider: View {
 
     // Give common small widths room to adjust while keeping the full pixel range available.
     static func position(for value: Int, kind: Annotation.Kind) -> Double {
-        kind.sizeControl.usesLinearSlider ? Double(value) : log(Double(value))
+        let size = kind.sizeControl
+        return size.usesLinearSlider ? Double(value) : log(Double(value) + size.logOffset)
     }
 
     static func value(at position: Double, kind: Annotation.Kind) -> Int {
-        let value = kind.sizeControl.usesLinearSlider ? position : exp(position)
+        let size = kind.sizeControl
+        let value = size.usesLinearSlider ? position : exp(position) - size.logOffset
         let range = kind.widthRange
         return Int(value.rounded().clamped(to: Double(range.lowerBound)...Double(range.upperBound)))
     }
