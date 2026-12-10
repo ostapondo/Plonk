@@ -6,6 +6,12 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Capture a scrolling page or document.** Select a region in Quick Actions
+  and press S or click Scrolling Capture. Scroll inside the fixed selection
+  or press Space to switch to automatic scrolling. Choose a default mode in
+  Screenshot settings. Press Enter to annotate the long screenshot, or use
+  the toolbar to recognize text, open the editor, save, or copy it. Escape
+  returns to the original selection.
 - **Draw straight lines on screenshots.** The line tool sits beside the arrow
   in Quick Actions and the editor, with its own default color and width.
   Hold Shift while drawing a line or arrow to snap it to the nearest 15°

@@ -1,6 +1,8 @@
 import AppKit
 
 final class QuickShotDimensionField: NSTextField {
+    static let badgeFont = NSFont.monospacedDigitSystemFont(ofSize: 14, weight: .semibold)
+
     var textBaselineFromTop: CGFloat {
         firstBaselineOffsetFromTop + QuickShotDimensionCell.verticalTextInset
     }
@@ -15,7 +17,7 @@ final class QuickShotDimensionField: NSTextField {
         isBordered = false
         drawsBackground = false
         focusRingType = .none
-        font = .monospacedDigitSystemFont(ofSize: 14, weight: .regular)
+        font = Self.badgeFont
         textColor = .white
         alignment = .center
         let label = String(localized: title)
@@ -26,9 +28,8 @@ final class QuickShotDimensionField: NSTextField {
     required init?(coder: NSCoder) { nil }
 
     func fittedWidth(maximumLength: Int) -> CGFloat {
-        let length = max(1, currentEditor().map { min(maximumLength, $0.string.count) } ?? stringValue.count)
-        let attributes: [NSAttributedString.Key: Any] = [.font: font ?? NSFont.systemFont(ofSize: 14)]
-        let digitWidth = ("0" as NSString).size(withAttributes: attributes).width
-        return (digitWidth * CGFloat(length)).rounded(.up) + 8
+        let text = currentEditor().map { String($0.string.prefix(maximumLength)) } ?? stringValue
+        let attributes: [NSAttributedString.Key: Any] = [.font: Self.badgeFont]
+        return ((text.isEmpty ? "0" : text) as NSString).size(withAttributes: attributes).width.rounded(.up) + 8
     }
 }

@@ -4,20 +4,25 @@ import Combine
 final class QuickShotCanvas: NSView {
     private let bitmap: ShotBitmap
     private let mosaicSource: ShotMosaicSource
-    private let annotation: ShotAnnotationState
+    let annotation: ShotAnnotationState
     private let safeArea: CGRect
     private let fixed: Bool
+    private let allowsScrolling: Bool
+    private let scrollableResult: Bool
     private let backdrop: QuickShotBackdrop
     private let markup: QuickShotMarkupView
-    private var history = AnnotationHistory()
+    var history = AnnotationHistory()
     private var selection: CGRect?
     private var aspectRatio: CGFloat?
-    private var gesture: QuickShotGesture?
+    var gesture: QuickShotGesture?
     private var pointerArea: NSTrackingArea?
-    private lazy var controls = QuickShotControls(fixed: fixed, safeArea: safeArea) { [weak self] in self?.perform($0) }
+    private lazy var controls = QuickShotControls(
+        fixed: fixed, allowsScrolling: allowsScrolling, safeArea: safeArea
+    ) { [weak self] in self?.perform($0) }
     private var accentObservation: AnyCancellable?
     var onCancel: (() -> Void)?
     var onSelect: (() -> Void)?
+    var onScroll: (() -> Void)?
     var marksAnywhere: (() -> Bool)?
     var onSelectDisplay: ((Bool) -> Void)?
     var onDragStateChange: (() -> Void)?
@@ -25,12 +30,14 @@ final class QuickShotCanvas: NSView {
     var onOutput: ((QuickShotOutput, ShotCrop) -> Void)?
 
     init(bitmap: ShotBitmap, size: CGSize, safeArea: CGRect, fixed: Bool, model: AppModel = AppModel(),
-         annotation: ShotAnnotationState? = nil) {
+         annotation: ShotAnnotationState? = nil, allowsScrolling: Bool = false, scrollableResult: Bool = false) {
         self.bitmap = bitmap
         mosaicSource = ShotMosaicSource(bitmap: bitmap)
         self.annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         self.safeArea = safeArea
         self.fixed = fixed
+        self.allowsScrolling = allowsScrolling && !fixed
+        self.scrollableResult = scrollableResult
         let frame = CGRect(origin: .zero, size: size)
         backdrop = QuickShotBackdrop(frame: frame, fixed: fixed)
         markup = QuickShotMarkupView(frame: frame, image: bitmap.image, mosaicSource: mosaicSource)
@@ -83,8 +90,9 @@ final class QuickShotCanvas: NSView {
     private var drawingRegion: ShotRegionGesture? { gesture?.drawingRegion }
 
     var hasSelection: Bool { selection != nil }
+    var scrollSelection: CGRect? { allowsScrolling && !isTrackingPointer ? selection : nil }
     var selectedCrop: ShotCrop? {
-        selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: history) }
+        selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: history, scrollable: scrollableResult) }
     }
     var isTrackingPointer: Bool { gesture != nil }
     var isWaitingForSelection: Bool { !fixed && !hasSelection && drawingRegion == nil }
@@ -216,11 +224,6 @@ final class QuickShotCanvas: NSView {
         event.modifierFlags.contains(.shift) ? bitmap.size : nil
     }
 
-    func handle(_ command: ShotKeyCommand) {
-        if command == .selectDisplay { onSelectDisplay?(false); return }
-        if let action = command.toolbarAction { perform(action) }
-    }
-
     /// Replaces selection and marks with `rect` in pixels, or the whole display.
     func select(_ rect: CGRect? = nil) {
         let rect = rect ?? mosaicSource.viewport
@@ -252,11 +255,12 @@ final class QuickShotCanvas: NSView {
     func selectDimension(at point: CGPoint) -> Bool {
         controls.dimensions.selectField(at: point)
     }
+
     func handlesStyleClick(at windowPoint: CGPoint) -> Bool {
         controls.handlesStyleClick(at: convert(windowPoint, from: nil))
     }
 
-    private func refresh() {
+    func refresh() {
         controls.toolbar.update(tool: annotation.tool, history: history)
         if fixed {
             let frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation)
@@ -274,27 +278,5 @@ final class QuickShotCanvas: NSView {
         guard draft == nil, let selection, let frame else { return }
         controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)
         controls.place(over: frame, annotation: annotation)
-    }
-
-    private func perform(_ action: QuickShotToolbar.Action) {
-        window?.makeFirstResponder(self)
-        switch action {
-        case .tool(let choice): annotation.tool = annotation.tool == choice ? nil : choice
-        case .undo: history.undo()
-        case .redo: history.redo()
-        case .cancel:
-            guard history.live?.kind == .mosaic else { onCancel?(); return }
-            history.cancel()
-            gesture = nil
-        case .output(let action):
-            guard hasSelection, gesture == nil else { return }
-            guard let crop = selectedCrop else {
-                HUD.shared.show(.shotEditorRenderFailed)
-                return
-            }
-            onOutput?(action, crop)
-            return
-        }
-        refresh()
     }
 }

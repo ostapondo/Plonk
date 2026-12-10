@@ -3,10 +3,12 @@ import AppKit
 final class QuickShotBackdrop: NSView {
     static let accent = NSColor(srgbRed: 0, green: 119 / 255, blue: 246 / 255, alpha: 1)
     private let fixed: Bool
+    private let handles: Bool
     var selection: CGRect? { didSet { needsDisplay = true } }
 
-    init(frame: CGRect, fixed: Bool) {
+    init(frame: CGRect, fixed: Bool, handles: Bool = true) {
         self.fixed = fixed
+        self.handles = handles
         super.init(frame: frame)
     }
 
@@ -30,6 +32,7 @@ final class QuickShotBackdrop: NSView {
         let outline = NSBezierPath(rect: frame)
         outline.lineWidth = 1
         outline.stroke()
+        guard handles else { return }
 
         let corners = NSBezierPath()
         let dx = min(ShotSelection.handleLength, frame.width / 2)

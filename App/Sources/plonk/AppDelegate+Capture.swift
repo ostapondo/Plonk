@@ -50,20 +50,24 @@ extension AppDelegate {
     func captureText() {
         startQuickShot(.region) { [weak self] image in
             guard let self, let image else { return }
-            TextExtractor.recognize(in: image, languages: store.config.textLanguages) { result in
-                switch result {
-                case .failure(let error):
-                    HUD.shared.show(error.localizedDescription)
-                case .success(let lines):
-                    let text = TextExtractor.joined(lines)
-                    guard !text.isEmpty else {
-                        HUD.shared.show(.hudNoTextFound)
-                        return
-                    }
-                    NSPasteboard.general.replaceContents(with: text)
-                    HUD.shared.show(String(localized: .hudCopied(text.prefix(80)
-                                                  + (text.count > 80 ? "…" : ""))))
+            recognizeShotText(image)
+        }
+    }
+
+    private func recognizeShotText(_ image: NSImage) {
+        TextExtractor.recognize(in: image, languages: store.config.textLanguages) { result in
+            switch result {
+            case .failure(let error):
+                HUD.shared.show(error.localizedDescription)
+            case .success(let lines):
+                let text = TextExtractor.joined(lines)
+                guard !text.isEmpty else {
+                    HUD.shared.show(.hudNoTextFound)
+                    return
                 }
+                NSPasteboard.general.replaceContents(with: text)
+                HUD.shared.show(String(localized: .hudCopied(text.prefix(80)
+                                              + (text.count > 80 ? "…" : ""))))
             }
         }
     }
@@ -117,7 +121,7 @@ extension AppDelegate {
             refreshHotkeyModel()
         }, onEditor: { [weak self] crop, annotation in
             self?.presenter.showShotEditor(image: crop.image, history: crop.history, annotation: annotation,
-                                          mosaicSource: crop.mosaicSource)
+                                          mosaicSource: crop.mosaicSource, scrollable: crop.scrollable)
         }, onFinish: { [weak self] copied, path in
             self?.finishShot(copied: copied, path: path)
         }, onImage: onImage)

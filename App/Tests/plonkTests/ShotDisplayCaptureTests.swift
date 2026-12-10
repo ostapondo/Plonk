@@ -4,6 +4,15 @@ import Testing
 @testable import plonk
 
 struct ShotDisplayCaptureTests {
+    @Test func scrollingStreamLocksItsPointRegionAndPixelDimensions() {
+        let source = CGRect(x: 32.5, y: 40, width: 256.5, height: 120)
+        let configuration = ScrollShotCapture.configuration(source: source, pixels: CGSize(width: 513, height: 240))
+        #expect(configuration.sourceRect == source)
+        #expect(configuration.width == 513)
+        #expect(configuration.height == 240)
+        #expect(!configuration.showsCursor)
+    }
+
     @Test func onlyNativeWindowPickerNeedsPlonkWindowsHidden() {
         #expect(!CaptureMode.region.quickShotNeedsHiddenWindows)
         #expect(CaptureMode.window.quickShotNeedsHiddenWindows)
@@ -22,12 +31,12 @@ struct ShotDisplayCaptureTests {
     }
 
     @Test func onlyGeneratedFramesCanSupplyTheInitialImage() {
-        #expect(FirstScreenFrame.hasImage(.started))
-        #expect(FirstScreenFrame.hasImage(.complete))
-        #expect(!FirstScreenFrame.hasImage(.idle))
-        #expect(!FirstScreenFrame.hasImage(.blank))
-        #expect(!FirstScreenFrame.hasImage(.suspended))
-        #expect(!FirstScreenFrame.hasImage(.stopped))
-        #expect(!FirstScreenFrame.hasImage(nil))
+        #expect(ScreenStreamFrame.hasImage(.started))
+        #expect(ScreenStreamFrame.hasImage(.complete))
+        #expect(!ScreenStreamFrame.hasImage(.idle))
+        #expect(!ScreenStreamFrame.hasImage(.blank))
+        #expect(!ScreenStreamFrame.hasImage(.suspended))
+        #expect(!ScreenStreamFrame.hasImage(.stopped))
+        #expect(!ScreenStreamFrame.hasImage(nil))
     }
 }

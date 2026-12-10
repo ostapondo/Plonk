@@ -196,9 +196,8 @@ private final class StreamOutput: NSObject, SCStreamOutput {
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen, sampleBuffer.isValid,
-              let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        let ciImage = CIImage(cvImageBuffer: pixels)
-        guard let image = context.createCGImage(ciImage, from: ciImage.extent) else { return }
+              let pixels = CMSampleBufferGetImageBuffer(sampleBuffer),
+              let image = ScreenStreamFrame.image(from: pixels, using: context) else { return }
         DispatchQueue.main.async { [weak self] in self?.onFrame?(image) }
     }
 }

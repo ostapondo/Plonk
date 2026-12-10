@@ -34,6 +34,12 @@ final class QuickShotButton: NSButton {
             .withSymbolConfiguration(.init(pointSize: 17, weight: .medium))
     }
 
+    func setIcon(_ icon: NSImage?) {
+        guard let icon else { return }
+        image = icon
+        imageScaling = .scaleNone
+    }
+
     override func resetCursorRects() {
         addCursorRect(bounds, cursor: isEnabled ? .pointingHand : .arrow)
     }

@@ -1,7 +1,10 @@
 import AppKit
 
 final class QuickShotWindow: NSPanel {
-    let canvas: QuickShotCanvas
+    private(set) var canvas: QuickShotCanvas
+    let safeArea: CGRect
+    private var canvasAppearance: (background: NSColor, opaque: Bool)?
+    private(set) var scrollRegion: CGRect?
     /// Region captures only: a window capture has no boundary to line up.
     let magnifier: QuickShotMagnifier?
     /// What a region copied, saved or opened from here is keyed to: the display and its geometry now.
@@ -14,11 +17,11 @@ final class QuickShotWindow: NSPanel {
     /// `regionDisplay` is nil for a window capture, which never offers or keeps a region.
     init(frame: CGRect, visibleFrame visible: CGRect, bitmap: ShotBitmap, fixed: Bool, model: AppModel,
          annotation: ShotAnnotationState, regionDisplay: ShotRegionRecord.Display? = nil,
-         lastRegion: ShotRegionRecord? = nil, allowsColorCopy: Bool = true) {
-        let safeArea = CGRect(x: visible.minX - frame.minX, y: frame.maxY - visible.maxY,
-                              width: visible.width, height: visible.height)
+         lastRegion: ShotRegionRecord? = nil, allowsColorCopy: Bool = true, allowsScrolling: Bool = false) {
+        safeArea = CGRect(x: visible.minX - frame.minX, y: frame.maxY - visible.maxY,
+                          width: visible.width, height: visible.height)
         canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: safeArea, fixed: fixed,
-                                 model: model, annotation: annotation)
+                                 model: model, annotation: annotation, allowsScrolling: allowsScrolling)
         magnifier = fixed ? nil : QuickShotMagnifier(image: bitmap.image)
         self.regionDisplay = fixed ? nil : regionDisplay
         restorableRegion = lastRegion?.rect(on: self.regionDisplay)
@@ -41,7 +44,37 @@ final class QuickShotWindow: NSPanel {
         initialFirstResponder = canvas
     }
 
-    override var canBecomeKey: Bool { true }
+    override var canBecomeKey: Bool { contentView === canvas || contentView is ScrollShotView }
+
+    func showScrollOverlay(_ view: ScrollShotView?) {
+        if canvasAppearance == nil { canvasAppearance = (backgroundColor, isOpaque) }
+        backgroundColor = .clear
+        isOpaque = false
+        ignoresMouseEvents = true
+        contentView = view ?? NSView(frame: canvas.bounds)
+        initialFirstResponder = view
+    }
+
+    func restoreCanvas() {
+        ignoresMouseEvents = false
+        if let canvasAppearance {
+            backgroundColor = canvasAppearance.background
+            isOpaque = canvasAppearance.opaque
+            self.canvasAppearance = nil
+        }
+        contentView = canvas
+        initialFirstResponder = canvas
+    }
+
+    func showScrollResult(_ bitmap: ShotBitmap, region: CGRect, model: AppModel, annotation: ShotAnnotationState) {
+        scrollRegion = region
+        let result = QuickShotCanvas(bitmap: bitmap, size: canvas.bounds.size, safeArea: safeArea, fixed: true,
+                                     model: model, annotation: annotation, scrollableResult: true)
+        result.onCancel = canvas.onCancel
+        result.onOutput = canvas.onOutput
+        canvas = result
+        restoreCanvas()
+    }
 
     func show() {
         canvas.layoutSubtreeIfNeeded()
@@ -54,6 +87,10 @@ final class QuickShotWindow: NSPanel {
     }
 
     override func sendEvent(_ event: NSEvent) {
+        if contentView !== canvas {
+            super.sendEvent(event)
+            return
+        }
         if event.type == .leftMouseDown, attachedSheet == nil {
             interactingWithStyle = canvas.handlesStyleClick(at: event.locationInWindow)
             if !interactingWithStyle, canvas.selectDimension(at: event.locationInWindow) { return }
@@ -71,9 +108,10 @@ final class QuickShotWindow: NSPanel {
         }
     }
 
+    var acceptsCanvasShortcuts: Bool { attachedSheet == nil && firstResponder === canvas }
+
     func shortcut(for event: NSEvent) -> ShotKeyCommand? {
-        guard isKeyWindow, (event.window == nil || event.window === self),
-              attachedSheet == nil, firstResponder === canvas else { return nil }
+        guard isKeyWindow, (event.window == nil || event.window === self), acceptsCanvasShortcuts else { return nil }
         return ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
                               flags: event.modifierFlags, repeating: event.isARepeat)
     }

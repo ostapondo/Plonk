@@ -7,6 +7,7 @@ struct ShotEditorView: View {
     @ObservedObject var model: AppModel
     let image: NSImage
     private let mosaicSource: ShotMosaicSource?
+    private let scrollable: Bool
     let defaultFolder: String
     let onFinish: (_ copied: Bool, _ savedPath: String?) -> Void
 
@@ -15,10 +16,11 @@ struct ShotEditorView: View {
     @State private var status: String?
 
     init(model: AppModel, image: NSImage, history: AnnotationHistory, annotation: ShotAnnotationState?,
-         mosaicSource: ShotMosaicSource? = nil, defaultFolder: String, onFinish: @escaping (Bool, String?) -> Void) {
+         mosaicSource: ShotMosaicSource? = nil, scrollable: Bool = false, defaultFolder: String, onFinish: @escaping (Bool, String?) -> Void) {
         self.model = model
         self.image = image
         self.mosaicSource = mosaicSource ?? ShotBitmap(capture: image).map { ShotMosaicSource(bitmap: $0) }
+        self.scrollable = scrollable
         self.defaultFolder = defaultFolder
         self.onFinish = onFinish
         let annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
@@ -94,37 +96,49 @@ struct ShotEditorView: View {
         .padding(10)
     }
 
+    private var imageSize: CGSize { mosaicSource?.viewport.size ?? image.size }
+
     private var canvas: some View {
         GeometryReader { geo in
-            // The image is aspect-fitted inside the pane, so gesture points get
-            // mapped against that rect and not the pane.
-            let viewport = mosaicSource?.viewport
-            let imageSize = viewport?.size ?? image.size
-            let fitted = ImageFit.rect(for: imageSize, in: geo.size)
-            AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
-                           pixelViewport: viewport, mosaicSource: mosaicSource)
-                .frame(width: geo.size.width, height: geo.size.height)
-                .overlay {
-                    ShotEditorDragInput(
-                        imageFrame: fitted,
-                        minimumDragDistance: annotation.tool == .mosaic || annotation.tool?.drawsLineSegment == true
-                            ? 0 : 1
-                    ) { point in
-                        annotation.beginMark(in: &history, at: ImageFit.unitPoint(point, in: fitted),
-                                             viewWidth: fitted.width)
-                    } onDrag: { point, shift in
-                        history.drag(to: ImageFit.unitPoint(point, in: fitted), constrainedIn: shift ? imageSize : nil)
-                    } onEnd: { point, shift in
-                        history.end(at: ImageFit.unitPoint(point, in: fitted), constrainedIn: shift ? imageSize : nil,
-                                    mosaicSource: mosaicSource)
-                    } onShiftChange: { shift in
-                        history.updateShiftConstraint(in: shift ? imageSize : nil)
-                    } onCancel: {
-                        history.cancel()
-                    }
-                    .frame(width: geo.size.width, height: geo.size.height)
+            if scrollable {
+                let width = min(geo.size.width, imageSize.width)
+                let size = CGSize(width: width, height: imageSize.height * width / imageSize.width)
+                ScrollView(.vertical) {
+                    canvasImage(in: size)
+                        .frame(maxWidth: .infinity)
                 }
+            } else {
+                canvasImage(in: geo.size)
+            }
         }
+    }
+
+    private func canvasImage(in size: CGSize) -> some View {
+        let viewport = mosaicSource?.viewport
+        let fitted = ImageFit.rect(for: imageSize, in: size)
+        return AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
+                              pixelViewport: viewport, mosaicSource: mosaicSource)
+            .frame(width: size.width, height: size.height)
+            .overlay {
+                ShotEditorDragInput(
+                    imageFrame: fitted,
+                    minimumDragDistance: annotation.tool == .mosaic || annotation.tool?.drawsLineSegment == true
+                        ? 0 : 1
+                ) { point in
+                    annotation.beginMark(in: &history, at: ImageFit.unitPoint(point, in: fitted),
+                                         viewWidth: fitted.width)
+                } onDrag: { point, shift in
+                    history.drag(to: ImageFit.unitPoint(point, in: fitted), constrainedIn: shift ? imageSize : nil)
+                } onEnd: { point, shift in
+                    history.end(at: ImageFit.unitPoint(point, in: fitted), constrainedIn: shift ? imageSize : nil,
+                                mosaicSource: mosaicSource)
+                } onShiftChange: { shift in
+                    history.updateShiftConstraint(in: shift ? imageSize : nil)
+                } onCancel: {
+                    history.cancel()
+                }
+                .frame(width: size.width, height: size.height)
+            }
     }
 
     private var footer: some View {

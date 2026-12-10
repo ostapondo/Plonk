@@ -103,6 +103,6 @@ final class QuickShotDelivery {
 
     private func remember(_ crop: ShotCrop, in window: QuickShotWindow) {
         guard remembersRegion, let display = window.regionDisplay else { return }
-        rememberRegion(ShotRegionRecord(display: display, rect: crop.rect))
+        rememberRegion(ShotRegionRecord(display: display, rect: window.scrollRegion ?? crop.rect))
     }
 }

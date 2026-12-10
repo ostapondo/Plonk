@@ -5,6 +5,8 @@ enum ShotKeyCommand: Equatable {
     case cancel
     case copy
     case save
+    case scroll
+    case toggleScrolling
     case undo
     case redo
     case selectDisplay
@@ -18,9 +20,10 @@ enum ShotKeyCommand: Equatable {
         case .cancel: .cancel
         case .copy: .output(.copy)
         case .save: .output(.save)
+        case .scroll: .scroll
         case .undo: .undo
         case .redo: .redo
-        case .selectDisplay, .restoreRegion, .copyColor, .zoomMagnifier: nil
+        case .toggleScrolling, .selectDisplay, .restoreRegion, .copyColor, .zoomMagnifier: nil
         }
     }
 
@@ -42,6 +45,7 @@ enum ShotKeyCommand: Equatable {
         switch (keyCode, modifiers) {
         case (kVK_Escape, []): self = .cancel
         case (kVK_Return, []), (kVK_ANSI_KeypadEnter, []): self = .copy
+        case (kVK_Space, []): self = .toggleScrolling
         default:
             switch (characters, modifiers) {
             case ("+", []), ("+", .shift), ("=", []), ("=", .shift):
@@ -55,6 +59,7 @@ enum ShotKeyCommand: Equatable {
             switch (Self.letter(keyCode: keyCode, characters: characters), modifiers) {
             case ("f", []): self = .selectDisplay
             case ("r", []): self = .restoreRegion
+            case ("s", []): self = .scroll
             case ("s", .command): self = .save
             case ("z", .command): self = .undo
             case ("z", [.command, .shift]): self = .redo
