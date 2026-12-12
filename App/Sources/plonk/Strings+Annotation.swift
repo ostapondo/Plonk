@@ -2,7 +2,6 @@ import Foundation
 
 extension LocalizedStringResource {
     static let toolText = Self.key("editor.toolText")
-    static let annotationTextGlyph = Self.key("annotation.textGlyph")
     static let annotationFontSize = Self.key("annotation.fontSize")
     static let annotationDefaultStyles = Self.key("annotation.defaultStyles")
     static let annotationColors = Self.key("annotation.colors")

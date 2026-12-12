@@ -88,7 +88,7 @@ struct ShotEditorView: View {
                             marks.input.restoreFocus()
                         }
                     } label: {
-                        toolbarIcon(ShotIcons.annotations[choice], fallback: choice.editorSymbol)
+                        ShotIconView(image: ShotIcons.annotations[choice], fallback: choice.editorSymbol)
                             .foregroundStyle(active ? accent : .primary.opacity(0.9))
                             .frame(width: 24, height: 24)
                             .contentShape(Rectangle())
@@ -140,7 +140,7 @@ struct ShotEditorView: View {
                 marks.finishText()
                 if !onRepin(marks.history) { status = String(localized: .shotCaptureFailed) }
             } label: {
-                toolbarIcon(ShotIcons.pin, fallback: "pin.fill")
+                ShotIconView(image: ShotIcons.pin, fallback: "pin.fill")
                     .frame(width: 24)
             }
             .buttonStyle(ShotEditorButtonStyle())
@@ -155,7 +155,8 @@ struct ShotEditorView: View {
             marks.stepHistory(redo: redo)
             marks.input.restoreFocus()
         } label: {
-            toolbarIcon(redo ? ShotIcons.redo : ShotIcons.undo, fallback: redo ? "arrow.uturn.forward" : "arrow.uturn.backward")
+            ShotIconView(image: redo ? ShotIcons.redo : ShotIcons.undo,
+                         fallback: redo ? "arrow.uturn.forward" : "arrow.uturn.backward")
                 .frame(width: 24)
         }
         .buttonStyle(ShotEditorButtonStyle())
@@ -163,19 +164,6 @@ struct ShotEditorView: View {
         .disabled(redo ? !marks.canRedo : !marks.canUndo)
         .accessibilityLabel(Text(title))
         .help(String(localized: title))
-    }
-
-    @ViewBuilder
-    private func toolbarIcon(_ icon: NSImage?, fallback: String) -> some View {
-        if let icon {
-            Image(nsImage: icon)
-                .renderingMode(.template)
-                .resizable()
-                .frame(width: 16, height: 16)
-        } else {
-            Image(systemName: fallback)
-                .font(.system(size: 14))
-        }
     }
 
     private var canvas: some View {
