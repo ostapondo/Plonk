@@ -143,6 +143,14 @@ final class ShotMarkup: ObservableObject {
         textChanged()
     }
 
+    func beginShapeEdit(at point: CGPoint, image: CGRect, clip: CGRect, viewport: CGRect) -> Bool {
+        guard clip.contains(point) else { return false }
+        let local = CGPoint(x: point.x - image.minX, y: point.y - image.minY)
+        guard history.beginEdit(at: local, size: image.size, viewport: viewport) else { return false }
+        deselectText()
+        return true
+    }
+
     @discardableResult
     func clickText(at point: CGPoint, count: Int, image: CGRect, clip: CGRect,
                    captureWidth: CGFloat, session: ShotAnnotationState) -> Bool {

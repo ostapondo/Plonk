@@ -17,7 +17,7 @@ final class QuickShotCanvas: NSView {
         [weak self] in self?.perform($0)
     }
     private var accentObservation: AnyCancellable?
-    private var highlightStyleObservation: AnyCancellable?
+    private var styleObservation: AnyCancellable?
     var onCancel: (() -> Void)?
     var onSelect: (() -> Void)?
     var marksAnywhere: (() -> Bool)?
@@ -51,12 +51,9 @@ final class QuickShotCanvas: NSView {
         accentObservation = model.$config.map(\.appearance).removeDuplicates().sink { [weak self] appearance in
             self?.controls.toolbar.accent = appearance.accent
         }
-        highlightStyleObservation = self.annotation.$styles.map(\.regionHighlight)
-            .removeDuplicates().dropFirst().sink { [weak self] style in
-                guard let self, self.annotation.tool == .regionHighlight else { return }
-                marks.history.applyRegionHighlightStyle(style, pixelWidth: bitmap.size.width)
-                refresh()
-            }
+        styleObservation = self.annotation.$styles.dropFirst().sink { [weak self] styles in
+            self?.updateStyle(styles)
+        }
         configureDimensions()
         refresh()
     }
@@ -126,14 +123,22 @@ final class QuickShotCanvas: NSView {
         marks.finishText()
         if window?.isKeyWindow == false { window?.makeKey() }
         window?.makeFirstResponder(self)
+        let previousShape = marks.history.selectedShape
+        if let clip = fixed ? markup.frame : regionFrame,
+           marks.beginShapeEdit(at: point, image: markup.frame, clip: clip, viewport: mosaicSource.viewport) {
+            gesture = .mark(from: point, dragged: false)
+            refresh()
+            return
+        }
+        if previousShape != marks.history.selectedShape { refresh() }
         if event.clickCount >= 2, annotation.tool != .text, handleTextClick(at: point, count: event.clickCount) { return }
         if fixed {
-            if markup.frame.contains(point) { beginMark(at: point, count: event.clickCount) }
+            if markup.frame.contains(point) { gesture = beginMark(at: point, count: event.clickCount) }
             else { marks.deselectText() }
             return
         }
         switch press(at: point) {
-        case .mark: beginMark(at: point, count: event.clickCount)
+        case .mark: gesture = beginMark(at: point, count: event.clickCount)
         case .adjust(let handle):
             marks.deselectText()
             guard let selection else { return }
@@ -143,15 +148,6 @@ final class QuickShotCanvas: NSView {
             gesture = .create(ShotRegionGesture(start: point, startsOnWindow: startsOnWindow?(point) == true))
         case .ignore: marks.deselectText()
         }
-    }
-
-    private func beginMark(at point: CGPoint, count: Int) {
-        if annotation.tool == .text, handleTextClick(at: point, count: count) { return }
-        marks.deselectText()
-        let start = ImageFit.unitPoint(point, in: markup.frame)
-        guard annotation.beginMark(in: &marks.history, at: start, viewWidth: markup.frame.width,
-                                   pixelWidth: bitmap.size.width) else { return }
-        gesture = .mark(from: point, dragged: false)
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -193,10 +189,13 @@ final class QuickShotCanvas: NSView {
                 onSelectDisplay?(true)
             }
         case .mark(let start, let dragged):
-            if !dragged, hypot(point.x - start.x, point.y - start.y) < 1, handleTextClick(at: start, count: 1) {
+            let click = !dragged && hypot(point.x - start.x, point.y - start.y) < 1
+            if click, !marks.history.isEditingShape, handleTextClick(at: start, count: 1) {
                 marks.history.cancel()
             } else {
-                marks.history.end(at: ImageFit.unitPoint(point, in: markup.frame), constrainedIn: constraintSize(for: event),
+                let release = click && marks.history.isEditingShape ? start : point
+                marks.history.end(at: ImageFit.unitPoint(release, in: markup.frame),
+                                  constrainedIn: constraintSize(for: event),
                                   mosaicSource: mosaicSource, mosaicClip: selection)
             }
         case .adjust(let start, let original, let handle):

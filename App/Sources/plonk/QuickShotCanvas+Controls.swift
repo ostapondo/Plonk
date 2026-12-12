@@ -50,12 +50,31 @@ extension QuickShotCanvas {
         }
     }
 
-    func refresh() {
+    func updateStyle(_ styles: AnnotationStyles) {
+        if annotation.tool == .regionHighlight, styles.regionHighlight != annotation.styles.regionHighlight {
+            marks.history.applyRegionHighlightStyle(styles.regionHighlight, pixelWidth: bitmap.size.width)
+        }
+        if annotation.tool == .regionHighlight || marks.history.selectedShape != nil {
+            refresh(styles: styles)
+        }
+    }
+
+    func beginMark(at point: CGPoint, count: Int) -> QuickShotGesture? {
+        if annotation.tool == .text, handleTextClick(at: point, count: count) { return nil }
+        marks.deselectText()
+        let start = ImageFit.unitPoint(point, in: markup.frame)
+        guard annotation.beginMark(in: &marks.history, at: start, viewWidth: markup.frame.width,
+                                   pixelWidth: bitmap.size.width) else { return nil }
+        return .mark(from: point, dragged: false)
+    }
+
+    func refresh(styles: AnnotationStyles? = nil) {
+        let controlsSelection = annotation.selection(for: marks.history, styles: styles)
         controls.toolbar.update(tool: annotation.tool, canUndo: marks.canUndo, canRedo: marks.canRedo)
         if fixed {
             let frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation, marks: marks)
             markup.frame = frame
-            markup.show(marks, clippedTo: markup.bounds, pixelSelection: selection)
+            markup.show(marks, clippedTo: markup.bounds, pixelSelection: selection, selection: controlsSelection)
             marks.input.setViewport(image: frame, clip: frame)
             return
         }
@@ -63,7 +82,7 @@ extension QuickShotCanvas {
         let draft = drawingRegion
         let frame = regionFrame
         markup.show(marks, clippedTo: draft == nil ? frame : nil, pixelSelection: selection,
-                    backdrop: QuickShotBackdrop(selection: frame))
+                    selection: controlsSelection, backdrop: QuickShotBackdrop(selection: frame))
         marks.input.setViewport(image: markup.frame, clip: frame ?? .zero)
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }

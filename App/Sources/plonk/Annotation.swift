@@ -161,40 +161,40 @@ enum AnnotationRenderer {
                      in context: GraphicsContext, size: CGSize,
                      pixelViewport: CGRect?) {
         for annotation in annotations where annotation.kind.renderLayer == layer {
-            let width = annotation.width * size.width
             let color = annotation.color
 
             switch annotation.kind {
-            case .pen, .highlight:
-                guard let first = annotation.points.first else { continue }
-                var path = Path()
-                path.move(to: denormalize(first, size))
-                for point in annotation.points.dropFirst() { path.addLine(to: denormalize(point, size)) }
-                let isHighlight = annotation.kind == .highlight
-                context.stroke(
-                    path,
-                    with: .color(color.opacity(isHighlight ? 0.35 : 1)),
-                    style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
-                )
-            case .rectangle:
-                context.stroke(Path(annotation.boundingRect(in: size)), with: .color(color),
-                               style: StrokeStyle(lineWidth: width))
-            case .regionHighlight:
-                let rect = annotation.boundingRect(in: size)
-                guard width > 0, !rect.isEmpty else { continue }
-                context.stroke(Path(rect), with: .color(color), style: StrokeStyle(lineWidth: width))
-            case .ellipse:
-                context.stroke(Path(ellipseIn: annotation.boundingRect(in: size)), with: .color(color),
-                               style: StrokeStyle(lineWidth: width))
-            case .line, .arrow:
-                context.stroke(linePath(for: annotation, in: size), with: .color(color),
-                               style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+            case .pen, .highlight, .rectangle, .regionHighlight, .ellipse, .line, .arrow:
+                let stroke = stroke(for: annotation, in: size)
+                context.stroke(stroke.path, with: .color(color.opacity(annotation.kind == .highlight ? 0.35 : 1)),
+                               style: stroke.style)
             case .text:
                 annotation.drawText(in: context, size: size)
             case .mosaic:
                 guard let mosaic = annotation.mosaic, let pixelViewport else { continue }
                 mosaic.draw(in: context, size: size, viewport: pixelViewport)
             }
+        }
+    }
+
+    static func stroke(for mark: Annotation, in size: CGSize) -> (path: Path, style: StrokeStyle) {
+        let width = mark.width * size.width
+        let round = StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
+        switch mark.kind {
+        case .pen, .highlight:
+            var path = Path()
+            path.addLines(mark.points.map { denormalize($0, size) })
+            return (path, round)
+        case .rectangle, .regionHighlight:
+            let rect = mark.boundingRect(in: size)
+            if mark.kind == .regionHighlight && (width == 0 || rect.isEmpty) { return (Path(), round) }
+            return (Path(rect), StrokeStyle(lineWidth: width))
+        case .ellipse:
+            return (Path(ellipseIn: mark.boundingRect(in: size)), StrokeStyle(lineWidth: width))
+        case .line, .arrow:
+            return (linePath(for: mark, in: size), round)
+        case .text, .mosaic:
+            return (Path(), round)
         }
     }
 
@@ -249,6 +249,7 @@ struct AnnotatedImage: View {
     let annotations: [Annotation]
     var live: Annotation?
     var selectedText: UUID?
+    var selection: ShapeControls.Selection?
     var pixelViewport: CGRect?
     var mosaicSource: ShotMosaicSource?
 
@@ -256,7 +257,8 @@ struct AnnotatedImage: View {
         let size = pixelViewport?.size ?? image.size
         let aspectRatio = size.width > 0 && size.height > 0 ? size.width / size.height : nil
         AnnotationLayer(image: Image(nsImage: image), annotations: annotations, live: live,
-                        selectedText: selectedText, pixelViewport: pixelViewport, mosaicSource: mosaicSource)
+                        selectedText: selectedText, selection: selection,
+                        pixelViewport: pixelViewport, mosaicSource: mosaicSource)
             .aspectRatio(aspectRatio, contentMode: .fit)
             .clipped()
     }

@@ -1,0 +1,82 @@
+import SwiftUI
+
+struct ShapeControls {
+    enum Target {
+        case move
+        case endpoint(Int)
+        case resize(CGPoint)
+    }
+
+    struct Selection {
+        let id: UUID
+        let color: Color
+    }
+
+    private static let radius: CGFloat = 5
+    private static let border: CGFloat = 2
+    let outline: CGRect?
+    let handles: [(target: Target, center: CGPoint)]
+
+    init(_ mark: Annotation, size: CGSize, viewport: CGRect) {
+        switch mark.kind {
+        case .line, .arrow:
+            outline = nil
+            handles = mark.points.enumerated().map { index, point in
+                (.endpoint(index), CGPoint(x: point.x * size.width, y: point.y * size.height))
+            }
+        case .pen, .highlight:
+            let stroke = AnnotationRenderer.stroke(for: mark, in: size)
+            outline = stroke.path.strokedPath(stroke.style).boundingRect
+            handles = []
+        case .rectangle, .ellipse, .regionHighlight, .mosaic:
+            let rect = mark.mosaic?.frame(in: size, viewport: viewport) ?? mark.boundingRect(in: size)
+            outline = rect
+            handles = [-1, 0, 1].flatMap { y in
+                [-1, 0, 1].compactMap { x in
+                    guard x != 0 || y != 0 else { return nil }
+                    let direction = CGPoint(x: x, y: y)
+                    let center = CGPoint(x: rect.midX + direction.x * rect.width / 2,
+                                         y: rect.midY + direction.y * rect.height / 2)
+                    return (.resize(direction), center)
+                }
+            }
+        case .text:
+            outline = nil
+            handles = []
+        }
+    }
+
+    func handle(at point: CGPoint) -> Target? {
+        func distance(_ center: CGPoint) -> CGFloat { hypot(center.x - point.x, center.y - point.y) }
+        guard let closest = handles.min(by: { distance($0.center) < distance($1.center) }),
+              distance(closest.center) <= Self.radius + Self.border / 2 else { return nil }
+        return closest.target
+    }
+
+    static func contains(_ point: CGPoint, in mark: Annotation, size: CGSize, viewport: CGRect) -> Bool {
+        switch mark.kind {
+        case .mosaic:
+            return mark.mosaic?.frame(in: size, viewport: viewport).contains(point) == true
+        case .text:
+            return mark.textBounds(in: CGRect(origin: .zero, size: size)).contains(point)
+        case .regionHighlight where mark.boundingRect(in: size).contains(point):
+            return true
+        default:
+            let stroke = AnnotationRenderer.stroke(for: mark, in: size)
+            return stroke.path.strokedPath(stroke.style).contains(point)
+        }
+    }
+
+    func draw(in context: GraphicsContext, color: Color) {
+        if let outline {
+            context.stroke(Path(roundedRect: outline, cornerRadius: 2), with: .color(color),
+                           style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+        }
+        for handle in handles {
+            let rect = CGRect(origin: handle.center, size: .zero).insetBy(dx: -Self.radius, dy: -Self.radius)
+            let dot = Path(ellipseIn: rect)
+            context.fill(dot, with: .color(.white))
+            context.stroke(dot, with: .color(color), lineWidth: Self.border)
+        }
+    }
+}

@@ -15,10 +15,11 @@ final class QuickShotMarkupView: NSHostingView<AnnotationLayer> {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     func show(_ markup: ShotMarkup, clippedTo frame: CGRect?, pixelSelection: CGRect?,
-              backdrop: QuickShotBackdrop? = nil) {
+              selection: ShapeControls.Selection? = nil, backdrop: QuickShotBackdrop? = nil) {
         let current = rootView
         rootView = AnnotationLayer(image: current.image, annotations: frame == nil ? [] : markup.visibleMarks,
-                                   live: frame == nil ? nil : markup.history.live, selectedText: markup.selectedText, clip: frame,
+                                   live: frame == nil ? nil : markup.history.live, selectedText: markup.selectedText,
+                                   selection: selection, clip: frame,
                                    pixelViewport: current.pixelViewport, mosaicSource: current.mosaicSource,
                                    mosaicClip: pixelSelection, selectionOverlay: backdrop.map { $0.draw(in:bounds:) })
     }

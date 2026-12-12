@@ -142,7 +142,7 @@ struct QuickShotFixedTests {
         buttons[highlight].performClick(nil)
         try drawMark(in: canvas, imageFrame: markup.frame)
         annotation.styles.regionHighlight = .init(width: 4, color: .blue)
-        try drawMark(in: canvas, imageFrame: markup.frame)
+        try drawMark(in: canvas, imageFrame: markup.frame.offsetBy(dx: 0, dy: -35))
         annotation.styles.regionHighlight = .init(width: 8, color: .green)
         rectangle.performClick(nil)
         buttons[highlight].performClick(nil)

@@ -1,0 +1,103 @@
+import AppKit
+import Testing
+@testable import plonk
+
+@MainActor
+struct ShotShapeInputTests {
+    @Test func quickActionsMovesOneMarkWithoutChangingTheDrawingTool() throws {
+        _ = NSApplication.shared
+        let frame = CGRect(x: 0, y: 0, width: 900, height: 650)
+        let context = try #require(CGContext(data: nil, width: 900, height: 650, bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: CGColorSpaceCreateDeviceRGB(),
+                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
+        let state = ShotAnnotationState(defaults: .init())
+        let window = QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap, fixed: false,
+                                     model: AppModel(), annotation: state)
+        let canvas = window.canvas
+        canvas.select(CGRect(x: 100, y: 100, width: 700, height: 400))
+        func drag(_ start: CGPoint, _ end: CGPoint) throws {
+            func mouse(_ type: NSEvent.EventType, _ point: CGPoint) throws -> NSEvent {
+                try #require(NSEvent.mouseEvent(with: type, location: canvas.convert(point, to: nil), modifierFlags: [],
+                                                 timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                                 eventNumber: 0, clickCount: 1, pressure: 1))
+            }
+            canvas.mouseDown(with: try mouse(.leftMouseDown, start))
+            canvas.mouseDragged(with: try mouse(.leftMouseDragged, end))
+            canvas.mouseUp(with: try mouse(.leftMouseUp, end))
+        }
+        state.tool = .rectangle
+        try drag(CGPoint(x: 200, y: 200), CGPoint(x: 400, y: 300))
+        let original = canvas.marks.history.annotations
+        state.tool = .arrow
+        try drag(CGPoint(x: 250, y: 200), CGPoint(x: 300, y: 250))
+        let moved = canvas.marks.history.annotations
+        #expect(moved.map(\.id) == original.map(\.id))
+        let rect = try #require(moved.first?.boundingRect(in: frame.size))
+        #expect(abs(rect.minX - 250) < 0.001 && abs(rect.minY - 250) < 0.001)
+        #expect(abs(rect.width - 200) < 0.001 && abs(rect.height - 100) < 0.001)
+        #expect(canvas.markup.rootView.selection?.id == moved.first?.id)
+        state.styles.arrow.color = .blue
+        #expect(canvas.markup.rootView.selection?.color == AnnotationColor.blue.paint)
+        #expect(canvas.marks.history.annotations == moved)
+        #expect(state.tool == .arrow)
+        canvas.handle(.undo)
+        #expect(canvas.marks.history.annotations == original)
+        canvas.handle(.redo)
+        #expect(canvas.marks.history.annotations == moved)
+        try drag(CGPoint(x: 350, y: 300), CGPoint(x: 500, y: 400))
+        #expect(canvas.marks.history.annotations.map(\.kind) == [.rectangle, .arrow])
+    }
+
+    @Test func editorUsesTheFittedOriginAndReplaysShiftWithoutPointerMovement() throws {
+        _ = NSApplication.shared
+        let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
+        let image = CGRect(x: 0, y: 50, width: 400, height: 200)
+        let viewport = CGRect(x: 23, y: 40, width: 800, height: 400)
+        let marks = ShotMarkup()
+        marks.history.begin(.ellipse, at: CGPoint(x: 0.25, y: 0.25), color: 0, width: 0.01)
+        marks.history.end(at: CGPoint(x: 0.75, y: 0.75))
+        let original = marks.history.annotations
+        let input = ShotEditorDragInput.InputView(.init(
+            imageFrame: image, minimumDragDistance: 1, marks: marks, pixelViewport: viewport,
+            onBegin: { _ in
+                Issue.record("Unexpected new mark")
+                return false
+            },
+            onDrag: { point, shift in
+                marks.history.drag(to: ImageFit.unitPoint(point, in: image), constrainedIn: shift ? viewport.size : nil)
+            },
+            onEnd: { point, shift in
+                marks.history.end(at: ImageFit.unitPoint(point, in: image), constrainedIn: shift ? viewport.size : nil)
+            },
+            onShiftChange: { marks.history.updateShiftConstraint(in: $0 ? viewport.size : nil) },
+            onCancel: { marks.history.cancel() }
+        ))
+        let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = input
+        func mouse(_ type: NSEvent.EventType, _ x: Int, _ y: Int, shift: Bool = false) throws -> NSEvent {
+            try #require(NSEvent.mouseEvent(with: type, location: input.convert(CGPoint(x: x, y: y), to: nil),
+                                             modifierFlags: shift ? .shift : [], timestamp: 0,
+                                             windowNumber: window.windowNumber, context: nil,
+                                             eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+        input.mouseDown(with: try mouse(.leftMouseDown, 200, 100))
+        input.mouseUp(with: try mouse(.leftMouseUp, 200, 100))
+        #expect(marks.history.selectedShape == original.first?.id)
+        input.mouseDown(with: try mouse(.leftMouseDown, 300, 200))
+        input.mouseDragged(with: try mouse(.leftMouseDragged, 350, 200))
+        #expect(marks.history.live?.points.last == CGPoint(x: 0.875, y: 0.75))
+        input.flagsChanged(with: try #require(NSEvent.keyEvent(
+            with: .flagsChanged, location: .zero, modifierFlags: .shift, timestamp: 0,
+            windowNumber: window.windowNumber, context: nil, characters: "", charactersIgnoringModifiers: "",
+            isARepeat: false, keyCode: 56
+        )))
+        let preview = try #require(marks.history.live)
+        #expect(preview.points.last == CGPoint(x: 0.875, y: 0.875))
+        #expect(marks.history.annotations == original)
+        input.mouseUp(with: try mouse(.leftMouseUp, 350, 200, shift: true))
+        #expect(marks.history.annotations == [preview])
+        marks.stepHistory(redo: false)
+        #expect(marks.history.annotations == original)
+    }
+}

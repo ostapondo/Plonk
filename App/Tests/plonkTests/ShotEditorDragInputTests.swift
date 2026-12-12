@@ -41,7 +41,13 @@ struct ShotEditorDragInputTests {
         #expect(marks.history.annotations.map(\.kind) == [.text, .arrow])
 
         view.mouseDown(with: try mouse(.leftMouseDown, at: start))
-        let clickRelease = CGPoint(x: start.x + 0.5, y: start.y)
+        view.mouseUp(with: try mouse(.leftMouseUp, at: start))
+        #expect(marks.history.selectedShape == marks.history.annotations.last?.id)
+        #expect(annotation.tool == .arrow)
+
+        let textPoint = CGPoint(x: 145, y: 85)
+        view.mouseDown(with: try mouse(.leftMouseDown, at: textPoint))
+        let clickRelease = CGPoint(x: textPoint.x + 0.5, y: textPoint.y)
         view.mouseDragged(with: try mouse(.leftMouseDragged, at: clickRelease))
         view.mouseUp(with: try mouse(.leftMouseUp, at: clickRelease))
         #expect(annotation.tool == .text)

@@ -148,6 +148,7 @@ struct ShotEditorView: View {
             let imageSize = imagePixelSize
             let fitted = ImageFit.rect(for: imageSize, in: geo.size)
             AnnotatedImage(image: image, annotations: marks.visibleMarks, live: marks.history.live, selectedText: marks.selectedText,
+                           selection: annotation.selection(for: marks.history),
                            pixelViewport: viewport, mosaicSource: mosaicSource)
                 .frame(width: geo.size.width, height: geo.size.height)
                 .overlay {
@@ -155,7 +156,8 @@ struct ShotEditorView: View {
                         imageFrame: fitted,
                         minimumDragDistance: annotation.tool == .mosaic || annotation.tool?.drawsLineSegment == true
                             ? 0 : 1,
-                        marks: marks, annotation: annotation, captureWidth: image.size.width
+                        marks: marks, annotation: annotation, captureWidth: image.size.width,
+                        pixelViewport: viewport ?? CGRect(origin: .zero, size: imageSize)
                     ) { point in
                         annotation.beginMark(in: &marks.history, at: ImageFit.unitPoint(point, in: fitted),
                                              viewWidth: fitted.width, pixelWidth: imageSize.width)

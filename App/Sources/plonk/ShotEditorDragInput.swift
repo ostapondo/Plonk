@@ -6,6 +6,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
     var marks: ShotMarkup?
     var annotation: ShotAnnotationState?
     var captureWidth: CGFloat = 0
+    var pixelViewport: CGRect?
     let onBegin: (CGPoint) -> Bool
     let onDrag: (_ point: CGPoint, _ shift: Bool) -> Void
     let onEnd: (_ point: CGPoint, _ shift: Bool) -> Void
@@ -62,6 +63,12 @@ struct ShotEditorDragInput: NSViewRepresentable {
             window?.makeFirstResponder(self)
             cancelMark()
             let point = convert(event.locationInWindow, from: nil)
+            let image = input.imageFrame
+            if input.marks?.beginShapeEdit(at: point, image: image, clip: image,
+                                           viewport: input.pixelViewport ?? CGRect(origin: .zero, size: image.size)) == true {
+                gesture = (point, 0, false)
+                return
+            }
             if input.annotation?.tool == .text || event.clickCount >= 2,
                handleTextClick(at: point, count: event.clickCount) { return }
             input.marks?.deselectText()
@@ -90,7 +97,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
             let isClick = !gesture.moved && point == gesture.start
             self.gesture = nil
             dragging = false
-            if isClick, handleTextClick(at: point, count: 1) {
+            if isClick, input.marks?.history.isEditingShape != true, handleTextClick(at: point, count: 1) {
                 input.onCancel()
                 return
             }

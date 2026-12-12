@@ -5,6 +5,7 @@ struct AnnotationLayer: View {
     let annotations: [Annotation]
     var live: Annotation?
     var selectedText: UUID?
+    var selection: ShapeControls.Selection?
     var clip: CGRect?
     var pixelViewport: CGRect?
     var mosaicSource: ShotMosaicSource?
@@ -23,6 +24,9 @@ struct AnnotationLayer: View {
             ShotHighlightMask.drawRegions(from: marks, in: drawing, canvasSize: size, clippedTo: drawingArea)
             selectionOverlay?(context, bounds)
             AnnotationRenderer.draw(marks, on: .drawing, in: drawing, size: size, pixelViewport: pixelViewport)
+            if let selection, let mark = marks.first(where: { $0.id == selection.id }) {
+                ShapeControls(mark, size: size, viewport: pixelViewport ?? bounds).draw(in: drawing, color: selection.color)
+            }
             if let mark = annotations.first(where: { $0.id == selectedText }) {
                 let outline = mark.textBounds(in: bounds)
                 let style = ShotTextLayout.outlineStyle
@@ -34,8 +38,13 @@ struct AnnotationLayer: View {
 
     private var previewAnnotations: [Annotation] {
         guard var draft = live else { return annotations }
-        if draft.kind == .mosaic {
+        if draft.kind == .mosaic, !draft.points.isEmpty {
             draft.mosaic = mosaicSource?.render(draft, clippedTo: mosaicClip)
+        }
+        if let index = annotations.firstIndex(where: { $0.id == draft.id }) {
+            var marks = annotations
+            marks[index] = draft
+            return marks
         }
         return annotations + [draft]
     }
