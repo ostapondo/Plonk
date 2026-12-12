@@ -9,7 +9,7 @@ struct QuickShotControls {
     private let safeArea: CGRect
 
     init(fixed: Bool, safeArea: CGRect, pinMode: ShotPinMode?, perform: @escaping (QuickShotToolbar.Action) -> Void) {
-        toolbar = QuickShotToolbar(fixed: fixed, perform: perform)
+        toolbar = QuickShotToolbar(perform: perform)
         pinButton = fixed ? nil : pinMode.map { mode in
             let button = QuickShotButton(symbol: "pin.fill", title: mode.actionTitle) { perform(.output(.pin)) }
             button.setTemplateImage(ShotIcons.pin, side: 24,

@@ -94,7 +94,6 @@
 "shot.selectionLock" = "Lock aspect ratio";
 "shot.selectionInvalid" = "Enter a positive whole number of pixels.";
 "shot.selectionFitted %@ %@" = "Fitted to the screenshot: %@ × %@ px";
-"shot.selectionMove" = "Move or Resize";
 "shot.captureWindow" = "Capture Window";
 "shot.captureScreen" = "Capture Whole Screen";
 "shot.captureHelp" = "Use Quick Actions to adjust a region or mark up, copy, and save a screenshot. Open the editor to keep working. Screenshots require Screen Recording access.";
