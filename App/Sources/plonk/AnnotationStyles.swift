@@ -18,7 +18,7 @@ struct AnnotationStyles: Codable, Equatable {
         case .highlight: return \.highlight
         case .pen: return \.pen
         case .regionHighlight: return \.regionHighlight
-        case .mosaic, .text: return nil
+        case .mosaic, .text, .stepNumber: return nil
         }
     }
 }

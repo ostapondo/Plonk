@@ -12,6 +12,7 @@ final class QuickShotToolbar: NSView {
     private var tools: [(QuickShotButton, Annotation.Kind?)] = []
     private let undo: QuickShotButton
     private let redo: QuickShotButton
+    private var nextStepNumber: Int?
     /// Shared with the style panel, which reads as part of the toolbar.
     static let surface = NSColor(srgbRed: 41 / 255, green: 45 / 255, blue: 52 / 255, alpha: 1)
     static let edge = NSColor.white.withAlphaComponent(0.13)
@@ -46,6 +47,7 @@ final class QuickShotToolbar: NSView {
         tools += Annotation.Kind.quickShotOrder.map { kind in
             let button = QuickShotButton(symbol: kind.symbol, title: kind.title) { perform(.tool(kind)) }
             if kind == .text { button.setGlyph(.annotationTextGlyph) }
+            if kind == .stepNumber { button.toolTip = String(localized: .toolStepNumberHelp) }
             return (button, kind)
         }
         tools.forEach { addSubview($0.0) }
@@ -77,7 +79,12 @@ final class QuickShotToolbar: NSView {
         addSubview(divider)
     }
 
-    func update(tool: Annotation.Kind?, canUndo: Bool, canRedo: Bool) {
+    func update(tool: Annotation.Kind?, canUndo: Bool, canRedo: Bool, nextStepNumber: Int = 1) {
+        if self.nextStepNumber != nextStepNumber {
+            self.nextStepNumber = nextStepNumber
+            let button = tools.first(where: { $0.1 == .stepNumber })?.0
+            button?.image = StepToolIcon(number: nextStepNumber).templateImage()
+        }
         for (button, kind) in tools { button.isSelectedTool = kind == tool }
         tintTools()
         undo.isEnabled = canUndo

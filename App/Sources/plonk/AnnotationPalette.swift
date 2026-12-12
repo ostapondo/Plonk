@@ -22,6 +22,7 @@ struct AnnotationPalette: View {
 
     @Binding var selection: AnnotationColor
     var layout: Layout = .singleRow
+    var paint: (AnnotationColor) -> Color = { $0.paint }
     var onSelect: (() -> Void)?
 
     private static let diameter: CGFloat = 17
@@ -64,7 +65,7 @@ struct AnnotationPalette: View {
             strokes.append(.init(color: .white.opacity(0.9), width: 1.5))
             strokes.append(.init(color: .black.opacity(0.45), width: 0.5))
         }
-        return AnnotationCircle(fill: color.paint, fillInset: inset, strokes: strokes)
+        return AnnotationCircle(fill: paint(color), fillInset: inset, strokes: strokes)
             .frame(width: Self.diameter, height: Self.diameter)
             .contentShape(Circle())
     }

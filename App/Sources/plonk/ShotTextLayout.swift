@@ -22,10 +22,16 @@ struct ShotTextLayout {
 
     private let storage: NSTextStorage
     private let manager = NSLayoutManager()
-    let container = Self.makeContainer()
+    let container: NSTextContainer
 
     init(_ text: String, style: AnnotationStyle) {
-        storage = NSTextStorage(string: text, attributes: Self.attributes(for: style))
+        self.init(text, attributes: Self.attributes(for: style))
+    }
+
+    init(_ text: String, attributes: [NSAttributedString.Key: Any], width: CGFloat = .greatestFiniteMagnitude) {
+        container = Self.makeContainer()
+        container.containerSize.width = width
+        storage = NSTextStorage(string: text, attributes: attributes)
         storage.addLayoutManager(manager)
         manager.addTextContainer(container)
         manager.ensureLayout(for: container)
@@ -36,6 +42,19 @@ struct ShotTextLayout {
     func draw() {
         let glyphs = manager.glyphRange(for: container)
         manager.drawGlyphs(forGlyphRange: glyphs, at: .zero)
+    }
+
+    func draw(in context: GraphicsContext, at origin: CGPoint, scale: CGFloat) {
+        context.withCGContext { cg in
+            cg.saveGState()
+            cg.translateBy(x: origin.x, y: origin.y)
+            cg.scaleBy(x: scale, y: scale)
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: true)
+            draw()
+            NSGraphicsContext.restoreGraphicsState()
+            cg.restoreGState()
+        }
     }
 
     static func makeContainer() -> NSTextContainer {

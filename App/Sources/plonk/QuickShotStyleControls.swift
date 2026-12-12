@@ -23,6 +23,9 @@ struct QuickShotStyleControls: View {
     static let edge = Color(nsColor: QuickShotToolbar.edge)
 
     static func size(for kind: Annotation.Kind) -> CGSize {
+        if kind == .stepNumber {
+            return CGSize(width: paletteLayout.size.width + 2 * dialPadding, height: size.height)
+        }
         guard kind == .mosaic else { return size }
         return CGSize(width: AnnotationSizeControl.size.width + 2 * dialPadding, height: size.height)
     }
@@ -46,7 +49,11 @@ struct QuickShotStyleControls: View {
     var body: some View {
         let style = style
         HStack(spacing: Self.gap) {
-            sizeDial
+            if kind == .stepNumber {
+                AnnotationPalette(selection: marks.stepColor(annotation), layout: Self.paletteLayout, paint: StepBadge.paint)
+            } else {
+                sizeDial
+            }
             if let style {
                 Rectangle().fill(Self.edge).frame(width: Self.dividerWidth, height: 18)
                 AnnotationPalette(selection: style.color, layout: Self.paletteLayout,

@@ -69,11 +69,12 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
         layoutFields()
     }
 
-    func selectField(at windowPoint: CGPoint) -> Bool {
+    func selectField(at windowPoint: CGPoint, beforeSelection: () -> Void = {}) -> Bool {
         guard !isHidden else { return false }
         let point = convert(windowPoint, from: nil)
         guard let field = [widthField, heightField].first(where: { $0.frame.contains(point) }),
               field.currentEditor() == nil else { return false }
+        beforeSelection()
         field.selectText(nil)
         return true
     }

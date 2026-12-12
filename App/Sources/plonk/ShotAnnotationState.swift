@@ -4,6 +4,7 @@ import CoreGraphics
 final class ShotAnnotationState: ObservableObject {
     @Published var tool: Annotation.Kind?
     @Published var styles: AnnotationStyles
+    @Published var stepColor: AnnotationColor = .red
 
     init(defaults: AnnotationStyles) {
         styles = defaults
@@ -16,7 +17,7 @@ final class ShotAnnotationState: ObservableObject {
     @discardableResult
     func beginMark(in history: inout AnnotationHistory, at point: CGPoint, viewWidth: CGFloat,
                    pixelWidth: CGFloat? = nil) -> Bool {
-        guard let tool, tool != .text else { return false }
+        guard let tool, tool != .text, tool != .stepNumber else { return false }
         if let path = AnnotationStyles.path(for: tool) {
             let referenceWidth = tool == .regionHighlight ? pixelWidth ?? viewWidth : viewWidth
             history.begin(tool, at: point, style: styles[keyPath: path], referenceWidth: referenceWidth)

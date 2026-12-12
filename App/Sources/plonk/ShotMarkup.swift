@@ -14,9 +14,11 @@ final class ShotMarkup: ObservableObject {
 
     @Published var history: AnnotationHistory
     @Published private var textEditing: TextEditing = .none
+    @Published private var stepPreview: Annotation?
+    private var stepGesture: ShotStepGesture?
+    var isTrackingStep: Bool { stepGesture != nil }
     var onTextChange: (() -> Void)?
     private var lastUndoAvailability = (false, false)
-
     private(set) lazy var input: ShotTextInput = {
         let input = ShotTextInput()
         input.onEscape = { [weak self] in self?.finishText() }
@@ -37,12 +39,16 @@ final class ShotMarkup: ObservableObject {
         }
     }
 
-    var selectedText: UUID? {
+    var selectedMark: UUID? {
         switch textEditing {
         case .selected(let id): id
         case .resizing(let mark): mark.id
         case .none, .editing: nil
         }
+    }
+
+    var selectedText: UUID? {
+        selectedMark.flatMap { committedMark($0)?.kind == .text ? $0 : nil }
     }
 
     var draft: Annotation? {
@@ -52,9 +58,11 @@ final class ShotMarkup: ObservableObject {
 
     var visibleMarks: [Annotation] {
         switch textEditing {
-        case .editing(let mark): history.annotations.filter { $0.id != mark.id }
+        case .editing(let mark) where mark.kind == .text: history.annotations.filter { $0.id != mark.id }
         case .resizing(let mark): history.annotations.map { $0.id == mark.id ? mark : $0 }
-        case .none, .selected: history.annotations
+        case .selected where stepPreview != nil:
+            history.annotations.map { $0.id == stepPreview?.id ? stepPreview ?? $0 : $0 }
+        case .none, .selected, .editing: history.annotations
         }
     }
 
@@ -66,27 +74,26 @@ final class ShotMarkup: ObservableObject {
         return ShotTextDraft(mark: mark, selection: selection)
     }
 
-    private func committedText(_ id: UUID) -> Annotation? { history.annotations.first { $0.id == id } }
+    private func committedMark(_ id: UUID) -> Annotation? { history.annotations.first { $0.id == id } }
 
     private var activeTextStyle: AnnotationStyle? {
         switch textEditing {
         case .editing(let mark), .resizing(let mark): mark.textStyle
-        case .selected(let id): committedText(id)?.textStyle
+        case .selected(let id): committedMark(id)?.textStyle
         case .none: nil
         }
     }
 
     private var pendingText: Annotation? {
         guard var mark = draft, let content = input.committedContent else { return nil }
-        mark.text?.content = content
+        mark.draftContent = content
         return mark
     }
 
     private var hasPendingTextChange: Bool {
-        if case .resizing(let mark) = textEditing { return mark != committedText(mark.id) }
+        if case .resizing(let mark) = textEditing { return mark != committedMark(mark.id) }
         guard let mark = pendingText else { return false }
-        let updated = mark.text?.hasVisibleContent == true ? mark : nil
-        return updated != committedText(mark.id)
+        return mark.committedDraft != committedMark(mark.id)
     }
 
     func textStyle(_ session: ShotAnnotationState) -> Binding<AnnotationStyle> {
@@ -113,7 +120,7 @@ final class ShotMarkup: ObservableObject {
             mark.textStyle = style
             textEditing = .resizing(mark)
         case .selected(let id):
-            guard var mark = committedText(id) else { return }
+            guard var mark = committedMark(id) else { return }
             mark.textStyle = style
             history.commitText(mark)
         case .none:
@@ -124,7 +131,7 @@ final class ShotMarkup: ObservableObject {
 
     func textSizeEditingChanged(_ editing: Bool) {
         if editing {
-            if case .selected(let id) = textEditing, let mark = committedText(id) {
+            if case .selected(let id) = textEditing, let mark = committedMark(id) {
                 textEditing = .resizing(mark)
             }
         } else {
@@ -134,7 +141,7 @@ final class ShotMarkup: ObservableObject {
 
     private func finishTextResize() {
         guard case .resizing(let mark) = textEditing else { return }
-        if committedText(mark.id) != nil {
+        if committedMark(mark.id) != nil {
             history.commitText(mark)
             textEditing = .selected(mark.id)
         } else {
@@ -176,24 +183,97 @@ final class ShotMarkup: ObservableObject {
         textChanged()
     }
 
-    func deselectText() {
-        guard selectedText != nil else { return }
+    func deselect() {
+        guard selectedMark != nil else { return }
         finishTextResize()
         textEditing = .none
         textChanged()
     }
 
-    func selectTool(_ tool: Annotation.Kind?, in session: ShotAnnotationState) {
+    func stepColor(_ session: ShotAnnotationState) -> Binding<AnnotationColor> {
+        Binding(get: {
+            let mark = self.draft ?? self.selectedMark.flatMap(self.committedMark)
+            guard let mark, mark.step != nil else { return session.stepColor }
+            return AnnotationColor.allCases[mark.colorIndex]
+        }, set: { self.applyStepColor($0, in: session) })
+    }
+
+    private func applyStepColor(_ color: AnnotationColor, in session: ShotAnnotationState) {
         finishText()
-        deselectText()
+        session.stepColor = color
+        guard let selectedMark, var mark = committedMark(selectedMark), mark.step != nil else { return }
+        mark.colorIndex = color.index
+        history.commitMark(mark)
+        textChanged()
+    }
+
+    func beginStep(at point: CGPoint, count: Int, image: CGRect, clip: CGRect, captureWidth: CGFloat,
+                   session: ShotAnnotationState, pixelViewport: CGRect? = nil, badgeOnly: Bool = false) -> Bool {
+        guard clip.contains(point), session.tool == .stepNumber || count >= 2 else { return false }
+        let hit = history.frontMark(at: point, in: image, clippedTo: clip, pixelViewport: pixelViewport)
+        guard hit?.step != nil || (session.tool == .stepNumber && !badgeOnly) else { return false }
+        finishText()
+        if let hit {
+            if hit.step != nil {
+                session.tool = .stepNumber
+                if count >= 2 {
+                    beginText(hit, caretAt: nil)
+                } else {
+                    textEditing = .selected(hit.id)
+                    stepGesture = .move(hit, from: point)
+                }
+            } else if hit.kind == .text {
+                clickText(at: point, count: count, image: image, clip: clip, captureWidth: captureWidth, session: session)
+            } else {
+                deselect()
+            }
+        } else {
+            deselect()
+            stepGesture = .place(ImageFit.unitPoint(point, in: image), session.stepColor, captureWidth)
+        }
+        textChanged()
+        return true
+    }
+
+    func dragStep(to point: CGPoint, image: CGRect, clip: CGRect) {
+        stepPreview = stepGesture?.movedMark(to: point, image: image, clip: clip)
+    }
+
+    func endStep(at point: CGPoint, image: CGRect, clip: CGRect) {
+        guard let gesture = stepGesture else { return }
+        cancelStep()
+        switch gesture {
+        case .place(let start, let color, let width):
+            history.placeStep(at: start, color: color, captureWidth: width)
+        case .move:
+            if let mark = gesture.movedMark(to: point, image: image, clip: clip) { history.commitMark(mark) }
+        }
+        textChanged()
+    }
+
+    func cancelStep() {
+        stepGesture = nil
+        stepPreview = nil
+    }
+
+    func updateViewport(image: CGRect, clip: CGRect) {
+        input.setViewport(image: image, clip: clip)
+        clearHiddenSelection()
+    }
+
+    func selectTool(_ tool: Annotation.Kind?, in session: ShotAnnotationState) {
+        cancelStep()
+        finishText()
+        deselect()
         session.tool = tool
     }
 
     func stepHistory(redo: Bool) {
         guard redo ? canRedo : canUndo else { return }
+        cancelStep()
         finishText()
         if redo { history.redo() } else { history.undo() }
-        if let selectedText, committedText(selectedText) == nil { textEditing = .none }
+        clearHiddenSelection()
         textChanged()
     }
 
@@ -202,11 +282,15 @@ final class ShotMarkup: ObservableObject {
         guard modifiers.isEmpty, [kVK_Delete, kVK_ForwardDelete].contains(Int(event.keyCode)),
               draft == nil else { return false }
         finishTextResize()
-        if let selectedText {
-            history.deleteText(id: selectedText)
-            deselectText()
-        }
+        guard let selectedMark else { return true }
+        cancelStep()
+        history.deleteMark(id: selectedMark)
+        deselect()
         return true
+    }
+
+    private func clearHiddenSelection() {
+        if let selectedMark, committedMark(selectedMark).map(input.isVisible) != true { textEditing = .none }
     }
 
     private func textChanged() {

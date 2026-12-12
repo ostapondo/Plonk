@@ -1,0 +1,59 @@
+import SwiftUI
+
+struct StepBadge {
+    static let diameter: CGFloat = 23
+    private static let typeSize: CGFloat = 12
+    let number: Int
+    let color: AnnotationColor
+    let center: CGPoint
+    let scale: CGFloat
+
+    static func badgeWidth(for number: Int) -> CGFloat {
+        let font = NSFont.monospacedDigitSystemFont(ofSize: typeSize, weight: .medium)
+        let digits = String(number)
+        let size = (digits as NSString).size(withAttributes: [.font: font])
+        let twoDigits = ("99" as NSString).size(withAttributes: [.font: font])
+        return diameter + ceil(max(0, size.width - twoDigits.width))
+    }
+
+    var bounds: CGRect {
+        let width = Self.badgeWidth(for: number) * scale
+        let height = Self.diameter * scale
+        return CGRect(x: center.x - width / 2, y: center.y - height / 2, width: width, height: height)
+    }
+
+    var path: Path {
+        Path(roundedRect: bounds, cornerRadius: bounds.height / 2)
+    }
+
+    func intersects(_ rect: CGRect) -> Bool {
+        let radius = bounds.height / 2
+        let dx = max(0, bounds.minX + radius - rect.maxX, rect.minX - (bounds.maxX - radius))
+        let dy = max(0, center.y - rect.maxY, rect.minY - center.y)
+        return !rect.isEmpty && hypot(dx, dy) < radius
+    }
+
+    func draw(in context: GraphicsContext) {
+        context.fill(path, with: .color(Self.paint(color)))
+        drawNumber(in: context, ink: color == .white ? .black : .white)
+    }
+
+    func drawNumber(in context: GraphicsContext, ink: Color) {
+        let label = Text(verbatim: String(number))
+            .font(.system(size: Self.typeSize * scale, weight: .medium).monospacedDigit())
+            .foregroundColor(ink)
+        context.draw(label, at: center)
+    }
+
+    static func paint(_ color: AnnotationColor) -> Color {
+        switch color {
+        case .red: Color(red: 255 / 255, green: 74 / 255, blue: 77 / 255)
+        case .orange: Color(red: 255 / 255, green: 147 / 255, blue: 73 / 255)
+        case .yellow: Color(red: 255 / 255, green: 214 / 255, blue: 75 / 255)
+        case .green: Color(red: 29 / 255, green: 207 / 255, blue: 105 / 255)
+        case .blue: Color(red: 0, green: 142 / 255, blue: 247 / 255)
+        case .purple: Color(red: 221 / 255, green: 58 / 255, blue: 232 / 255)
+        case .black, .white: color.paint
+        }
+    }
+}

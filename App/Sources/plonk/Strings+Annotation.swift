@@ -1,6 +1,9 @@
 import Foundation
 
 extension LocalizedStringResource {
+    static let toolStepNumber = Self.key("editor.toolStepNumber")
+    static let toolStepNumberHelp = Self.key("editor.toolStepNumberHelp")
+    static let shotStepNote = Self.key("editor.stepNote")
     static let toolText = Self.key("editor.toolText")
     static let annotationTextGlyph = Self.key("annotation.textGlyph")
     static let annotationFontSize = Self.key("annotation.fontSize")

@@ -1,6 +1,57 @@
 import AppKit
 
 extension QuickShotCanvas {
+    var stepClip: CGRect { (fixed ? markup.frame : regionFrame) ?? .zero }
+
+    func handle(_ command: ShotKeyCommand) {
+        if command == .selectDisplay { onSelectDisplay?(false); return }
+        if command == .activateStepNumber {
+            guard hasSelection, !isTrackingPointer, annotation.tool != .stepNumber else { return }
+            perform(.tool(.stepNumber))
+            return
+        }
+        if command == .cancel, marks.isTrackingStep {
+            marks.cancelStep()
+            refresh()
+            return
+        }
+        if command == .cancel, marks.draft != nil {
+            if !marks.input.hasMarkedText { marks.finishText() }
+            return
+        }
+        if let action = command.toolbarAction { perform(action) }
+    }
+
+    func perform(_ action: QuickShotToolbar.Action) {
+        switch action {
+        case .undo, .redo:
+            marks.stepHistory(redo: action == .redo)
+            marks.input.restoreFocus()
+        case .tool(let choice):
+            marks.history.finishHighlightStyleEditing()
+            marks.selectTool(annotation.tool == choice ? nil : choice, in: annotation)
+            if let window {
+                if !window.isKeyWindow { window.makeKey() }
+                window.makeFirstResponder(self)
+            }
+        case .cancel:
+            guard cancelMosaicGesture() else { onCancel?(); return }
+        case .output(let action):
+            guard hasSelection, !isTrackingPointer, action != .pin || pinMode != nil else { return }
+            if action != .editor {
+                marks.finishText()
+                window?.makeFirstResponder(self)
+            }
+            guard let crop = selectedCrop else {
+                HUD.shared.show(.shotEditorRenderFailed)
+                return
+            }
+            onOutput?(action, crop)
+            return
+        }
+        refresh()
+    }
+
     var selectedCrop: ShotCrop? {
         selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: marks.history, textDraft: marks.textDraft) }
     }
@@ -30,7 +81,9 @@ extension QuickShotCanvas {
     }
 
     func selectDimension(at point: CGPoint) -> Bool {
-        controls.dimensions.selectField(at: point)
+        controls.dimensions.selectField(at: point) {
+            if marks.draft?.step != nil { marks.finishText() }
+        }
     }
     func handlesStyleClick(at windowPoint: CGPoint) -> Bool {
         controls.handlesStyleClick(at: convert(windowPoint, from: nil))
@@ -46,25 +99,27 @@ extension QuickShotCanvas {
         if annotation.tool == .text {
             if !(window?.firstResponder is NSTextView) { marks.input.restoreFocus() }
         } else {
+            if annotation.tool == .stepNumber { marks.finishText() }
             window?.makeFirstResponder(self)
         }
     }
 
     func refresh() {
-        controls.toolbar.update(tool: annotation.tool, canUndo: marks.canUndo, canRedo: marks.canRedo)
+        controls.toolbar.update(tool: annotation.tool, canUndo: marks.canUndo, canRedo: marks.canRedo,
+                                nextStepNumber: marks.history.nextStepNumber)
         if fixed {
             let frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation, marks: marks)
             markup.frame = frame
+            marks.updateViewport(image: frame, clip: frame)
             markup.show(marks, clippedTo: markup.bounds, pixelSelection: selection)
-            marks.input.setViewport(image: frame, clip: frame)
             return
         }
 
         let draft = drawingRegion
         let frame = regionFrame
+        marks.updateViewport(image: markup.frame, clip: frame ?? .zero)
         markup.show(marks, clippedTo: draft == nil ? frame : nil, pixelSelection: selection,
                     backdrop: QuickShotBackdrop(selection: frame))
-        marks.input.setViewport(image: markup.frame, clip: frame ?? .zero)
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }
         controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)

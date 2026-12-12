@@ -60,6 +60,8 @@ struct ShotEditorView: View {
                         Group {
                             if choice == .text {
                                 Text(.annotationTextGlyph).font(.system(size: 15, weight: .medium))
+                            } else if choice == .stepNumber {
+                                StepToolIcon(number: marks.history.nextStepNumber)
                             } else {
                                 Image(systemName: choice.editorSymbol)
                             }
@@ -72,7 +74,7 @@ struct ShotEditorView: View {
                     .disabled(choice == .mosaic && mosaicSource == nil)
                     .accessibilityLabel(Text(choice.title))
                     .accessibilityAddTraits(active ? .isSelected : [])
-                    .help(String(localized: choice.title))
+                    .help(String(localized: choice == .stepNumber ? .toolStepNumberHelp : choice.title))
                 }
             }
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
@@ -82,6 +84,11 @@ struct ShotEditorView: View {
                 AnnotationTextControls(style: marks.textStyle(annotation), onSelectColor: marks.input.restoreFocus) { editing in
                     marks.textSizeEditingChanged(editing)
                     if !editing { marks.input.restoreFocus() }
+                }
+            } else if annotation.tool == .stepNumber {
+                AnnotationPalette(selection: marks.stepColor(annotation), paint: StepBadge.paint) {
+                    marks.finishText()
+                    marks.input.restoreFocus()
                 }
             } else if annotation.tool == .mosaic {
                 AnnotationSizeSlider(value: $annotation.styles.mosaicBlockSize, kind: .mosaic)
@@ -147,7 +154,7 @@ struct ShotEditorView: View {
             let viewport = mosaicSource?.viewport
             let imageSize = imagePixelSize
             let fitted = ImageFit.rect(for: imageSize, in: geo.size)
-            AnnotatedImage(image: image, annotations: marks.visibleMarks, live: marks.history.live, selectedText: marks.selectedText,
+            AnnotatedImage(image: image, annotations: marks.visibleMarks, live: marks.history.live, selectedMark: marks.selectedMark,
                            pixelViewport: viewport, mosaicSource: mosaicSource)
                 .frame(width: geo.size.width, height: geo.size.height)
                 .overlay {
@@ -155,7 +162,7 @@ struct ShotEditorView: View {
                         imageFrame: fitted,
                         minimumDragDistance: annotation.tool == .mosaic || annotation.tool?.drawsLineSegment == true
                             ? 0 : 1,
-                        marks: marks, annotation: annotation, captureWidth: image.size.width
+                        marks: marks, annotation: annotation, captureWidth: image.size.width, pixelViewport: viewport
                     ) { point in
                         annotation.beginMark(in: &marks.history, at: ImageFit.unitPoint(point, in: fitted),
                                              viewWidth: fitted.width, pixelWidth: imageSize.width)
@@ -189,7 +196,7 @@ struct ShotEditorView: View {
             Button(String(localized: .shotEditorSaveAs), action: saveAs)
             Button(String(localized: .shotEditorSaveToFolder)) { save(to: .folder(defaultFolder)) }
             Button(String(localized: .shotEditorCopy), action: copy)
-                .keyboardShortcut(annotation.tool == .text ? nil : .defaultAction)
+                .keyboardShortcut(annotation.tool == .text || annotation.tool == .stepNumber ? nil : .defaultAction)
         }
         .padding(10)
     }
