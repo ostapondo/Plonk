@@ -57,5 +57,9 @@ struct ShotStepLegend: View {
             }
         }
         .frame(width: size.width, height: size.height)
+        .overlay {
+            RoundedRectangle(cornerRadius: 8 * scale)
+                .strokeBorder(Color(red: 226 / 255, green: 228 / 255, blue: 232 / 255), lineWidth: scale)
+        }
     }
 }

@@ -51,9 +51,16 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
         editor.delegate = self
         editor.string = content
         if isStepNote {
-            editor.font = .systemFont(ofSize: 13)
-            editor.textColor = .white
-            editor.insertionPointColor = .systemBlue
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.minimumLineHeight = ShotStepNoteBubble.lineHeight
+            paragraph.lineBreakMode = .byWordWrapping
+            editor.font = .systemFont(ofSize: ShotStepNoteBubble.fontSize)
+            editor.textColor = NSColor(srgbRed: 246 / 255, green: 247 / 255, blue: 249 / 255, alpha: 1)
+            editor.defaultParagraphStyle = paragraph
+            editor.textStorage?.addAttribute(.paragraphStyle, value: paragraph,
+                                             range: NSRange(location: 0, length: content.utf16.count))
+            editor.typingAttributes[.paragraphStyle] = paragraph
+            editor.insertionPointColor = NSColor(srgbRed: 10 / 255, green: 132 / 255, blue: 1, alpha: 1)
             let bubble = ShotStepNoteBubble(editor: editor)
             self.bubble = bubble
             addSubview(bubble)
@@ -116,12 +123,12 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
         guard !clip.isEmpty else { return }
         if let bubble, let badge = mark?.stepBadge(in: imageFrame) {
             let first = ShotStepNoteBubble.placement(badge: badge.bounds, clip: clip, height: 0)
-            let width = max(1, first.body.width - 2 * ShotStepNoteBubble.padding.width)
+            let width = first.textWidth
             let containerSize = CGSize(width: width, height: CGFloat.greatestFiniteMagnitude)
             if container.containerSize != containerSize { container.containerSize = containerSize }
             let documentHeight = ceil(ShotTextLayout.size(of: container).height)
             let placement = ShotStepNoteBubble.placement(badge: badge.bounds, clip: clip,
-                                                         height: documentHeight + 2 * ShotStepNoteBubble.padding.height)
+                                                         height: documentHeight)
             bubble.place(placement, clip: clip, documentHeight: documentHeight)
             editor.scrollRangeToVisible(editor.selectedRange())
             editor.inputContext?.invalidateCharacterCoordinates()
