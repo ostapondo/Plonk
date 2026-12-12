@@ -3,7 +3,7 @@ import AppKit
 // What the ruler draws while it is up: how far the pointer can go each way
 // before it meets an edge, or the line being dragged, with the numbers.
 //
-// One transparent window per screen, at the level RegionPicker uses, and
+// One transparent window per screen, at the screen-saver level, and
 // nothing dimmed: the whole point is to look at what is underneath while it is
 // being measured. Every window draws the same measurement and only the one it
 // falls on shows anything, which is what makes a line dragged across two

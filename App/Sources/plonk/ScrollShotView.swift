@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 final class ScrollShotView: NSView {
     private let selection: CGRect
@@ -16,8 +17,11 @@ final class ScrollShotView: NSView {
         self.selection = selection
         self.safeArea = safeArea
         super.init(frame: frame)
-        let shade = QuickShotBackdrop(frame: bounds, fixed: false, handles: false)
-        shade.selection = selection
+        let shade = NSHostingView(rootView: Canvas { context, size in
+            QuickShotBackdrop(selection: selection, handles: false)
+                .draw(in: context, bounds: CGRect(origin: .zero, size: size))
+        })
+        shade.frame = bounds
         addSubview(shade)
         preview.imageScaling = .scaleProportionallyUpOrDown
         preview.setAccessibilityElement(false)

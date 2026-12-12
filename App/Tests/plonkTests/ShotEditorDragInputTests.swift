@@ -4,6 +4,53 @@ import Testing
 
 @MainActor
 struct ShotEditorDragInputTests {
+    @Test func clickingExistingTextSelectsItAndDraggingStillDrawsWithTheActiveTool() throws {
+        _ = NSApplication.shared
+        let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
+        let annotation = ShotAnnotationState(defaults: .init())
+        annotation.tool = .arrow
+        let marks = ShotMarkup()
+        let mark = Annotation.text(at: CGPoint(x: 0.25, y: 0.25), content: "Existing text",
+                                   style: annotation.styles.text, captureWidth: frame.width)
+        marks.history.commitText(mark)
+        let view = ShotEditorDragInput.InputView(.init(
+            imageFrame: frame, minimumDragDistance: 0, marks: marks, annotation: annotation,
+            captureWidth: frame.width,
+            onBegin: { point in
+                annotation.beginMark(in: &marks.history, at: ImageFit.unitPoint(point, in: frame), viewWidth: frame.width)
+            },
+            onDrag: { point, _ in marks.history.drag(to: ImageFit.unitPoint(point, in: frame)) },
+            onEnd: { point, _ in marks.history.end(at: ImageFit.unitPoint(point, in: frame)) },
+            onShiftChange: { _ in }, onCancel: { marks.history.cancel() }
+        ))
+        let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = view
+        view.updateTextViewport()
+
+        func mouse(_ type: NSEvent.EventType, at point: CGPoint) throws -> NSEvent {
+            try #require(NSEvent.mouseEvent(with: type, location: view.convert(point, to: nil), modifierFlags: [],
+                                             timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                             eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+
+        let start = CGPoint(x: 105, y: 85)
+        let end = CGPoint(x: 170, y: 130)
+        view.mouseDown(with: try mouse(.leftMouseDown, at: start))
+        view.mouseDragged(with: try mouse(.leftMouseDragged, at: end))
+        view.mouseUp(with: try mouse(.leftMouseUp, at: end))
+        #expect(marks.history.annotations.map(\.kind) == [.text, .arrow])
+
+        view.mouseDown(with: try mouse(.leftMouseDown, at: start))
+        let clickRelease = CGPoint(x: start.x + 0.5, y: start.y)
+        view.mouseDragged(with: try mouse(.leftMouseDragged, at: clickRelease))
+        view.mouseUp(with: try mouse(.leftMouseUp, at: clickRelease))
+        #expect(annotation.tool == .text)
+        #expect(marks.selectedText == mark.id)
+        #expect(marks.draft == nil)
+        #expect(marks.history.annotations.map(\.kind) == [.text, .arrow])
+        #expect(marks.history.live == nil)
+    }
+
     @Test(arguments: [Annotation.Kind.line, .arrow])
     func lineGestureStartsInsideTheImageAndKeepsTheMouseDownStyle(_ kind: Annotation.Kind) throws {
         _ = NSApplication.shared

@@ -63,7 +63,7 @@ enum ScrollShotCapture {
             guard CVPixelBufferGetWidth(buffer) == Int(pixels.width),
                   CVPixelBufferGetHeight(buffer) == Int(pixels.height),
                   let check = await checkFrame(frame.displayTime) else { continue }
-            guard let image = ScreenStreamFrame.image(from: buffer, using: context) else {
+            guard let image = ScreenStreamImage.make(from: buffer, using: context) else {
                 throw Failure.frameUnavailable
             }
             var candidate = stitcher

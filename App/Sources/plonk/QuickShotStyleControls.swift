@@ -3,6 +3,7 @@ import SwiftUI
 struct QuickShotStyleControls: View {
     let kind: Annotation.Kind
     @ObservedObject var annotation: ShotAnnotationState
+    @ObservedObject var marks: ShotMarkup
     @Binding var sizeHovered: Bool
 
     private static let paletteLayout = AnnotationPalette.Layout.doubleRow
@@ -22,17 +23,34 @@ struct QuickShotStyleControls: View {
     static let edge = Color(nsColor: QuickShotToolbar.edge)
 
     static func size(for kind: Annotation.Kind) -> CGSize {
-        kind == .mosaic ? CGSize(width: AnnotationSizeControl.size.width + 2 * dialPadding, height: size.height) : size
+        guard kind == .mosaic else { return size }
+        return CGSize(width: AnnotationSizeControl.size.width + 2 * dialPadding, height: size.height)
+    }
+
+    private var style: Binding<AnnotationStyle>? {
+        if kind == .text { return marks.textStyle(annotation) }
+        return AnnotationStyles.path(for: kind).map { $annotation.styles[dynamicMember: $0] }
+    }
+
+    private var onColorSelected: (() -> Void)? {
+        kind == .text ? { marks.input.restoreFocus() } : nil
+    }
+
+    var sizeDial: AnnotationSizeControl {
+        AnnotationSizeControl(value: style?.width ?? $annotation.styles.mosaicBlockSize,
+                              kind: kind, hovering: $sizeHovered) { editing in
+            if kind == .text { marks.textSizeEditingChanged(editing) }
+        }
     }
 
     var body: some View {
-        let style = AnnotationStyles.path(for: kind).map { $annotation.styles[dynamicMember: $0] }
+        let style = style
         HStack(spacing: Self.gap) {
-            AnnotationSizeControl(value: style?.width ?? $annotation.styles.mosaicBlockSize,
-                                  kind: kind, hovering: $sizeHovered)
+            sizeDial
             if let style {
                 Rectangle().fill(Self.edge).frame(width: Self.dividerWidth, height: 18)
-                AnnotationPalette(selection: style.color, layout: Self.paletteLayout)
+                AnnotationPalette(selection: style.color, layout: Self.paletteLayout,
+                                  onSelect: onColorSelected)
             }
         }
         .padding(.leading, style == nil ? Self.dialPadding : Self.leading)

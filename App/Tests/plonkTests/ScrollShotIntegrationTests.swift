@@ -129,9 +129,9 @@ struct ScrollShotIntegrationTests {
         canvas.annotation.tool = .pen
         let start = CGPoint(x: 0.2, y: 0.24)
         let end = CGPoint(x: 0.4, y: 0.32)
-        #expect(canvas.annotation.beginMark(in: &canvas.history, at: start, viewWidth: 600))
-        canvas.history.drag(to: end)
-        canvas.history.end(at: end)
+        #expect(canvas.annotation.beginMark(in: &canvas.marks.history, at: start, viewWidth: 600))
+        canvas.marks.history.drag(to: end)
+        canvas.marks.history.end(at: end)
         let old = try #require(canvas.selectedCrop)
         #expect(old.history.annotations.count == 1)
         let source = try #require(canvas.regionFrame)
@@ -173,9 +173,9 @@ struct ScrollShotIntegrationTests {
         annotation.tool = .line
         let start = CGPoint(x: 0.2, y: 0.97)
         let end = CGPoint(x: 0.8, y: 0.97)
-        #expect(annotation.beginMark(in: &canvas.history, at: start, viewWidth: 180))
-        canvas.history.drag(to: end)
-        canvas.history.end(at: end)
+        #expect(annotation.beginMark(in: &canvas.marks.history, at: start, viewWidth: 180))
+        canvas.marks.history.drag(to: end)
+        canvas.marks.history.end(at: end)
 
         let crop = try #require(canvas.selectedCrop)
         #expect(crop.scrollable)

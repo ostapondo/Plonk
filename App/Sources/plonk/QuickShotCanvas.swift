@@ -2,24 +2,24 @@ import AppKit
 import Combine
 
 final class QuickShotCanvas: NSView {
-    private let bitmap: ShotBitmap
+    let bitmap: ShotBitmap
     private let mosaicSource: ShotMosaicSource
     let annotation: ShotAnnotationState
     private let safeArea: CGRect
-    private let fixed: Bool
+    let fixed: Bool
+    let pinMode: ShotPinMode?
     private let allowsScrolling: Bool
-    private let scrollableResult: Bool
-    private let backdrop: QuickShotBackdrop
-    private let markup: QuickShotMarkupView
-    var history = AnnotationHistory()
-    private var selection: CGRect?
-    private var aspectRatio: CGFloat?
+    let scrollableResult: Bool
+    let markup: QuickShotMarkupView
+    let marks = ShotMarkup()
+    var selection: CGRect?
+    var aspectRatio: CGFloat?
     var gesture: QuickShotGesture?
     private var pointerArea: NSTrackingArea?
-    private lazy var controls = QuickShotControls(
-        fixed: fixed, allowsScrolling: allowsScrolling, safeArea: safeArea
-    ) { [weak self] in self?.perform($0) }
+    lazy var controls = QuickShotControls(fixed: fixed, safeArea: safeArea, pinMode: pinMode,
+                                          allowsScrolling: allowsScrolling) { [weak self] in self?.perform($0) }
     private var accentObservation: AnyCancellable?
+    private var highlightStyleObservation: AnyCancellable?
     var onCancel: (() -> Void)?
     var onSelect: (() -> Void)?
     var onScroll: (() -> Void)?
@@ -30,16 +30,17 @@ final class QuickShotCanvas: NSView {
     var onOutput: ((QuickShotOutput, ShotCrop) -> Void)?
 
     init(bitmap: ShotBitmap, size: CGSize, safeArea: CGRect, fixed: Bool, model: AppModel = AppModel(),
-         annotation: ShotAnnotationState? = nil, allowsScrolling: Bool = false, scrollableResult: Bool = false) {
+         annotation: ShotAnnotationState? = nil, pinMode: ShotPinMode? = nil,
+         allowsScrolling: Bool = false, scrollableResult: Bool = false) {
         self.bitmap = bitmap
         mosaicSource = ShotMosaicSource(bitmap: bitmap)
         self.annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         self.safeArea = safeArea
         self.fixed = fixed
+        self.pinMode = pinMode
         self.allowsScrolling = allowsScrolling && !fixed
         self.scrollableResult = scrollableResult
         let frame = CGRect(origin: .zero, size: size)
-        backdrop = QuickShotBackdrop(frame: frame, fixed: fixed)
         markup = QuickShotMarkupView(frame: frame, image: bitmap.image, mosaicSource: mosaicSource)
         super.init(frame: frame)
         if fixed {
@@ -48,32 +49,21 @@ final class QuickShotCanvas: NSView {
             selection = CGRect(origin: .zero, size: bitmap.size)
         }
         addSubview(markup)
-        addSubview(backdrop)
+        marks.input.canvas = self
+        marks.input.onEscape = { [weak self] in self?.handle(.cancel) }
+        addSubview(marks.input)
+        marks.onTextChange = { [weak self] in self?.refresh() }
         controls.views.forEach { addSubview($0) }
         accentObservation = model.$config.map(\.appearance).removeDuplicates().sink { [weak self] appearance in
             self?.controls.toolbar.accent = appearance.accent
         }
-        let dimensions = controls.dimensions
-        dimensions.canvas = self
-        dimensions.onResize = { [weak self] value, horizontal in
-            guard let self, let selection else { return }
-            let resized = geometry.resize(selection, dimension: CGFloat(value), horizontal: horizontal,
-                                          ratio: aspectRatio)
-            self.selection = resized
-            refresh()
-            if Int(horizontal ? resized.width : resized.height) != value {
-                HUD.shared.show(.shotSelectionFitted(Int(resized.width), Int(resized.height)))
+        highlightStyleObservation = self.annotation.$styles.map(\.regionHighlight)
+            .removeDuplicates().dropFirst().sink { [weak self] style in
+                guard let self, self.annotation.tool == .regionHighlight else { return }
+                marks.history.applyRegionHighlightStyle(style, pixelWidth: bitmap.size.width)
+                refresh()
             }
-        }
-        dimensions.onToggleLock = { [weak self] in
-            guard let self, let selection else { return }
-            aspectRatio = aspectRatio == nil ? selection.width / selection.height : nil
-            refresh()
-        }
-        dimensions.onSizeChange = { [weak self] in
-            guard let self, let selection, !controls.dimensions.isHidden else { return }
-            controls.place(over: geometry.viewRect(selection), annotation: self.annotation)
-        }
+        configureDimensions()
         refresh()
     }
 
@@ -82,18 +72,15 @@ final class QuickShotCanvas: NSView {
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-    var hasMarks: Bool { history.canUndo || history.canRedo }
+    var hasMarks: Bool { marks.history.canUndo || marks.history.canRedo || marks.draft != nil }
     /// A region being drawn or resized, which only the canvas it started on samples.
     var isDraggingRegionBoundary: Bool { gesture?.isDraggingRegionBoundary == true }
 
-    private var geometry: ShotSelection { ShotSelection(pixels: bitmap.size, view: bounds.size) }
-    private var drawingRegion: ShotRegionGesture? { gesture?.drawingRegion }
+    var geometry: ShotSelection { ShotSelection(pixels: bitmap.size, view: bounds.size) }
+    var drawingRegion: ShotRegionGesture? { gesture?.drawingRegion }
 
     var hasSelection: Bool { selection != nil }
     var scrollSelection: CGRect? { allowsScrolling && !isTrackingPointer ? selection : nil }
-    var selectedCrop: ShotCrop? {
-        selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: history, scrollable: scrollableResult) }
-    }
     var isTrackingPointer: Bool { gesture != nil }
     var isWaitingForSelection: Bool { !fixed && !hasSelection && drawingRegion == nil }
     var hint: QuickShotTips? { controls.hint }
@@ -118,13 +105,19 @@ final class QuickShotCanvas: NSView {
     override func mouseMoved(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         guard !controls.contains(point) else { return }
-        if fixed { return (annotation.tool != nil && backdrop.frame.contains(point) ? NSCursor.crosshair : .arrow).set() }
+        if fixed {
+            let cursor = markup.frame.contains(point) && annotation.tool != nil ? markCursor : .arrow
+            return cursor.set()
+        }
         switch press(at: point) {
+        case .mark: markCursor.set()
         case .adjust(let handle) where handle != .zero: QuickShotResizeCursor.forHandle(handle).set()
         case .adjust: NSCursor.openHand.set()
         default: NSCursor.crosshair.set()
         }
     }
+
+    private var markCursor: NSCursor { annotation.tool == .text ? .iBeam : .crosshair }
 
     private func press(at point: CGPoint) -> QuickShotPress {
         let inside = selection.map { geometry.viewRect($0).contains(point) } ?? false
@@ -137,31 +130,35 @@ final class QuickShotCanvas: NSView {
     override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         guard gesture == nil, !controls.contains(point) else { return }
-        if let window {
-            if !window.isKeyWindow { window.makeKey() }
-            window.makeFirstResponder(self)
-        }
+        marks.finishText()
+        if window?.isKeyWindow == false { window?.makeKey() }
+        window?.makeFirstResponder(self)
+        if event.clickCount >= 2, annotation.tool != .text, handleTextClick(at: point, count: event.clickCount) { return }
         if fixed {
-            if backdrop.frame.contains(point) { beginMark(at: point) }
+            if markup.frame.contains(point) { beginMark(at: point, count: event.clickCount) }
+            else { marks.deselectText() }
             return
         }
         switch press(at: point) {
-        case .mark:
-            beginMark(at: point)
+        case .mark: beginMark(at: point, count: event.clickCount)
         case .adjust(let handle):
+            marks.deselectText()
             guard let selection else { return }
             gesture = .adjust(from: geometry.pixelPoint(point), original: selection, handle: handle)
             if handle == .zero { NSCursor.closedHand.set() }
         case .select:
             gesture = .create(ShotRegionGesture(start: point, startsOnWindow: startsOnWindow?(point) == true))
-        case .ignore: return
+        case .ignore: marks.deselectText()
         }
     }
 
-    private func beginMark(at point: CGPoint) {
-        let start = ImageFit.unitPoint(point, in: backdrop.frame)
-        guard annotation.beginMark(in: &history, at: start, viewWidth: backdrop.frame.width) else { return }
-        gesture = .mark
+    private func beginMark(at point: CGPoint, count: Int) {
+        if annotation.tool == .text, handleTextClick(at: point, count: count) { return }
+        marks.deselectText()
+        let start = ImageFit.unitPoint(point, in: markup.frame)
+        guard annotation.beginMark(in: &marks.history, at: start, viewWidth: markup.frame.width,
+                                   pixelWidth: bitmap.size.width) else { return }
+        gesture = .mark(from: point, dragged: false)
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -178,10 +175,10 @@ final class QuickShotCanvas: NSView {
             let delta = CGPoint(x: current.x - start.x, y: current.y - start.y)
             selection = handle == .zero ? geometry.move(original, by: delta)
                 : geometry.resize(original, handle: handle, by: delta, ratio: aspectRatio)
-        case .mark:
-            history.drag(to: ImageFit.unitPoint(point, in: backdrop.frame), constrainedIn: constraintSize(for: event))
-        case nil:
-            return
+        case .mark(let start, let dragged):
+            gesture = .mark(from: start, dragged: dragged || hypot(point.x - start.x, point.y - start.y) >= 1)
+            marks.history.drag(to: ImageFit.unitPoint(point, in: markup.frame), constrainedIn: constraintSize(for: event))
+        case nil: return
         }
         refresh()
     }
@@ -202,13 +199,18 @@ final class QuickShotCanvas: NSView {
                 // Only a click on exposed desktop selects the display; one on a window does nothing.
                 onSelectDisplay?(true)
             }
-        case .mark:
-            history.end(at: ImageFit.unitPoint(point, in: backdrop.frame), constrainedIn: constraintSize(for: event),
-                        mosaicSource: mosaicSource, mosaicClip: selection)
-        case .adjust:
+        case .mark(let start, let dragged):
+            if !dragged, hypot(point.x - start.x, point.y - start.y) < 1, handleTextClick(at: start, count: 1) {
+                marks.history.cancel()
+            } else {
+                marks.history.end(at: ImageFit.unitPoint(point, in: markup.frame), constrainedIn: constraintSize(for: event),
+                                  mosaicSource: mosaicSource, mosaicClip: selection)
+            }
+        case .adjust(let start, let original, let handle):
+            if handle == .zero, selection == original, geometry.pixelPoint(point) == start,
+               handleTextClick(at: point, count: 1) { break }
             mouseDragged(with: event)
-        case nil:
-            return
+        case nil: return
         }
         gesture = nil
         refresh()
@@ -216,12 +218,21 @@ final class QuickShotCanvas: NSView {
     }
 
     override func flagsChanged(with event: NSEvent) {
-        if case .mark = gesture, history.updateShiftConstraint(in: constraintSize(for: event)) { refresh() }
+        if case .mark = gesture, marks.history.updateShiftConstraint(in: constraintSize(for: event)) { refresh() }
         super.flagsChanged(with: event)
     }
 
     private func constraintSize(for event: NSEvent) -> CGSize? {
         event.modifierFlags.contains(.shift) ? bitmap.size : nil
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
+                          flags: event.modifierFlags, repeating: event.isARepeat) == .cancel {
+            handle(.cancel)
+        } else if !marks.deleteSelection(with: event) {
+            super.keyDown(with: event)
+        }
     }
 
     /// Replaces selection and marks with `rect` in pixels, or the whole display.
@@ -233,50 +244,21 @@ final class QuickShotCanvas: NSView {
     }
 
     private func confirmSelection(_ rect: CGRect) {
-        resetSelectionEditing()
-        selection = rect
+        resetSelectionEditing(to: rect)
         onSelect?()
     }
 
     func clearSelection() {
         guard !fixed, selection != nil else { return }
         gesture = nil
-        selection = nil
-        resetSelectionEditing()
+        resetSelectionEditing(to: nil)
         refresh()
     }
 
-    private func resetSelectionEditing() {
+    private func resetSelectionEditing(to rect: CGRect?) {
+        selection = rect
         aspectRatio = nil
-        history = AnnotationHistory()
-        annotation.tool = nil
-    }
-
-    func selectDimension(at point: CGPoint) -> Bool {
-        controls.dimensions.selectField(at: point)
-    }
-
-    func handlesStyleClick(at windowPoint: CGPoint) -> Bool {
-        controls.handlesStyleClick(at: convert(windowPoint, from: nil))
-    }
-
-    func refresh() {
-        controls.toolbar.update(tool: annotation.tool, history: history)
-        if fixed {
-            let frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation)
-            backdrop.frame = frame
-            markup.frame = frame
-            markup.show(history, clippedTo: markup.bounds, pixelSelection: selection)
-            return
-        }
-
-        let draft = drawingRegion
-        let frame = regionFrame
-        backdrop.selection = frame
-        markup.show(history, clippedTo: draft == nil ? frame : nil, pixelSelection: selection)
-        controls.showRegion(selection != nil && draft == nil)
-        guard draft == nil, let selection, let frame else { return }
-        controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)
-        controls.place(over: frame, annotation: annotation)
+        marks.selectTool(nil, in: annotation)
+        marks.history = AnnotationHistory()
     }
 }

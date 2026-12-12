@@ -67,10 +67,6 @@ extension AppDelegate {
             mouse.flashSpotlight()
         case .jumpCursor:
             if !mouse.jumpToNextScreen() { HUD.shared.show(.hudOneScreenOnly) }
-        case .cropLive:
-            pinCrop(live: true)
-        case .cropStill:
-            pinCrop(live: false)
         case .ruler:
             startRuler()
         case .shortcutGuide:

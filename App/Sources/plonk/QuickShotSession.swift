@@ -24,14 +24,16 @@ final class QuickShotSession: NSObject {
          rememberRegion: @escaping (ShotRegionRecord) -> Void, folder: @escaping () -> String,
          onClose: @escaping () -> Void,
          onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
-         onFinish: @escaping (Bool, String?) -> Void, onImage: ((NSImage?) -> Void)? = nil) {
+         onFinish: @escaping (Bool, String?) -> Void, onImage: ((NSImage?) -> Void)? = nil,
+         pinMode: ShotPinMode? = nil, onPin: QuickShotDelivery.Pin? = nil) {
         self.previousApp = previousApp
         self.model = model
         self.lastRegion = lastRegion
         annotation = ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         delivery = QuickShotDelivery(folder: folder, annotation: annotation, rememberRegion: rememberRegion,
                                      onEditor: onEditor, onFinish: onFinish,
-                                     afterCapture: model.config.shotAfterCapture, onImage: onImage)
+                                     afterCapture: model.config.shotAfterCapture, onImage: onImage,
+                                     pinMode: pinMode, onPin: onPin)
         self.onClose = onClose
         super.init()
         delivery.close = { [weak self] in self?.close(restoreFocus: $0) }
@@ -62,7 +64,6 @@ final class QuickShotSession: NSObject {
             captureDisplays([screen], selectingEntireDisplay: true)
         }
     }
-
     private func watchForAppSwitch() {
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(frontmostAppChanged), name: NSWorkspace.didActivateApplicationNotification,
@@ -130,7 +131,10 @@ final class QuickShotSession: NSObject {
         let window = QuickShotWindow(frame: screen.frame, visibleFrame: screen.visibleFrame, bitmap: bitmap,
                                      fixed: fixed, model: model, annotation: annotation,
                                      regionDisplay: .init(screen: screen, bitmap: bitmap), lastRegion: lastRegion,
-                                     allowsColorCopy: delivery.allowsColorCopy, allowsScrolling: allowsScrolling)
+                                     allowsColorCopy: delivery.allowsColorCopy, pinMode: delivery.pinMode,
+                                     pinDisplayID: ScreenIdentity.displayID(for: screen),
+                                     allowsScrolling: allowsScrolling)
+        window.isPinPending = { [weak delivery] in delivery?.isPinPending == true }
         window.canvas.onCancel = { [weak self] in self?.cancel() }
         if !fixed { magnifier.track(window) }
         window.canvas.onSelect = { [weak self, weak window] in
@@ -186,8 +190,7 @@ final class QuickShotSession: NSObject {
 
     private func present() {
         guard onClose != nil else { return }
-        // Plonk stays inactive behind its panels, so an app switch is the signal that
-        // still arrives while a Save As sheet, not a panel, holds the keyboard.
+        // App switches still report while a Save As sheet holds the keyboard.
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         watchForAppSwitch()
         NotificationCenter.default.addObserver(
@@ -240,7 +243,6 @@ final class QuickShotSession: NSObject {
         let pid = frontmost.processIdentifier
         return pid != previousApp.processIdentifier && pid != ProcessInfo.processInfo.processIdentifier
     }
-
     @objc private func frontmostAppChanged() {
         if hasSwitchedApps { cancelOnAppSwitch() }
     }

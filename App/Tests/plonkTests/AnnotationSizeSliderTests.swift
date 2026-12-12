@@ -1,3 +1,5 @@
+import AppKit
+import SwiftUI
 import Testing
 @testable import plonk
 
@@ -12,14 +14,78 @@ struct AnnotationSizeSliderTests {
         }
     }
 
-    @Test func mosaicStrengthUsesLinearPixelStepsAndClampsToItsRange() {
-        for size in Annotation.Kind.mosaic.widthRange {
-            let position = AnnotationSizeSlider.position(for: size, kind: .mosaic)
+    @Test(arguments: [Annotation.Kind.mosaic, .text])
+    func mosaicStrengthAndFontSizeUseLinearSteps(kind: Annotation.Kind) {
+        let range = kind.widthRange
+        for size in range {
+            let position = AnnotationSizeSlider.position(for: size, kind: kind)
             #expect(position == Double(size))
-            #expect(AnnotationSizeSlider.value(at: position, kind: .mosaic) == size)
+            #expect(AnnotationSizeSlider.value(at: position, kind: kind) == size)
         }
-        #expect(AnnotationSizeSlider.value(at: 15.7, kind: .mosaic) == 16)
-        #expect(AnnotationSizeSlider.value(at: 3, kind: .mosaic) == 4)
-        #expect(AnnotationSizeSlider.value(at: 65, kind: .mosaic) == 64)
+        #expect(AnnotationSizeSlider.value(at: 15.7, kind: kind) == 16)
+        #expect(AnnotationSizeSlider.value(at: 3, kind: kind) == range.lowerBound)
+        #expect(AnnotationSizeSlider.value(at: 145, kind: kind) == range.upperBound)
+    }
+
+    @Test func draggingTheFontSizePreviewsEveryValueAndCommitsOneChange() throws {
+        _ = NSApplication.shared
+        let session = ShotAnnotationState(defaults: .init())
+        let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
+        let anchor = CGPoint(x: 0.25, y: 0.25)
+        let original = Annotation.text(at: anchor, content: "Text", style: session.styles.text, captureWidth: frame.width)
+        var history = AnnotationHistory()
+        history.commitText(original)
+        let marks = ShotMarkup(history: history)
+        #expect(marks.clickText(at: CGPoint(x: 102, y: 77), count: 1, image: frame, clip: frame,
+                                captureWidth: frame.width, session: session))
+        let style = marks.textStyle(session)
+
+        marks.textSizeEditingChanged(true)
+        for size in [8, 36, 144] {
+            style.wrappedValue.width = size
+            #expect(marks.visibleMarks.first?.text?.fontSize == size)
+            #expect(marks.history.annotations == [original])
+        }
+        marks.textSizeEditingChanged(false)
+
+        #expect(marks.history.annotations.first?.text?.fontSize == 144)
+        marks.stepHistory(redo: false)
+        #expect(marks.visibleMarks == [original])
+        marks.stepHistory(redo: true)
+        #expect(marks.visibleMarks.first?.text?.fontSize == 144)
+    }
+
+    @Test(arguments: [36, 24])
+    func quickActionsDialCommitsOnlyTheFinalSize(finalSize: Int) {
+        let session = ShotAnnotationState(defaults: .init())
+        let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
+        let original = Annotation.text(at: .zero, content: "Text", style: session.styles.text, captureWidth: frame.width)
+        var history = AnnotationHistory()
+        history.commitText(original)
+        history.commitText(.text(at: CGPoint(x: 0.5, y: 0.5), content: "Later",
+                                 style: session.styles.text, captureWidth: frame.width))
+        history.undo()
+        let marks = ShotMarkup(history: history)
+        #expect(marks.clickText(at: CGPoint(x: 2, y: 2), count: 1, image: frame, clip: frame,
+                                captureWidth: frame.width, session: session))
+        let dial = QuickShotStyleControls(kind: .text, annotation: session, marks: marks,
+                                         sizeHovered: .constant(false)).sizeDial
+
+        dial.onEditingChanged(true)
+        dial.value = 30
+        #expect(marks.visibleMarks.first?.text?.fontSize == 30)
+        #expect(marks.history.annotations == [original])
+        dial.value = finalSize
+        dial.onEditingChanged(false)
+
+        #expect(marks.history.annotations.first?.text?.fontSize == finalSize)
+        #expect(marks.canRedo == (finalSize == 24))
+        if finalSize == 24 {
+            marks.stepHistory(redo: true)
+            #expect(marks.history.annotations.map { $0.text?.content } == ["Text", "Later"])
+        } else {
+            marks.stepHistory(redo: false)
+            #expect(marks.visibleMarks == [original])
+        }
     }
 }

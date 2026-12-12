@@ -42,9 +42,8 @@ final class FirstScreenFrame: NSObject, SCStreamOutput, SCStreamDelegate {
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
-        guard !delivered, type == .screen, ScreenStreamFrame.hasImage(ScreenStreamFrame.status(of: sampleBuffer)),
-              let pixels = CMSampleBufferGetImageBuffer(sampleBuffer),
-              let image = ScreenStreamFrame.image(from: pixels, using: context) else { return }
+        guard !delivered, type == .screen,
+              let image = ScreenStreamImage.make(from: sampleBuffer, using: context) else { return }
         delivered = true
         continuation.yield(image)
         continuation.finish()

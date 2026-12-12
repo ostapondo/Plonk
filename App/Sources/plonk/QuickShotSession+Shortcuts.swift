@@ -8,6 +8,8 @@ extension QuickShotSession {
         guard let window = windows.first(where: \.isKeyWindow), let command = window.shortcut(for: event) else {
             return false
         }
+        if delivery.isPinPending && command != .cancel { return true }
+        if command == .pin && (delivery.pinMode == nil || !window.canvas.hasSelection) { return false }
         switch command {
         case .toggleScrolling: return false
         case .selectDisplay:

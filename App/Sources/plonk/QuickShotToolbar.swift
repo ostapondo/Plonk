@@ -75,7 +75,9 @@ final class QuickShotToolbar: NSView {
             tools.append((move, nil))
         }
         tools += Annotation.Kind.quickShotOrder.map { kind in
-            (QuickShotButton(symbol: kind.symbol, title: kind.title) { perform(.tool(kind)) }, kind)
+            let button = QuickShotButton(symbol: kind.symbol, title: kind.title) { perform(.tool(kind)) }
+            if kind == .text { button.setGlyph(.annotationTextGlyph) }
+            return (button, kind)
         }
         tools.forEach { addSubview($0.0) }
         addDivider()
@@ -93,16 +95,16 @@ final class QuickShotToolbar: NSView {
     private func addCancel(_ perform: @escaping (Action) -> Void) {
         let button = QuickShotButton(symbol: "xmark", title: .commonCancel, cancel: true) { perform(.cancel) }
         if isSecondary {
-            button.setIcon(QuickShotIcon.image("Close"))
-            button.contentTintColor = NSColor(srgbRed: 1, green: 92 / 255, blue: 103 / 255, alpha: 1)
+            button.setTemplateImage(QuickShotIcon.image("Close"), side: 24,
+                                    tint: NSColor(srgbRed: 1, green: 92 / 255, blue: 103 / 255, alpha: 1))
         }
         addSubview(button)
     }
 
     private func addScroll(selected: Bool, _ perform: @escaping (Action) -> Void) {
         let button = QuickShotButton(symbol: "macwindow.badge.plus", title: .shotScrollTitle) { perform(.scroll) }
-        button.setIcon(QuickShotIcon.image("ScrollingCapture"))
-        button.contentTintColor = selected ? QuickShotBackdrop.accent : Self.scrollingInk
+        button.setTemplateImage(QuickShotIcon.image("ScrollingCapture"), side: 24,
+                                tint: selected ? QuickShotBackdrop.accent : Self.scrollingInk)
         button.toolTip = String(localized: .shotScroll)
         button.isSelectedTool = selected
         scroll = button
@@ -117,6 +119,7 @@ final class QuickShotToolbar: NSView {
             : ("folder", .shotEditorSaveToFolder)
         case .saveAs: presentation = ("square.and.arrow.down", .shotEditorSaveAs)
         case .copy: presentation = ("doc.on.doc", .shotEditorCopy)
+        case .pin: return
         }
         let button = QuickShotButton(symbol: presentation.0, title: presentation.1) { perform(.output(output)) }
         if isSecondary {
@@ -125,10 +128,9 @@ final class QuickShotToolbar: NSView {
             case .editor: icon = QuickShotIcon.image("OpenInEditor")
             case .save: icon = QuickShotIcon.image("Download")
             case .copy: icon = QuickShotIcon.image("Copy")
-            case .saveAs: icon = nil
+            case .saveAs, .pin: icon = nil
             }
-            button.setIcon(icon)
-            button.contentTintColor = Self.scrollingInk
+            button.setTemplateImage(icon, side: 24, tint: Self.scrollingInk)
         }
         outputButtons.append(button)
         addSubview(button)
@@ -155,11 +157,11 @@ final class QuickShotToolbar: NSView {
         addSubview(divider)
     }
 
-    func update(tool: Annotation.Kind?, history: AnnotationHistory) {
+    func update(tool: Annotation.Kind?, canUndo: Bool, canRedo: Bool) {
         for (button, kind) in tools { button.isSelectedTool = kind == tool }
         tintTools()
-        undo.isEnabled = history.canUndo
-        redo.isEnabled = history.canRedo
+        undo.isEnabled = canUndo
+        redo.isEnabled = canRedo
     }
 
     func anchor(for tool: Annotation.Kind) -> CGRect? {

@@ -1,24 +1,27 @@
 import Foundation
 
 extension LocalizedStringResource {
+    static let toolText = Self.key("editor.toolText")
+    static let annotationTextGlyph = Self.key("annotation.textGlyph")
+    static let annotationFontSize = Self.key("annotation.fontSize")
     static let annotationDefaultStyles = Self.key("annotation.defaultStyles")
     static let annotationColors = Self.key("annotation.colors")
     static let annotationWidthUnit = Self.key("annotation.widthUnit")
-    static let annotationBlockSizeUnit = Self.key("annotation.blockSizeUnit")
+    static let annotationPixelUnit = Self.key("annotation.pixelUnit")
     static let annotationSizeDragHelp = Self.key("annotation.sizeDragHelp")
     static let mosaicBlockSize = Self.key("annotation.mosaicBlockSize")
-    static let mosaicBlockSizeRange = Self.key("annotation.mosaicBlockSizeRange")
 
-    static func mosaicBlockSizeValue(_ size: Int) -> Self {
-        Self.key("annotation.mosaicBlockSizeValue \(size)")
+    static func annotationPixelValue(_ size: Int) -> Self {
+        Self.key("annotation.pixelValue \(size)")
     }
 
     static func annotationWidthValue(_ width: Int) -> Self {
         Self.key("annotation.widthValue \(width)")
     }
 
-    static func annotationWidthRange(_ minimum: Int, _ maximum: Int) -> Self {
-        Self.key("annotation.widthRange \(minimum) \(maximum)")
+    static func annotationWidthTitle(_ kind: Self) -> Self {
+        let name = String(localized: kind)
+        return Self.key("annotation.widthTitle \(name)")
     }
 
     static let annotationRed = Self.key("annotation.red")

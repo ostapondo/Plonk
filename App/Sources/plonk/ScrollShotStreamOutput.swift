@@ -18,7 +18,7 @@ final class ScrollShotStreamOutput: NSObject, SCStreamOutput, SCStreamDelegate {
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen else { return }
-        let status = ScreenStreamFrame.status(of: sampleBuffer)
+        let status = ScreenStreamImage.status(of: sampleBuffer)
         if status == .stopped {
             continuation.finish()
             return
@@ -28,7 +28,7 @@ final class ScrollShotStreamOutput: NSObject, SCStreamOutput, SCStreamDelegate {
               let displayTime = (attachments.first?[.displayTime] as? NSNumber)?.uint64Value,
               displayTime > lastDisplayTime else { return }
         lastDisplayTime = displayTime
-        if ScreenStreamFrame.hasImage(status), let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) {
+        if ScreenStreamImage.hasImage(status), let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) {
             latestPixels = pixels
         } else if status != .idle {
             latestPixels = nil

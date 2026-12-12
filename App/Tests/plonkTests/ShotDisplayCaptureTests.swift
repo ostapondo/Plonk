@@ -31,12 +31,12 @@ struct ShotDisplayCaptureTests {
     }
 
     @Test func onlyGeneratedFramesCanSupplyTheInitialImage() {
-        #expect(ScreenStreamFrame.hasImage(.started))
-        #expect(ScreenStreamFrame.hasImage(.complete))
-        #expect(!ScreenStreamFrame.hasImage(.idle))
-        #expect(!ScreenStreamFrame.hasImage(.blank))
-        #expect(!ScreenStreamFrame.hasImage(.suspended))
-        #expect(!ScreenStreamFrame.hasImage(.stopped))
-        #expect(!ScreenStreamFrame.hasImage(nil))
+        #expect(ScreenStreamImage.hasImage(.started))
+        #expect(ScreenStreamImage.hasImage(.complete))
+        #expect(!ScreenStreamImage.hasImage(.idle))
+        #expect(!ScreenStreamImage.hasImage(.blank))
+        #expect(!ScreenStreamImage.hasImage(.suspended))
+        #expect(!ScreenStreamImage.hasImage(.stopped))
+        #expect(!ScreenStreamImage.hasImage(nil))
     }
 }
