@@ -21,8 +21,10 @@ final class QuickShotToolbar: NSView {
     }
 
     init(fixed: Bool, perform: @escaping (Action) -> Void) {
-        undo = QuickShotButton(symbol: "arrow.uturn.backward", title: .shotEditorUndo) { perform(.undo) }
-        redo = QuickShotButton(symbol: "arrow.uturn.forward", title: .shotEditorRedo) { perform(.redo) }
+        undo = QuickShotButton(symbol: "arrow.uturn.backward", icon: ShotIcons.load("Undo"),
+                               title: .shotEditorUndo) { perform(.undo) }
+        redo = QuickShotButton(symbol: "arrow.uturn.forward", icon: ShotIcons.load("Redo"),
+                               title: .shotEditorRedo) { perform(.redo) }
         super.init(frame: .zero)
         wantsLayer = true
         layer?.backgroundColor = Self.surface.cgColor
@@ -44,8 +46,8 @@ final class QuickShotToolbar: NSView {
             tools.append((move, nil))
         }
         tools += Annotation.Kind.quickShotOrder.map { kind in
-            let button = QuickShotButton(symbol: kind.symbol, title: kind.title) { perform(.tool(kind)) }
-            if kind == .text { button.setGlyph(.annotationTextGlyph) }
+            let button = QuickShotButton(symbol: kind.symbol, icon: Self.icon(for: kind),
+                                         title: kind.title) { perform(.tool(kind)) }
             return (button, kind)
         }
         tools.forEach { addSubview($0.0) }
@@ -53,15 +55,16 @@ final class QuickShotToolbar: NSView {
         addSubview(undo)
         addSubview(redo)
         addDivider()
-        addSubview(QuickShotButton(symbol: "xmark", title: .commonCancel, cancel: true) { perform(.cancel) })
-        let actions: [(String, LocalizedStringResource, QuickShotOutput)] = [
-            ("macwindow", .shotAfterEditor, .editor),
-            ("folder", .shotEditorSaveToFolder, .save),
-            ("square.and.arrow.down", .shotEditorSaveAs, .saveAs),
-            ("doc.on.doc", .shotEditorCopy, .copy),
+        addSubview(QuickShotButton(symbol: "xmark", icon: ShotIcons.close,
+                                   title: .commonCancel, cancel: true) { perform(.cancel) })
+        let actions: [(String, NSImage?, LocalizedStringResource, QuickShotOutput)] = [
+            ("macwindow", ShotIcons.load("OpenInEditor"), .shotAfterEditor, .editor),
+            ("folder", nil, .shotEditorSaveToFolder, .save),
+            ("square.and.arrow.down", ShotIcons.load("Download"), .shotEditorSaveAs, .saveAs),
+            ("doc.on.doc", ShotIcons.load("Copy"), .shotEditorCopy, .copy),
         ]
-        for (symbol, title, output) in actions {
-            addSubview(QuickShotButton(symbol: symbol, title: title) { perform(.output(output)) })
+        for (symbol, icon, title, output) in actions {
+            addSubview(QuickShotButton(symbol: symbol, icon: icon, title: title) { perform(.output(output)) })
         }
     }
 
@@ -69,6 +72,20 @@ final class QuickShotToolbar: NSView {
     override var isFlipped: Bool { true }
 
     override func mouseDown(with event: NSEvent) {}
+
+    private static func icon(for tool: Annotation.Kind) -> NSImage? {
+        switch tool {
+        case .rectangle: return ShotIcons.load("Rectangle")
+        case .ellipse: return ShotIcons.load("Circle")
+        case .line: return ShotIcons.load("Line")
+        case .arrow: return ShotIcons.load("Arrow")
+        case .highlight: return ShotIcons.load("Highlighter")
+        case .pen: return ShotIcons.load("Pen")
+        case .mosaic: return ShotIcons.load("Mosaic")
+        case .text: return ShotIcons.load("Text")
+        case .regionHighlight: return ShotIcons.load("RegionHighlight")
+        }
+    }
 
     private func addDivider() {
         let divider = NSView()

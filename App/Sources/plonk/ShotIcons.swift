@@ -1,10 +1,10 @@
 import AppKit
 
-enum PinnedShotIcons {
+enum ShotIcons {
     static let close = load("Close")
     static let pin = load("Pin")
 
-    private static func load(_ name: String) -> NSImage? {
+    static func load(_ name: String) -> NSImage? {
         Localization.bundle.url(forResource: name, withExtension: "svg", subdirectory: "icon")
             .flatMap(NSImage.init(contentsOf:))
     }

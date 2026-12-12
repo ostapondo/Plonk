@@ -103,7 +103,7 @@ struct ShotEditorView: View {
                     marks.finishText()
                     if !onRepin(marks.history) { status = String(localized: .shotCaptureFailed) }
                 } label: {
-                    if let pin = PinnedShotIcons.pin {
+                    if let pin = ShotIcons.pin {
                         Image(nsImage: pin)
                             .renderingMode(.template)
                             .resizable()
