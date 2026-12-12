@@ -36,7 +36,7 @@ extension AnnotationStyle {
 
 extension Annotation.Kind {
     static let styleOrder: [Self] = [.rectangle, .ellipse, .line, .arrow, .highlight, .pen, .regionHighlight]
-    static let quickShotOrder: [Self] = [
+    static let toolbarOrder: [Self] = [
         .rectangle, .ellipse, .line, .arrow, .pen, .highlight, .mosaic, .regionHighlight, .text,
     ]
 

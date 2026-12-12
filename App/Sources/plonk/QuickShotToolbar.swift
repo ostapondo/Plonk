@@ -21,9 +21,9 @@ final class QuickShotToolbar: NSView {
     }
 
     init(fixed: Bool, perform: @escaping (Action) -> Void) {
-        undo = QuickShotButton(symbol: "arrow.uturn.backward", icon: ShotIcons.load("Undo"),
+        undo = QuickShotButton(symbol: "arrow.uturn.backward", icon: ShotIcons.undo,
                                title: .shotEditorUndo) { perform(.undo) }
-        redo = QuickShotButton(symbol: "arrow.uturn.forward", icon: ShotIcons.load("Redo"),
+        redo = QuickShotButton(symbol: "arrow.uturn.forward", icon: ShotIcons.redo,
                                title: .shotEditorRedo) { perform(.redo) }
         super.init(frame: .zero)
         wantsLayer = true
@@ -45,8 +45,8 @@ final class QuickShotToolbar: NSView {
             }
             tools.append((move, nil))
         }
-        tools += Annotation.Kind.quickShotOrder.map { kind in
-            let button = QuickShotButton(symbol: kind.symbol, icon: Self.icon(for: kind),
+        tools += Annotation.Kind.toolbarOrder.map { kind in
+            let button = QuickShotButton(symbol: kind.symbol, icon: ShotIcons.annotations[kind],
                                          title: kind.title) { perform(.tool(kind)) }
             return (button, kind)
         }
@@ -72,20 +72,6 @@ final class QuickShotToolbar: NSView {
     override var isFlipped: Bool { true }
 
     override func mouseDown(with event: NSEvent) {}
-
-    private static func icon(for tool: Annotation.Kind) -> NSImage? {
-        switch tool {
-        case .rectangle: return ShotIcons.load("Rectangle")
-        case .ellipse: return ShotIcons.load("Circle")
-        case .line: return ShotIcons.load("Line")
-        case .arrow: return ShotIcons.load("Arrow")
-        case .highlight: return ShotIcons.load("Highlighter")
-        case .pen: return ShotIcons.load("Pen")
-        case .mosaic: return ShotIcons.load("Mosaic")
-        case .text: return ShotIcons.load("Text")
-        case .regionHighlight: return ShotIcons.load("RegionHighlight")
-        }
-    }
 
     private func addDivider() {
         let divider = NSView()

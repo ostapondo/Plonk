@@ -6,8 +6,8 @@ struct AnnotationTextControls: View {
     let onSizeEditingChanged: (Bool) -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
-            AnnotationPalette(selection: $style.color, onSelect: onSelectColor)
+        HStack(spacing: 12) {
+            AnnotationPalette(selection: $style.color, compact: true, onSelect: onSelectColor)
             AnnotationSizeSlider(value: $style.width, kind: .text, onEditingChanged: onSizeEditingChanged)
         }
         .fixedSize()
