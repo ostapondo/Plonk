@@ -112,7 +112,7 @@ struct ShotStepNumberTests {
         marks.endStep(at: CGPoint(x: 160, y: 90), image: image, clip: clip)
         let first = try #require(marks.history.annotations.first)
         #expect(first.points == [CGPoint(x: 0.5, y: 0.5)])
-        #expect(marks.selectedMark == nil)
+        #expect(marks.draft?.id == first.id)
         #expect(marks.beginStep(at: edge, count: 1, image: image, clip: clip, captureWidth: 200, session: state))
         marks.dragStep(to: CGPoint(x: 126, y: 70), image: image, clip: clip)
         #expect(marks.visibleMarks.first?.points.first?.x == 0.55)
@@ -137,6 +137,8 @@ struct ShotStepNumberTests {
             #expect(marks.beginStep(at: point, count: 1, image: image, clip: image, captureWidth: 200, session: state))
             marks.endStep(at: point, image: image, clip: image)
         }
+        marks.selectTool(.rectangle, in: state)
+        marks.selectTool(.stepNumber, in: state)
         marks.stepColor(state).wrappedValue = .blue
         #expect(marks.history.annotations.map(\.colorIndex) == [0, 0])
         #expect(marks.beginStep(at: left, count: 1, image: image, clip: image, captureWidth: 200, session: state))

@@ -7,27 +7,20 @@ struct QuickShotStyleControls: View {
     @Binding var sizeHovered: Bool
 
     private static let paletteLayout = AnnotationPalette.Layout.doubleRow
-    private static let gap: CGFloat = 9
-    private static let leading: CGFloat = 5
+    private static let gap: CGFloat = 8
+    private static let leading: CGFloat = 10
     private static let trailing: CGFloat = 13
-    private static let dialPadding: CGFloat = 9
     private static let dividerWidth: CGFloat = 1
-
-    static let size = CGSize(
-        width: leading + AnnotationSizeControl.size.width + gap + dividerWidth + gap + paletteLayout.size.width + trailing,
-        height: max(AnnotationSizeControl.size.height, paletteLayout.size.height) + 9
-    )
+    static let size: CGSize = size(for: .rectangle)
     static let helpHeight: CGFloat = 38
     static let helpWidth: CGFloat = 260
-    static let surface = Color(nsColor: QuickShotToolbar.surface)
-    static let edge = Color(nsColor: QuickShotToolbar.edge)
+    private static let surface = Color(red: 45 / 255, green: 49 / 255, blue: 55 / 255)
+    private static let edge = Color.white.opacity(33 / 255)
 
     static func size(for kind: Annotation.Kind) -> CGSize {
-        if kind == .stepNumber {
-            return CGSize(width: paletteLayout.size.width + 2 * dialPadding, height: size.height)
-        }
-        guard kind == .mosaic else { return size }
-        return CGSize(width: AnnotationSizeControl.size.width + 2 * dialPadding, height: size.height)
+        let operationWidth = leading + AnnotationSizeControl.size.width + trailing
+        let paletteWidth = kind == .mosaic ? 0 : dividerWidth + 2 * gap + paletteLayout.size.width
+        return CGSize(width: operationWidth + paletteWidth, height: 46)
     }
 
     private var style: Binding<AnnotationStyle>? {
@@ -47,25 +40,40 @@ struct QuickShotStyleControls: View {
     }
 
     var body: some View {
-        let style = style
+        let step = kind == .stepNumber
+        let color = step ? marks.stepColor(annotation) : style?.color
         HStack(spacing: Self.gap) {
-            if kind == .stepNumber {
-                AnnotationPalette(selection: marks.stepColor(annotation), layout: Self.paletteLayout, paint: StepBadge.paint)
+            if step, let color {
+                stepPreview(color: color.wrappedValue)
             } else {
                 sizeDial
             }
-            if let style {
+            if let color {
                 Rectangle().fill(Self.edge).frame(width: Self.dividerWidth, height: 18)
-                AnnotationPalette(selection: style.color, layout: Self.paletteLayout,
+                    .accessibilityHidden(true)
+                AnnotationPalette(selection: color, layout: Self.paletteLayout,
+                                  paint: step ? StepBadge.paint : { $0.paint }, darkSurface: true,
                                   onSelect: onColorSelected)
             }
         }
-        .padding(.leading, style == nil ? Self.dialPadding : Self.leading)
-        .padding(.trailing, style == nil ? Self.dialPadding : Self.trailing)
-        .frame(width: Self.size(for: kind).width, height: Self.size.height)
+        .padding(.leading, Self.leading)
+        .padding(.trailing, Self.trailing)
+        .frame(height: Self.size.height)
         .background(Self.surface, in: Capsule())
         .overlay(Capsule().strokeBorder(Self.edge, lineWidth: 1))
         .shadow(color: .black.opacity(0.4), radius: 5, y: 3)
+    }
+
+    private func stepPreview(color: AnnotationColor) -> some View {
+        let selected = marks.history.annotations.first { $0.id == marks.selectedMark }
+        let number = marks.draft?.step?.number ?? selected?.step?.number ?? marks.history.nextStepNumber
+        return Canvas { context, size in
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            let scale = min(1, size.width / StepBadge.badgeWidth(for: number))
+            StepBadge(number: number, color: color, center: center, scale: scale).draw(in: context)
+        }
+        .frame(width: AnnotationSizeControl.size.width, height: AnnotationSizeControl.size.height)
+        .accessibilityHidden(true)
     }
 
     static var sizeHelp: some View {

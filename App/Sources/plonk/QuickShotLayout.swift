@@ -47,9 +47,7 @@ enum QuickShotLayout {
     struct StylePlacement: Equatable {
         let panel: CGRect
         let help: CGRect
-        let anchorX: CGFloat
         let above: Bool
-        /// Set when the panel sits level with the toolbar, so no pointer is drawn.
         var beside = false
     }
 
@@ -99,7 +97,6 @@ enum QuickShotLayout {
         return StylePlacement(panel: panel,
                               help: CGRect(x: fittingX(panel.midX - helpWidth / 2, width: helpWidth),
                                            y: helpY, width: helpWidth, height: help.height),
-                              anchorX: anchor.midX.clamped(to: (panel.minX + 16)...(panel.maxX - 16)),
                               above: useAbove, beside: beside)
     }
 

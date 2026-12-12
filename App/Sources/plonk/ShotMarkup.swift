@@ -244,7 +244,7 @@ final class ShotMarkup: ObservableObject {
         cancelStep()
         switch gesture {
         case .place(let start, let color, let width):
-            history.placeStep(at: start, color: color, captureWidth: width)
+            beginText(history.placeStep(at: start, color: color, captureWidth: width), caretAt: nil)
         case .move:
             if let mark = gesture.movedMark(to: point, image: image, clip: clip) { history.commitMark(mark) }
         }

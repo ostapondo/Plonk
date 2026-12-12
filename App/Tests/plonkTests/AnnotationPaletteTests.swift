@@ -27,6 +27,22 @@ struct AnnotationPaletteTests {
         #expect(selected != ordinary)
     }
 
+    @Test(arguments: [AnnotationColor.red, .blue])
+    func stepStylePanelShowsTheCurrentColorInThePreviewAndPalette(_ color: AnnotationColor) throws {
+        let state = ShotAnnotationState(defaults: .init())
+        state.stepColor = color
+        let view = QuickShotStyleControls(kind: .stepNumber, annotation: state, marks: ShotMarkup(), sizeHovered: .constant(false))
+        let renderer = ImageRenderer(content: view)
+        let bitmap = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+        #expect(bitmap.pixelsWide == 160 && bitmap.pixelsHigh == 46)
+        let preview = try #require(bitmap.colorAt(x: 21, y: 23))
+        let swatch = try #require(bitmap.colorAt(x: 72, y: color == .red ? 13 : 33))
+        #expect(preview == swatch)
+        let divider = try #require(bitmap.colorAt(x: 55, y: 23))
+        let surface = try #require(bitmap.colorAt(x: 54, y: 23))
+        #expect(divider.redComponent > surface.redComponent)
+    }
+
     private func swatch(_ color: AnnotationColor, selected: AnnotationColor? = nil,
                         layout: AnnotationPalette.Layout) throws -> [NSColor] {
         let view = AnnotationPalette(selection: .constant(selected ?? color), layout: layout)

@@ -23,9 +23,9 @@ struct ShotStepInputTests {
                                          charactersIgnoringModifiers: text, isARepeat: false, keyCode: UInt16(code)))
         }
 
-        func click(count: Int) throws {
+        func click(at point: CGPoint, count: Int = 1) throws {
             for type: NSEvent.EventType in [.leftMouseDown, .leftMouseUp] {
-                let event = try #require(NSEvent.mouseEvent(with: type, location: canvas.convert(center, to: nil),
+                let event = try #require(NSEvent.mouseEvent(with: type, location: canvas.convert(point, to: nil),
                                                             modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
                                                             context: nil, eventNumber: 0, clickCount: count, pressure: 1))
                 if type == .leftMouseDown { canvas.mouseDown(with: event) }
@@ -35,10 +35,10 @@ struct ShotStepInputTests {
 
         canvas.keyDown(with: try key(kVK_ANSI_8, "8"))
         #expect(state.tool == .stepNumber)
-        try click(count: 1)
+        try click(at: center)
         #expect(marks.history.nextStepNumber == 2)
-        try click(count: 2)
         let text = try #require(window.firstResponder as? NSTextView)
+        #expect(text.string.isEmpty)
         text.keyDown(with: try key(kVK_ANSI_8, "8"))
         text.keyDown(with: try key(kVK_Return, "\r"))
         text.keyDown(with: try key(kVK_ANSI_8, "8"))
@@ -53,6 +53,20 @@ struct ShotStepInputTests {
         #expect(marks.history.nextStepNumber == 1)
         marks.stepHistory(redo: false)
         #expect(marks.history.annotations.first?.step?.note == "8\n")
+
+        try click(at: center, count: 2)
+        let reopened = try #require(window.firstResponder as? NSTextView)
+        #expect(reopened.string == "8\n")
+        reopened.insertText(" continued", replacementRange: NSRange(location: 1, length: 0))
+        try click(at: CGPoint(x: center.x - 72, y: center.y))
+        let next = try #require(window.firstResponder as? NSTextView)
+        #expect(next !== reopened)
+        #expect(next.string.isEmpty)
+        #expect(marks.history.annotations.compactMap { $0.step?.number } == [1, 2])
+        #expect(marks.history.annotations.first?.step?.note == "8 continued\n")
+        next.keyDown(with: try key(kVK_Escape, "\u{1b}"))
+        #expect(window.firstResponder === canvas)
+        #expect(marks.history.annotations.last?.step?.number == 2)
     }
 
     private func makeCanvas(editor: Bool, state: ShotAnnotationState)

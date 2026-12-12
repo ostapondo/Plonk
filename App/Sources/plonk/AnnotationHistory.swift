@@ -14,10 +14,12 @@ struct AnnotationHistory {
 
     var nextStepNumber: Int { (annotations.compactMap { $0.step?.number }.max() ?? 0) + 1 }
 
-    mutating func placeStep(at point: CGPoint, color: AnnotationColor, captureWidth: CGFloat) {
+    @discardableResult
+    mutating func placeStep(at point: CGPoint, color: AnnotationColor, captureWidth: CGFloat) -> Annotation {
         let step = AnnotationStep(number: nextStepNumber, pointFraction: captureWidth > 0 ? 1 / captureWidth : 1)
         let mark = Annotation(kind: .stepNumber, points: [point], colorIndex: color.index, width: 0, step: step)
         commitMark(mark)
+        return mark
     }
 
     mutating func commitMark(_ mark: Annotation) {
