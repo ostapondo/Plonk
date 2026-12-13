@@ -123,6 +123,8 @@ extension AppDelegate {
             self?.presenter.showShotEditor(image: crop.image, history: crop.history, annotation: annotation,
                                           mosaicSource: crop.mosaicSource, textDraft: crop.textDraft,
                                           scrollable: crop.scrollable)
+        }, onRecognize: { [weak self] image in
+            self?.recognizeShotText(image)
         }, onFinish: { [weak self] copied, path in
             self?.finishShot(copied: copied, path: path)
         }, onImage: onImage, pinMode: mode == .region ? model.config.shotPinMode : nil,

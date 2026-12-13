@@ -93,6 +93,7 @@ final class ScrollShotSession {
         closed = true
         stopCapture()
         view.dismissModeMenu()
+        view.toolbar.dismissTooltip()
         controls?.orderOut(nil)
         controls = nil
         inputTap = nil
@@ -207,7 +208,9 @@ final class ScrollShotSession {
                 endProbe.manualScroll(event)
             }
             return Unmanaged.passUnretained(event)
-        case .block: return nil
+        case .block:
+            if type == .mouseMoved { view.toolbar.dismissTooltip() }
+            return nil
         case .openModeMenu:
             let point = CGSpace.flip(event.location)
             DispatchQueue.main.async { [weak self] in
@@ -253,7 +256,7 @@ final class ScrollShotSession {
         }
         automaticTarget = (point, Int(target), wheelSource)
         endProbe.track(point)
-        automaticCycle = ScrollShotAutoCycle(height: source.height)
+        automaticCycle = ScrollShotAutoCycle(height: source.height, now: mach_absolute_time())
         let timer = Timer(timeInterval: 1.0 / Double(ScrollShotAutoCycle.ticksPerSecond), repeats: true) {
             [weak self] _ in
             MainActor.assumeIsolated { self?.postAutomaticWheel() }
@@ -276,10 +279,7 @@ final class ScrollShotSession {
               let event = ScrollShotInput.automaticWheel(delta: points, at: target.point, source: target.wheelSource)
         else { return }
         event.post(tap: .cgSessionEventTap)
-        let time = mach_absolute_time()
-        if let batch = automaticCycle?.didPost(points, at: time) {
-            Self.log.debug("postedAt=\(time) points=\(batch)")
-        }
+        automaticCycle?.didPost(points, at: mach_absolute_time())
     }
 
     private func automaticTargetLeft() {

@@ -24,6 +24,7 @@ final class QuickShotSession: NSObject {
          rememberRegion: @escaping (ShotRegionRecord) -> Void, folder: @escaping () -> String,
          onClose: @escaping () -> Void,
          onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
+         onRecognize: @escaping (NSImage) -> Void = { _ in },
          onFinish: @escaping (Bool, String?) -> Void, onImage: ((NSImage?) -> Void)? = nil,
          pinMode: ShotPinMode? = nil, onPin: QuickShotDelivery.Pin? = nil) {
         self.previousApp = previousApp
@@ -31,7 +32,7 @@ final class QuickShotSession: NSObject {
         self.lastRegion = lastRegion
         annotation = ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         delivery = QuickShotDelivery(folder: folder, annotation: annotation, rememberRegion: rememberRegion,
-                                     onEditor: onEditor, onFinish: onFinish,
+                                     onEditor: onEditor, onRecognize: onRecognize, onFinish: onFinish,
                                      afterCapture: model.config.shotAfterCapture, onImage: onImage,
                                      pinMode: pinMode, onPin: onPin)
         self.onClose = onClose
@@ -251,6 +252,7 @@ final class QuickShotSession: NSObject {
 
     func dismiss(_ window: QuickShotWindow) {
         if let sheet = window.attachedSheet { window.endSheet(sheet, returnCode: .cancel) }
+        window.canvas.controls.toolbar.dismissTooltip()
         window.orderOut(nil)
     }
 

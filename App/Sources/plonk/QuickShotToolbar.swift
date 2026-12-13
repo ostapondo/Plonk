@@ -21,6 +21,10 @@ final class QuickShotToolbar: NSView {
     private let undo: QuickShotButton
     private let redo: QuickShotButton
     private let isSecondary: Bool
+    private var hoverArea: NSTrackingArea?
+    private weak var hoveredButton: QuickShotButton?
+    private var hoverDelay: Task<Void, Never>?
+    private var tooltip: QuickShotTooltip?
     /// Shared with the style panel, which reads as part of the toolbar.
     static let surface = NSColor(srgbRed: 41 / 255, green: 45 / 255, blue: 52 / 255, alpha: 1)
     static let edge = NSColor.white.withAlphaComponent(0.13)
@@ -58,6 +62,7 @@ final class QuickShotToolbar: NSView {
             addPrimary(fixed: fixed, allowsScrolling: allowsScrolling, perform: perform)
         case .scrolling:
             addCancel(perform)
+            addOutput(.recognize, perform)
             addOutput(.editor, perform)
             addScroll(selected: true, perform)
             addOutput(.save, perform)
@@ -65,6 +70,7 @@ final class QuickShotToolbar: NSView {
             setOutputEnabled(false)
             setScrollToggle(enabled: false, mode: .manual)
         }
+        for case let button as QuickShotButton in subviews { button.toolTip = nil }
     }
 
     private func addPrimary(fixed: Bool, allowsScrolling: Bool, perform: @escaping (Action) -> Void) {
@@ -105,7 +111,7 @@ final class QuickShotToolbar: NSView {
         let button = QuickShotButton(symbol: "macwindow.badge.plus", title: .shotScrollTitle) { perform(.scroll) }
         button.setTemplateImage(QuickShotIcon.image("ScrollingCapture"), side: 24,
                                 tint: selected ? QuickShotBackdrop.accent : Self.scrollingInk)
-        button.toolTip = String(localized: .shotScroll)
+        button.tooltipTitle = .shotScroll
         button.isSelectedTool = selected
         scroll = button
         addSubview(button)
@@ -114,6 +120,7 @@ final class QuickShotToolbar: NSView {
     private func addOutput(_ output: QuickShotOutput, _ perform: @escaping (Action) -> Void) {
         let presentation: (String, LocalizedStringResource)
         switch output {
+        case .recognize: presentation = ("text.viewfinder", .shortcutCaptureText)
         case .editor: presentation = ("macwindow", .shotAfterEditor)
         case .save: presentation = isSecondary ? ("square.and.arrow.down", .shotScrollSave)
             : ("folder", .shotEditorSaveToFolder)
@@ -125,6 +132,7 @@ final class QuickShotToolbar: NSView {
         if isSecondary {
             let icon: NSImage?
             switch output {
+            case .recognize: icon = QuickShotIcon.image("RecognizeText")
             case .editor: icon = QuickShotIcon.image("OpenInEditor")
             case .save: icon = QuickShotIcon.image("Download")
             case .copy: icon = QuickShotIcon.image("Copy")
@@ -141,14 +149,72 @@ final class QuickShotToolbar: NSView {
     }
 
     func setScrollToggle(enabled: Bool, mode: ShotScrollMode) {
-        scroll?.isEnabled = enabled
-        scroll?.toolTip = String(localized: mode == .manual ? .shotScrollStartAutomatic : .shotScrollResumeManual)
+        guard let scroll else { return }
+        scroll.isEnabled = enabled
+        let title: LocalizedStringResource = mode == .manual ? .shotScrollStartAutomatic : .shotScrollResumeManual
+        guard scroll.tooltipTitle.key != title.key else { return }
+        scroll.tooltipTitle = title
+        if hoveredButton === scroll, let tooltip, tooltip.isVisible { tooltip.show(for: scroll, in: self) }
     }
 
     required init?(coder: NSCoder) { nil }
     override var isFlipped: Bool { true }
 
     override func mouseDown(with event: NSEvent) {}
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let hoverArea { removeTrackingArea(hoverArea) }
+        let area = NSTrackingArea(rect: .zero, options: [.activeAlways, .inVisibleRect, .mouseEnteredAndExited, .mouseMoved],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        hoverArea = area
+    }
+
+    override func mouseEntered(with event: NSEvent) { mouseMoved(with: event) }
+    override func mouseExited(with event: NSEvent) { dismissTooltip() }
+
+    override func mouseMoved(with event: NSEvent) {
+        let button = button(at: event.locationInWindow)
+        guard button !== hoveredButton else { return }
+        dismissTooltip()
+        guard let button else { return }
+        hoveredButton = button
+        hoverDelay = Task { [weak self, weak button] in
+            do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
+            guard let self, let button, let window else { return }
+            guard self.button(at: window.mouseLocationOutsideOfEventStream) === button else {
+                return dismissTooltip()
+            }
+            let panel = tooltip ?? QuickShotTooltip()
+            tooltip = panel
+            panel.show(for: button, in: self)
+        }
+    }
+
+    override func viewDidHide() {
+        super.viewDidHide()
+        dismissTooltip()
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        dismissTooltip()
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    func dismissTooltip() {
+        guard hoveredButton != nil else { return }
+        hoveredButton = nil
+        hoverDelay?.cancel()
+        hoverDelay = nil
+        tooltip?.orderOut(nil)
+    }
+
+    private func button(at windowPoint: CGPoint) -> QuickShotButton? {
+        guard let window, window.isVisible, window.attachedSheet == nil, !isHiddenOrHasHiddenAncestor else { return nil }
+        let point = convert(windowPoint, from: nil)
+        return subviews.first { !$0.isHidden && $0.frame.contains(point) } as? QuickShotButton
+    }
 
     private func addDivider() {
         let divider = NSView()

@@ -10,6 +10,7 @@ final class ScrollShotControls: NSPanel {
         backgroundColor = NSColor.black.withAlphaComponent(0.01)
         animationBehavior = .none
         hidesOnDeactivate = false
+        acceptsMouseMovedEvents = true
         level = NSWindow.Level(rawValue: window.level.rawValue + 1)
         collectionBehavior = window.collectionBehavior
         toolbar.frame = CGRect(origin: .zero, size: frame.size)

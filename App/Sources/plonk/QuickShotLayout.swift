@@ -4,6 +4,18 @@ enum QuickShotLayout {
     static let controlInset: CGFloat = 12
     static let selectionToolbarGap: CGFloat = 12
     static let pinButtonSide: CGFloat = 32
+
+    static func tooltip(size: CGSize, anchorX: CGFloat, toolbar: CGRect, area: CGRect) -> CGRect {
+        let area = area.insetBy(dx: 4, dy: 4)
+        let width = min(size.width, area.width)
+        let x = (anchorX - width / 2).clamped(to: area.minX...area.maxX - width)
+        let below = toolbar.minY - 6 - size.height
+        let above = toolbar.maxY + 6
+        let y = (below >= area.minY ? below : above)
+            .clamped(to: area.minY...max(area.minY, area.maxY - size.height))
+        return CGRect(x: x, y: y, width: width, height: size.height)
+    }
+
     struct MagnifierPlacement {
         let frame: CGRect
         let drawingOffset: CGPoint

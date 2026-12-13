@@ -93,7 +93,9 @@ struct ScrollShotStitcherTests {
             #expect(update == .unchanged)
             progress.receive(update, observation: .batch(points: 17))
         }
-        #expect(progress.mode == .manual)
+        progress.reachBottom()
+        #expect(progress.phase == .bottom)
+        #expect(!progress.canPostAutomatically)
         let result = try #require(stitcher.snapshot.render())
         #expect(try rgb(result) == rgb(frame(with: page)))
     }

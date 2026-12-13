@@ -13,6 +13,7 @@ final class QuickShotDelivery {
     private let annotation: ShotAnnotationState
     private let rememberRegion: (ShotRegionRecord) -> Void
     private let onEditor: (ShotCrop, ShotAnnotationState) -> Void
+    private let onRecognize: (NSImage) -> Void
     private let onFinish: (Bool, String?) -> Void
     private let afterCapture: ShotAfterCapture
     private var onImage: ((NSImage?) -> Void)?
@@ -26,6 +27,7 @@ final class QuickShotDelivery {
     init(folder: @escaping () -> String, annotation: ShotAnnotationState,
          rememberRegion: @escaping (ShotRegionRecord) -> Void,
          onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
+         onRecognize: @escaping (NSImage) -> Void,
          onFinish: @escaping (Bool, String?) -> Void,
          afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?,
          pinMode: ShotPinMode?, onPin: Pin?) {
@@ -33,6 +35,7 @@ final class QuickShotDelivery {
         self.annotation = annotation
         self.rememberRegion = rememberRegion
         self.onEditor = onEditor
+        self.onRecognize = onRecognize
         self.onFinish = onFinish
         self.afterCapture = afterCapture
         self.onImage = onImage
@@ -68,6 +71,11 @@ final class QuickShotDelivery {
     func perform(_ action: QuickShotOutput, crop: ShotCrop, in window: QuickShotWindow) {
         guard !isPinPending else { return }
         switch action {
+        case .recognize:
+            guard let image = render(crop) else { return }
+            remember(crop, in: window)
+            close(true)
+            onRecognize(image)
         case .pin:
             pin(crop, in: window)
         case .editor:

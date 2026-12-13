@@ -43,6 +43,7 @@ final class ScrollShotView: NSView {
 
     func showModeMenu(at pointOnScreen: CGPoint) {
         guard let window, !isModeMenuOpen, let menu = modeMenu() else { return }
+        toolbar.dismissTooltip()
         let point = convert(window.convertPoint(fromScreen: pointOnScreen), from: nil)
         activeMenu = menu
         defer { activeMenu = nil }

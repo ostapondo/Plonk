@@ -27,27 +27,57 @@ struct ScrollShotIntegrationTests {
         #expect(!window.acceptsCanvasShortcuts)
     }
 
-    @Test func secondaryToolbarOrdersActionsAndWaitsForAnImage() {
+    @Test func secondaryToolbarOrdersActionsAndWaitsForAnImage() throws {
         _ = NSApplication.shared
         var action: QuickShotToolbar.Action?
         let toolbar = QuickShotToolbar(mode: .scrolling) { action = $0 }
         let buttons = toolbar.subviews.compactMap { $0 as? QuickShotButton }
         let titles: [LocalizedStringResource] = [
-            .commonCancel, .shotAfterEditor, .shotScrollTitle, .shotScrollSave, .shotEditorCopy,
+            .commonCancel, .shortcutCaptureText, .shotAfterEditor, .shotScrollTitle, .shotScrollSave, .shotEditorCopy,
         ]
         #expect(buttons.compactMap { $0.accessibilityLabel() } == titles.map { String(localized: $0) })
-        #expect(buttons.map(\.isEnabled) == [true, false, false, false, false])
-        #expect(buttons.first(where: { $0.isSelectedTool == true })?.accessibilityLabel()
-                == String(localized: .shotScrollTitle))
-        #expect(toolbar.fittedSize(availableWidth: 600) == CGSize(width: 196, height: 44))
+        #expect(buttons.map(\.isEnabled) == [true, false, false, false, false, false])
+        let scroll = try #require(buttons.first { $0.isSelectedTool == true })
+        #expect(scroll.accessibilityLabel() == String(localized: .shotScrollTitle))
+        #expect(String(localized: scroll.tooltipTitle) == String(localized: .shotScrollStartAutomatic))
+        #expect(toolbar.fittedSize(availableWidth: 600) == CGSize(width: 232, height: 44))
+        #expect(QuickShotIcon.image("RecognizeText") != nil)
         for button in buttons { #expect(button.image?.size == CGSize(width: 24, height: 24)) }
 
         toolbar.setOutputEnabled(true)
         toolbar.setScrollToggle(enabled: true, mode: .manual)
         let enabled = buttons.allSatisfy { $0.isEnabled }
         #expect(enabled)
+        let recognize = try #require(buttons.first { $0.accessibilityLabel() == String(localized: .shortcutCaptureText) })
+        recognize.performClick(nil)
+        #expect(action == .output(.recognize))
         buttons.first(where: { $0.accessibilityLabel() == String(localized: .shotEditorCopy) })?.performClick(nil)
         #expect(action == .output(.copy))
+        toolbar.setScrollToggle(enabled: true, mode: .automatic)
+        #expect(String(localized: scroll.tooltipTitle) == String(localized: .shotScrollResumeManual))
+    }
+
+    @Test func recognitionReceivesTheFullScrollingImageAfterClosingTheCapture() throws {
+        let window = try makeWindow()
+        let region = CGRect(x: 140, y: 160, width: 360, height: 200)
+        window.canvas.select(region)
+        let source = try #require(window.canvas.regionFrame)
+        var closed = false
+        var recognized: CGImage?
+        let session = QuickShotSession(previousApp: nil, model: AppModel(), lastRegion: nil,
+                                       rememberRegion: { _ in }, folder: { "" }, onClose: { closed = true },
+                                       onEditor: { _, _ in }, onRecognize: { image in
+            #expect(closed)
+            recognized = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        }, onFinish: { _, _ in })
+        session.windows = [window]
+        let scroll = ScrollShotSession(frame: window.canvas.bounds, source: source, sourceOnDesktop: source,
+                                       safeArea: window.safeArea, region: region, defaultMode: .manual)
+        session.showScrolling(scroll, in: window)
+        let image = try makeBitmap(width: 360, height: 2_400).image
+        scroll.onFinish?(image, .recognize)
+        #expect(recognized?.width == 360)
+        #expect(recognized?.height == 2_400)
     }
 
     @Test func modeMenuTracksSelectionAndDisablesAutomaticDuringManualRecovery() throws {
