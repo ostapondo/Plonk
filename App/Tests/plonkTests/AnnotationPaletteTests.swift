@@ -28,19 +28,21 @@ struct AnnotationPaletteTests {
     }
 
     @Test(arguments: [AnnotationColor.red, .blue])
-    func stepStylePanelShowsTheCurrentColorInThePreviewAndPalette(_ color: AnnotationColor) throws {
+    func stepStylePanelUsesTheSameSizeDotAndPaletteAsRectangle(_ color: AnnotationColor) throws {
         let state = ShotAnnotationState(defaults: .init())
         state.stepColor = color
-        let view = QuickShotStyleControls(kind: .stepNumber, annotation: state, marks: ShotMarkup(), sizeHovered: .constant(false))
-        let renderer = ImageRenderer(content: view)
-        let bitmap = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
-        #expect(bitmap.pixelsWide == 160 && bitmap.pixelsHigh == 46)
-        let preview = try #require(bitmap.colorAt(x: 21, y: 23))
-        let swatch = try #require(bitmap.colorAt(x: 72, y: color == .red ? 13 : 33))
-        #expect(preview == swatch)
-        let divider = try #require(bitmap.colorAt(x: 55, y: 23))
-        let surface = try #require(bitmap.colorAt(x: 54, y: 23))
-        #expect(divider.redComponent > surface.redComponent)
+        state.styles.rectangle.color = color
+
+        func panel(_ kind: Annotation.Kind) throws -> NSBitmapImageRep {
+            let view = QuickShotStyleControls(kind: kind, annotation: state, marks: ShotMarkup(), sizeHovered: .constant(false))
+            return NSBitmapImageRep(cgImage: try #require(ImageRenderer(content: view).cgImage))
+        }
+
+        let step = try panel(.stepNumber)
+        let rectangle = try panel(.rectangle)
+        #expect(step.pixelsWide == 160 && step.pixelsHigh == 46)
+        let stepImage = try #require(step.representation(using: .png, properties: [:]))
+        #expect(stepImage == rectangle.representation(using: .png, properties: [:]))
     }
 
     private func swatch(_ color: AnnotationColor, selected: AnnotationColor? = nil,

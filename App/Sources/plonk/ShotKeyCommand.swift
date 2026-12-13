@@ -8,7 +8,6 @@ enum ShotKeyCommand: Equatable {
     case pin
     case undo
     case redo
-    case activateStepNumber
     case selectDisplay
     case restoreRegion
     case copyColor
@@ -23,7 +22,6 @@ enum ShotKeyCommand: Equatable {
         case .pin: .output(.pin)
         case .undo: .undo
         case .redo: .redo
-        case .activateStepNumber: .tool(.stepNumber)
         case .selectDisplay, .restoreRegion, .copyColor, .zoomMagnifier: nil
         }
     }
@@ -45,8 +43,6 @@ enum ShotKeyCommand: Equatable {
         let modifiers = flags.intersection([.command, .shift, .option, .control])
         switch (keyCode, modifiers) {
         case (kVK_Escape, []): self = .cancel
-        case (_, []) where characters == "8" || (characters == nil && keyCode == kVK_ANSI_8):
-            self = .activateStepNumber
         case (kVK_Return, []), (kVK_ANSI_KeypadEnter, []): self = .copy
         default:
             switch (characters, modifiers) {

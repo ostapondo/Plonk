@@ -6,6 +6,9 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Resize numbered step badges.** Drag the size dot in Quick Actions or use
+  the size slider in the screenshot editor. The size applies to the selected
+  badge and new badges on that screenshot.
 - **Pin a region screenshot from Quick Actions.** Click the pin or press `T`
   after selecting an area; this needs "After capture" set to Quick Actions in
   Screenshot settings. The button moves to the left when it cannot fit on

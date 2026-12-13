@@ -43,6 +43,7 @@ extension Annotation.Kind {
     var sizeControl: AnnotationSize {
         switch self {
         case .text: .font
+        case .stepNumber: .stepDiameter
         case .mosaic: .mosaicBlock
         case .regionHighlight: .regionBorder
         case .highlight: .stroke(5...9999)

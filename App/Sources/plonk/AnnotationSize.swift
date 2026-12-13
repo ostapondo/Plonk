@@ -6,6 +6,7 @@ enum AnnotationSize {
     case regionBorder
     case mosaicBlock
     case font
+    case stepDiameter
 
     var range: ClosedRange<Int> {
         switch self {
@@ -13,6 +14,7 @@ enum AnnotationSize {
         case .regionBorder: 0...9999
         case .mosaicBlock: 4...64
         case .font: 8...144
+        case .stepDiameter: 12...72
         }
     }
 
@@ -21,6 +23,7 @@ enum AnnotationSize {
         case .stroke, .regionBorder: .shotEditorWidth
         case .mosaicBlock: .mosaicBlockSize
         case .font: .annotationFontSize
+        case .stepDiameter: .annotationStepDiameter
         }
     }
 
@@ -32,21 +35,21 @@ enum AnnotationSize {
     var unit: LocalizedStringResource {
         switch self {
         case .mosaicBlock, .regionBorder: .annotationPixelUnit
-        case .stroke, .font: .annotationWidthUnit
+        case .stroke, .font, .stepDiameter: .annotationWidthUnit
         }
     }
 
     func valueLabel(_ value: Int) -> LocalizedStringResource {
         switch self {
         case .mosaicBlock, .regionBorder: .annotationPixelValue(value)
-        case .stroke, .font: .annotationWidthValue(value)
+        case .stroke, .font, .stepDiameter: .annotationWidthValue(value)
         }
     }
 
     var usesLinearSlider: Bool {
         switch self {
         case .stroke, .regionBorder: false
-        case .mosaicBlock, .font: true
+        case .mosaicBlock, .font, .stepDiameter: true
         }
     }
 

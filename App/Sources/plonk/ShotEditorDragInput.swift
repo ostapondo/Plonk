@@ -150,9 +150,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
             if input.marks?.deleteSelection(with: event) == true { return }
             let command = ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
                                          flags: event.modifierFlags, repeating: event.isARepeat)
-            if command == .activateStepNumber, let marks = input.marks, let annotation = input.annotation {
-                if annotation.tool != .stepNumber, gesture == nil { marks.selectTool(.stepNumber, in: annotation) }
-            } else if command == .cancel, input.marks?.isTrackingStep == true {
+            if command == .cancel, input.marks?.isTrackingStep == true {
                 input.marks?.cancelStep()
             } else if gesture != nil, event.charactersIgnoringModifiers == "\u{1b}" {
                 cancelMark()

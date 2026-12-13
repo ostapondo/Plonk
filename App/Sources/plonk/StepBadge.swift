@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct StepBadge {
-    static let diameter: CGFloat = 23
+    static let diameter = CGFloat(AnnotationStep.defaultDiameter)
     private static let typeSize: CGFloat = 12
     let number: Int
     let color: AnnotationColor

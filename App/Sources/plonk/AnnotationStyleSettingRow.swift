@@ -41,7 +41,7 @@ struct AnnotationStyleSettingRow: View {
     private var title: LocalizedStringResource {
         switch kind.sizeControl {
         case .stroke, .regionBorder: .annotationWidthTitle(kind.title)
-        case .mosaicBlock, .font: kind.sizeControl.title
+        case .mosaicBlock, .font, .stepDiameter: kind.sizeControl.title
         }
     }
 }

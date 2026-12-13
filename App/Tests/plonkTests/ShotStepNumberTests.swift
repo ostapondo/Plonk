@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Testing
 @testable import plonk
 
@@ -156,6 +157,41 @@ struct ShotStepNumberTests {
         #expect(marks.history.nextStepNumber == 3)
         #expect(marks.stepColor(state).wrappedValue == .white)
         #expect(ShotAnnotationState(defaults: .init()).stepColor == .red)
+    }
+
+    @Test func quickActionsSizeDialPreviewsTheSelectedBadgeAndCommitsOneChange() throws {
+        let state = ShotAnnotationState(defaults: .init())
+        state.tool = .stepNumber
+        let marks = ShotMarkup()
+        let center = CGPoint(x: 110, y: 70)
+        let original = marks.history.placeStep(at: CGPoint(x: 0.5, y: 0.5), color: .red, captureWidth: image.width)
+        #expect(marks.beginStep(at: center, count: 1, image: image, clip: image, captureWidth: image.width, session: state))
+        marks.endStep(at: center, image: image, clip: image)
+        let dial = QuickShotStyleControls(kind: .stepNumber, annotation: state, marks: marks,
+                                         sizeHovered: .constant(false)).sizeDial
+        #expect(dial.value == 23)
+
+        dial.onEditingChanged(true)
+        dial.value = 31
+        #expect(marks.visibleMarks.first?.step?.diameter == 31)
+        #expect(marks.history.annotations == [original])
+        dial.value = 42
+        dial.onEditingChanged(false)
+        let badge = try #require(marks.history.annotations.first?.stepBadge(in: image))
+        #expect(badge.bounds.height == 42)
+        #expect(badge.center == center)
+
+        marks.stepHistory(redo: false)
+        #expect(marks.history.annotations == [original])
+        marks.stepHistory(redo: true)
+        #expect(marks.history.annotations.first?.step?.diameter == 42)
+
+        marks.deselect()
+        let next = CGPoint(x: 170, y: 70)
+        #expect(marks.beginStep(at: next, count: 1, image: image, clip: image, captureWidth: image.width, session: state))
+        marks.endStep(at: next, image: image, clip: image)
+        #expect(marks.draft?.step?.diameter == 42)
+        #expect(ShotAnnotationState(defaults: .init()).stepDiameter == 23)
     }
 
     @Test(arguments: [false, true])

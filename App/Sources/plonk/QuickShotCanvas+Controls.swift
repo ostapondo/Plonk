@@ -5,11 +5,6 @@ extension QuickShotCanvas {
 
     func handle(_ command: ShotKeyCommand) {
         if command == .selectDisplay { onSelectDisplay?(false); return }
-        if command == .activateStepNumber {
-            guard hasSelection, !isTrackingPointer, annotation.tool != .stepNumber else { return }
-            perform(.tool(.stepNumber))
-            return
-        }
         if command == .cancel, marks.isTrackingStep {
             marks.cancelStep()
             refresh()
@@ -96,10 +91,9 @@ extension QuickShotCanvas {
     }
 
     func restoreFocusAfterStyleClick() {
-        if annotation.tool == .text {
+        if annotation.tool == .text || annotation.tool == .stepNumber {
             if !(window?.firstResponder is NSTextView) { marks.input.restoreFocus() }
         } else {
-            if annotation.tool == .stepNumber { marks.finishText() }
             window?.makeFirstResponder(self)
         }
     }

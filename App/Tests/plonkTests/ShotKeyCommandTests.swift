@@ -79,11 +79,10 @@ struct ShotKeyCommandTests {
         #expect(command(kVK_ANSI_S, "і", .command) == .save)
     }
 
-    @Test func unmodifiedEightActivatesStepNumber() {
-        #expect(command(kVK_ANSI_8, "8", [])?.toolbarAction == .tool(.stepNumber))
-        #expect(command(kVK_ANSI_8, "*", .shift) == nil)
-        #expect(command(kVK_ANSI_8, "8", .command) == nil)
-        #expect(command(kVK_ANSI_8, "8", [], repeating: true) == nil)
+    @Test func eightHasNoScreenshotCommand() {
+        #expect(command(kVK_ANSI_8, "8", []) == nil)
+        #expect(command(kVK_ANSI_8, nil, []) == nil)
+        #expect(command(kVK_ANSI_Keypad8, "8", .numericPad) == nil)
     }
 
     @Test func ordinaryTypingIsLeftToAppKit() {

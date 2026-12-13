@@ -33,9 +33,9 @@ struct QuickShotStyleControls: View {
     }
 
     var sizeDial: AnnotationSizeControl {
-        AnnotationSizeControl(value: style?.width ?? $annotation.styles.mosaicBlockSize,
-                              kind: kind, hovering: $sizeHovered) { editing in
-            if kind == .text { marks.textSizeEditingChanged(editing) }
+        let value = kind == .stepNumber ? marks.stepDiameter(annotation) : style?.width ?? $annotation.styles.mosaicBlockSize
+        return AnnotationSizeControl(value: value, kind: kind, hovering: $sizeHovered) { editing in
+            if kind == .text || kind == .stepNumber { marks.sizeEditingChanged(editing) }
         }
     }
 
@@ -43,16 +43,11 @@ struct QuickShotStyleControls: View {
         let step = kind == .stepNumber
         let color = step ? marks.stepColor(annotation) : style?.color
         HStack(spacing: Self.gap) {
-            if step, let color {
-                stepPreview(color: color.wrappedValue)
-            } else {
-                sizeDial
-            }
+            sizeDial
             if let color {
                 Rectangle().fill(Self.edge).frame(width: Self.dividerWidth, height: 18)
                     .accessibilityHidden(true)
-                AnnotationPalette(selection: color, layout: Self.paletteLayout,
-                                  paint: step ? StepBadge.paint : { $0.paint }, darkSurface: true,
+                AnnotationPalette(selection: color, layout: Self.paletteLayout, darkSurface: true,
                                   onSelect: onColorSelected)
             }
         }
@@ -62,18 +57,6 @@ struct QuickShotStyleControls: View {
         .background(Self.surface, in: Capsule())
         .overlay(Capsule().strokeBorder(Self.edge, lineWidth: 1))
         .shadow(color: .black.opacity(0.4), radius: 5, y: 3)
-    }
-
-    private func stepPreview(color: AnnotationColor) -> some View {
-        let selected = marks.history.annotations.first { $0.id == marks.selectedMark }
-        let number = marks.draft?.step?.number ?? selected?.step?.number ?? marks.history.nextStepNumber
-        return Canvas { context, size in
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            let scale = min(1, size.width / StepBadge.badgeWidth(for: number))
-            StepBadge(number: number, color: color, center: center, scale: scale).draw(in: context)
-        }
-        .frame(width: AnnotationSizeControl.size.width, height: AnnotationSizeControl.size.height)
-        .accessibilityHidden(true)
     }
 
     static var sizeHelp: some View {

@@ -34,7 +34,8 @@ struct ShotStepInputTests {
         }
 
         canvas.keyDown(with: try key(kVK_ANSI_8, "8"))
-        #expect(state.tool == .stepNumber)
+        #expect(state.tool == nil)
+        marks.selectTool(.stepNumber, in: state)
         try click(at: center)
         #expect(marks.history.nextStepNumber == 2)
         let text = try #require(window.firstResponder as? NSTextView)

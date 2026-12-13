@@ -101,9 +101,9 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
     }
 
     func updateStyle(_ mark: Annotation) {
-        guard let editor, let style = mark.textStyle else { return }
+        guard let editor else { return }
         self.mark = mark
-        editor.apply(style)
+        if let style = mark.textStyle { editor.apply(style) }
         placeEditor()
     }
 

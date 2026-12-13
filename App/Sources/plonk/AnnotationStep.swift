@@ -1,8 +1,11 @@
 import SwiftUI
 
 struct AnnotationStep: Equatable {
+    static let defaultDiameter = 23
+
     let number: Int
     var pointFraction: CGFloat
+    var diameter = Self.defaultDiameter
     var note = ""
 }
 
@@ -28,7 +31,7 @@ extension Annotation {
         guard let step, let point = points.first else { return nil }
         return StepBadge(number: step.number, color: AnnotationColor.allCases[colorIndex],
                          center: CGPoint(x: image.minX + point.x * image.width, y: image.minY + point.y * image.height),
-                         scale: image.width * step.pointFraction)
+                         scale: image.width * step.pointFraction * (CGFloat(step.diameter) / StepBadge.diameter))
     }
 
     func drawStep(in context: GraphicsContext, size: CGSize) {

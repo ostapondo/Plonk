@@ -74,7 +74,7 @@ struct ShotEditorView: View {
                     .disabled(choice == .mosaic && mosaicSource == nil)
                     .accessibilityLabel(Text(choice.title))
                     .accessibilityAddTraits(active ? .isSelected : [])
-                    .help(String(localized: choice == .stepNumber ? .toolStepNumberHelp : choice.title))
+                    .help(String(localized: choice.title))
                 }
             }
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
@@ -82,13 +82,17 @@ struct ShotEditorView: View {
 
             if annotation.tool == .text {
                 AnnotationTextControls(style: marks.textStyle(annotation), onSelectColor: marks.input.restoreFocus) { editing in
-                    marks.textSizeEditingChanged(editing)
+                    marks.sizeEditingChanged(editing)
                     if !editing { marks.input.restoreFocus() }
                 }
             } else if annotation.tool == .stepNumber {
                 AnnotationPalette(selection: marks.stepColor(annotation), paint: StepBadge.paint) {
                     marks.finishText()
                     marks.input.restoreFocus()
+                }
+                AnnotationSizeSlider(value: marks.stepDiameter(annotation), kind: .stepNumber) { editing in
+                    marks.sizeEditingChanged(editing)
+                    if !editing { marks.input.restoreFocus() }
                 }
             } else if annotation.tool == .mosaic {
                 AnnotationSizeSlider(value: $annotation.styles.mosaicBlockSize, kind: .mosaic)

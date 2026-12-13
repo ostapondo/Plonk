@@ -1,7 +1,7 @@
 import CoreGraphics
 
 enum ShotStepGesture {
-    case place(CGPoint, AnnotationColor, CGFloat)
+    case place(CGPoint, color: AnnotationColor, diameter: Int, captureWidth: CGFloat)
     case move(Annotation, from: CGPoint)
 
     func movedMark(to point: CGPoint, image: CGRect, clip: CGRect) -> Annotation? {

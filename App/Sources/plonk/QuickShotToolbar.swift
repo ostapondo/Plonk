@@ -47,7 +47,6 @@ final class QuickShotToolbar: NSView {
         tools += Annotation.Kind.quickShotOrder.map { kind in
             let button = QuickShotButton(symbol: kind.symbol, title: kind.title) { perform(.tool(kind)) }
             if kind == .text { button.setGlyph(.annotationTextGlyph) }
-            if kind == .stepNumber { button.toolTip = String(localized: .toolStepNumberHelp) }
             return (button, kind)
         }
         tools.forEach { addSubview($0.0) }

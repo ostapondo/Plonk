@@ -810,7 +810,7 @@
 "guide.thisApp" = "此应用";
 "editor.toolText" = "文字";
 "editor.toolStepNumber" = "步骤编号";
-"editor.toolStepNumberHelp" = "步骤编号（8）";
 "editor.stepNote" = "步骤说明";
 "annotation.textGlyph" = "A";
 "annotation.fontSize" = "字号";
+"annotation.stepDiameter" = "编号徽标直径";

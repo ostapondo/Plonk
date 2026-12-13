@@ -5,6 +5,7 @@ final class ShotAnnotationState: ObservableObject {
     @Published var tool: Annotation.Kind?
     @Published var styles: AnnotationStyles
     @Published var stepColor: AnnotationColor = .red
+    @Published var stepDiameter = AnnotationStep.defaultDiameter
 
     init(defaults: AnnotationStyles) {
         styles = defaults

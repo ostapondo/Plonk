@@ -817,7 +817,7 @@
 "guide.thisApp" = "This app";
 "editor.toolText" = "Text";
 "editor.toolStepNumber" = "Step Number";
-"editor.toolStepNumberHelp" = "Step Number (8)";
 "editor.stepNote" = "Step Description";
 "annotation.textGlyph" = "A";
 "annotation.fontSize" = "Font size";
+"annotation.stepDiameter" = "Step badge diameter";
