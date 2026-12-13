@@ -94,7 +94,7 @@ final class QuickShotCanvas: NSView {
         let point = convert(event.locationInWindow, from: nil)
         guard !controls.contains(point) else { return }
         if let clip = fixed ? markup.frame : regionFrame,
-           let cursor = marks.handleCursor(at: point, image: markup.frame, clip: clip, viewport: mosaicSource.viewport) {
+           let cursor = marks.editCursor(at: point, image: markup.frame, clip: clip, viewport: mosaicSource.viewport) {
             return cursor.set()
         }
         if fixed {
@@ -127,7 +127,8 @@ final class QuickShotCanvas: NSView {
         window?.makeFirstResponder(self)
         let previousShape = marks.history.selectedShape
         if let clip = fixed ? markup.frame : regionFrame,
-           marks.beginShapeEdit(at: point, image: markup.frame, clip: clip, viewport: mosaicSource.viewport) {
+           marks.beginAnnotationEdit(at: point, image: markup.frame, clip: clip, viewport: mosaicSource.viewport,
+                                     tool: annotation.tool) {
             gesture = .mark(from: point, dragged: false)
             refresh()
             return
@@ -192,10 +193,10 @@ final class QuickShotCanvas: NSView {
             }
         case .mark(let start, let dragged):
             let click = !dragged && hypot(point.x - start.x, point.y - start.y) < 1
-            if click, !marks.history.isEditingShape, handleTextClick(at: start, count: 1) {
+            if click, marks.history.acceptsTextClick(event.clickCount), handleTextClick(at: start, count: event.clickCount) {
                 marks.history.cancel()
             } else {
-                let release = click && marks.history.isEditingShape ? start : point
+                let release = click && marks.history.isEditingAnnotation ? start : point
                 marks.history.end(at: ImageFit.unitPoint(release, in: markup.frame),
                                   constrainedIn: constraintSize(for: event),
                                   mosaicSource: mosaicSource, mosaicClip: selection)

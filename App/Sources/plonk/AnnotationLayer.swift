@@ -27,7 +27,7 @@ struct AnnotationLayer: View {
             if let selection, let mark = marks.first(where: { $0.id == selection.id }) {
                 ShapeControls(mark, size: size, viewport: pixelViewport ?? bounds).draw(in: drawing, color: selection.color)
             }
-            if let mark = annotations.first(where: { $0.id == selectedText }) {
+            if let mark = marks.first(where: { $0.id == selectedText }) {
                 let outline = mark.textBounds(in: bounds)
                 let style = ShotTextLayout.outlineStyle
                 let inset = style.lineWidth / 2

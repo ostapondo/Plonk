@@ -12,9 +12,18 @@ struct AnnotationHistory {
     private var edit: AnnotationEdit?
     private var shapeBeforeResize: Annotation?
 
-    var isEditingShape: Bool { edit != nil }
+    var isEditingAnnotation: Bool { edit != nil }
     var shapeEditTarget: ShapeControls.Target? { edit?.target }
     var selectedMark: Annotation? { selectedShapeIndex.map { annotations[$0] } }
+
+    var movingTextID: UUID? {
+        guard let edit, annotations[edit.index].kind == .text else { return nil }
+        return annotations[edit.index].id
+    }
+
+    func acceptsTextClick(_ count: Int) -> Bool {
+        !isEditingAnnotation || (count >= 2 && movingTextID != nil)
+    }
 
     private var selectedShapeIndex: Int? {
         guard let selectedShape else { return nil }
@@ -26,7 +35,7 @@ struct AnnotationHistory {
         return ShapeControls(selectedMark, size: size, viewport: viewport).handle(at: point)
     }
 
-    mutating func beginEdit(at point: CGPoint, size: CGSize, viewport: CGRect) -> Bool {
+    mutating func beginEdit(at point: CGPoint, size: CGSize, viewport: CGRect, allowsTextMove: Bool = false) -> Bool {
         finishShapeSizeEditing()
         let start = ImageFit.unitPoint(point, in: CGRect(origin: .zero, size: size))
         if let handle = selectedHandle(at: point, size: size, viewport: viewport),
@@ -41,8 +50,8 @@ struct AnnotationHistory {
                 $0.kind.renderLayer == layer && ShapeControls.contains(point, in: $0, size: size, viewport: viewport)
             }) else { continue }
             let mark = annotations[index]
-            guard mark.kind != .text else { return false }
-            selectedShape = mark.id
+            guard mark.kind != .text || allowsTextMove else { return false }
+            selectedShape = mark.kind == .text ? nil : mark.id
             edit = AnnotationEdit(index: index, target: .move, start: start, viewport: viewport)
             return true
         }
@@ -150,7 +159,7 @@ struct AnnotationHistory {
                       mosaicSource: ShotMosaicSource? = nil, mosaicClip: CGRect? = nil) {
         drag(to: point, constrainedIn: imageSize)
         defer { cancel() }
-        guard var mark = live, mark.points.count > 1 else { return }
+        guard var mark = live, mark.points.count > 1 || movingTextID != nil else { return }
         if edit != nil, mark.kind.drawsLineSegment {
             let a = mark.points[0], b = mark.points[1]
             guard hypot(a.x - b.x, a.y - b.y) > 1e-12 else { return }

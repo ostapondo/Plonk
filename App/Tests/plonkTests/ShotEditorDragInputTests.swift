@@ -27,10 +27,10 @@ struct ShotEditorDragInputTests {
         window.contentView = view
         view.updateTextViewport()
 
-        func mouse(_ type: NSEvent.EventType, at point: CGPoint) throws -> NSEvent {
+        func mouse(_ type: NSEvent.EventType, at point: CGPoint, clicks: Int = 1) throws -> NSEvent {
             try #require(NSEvent.mouseEvent(with: type, location: view.convert(point, to: nil), modifierFlags: [],
                                              timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                             eventNumber: 0, clickCount: 1, pressure: 1))
+                                             eventNumber: 0, clickCount: clicks, pressure: 1))
         }
 
         let start = CGPoint(x: 105, y: 85)
@@ -39,7 +39,7 @@ struct ShotEditorDragInputTests {
         view.mouseDragged(with: try mouse(.leftMouseDragged, at: end))
         view.mouseUp(with: try mouse(.leftMouseUp, at: end))
         #expect(marks.history.annotations.map(\.kind) == [.text, .arrow])
-        #expect(marks.handleCursor(at: start, image: frame, clip: frame, viewport: frame) == NSCursor.openHand)
+        #expect(marks.editCursor(at: start, image: frame, clip: frame, viewport: frame) == NSCursor.openHand)
 
         view.mouseDown(with: try mouse(.leftMouseDown, at: start))
         view.mouseUp(with: try mouse(.leftMouseUp, at: start))
@@ -56,6 +56,21 @@ struct ShotEditorDragInputTests {
         #expect(marks.draft == nil)
         #expect(marks.history.annotations.map(\.kind) == [.text, .arrow])
         #expect(marks.history.live == nil)
+
+        let destination = CGPoint(x: textPoint.x + 40, y: textPoint.y + 30)
+        view.mouseDown(with: try mouse(.leftMouseDown, at: textPoint, clicks: 2))
+        view.mouseDragged(with: try mouse(.leftMouseDragged, at: destination, clicks: 2))
+        #expect(marks.history.live?.id == mark.id)
+        view.mouseUp(with: try mouse(.leftMouseUp, at: destination, clicks: 2))
+        let moved = try #require(marks.history.annotations.first)
+        let position = try #require(moved.points.first)
+        #expect(abs(position.x - 0.35) < 0.0001 && abs(position.y - 0.35) < 0.0001)
+        #expect(moved.text == mark.text)
+        #expect(marks.selectedText == mark.id)
+        marks.stepHistory(redo: false)
+        #expect(marks.history.annotations.first == mark)
+        marks.stepHistory(redo: true)
+        #expect(marks.history.annotations.first == moved)
     }
 
     @Test(arguments: [Annotation.Kind.line, .arrow])

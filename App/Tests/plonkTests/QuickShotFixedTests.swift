@@ -95,6 +95,7 @@ struct QuickShotFixedTests {
         #expect(canvas.marks.history.annotations.count == 1)
 
         canvas.mouseDown(with: try mouse(.leftMouseDown, at: insertionPoint, in: canvas, window: window, clicks: 2))
+        canvas.mouseUp(with: try mouse(.leftMouseUp, at: insertionPoint, in: canvas, window: window, clicks: 2))
         let reopened = try #require(canvas.marks.input.subviews.first as? NSTextView)
         #expect(reopened.string == "Draft\ncontent")
         #expect(reopened.frame == originalFrame)

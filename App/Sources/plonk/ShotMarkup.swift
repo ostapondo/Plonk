@@ -145,18 +145,30 @@ final class ShotMarkup: ObservableObject {
         markupChanged()
     }
 
-    func handleCursor(at point: CGPoint, image: CGRect, clip: CGRect, viewport: CGRect) -> NSCursor? {
+    func editCursor(at point: CGPoint, image: CGRect, clip: CGRect, viewport: CGRect) -> NSCursor? {
         guard clip.contains(point) else { return nil }
         let local = CGPoint(x: point.x - image.minX, y: point.y - image.minY)
-        return history.selectedHandle(at: local, size: image.size, viewport: viewport)?.cursor()
+        if let cursor = history.selectedHandle(at: local, size: image.size, viewport: viewport)?.cursor() { return cursor }
+        if let selectedText, let mark = committedText(selectedText), mark.textBounds(in: image).contains(point) {
+            return .openHand
+        }
+        return nil
     }
 
-    func beginShapeEdit(at point: CGPoint, image: CGRect, clip: CGRect, viewport: CGRect) -> Bool {
+    func beginAnnotationEdit(at point: CGPoint, image: CGRect, clip: CGRect, viewport: CGRect,
+                             tool: Annotation.Kind?) -> Bool {
         guard clip.contains(point) else { return false }
         let local = CGPoint(x: point.x - image.minX, y: point.y - image.minY)
-        guard history.beginEdit(at: local, size: image.size, viewport: viewport) else { return false }
-        deselectText()
-        history.shapeEditTarget?.cursor(dragging: true)?.set()
+        guard history.beginEdit(at: local, size: image.size, viewport: viewport, allowsTextMove: tool == .text) else {
+            return false
+        }
+        if let id = history.movingTextID {
+            textEditing = .selected(id)
+            NSCursor.closedHand.set()
+        } else {
+            deselectText()
+            history.shapeEditTarget?.cursor(dragging: true)?.set()
+        }
         return true
     }
 

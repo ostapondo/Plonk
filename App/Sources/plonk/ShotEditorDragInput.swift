@@ -70,7 +70,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
             let image = input.imageFrame
             let point = convert(event.locationInWindow, from: nil)
             let toolCursor: NSCursor = input.annotation?.tool == .text && image.contains(point) ? .iBeam : .arrow
-            let cursor = input.marks?.handleCursor(at: point, image: image, clip: image, viewport: viewport) ?? toolCursor
+            let cursor = input.marks?.editCursor(at: point, image: image, clip: image, viewport: viewport) ?? toolCursor
             cursor.set()
         }
 
@@ -82,7 +82,8 @@ struct ShotEditorDragInput: NSViewRepresentable {
             cancelMark()
             let point = convert(event.locationInWindow, from: nil)
             let image = input.imageFrame
-            if input.marks?.beginShapeEdit(at: point, image: image, clip: image, viewport: viewport) == true {
+            if input.marks?.beginAnnotationEdit(at: point, image: image, clip: image, viewport: viewport,
+                                                tool: input.annotation?.tool) == true {
                 gesture = (point, 0, false)
                 return
             }
@@ -114,7 +115,8 @@ struct ShotEditorDragInput: NSViewRepresentable {
             let isClick = !gesture.moved && point == gesture.start
             self.gesture = nil
             dragging = false
-            if isClick, input.marks?.history.isEditingShape != true, handleTextClick(at: point, count: 1) {
+            if isClick, input.marks?.history.acceptsTextClick(event.clickCount) == true,
+               handleTextClick(at: point, count: event.clickCount) {
                 input.onCancel()
                 return
             }
