@@ -50,7 +50,7 @@ final class ScrollShotEndProbe {
             checking = false
             guard invalidatedAt == revision else { return }
             lastRequest = mach_absolute_time()
-            bottom = window.map { ($0, lastRequest, bottom?.window == $0) }
+            bottom = window.map { ($0, self.lastRequest, self.bottom?.window == $0) }
         }
         return false
     }
