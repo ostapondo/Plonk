@@ -65,6 +65,17 @@ struct QuickShotRegionTests {
         #expect(canvas.isDraggingRegionBoundary)
         canvas.mouseUp(with: try event(.leftMouseUp, 260, 170))
         #expect(canvas.regionFrame?.maxX == 260 && !canvas.isDraggingRegionBoundary)
+
+        let rectangle = try #require(canvas.controls.toolbar.subviews.compactMap { $0 as? QuickShotButton }.first)
+        #expect(rectangle.accessibilityLabel() == String(localized: .toolRectangle))
+        rectangle.performClick(nil)
+        #expect(canvas.annotation.tool == .rectangle)
+        rectangle.performClick(nil)
+        #expect(canvas.annotation.tool == nil)
+        canvas.mouseDown(with: try event(.leftMouseDown, 160, 170))
+        canvas.mouseUp(with: try event(.leftMouseUp, 180, 170))
+        #expect(canvas.regionFrame?.minX == 120 && canvas.regionFrame?.maxX == 280)
+
         canvas.clearSelection()
         #expect(canvas.regionFrame == nil)
         canvas.select()

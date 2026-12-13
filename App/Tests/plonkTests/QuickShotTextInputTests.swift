@@ -19,7 +19,8 @@ struct QuickShotTextInputTests {
         canvas.onCancel = { cancellations += 1 }
 
         button.performClick(nil)
-        #expect(button.title == "A")
+        #expect(button.image?.size == CGSize(width: 24, height: 24))
+        #expect(button.image?.isTemplate == true)
         #expect(state.tool == .text)
         window.sendEvent(escape)
         #expect(cancellations == 1)

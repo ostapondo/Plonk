@@ -2,14 +2,14 @@ import AppKit
 
 final class QuickShotToolbar: NSView {
     enum Action: Equatable {
-        case tool(Annotation.Kind?)
+        case tool(Annotation.Kind)
         case undo
         case redo
         case cancel
         case output(QuickShotOutput)
     }
 
-    private var tools: [(QuickShotButton, Annotation.Kind?)] = []
+    private var tools: [(QuickShotButton, Annotation.Kind)] = []
     private let undo: QuickShotButton
     private let redo: QuickShotButton
     private var nextStepNumber: Int?
@@ -21,9 +21,11 @@ final class QuickShotToolbar: NSView {
         didSet { tintTools() }
     }
 
-    init(fixed: Bool, perform: @escaping (Action) -> Void) {
-        undo = QuickShotButton(symbol: "arrow.uturn.backward", title: .shotEditorUndo) { perform(.undo) }
-        redo = QuickShotButton(symbol: "arrow.uturn.forward", title: .shotEditorRedo) { perform(.redo) }
+    init(perform: @escaping (Action) -> Void) {
+        undo = QuickShotButton(symbol: "arrow.uturn.backward", icon: ShotIcons.undo,
+                               title: .shotEditorUndo) { perform(.undo) }
+        redo = QuickShotButton(symbol: "arrow.uturn.forward", icon: ShotIcons.redo,
+                               title: .shotEditorRedo) { perform(.redo) }
         super.init(frame: .zero)
         wantsLayer = true
         layer?.backgroundColor = Self.surface.cgColor
@@ -38,15 +40,9 @@ final class QuickShotToolbar: NSView {
         setAccessibilityRole(.group)
         setAccessibilityLabel(String(localized: .shotAfterQuickActions))
 
-        if !fixed {
-            let move = QuickShotButton(symbol: "arrow.up.and.down.and.arrow.left.and.right", title: .shotSelectionMove) {
-                perform(.tool(nil))
-            }
-            tools.append((move, nil))
-        }
-        tools += Annotation.Kind.quickShotOrder.map { kind in
-            let button = QuickShotButton(symbol: kind.symbol, title: kind.title) { perform(.tool(kind)) }
-            if kind == .text { button.setGlyph(.annotationTextGlyph) }
+        tools = Annotation.Kind.toolbarOrder.map { kind in
+            let button = QuickShotButton(symbol: kind.symbol, icon: ShotIcons.annotations[kind],
+                                         title: kind.title) { perform(.tool(kind)) }
             return (button, kind)
         }
         tools.forEach { addSubview($0.0) }
@@ -54,15 +50,16 @@ final class QuickShotToolbar: NSView {
         addSubview(undo)
         addSubview(redo)
         addDivider()
-        addSubview(QuickShotButton(symbol: "xmark", title: .commonCancel, cancel: true) { perform(.cancel) })
-        let actions: [(String, LocalizedStringResource, QuickShotOutput)] = [
-            ("macwindow", .shotAfterEditor, .editor),
-            ("folder", .shotEditorSaveToFolder, .save),
-            ("square.and.arrow.down", .shotEditorSaveAs, .saveAs),
-            ("doc.on.doc", .shotEditorCopy, .copy),
+        addSubview(QuickShotButton(symbol: "xmark", icon: ShotIcons.close,
+                                   title: .commonCancel, cancel: true) { perform(.cancel) })
+        let actions: [(String, String, LocalizedStringResource, QuickShotOutput)] = [
+            ("macwindow", "OpenInEditor", .shotAfterEditor, .editor),
+            ("folder", "SaveToFolder", .shotEditorSaveToFolder, .save),
+            ("square.and.arrow.down", "Download", .shotEditorSaveAs, .saveAs),
+            ("doc.on.doc", "Copy", .shotEditorCopy, .copy),
         ]
-        for (symbol, title, output) in actions {
-            addSubview(QuickShotButton(symbol: symbol, title: title) { perform(.output(output)) })
+        for (symbol, icon, title, output) in actions {
+            addSubview(QuickShotButton(symbol: symbol, icon: ShotIcons.load(icon), title: title) { perform(.output(output)) })
         }
     }
 
@@ -96,7 +93,7 @@ final class QuickShotToolbar: NSView {
     }
 
     private func tintTools() {
-        for (button, kind) in tools where kind != nil {
+        for (button, _) in tools {
             button.contentTintColor = button.isSelectedTool == true ? accent : QuickShotButton.toolInk
         }
     }

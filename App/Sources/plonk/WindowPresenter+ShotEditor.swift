@@ -17,10 +17,14 @@ extension WindowPresenter {
         shotEditor?.close()
         let window = NSWindow(
             contentRect: .zero,
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false
         )
         window.title = String(localized: .windowScreenshot)
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.titlebarSeparatorStyle = .none
+        window.contentMinSize = ShotEditorView.minimumSize
         window.isReleasedWhenClosed = false
         window.delegate = self
         let repin = onRepin.map { perform in
@@ -39,8 +43,7 @@ extension WindowPresenter {
                 self?.onShotFinished?(copied, path)
             }
         )
-        window.setContentSize(NSSize(width: image.size.width.clamped(to: 700...1400),
-                                     height: (image.size.height + 110).clamped(to: 520...900)))
+        window.setContentSize(ShotEditorView.initialSize(for: image.size))
         shotEditor = window
         present(window)
         guard window.isVisible else {

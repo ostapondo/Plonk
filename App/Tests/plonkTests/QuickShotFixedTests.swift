@@ -24,9 +24,8 @@ struct QuickShotFixedTests {
 
         #expect(controls.isHidden)
         #expect(!toolbar.isHidden)
-        #expect(!toolbar.subviews.compactMap { $0 as? QuickShotButton }.contains {
-            $0.accessibilityLabel() == String(localized: .shotSelectionMove)
-        })
+        let first = try #require(toolbar.subviews.compactMap { $0 as? QuickShotButton }.first)
+        #expect(first.accessibilityLabel() == String(localized: .toolRectangle))
     }
 
     @Test func markedOutputKeepsTheCapturePixelsAfterScalingThePreview() throws {

@@ -4,7 +4,6 @@ extension LocalizedStringResource {
     static let toolStepNumber = Self.key("editor.toolStepNumber")
     static let shotStepNote = Self.key("editor.stepNote")
     static let toolText = Self.key("editor.toolText")
-    static let annotationTextGlyph = Self.key("annotation.textGlyph")
     static let annotationFontSize = Self.key("annotation.fontSize")
     static let annotationStepDiameter = Self.key("annotation.stepDiameter")
     static let annotationDefaultStyles = Self.key("annotation.defaultStyles")

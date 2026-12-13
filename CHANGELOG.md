@@ -121,6 +121,8 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Changed
 
+- Screenshot toolbars and default styles share SVG icons. The screenshot editor
+  has a redesigned toolbar and footer, and Quick Actions no longer show a Move button.
 - **The settings window is Liquid Glass on macOS 26.** The ground is the
   desktop, blurred; the sidebar and the cards are glass over it, the selected
   page is a glass pill that slides between rows, and buttons, shortcut keys

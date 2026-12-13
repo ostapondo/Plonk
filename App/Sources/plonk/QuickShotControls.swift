@@ -9,10 +9,10 @@ struct QuickShotControls {
     private let safeArea: CGRect
 
     init(fixed: Bool, safeArea: CGRect, pinMode: ShotPinMode?, perform: @escaping (QuickShotToolbar.Action) -> Void) {
-        toolbar = QuickShotToolbar(fixed: fixed, perform: perform)
+        toolbar = QuickShotToolbar(perform: perform)
         pinButton = fixed ? nil : pinMode.map { mode in
             let button = QuickShotButton(symbol: "pin.fill", title: mode.actionTitle) { perform(.output(.pin)) }
-            button.setTemplateImage(PinnedShotIcons.pin, side: 24,
+            button.setTemplateImage(ShotIcons.pin, side: 24,
                                     tint: NSColor(srgbRed: 228 / 255, green: 232 / 255, blue: 238 / 255, alpha: 1))
             button.wantsLayer = true
             button.layer?.backgroundColor = NSColor(srgbRed: 59 / 255, green: 59 / 255, blue: 59 / 255, alpha: 1).cgColor

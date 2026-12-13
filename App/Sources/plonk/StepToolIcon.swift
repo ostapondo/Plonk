@@ -4,8 +4,7 @@ struct StepToolIcon: View {
     private static let size: CGFloat = 24
     private static let inset: CGFloat = 2
     private static let original: NSImage? = {
-        let image = Localization.bundle.url(forResource: "Number", withExtension: "svg", subdirectory: "icon")
-            .flatMap(NSImage.init(contentsOf:))
+        let image = ShotIcons.annotations[.stepNumber]?.copy() as? NSImage
         image?.isTemplate = true
         return image
     }()
