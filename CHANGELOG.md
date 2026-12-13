@@ -144,6 +144,8 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Fixed
 
+- Static pins include the step notes column when sizing the window, preserving
+  the screenshot's proportions.
 - Command-Z and Shift-Command-Z undo and redo in the screenshot editor.
 - Press Command-W to close the screenshot editor, Settings or any other Plonk
   window, on any keyboard layout.
