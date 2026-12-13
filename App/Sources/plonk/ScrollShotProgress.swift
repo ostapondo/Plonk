@@ -1,15 +1,14 @@
 struct ScrollShotProgress {
     enum Phase { case preparing, scrolling, paused, retrying, bottom, limit, interrupted, generating }
     enum Interruption { case restoreSelection, keepResult }
-    enum AutomaticStop: String { case noMovement, unmatched }
+    enum AutomaticStop: String { case unmatched }
 
     private(set) var phase: Phase = .preparing
     private(set) var mode: ShotScrollMode = .manual
     private let defaultMode: ShotScrollMode
     private var targetMissing = false
-    private var stalls = 0
     private var retryFailures = 0
-    private var recoveryChecks = 0
+    private var rejectedChecks = 0
 
     init(defaultMode: ShotScrollMode = .manual) {
         self.defaultMode = defaultMode
@@ -72,35 +71,24 @@ struct ScrollShotProgress {
 
     private mutating func resolveAutomatic(_ update: ScrollShotStitcher.Update,
                                            observation: ScrollShotAutoCycle.Observation) -> AutomaticStop? {
-        if recoveryChecks > 0 || update == .rejected { recoveryChecks += 1 }
         if update == .rejected {
+            rejectedChecks += 1
             if observation == .retry { retryFailures += 1 }
             phase = .retrying
-            stalls = 0
-        }
-        if retryFailures >= 3 || recoveryChecks >= 8 {
-            phase = .retrying
-            select(.manual)
-            return .unmatched
-        } else if update == .unchanged {
-            if observation == .retry {
-                retryFailures = 0
-                phase = .scrolling
-            } else {
-                stalls += 1
-                if stalls >= 3 {
-                    select(.manual)
-                    return .noMovement
-                }
+            if retryFailures >= 3 || rejectedChecks >= 8 {
+                select(.manual)
+                return .unmatched
             }
+        } else if update == .unchanged, observation == .retry {
+            retryFailures = 0
+            phase = .scrolling
         }
         return nil
     }
 
     private mutating func resetAttempts() {
-        stalls = 0
         retryFailures = 0
-        recoveryChecks = 0
+        rejectedChecks = 0
     }
 
     mutating func interrupt() -> Interruption {

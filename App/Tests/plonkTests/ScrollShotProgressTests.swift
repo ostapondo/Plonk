@@ -15,7 +15,7 @@ struct ScrollShotProgressTests {
         #expect(saved.shotScrollMode == .automatic)
     }
 
-    @Test func automaticStartsAfterFirstFrameAndStopsAfterThreeEffectiveChecks() {
+    @Test func automaticScrollingContinuesThroughIdenticalFrames() {
         var progress = ScrollShotProgress(defaultMode: .automatic)
         #expect(!progress.canPostAutomatically)
         #expect(!progress.canOpenModeMenu)
@@ -24,14 +24,13 @@ struct ScrollShotProgressTests {
         #expect(progress.canPostAutomatically)
         #expect(!progress.canPassManualScroll)
 
-        for _ in 0..<2 { progress.receive(.unchanged, observation: .batch(points: 16)) }
-        for _ in 0..<4 { progress.receive(.unchanged) }
+        for _ in 0..<12 {
+            let reason = progress.receive(.unchanged, observation: .batch(points: 16))
+            #expect(reason == nil)
+        }
         #expect(progress.mode == .automatic)
-
-        let reason = progress.receive(.unchanged, observation: .batch(points: 16))
-        #expect(reason == .noMovement)
-        #expect(progress.mode == .manual)
-        #expect(progress.canPassManualScroll)
+        #expect(progress.canPostAutomatically)
+        #expect(progress.canOutput)
     }
 
     @Test func automaticRetriesInPlaceAndThenAllowsManualRecovery() {
@@ -56,16 +55,17 @@ struct ScrollShotProgressTests {
         #expect(progress.canSwitch(to: .automatic))
     }
 
-    @Test func alternatingRetriesStopAtEightChecksWithoutAnAppend() {
+    @Test func unchangedFramesDoNotCountTowardsTheRejectedCheckLimit() {
         var progress = ScrollShotProgress(defaultMode: .automatic)
         progress.receive(.accepted)
-        for _ in 0..<3 {
-            progress.receive(.rejected, observation: .batch(points: 16))
-            progress.receive(.unchanged, observation: .retry)
+        for _ in 0..<7 {
+            let rejection = progress.receive(.rejected, observation: .batch(points: 16))
+            #expect(rejection == nil)
+            let retry = progress.receive(.unchanged, observation: .retry)
+            #expect(retry == nil)
+            #expect(progress.canPostAutomatically)
         }
-        progress.receive(.rejected, observation: .batch(points: 16))
-        #expect(progress.mode == .automatic)
-        let reason = progress.receive(.unchanged, observation: .retry)
+        let reason = progress.receive(.rejected, observation: .batch(points: 16))
         #expect(reason == .unmatched)
         #expect(progress.mode == .manual)
         #expect(progress.phase == .paused)
