@@ -79,7 +79,8 @@ final class QuickShotToolbar: NSView {
         if self.nextStepNumber != nextStepNumber {
             self.nextStepNumber = nextStepNumber
             let button = tools.first(where: { $0.1 == .stepNumber })?.0
-            button?.image = StepToolIcon(number: nextStepNumber).templateImage()
+            button?.setTemplateImage(StepToolIcon(number: nextStepNumber).templateImage(),
+                                     side: QuickShotButton.iconSide, tint: QuickShotButton.toolInk)
         }
         for (button, kind) in tools { button.isSelectedTool = kind == tool }
         tintTools()

@@ -14,6 +14,21 @@ struct ShotStepLegendTests {
         #expect(badge.bounds.midX == 0)
     }
 
+    @Test func selectionLeavesTheBadgeFillBrightAlongItsEdge() throws {
+        let badge = StepBadge(number: 2, color: .red, center: CGPoint(x: 20.5, y: 20.5), scale: 1)
+        let renderer = ImageRenderer(content: Canvas { context, _ in
+            badge.draw(in: context)
+            badge.drawSelection(in: context)
+        }.frame(width: 41, height: 41))
+        renderer.scale = 1
+        let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+
+        let badgeEdge = try color(image, x: 9, y: 20)
+        #expect(badgeEdge.redComponent > 0.9 && badgeEdge.greenComponent < 0.5)
+        let whiteRing = try color(image, x: 8, y: 20)
+        #expect(whiteRing.redComponent > 0.9 && whiteRing.greenComponent > 0.9 && whiteRing.blueComponent > 0.9)
+    }
+
     @Test(arguments: [3, 7, 100])
     func badgeCentersTheVisibleDigits(_ number: Int) throws {
         let badge = StepBadge(number: number, color: .red, center: CGPoint(x: 28, y: 20), scale: 1)

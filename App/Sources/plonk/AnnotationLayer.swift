@@ -25,8 +25,7 @@ struct AnnotationLayer: View {
             AnnotationRenderer.draw(marks, on: .drawing, in: drawing, size: size, pixelViewport: pixelViewport)
             if let mark = annotations.first(where: { $0.id == selectedMark }) {
                 if let badge = mark.stepBadge(in: bounds) {
-                    drawing.stroke(badge.path, with: .color(.black.opacity(0.7)), lineWidth: 3)
-                    drawing.stroke(badge.path, with: .color(.white), lineWidth: 1)
+                    badge.drawSelection(in: drawing)
                 } else if mark.kind == .text {
                     let outline = mark.textBounds(in: bounds)
                     let style = ShotTextLayout.outlineStyle

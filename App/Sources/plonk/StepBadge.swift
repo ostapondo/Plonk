@@ -23,9 +23,7 @@ struct StepBadge {
         return CGRect(x: center.x - width / 2, y: center.y - height / 2, width: width, height: height)
     }
 
-    var path: Path {
-        Path(roundedRect: bounds, cornerRadius: bounds.height / 2)
-    }
+    var path: Path { outline(outset: 0) }
 
     func intersects(_ rect: CGRect) -> Bool {
         let radius = bounds.height / 2
@@ -37,6 +35,23 @@ struct StepBadge {
     func draw(in context: GraphicsContext) {
         context.fill(path, with: .color(Self.paint(color)))
         drawNumber(in: context, ink: color == .white ? .black : .white)
+    }
+
+    func drawSelection(in context: GraphicsContext) {
+        let whiteEdge = outline(outset: 1.5)
+        let ringStyle = FillStyle(eoFill: true, antialiased: true)
+        var rim = outline(outset: 2.25)
+        rim.addPath(whiteEdge)
+        context.fill(rim, with: .color(.black.opacity(0.4)), style: ringStyle)
+
+        var ring = whiteEdge
+        ring.addPath(path)
+        context.fill(ring, with: .color(.white), style: ringStyle)
+    }
+
+    private func outline(outset: CGFloat) -> Path {
+        let frame = bounds.insetBy(dx: -outset, dy: -outset)
+        return Path(roundedRect: frame, cornerRadius: frame.height / 2)
     }
 
     func drawNumber(in context: GraphicsContext, ink: Color) {
