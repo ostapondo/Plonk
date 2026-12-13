@@ -813,4 +813,4 @@
 "editor.stepNote" = "步骤说明";
 "annotation.textGlyph" = "A";
 "annotation.fontSize" = "字号";
-"annotation.stepDiameter" = "编号徽标直径";
+"annotation.stepDiameter" = "大小";

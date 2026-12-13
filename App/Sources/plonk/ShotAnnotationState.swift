@@ -4,11 +4,13 @@ import CoreGraphics
 final class ShotAnnotationState: ObservableObject {
     @Published var tool: Annotation.Kind?
     @Published var styles: AnnotationStyles
-    @Published var stepColor: AnnotationColor = .red
-    @Published var stepDiameter = AnnotationStep.defaultDiameter
+    @Published var stepColor: AnnotationColor
+    @Published var stepDiameter: Int
 
     init(defaults: AnnotationStyles) {
         styles = defaults
+        stepColor = defaults.stepNumber.color
+        stepDiameter = defaults.stepNumber.width
     }
 
     func enterEditor() {

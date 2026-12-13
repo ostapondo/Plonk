@@ -14,6 +14,28 @@ struct ShotStepLegendTests {
         #expect(badge.bounds.midX == 0)
     }
 
+    @Test(arguments: [3, 7, 100])
+    func badgeCentersTheVisibleDigits(_ number: Int) throws {
+        let badge = StepBadge(number: number, color: .red, center: CGPoint(x: 28, y: 20), scale: 1)
+        let renderer = ImageRenderer(content: Canvas { context, _ in
+            badge.draw(in: context)
+        }.frame(width: 56, height: 40))
+        renderer.scale = 4
+        let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+        var digits = CGRect.null
+        for y in 0..<image.pixelsHigh {
+            for x in 0..<image.pixelsWide {
+                guard let pixel = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB),
+                      pixel.alphaComponent > 0.9, pixel.greenComponent > 0.9, pixel.blueComponent > 0.9 else { continue }
+                digits = digits.union(CGRect(x: x, y: y, width: 1, height: 1))
+            }
+        }
+
+        try #require(!digits.isNull)
+        #expect(abs(digits.midX - badge.center.x * renderer.scale) <= 1)
+        #expect(abs(digits.midY - badge.center.y * renderer.scale) <= 1)
+    }
+
     @Test func notesUseNumberOrderAndAppearEvenWhenTheBadgeIsCropped() throws {
         let bitmap = try makeBitmap()
         let viewport = CGRect(x: 0, y: 0, width: 110, height: 75)

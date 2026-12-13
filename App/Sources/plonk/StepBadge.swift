@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 
 struct StepBadge {
@@ -39,10 +40,23 @@ struct StepBadge {
     }
 
     func drawNumber(in context: GraphicsContext, ink: Color) {
-        let label = Text(verbatim: String(number))
-            .font(.system(size: Self.typeSize * scale, weight: .medium).monospacedDigit())
-            .foregroundColor(ink)
-        context.draw(label, at: center)
+        let font = NSFont.monospacedDigitSystemFont(ofSize: Self.typeSize * scale, weight: .medium)
+        let label = NSAttributedString(string: String(number), attributes: [
+            NSAttributedString.Key(kCTFontAttributeName as String): font,
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): NSColor(ink).cgColor,
+        ])
+        let line = CTLineCreateWithAttributedString(label as CFAttributedString)
+        let glyphBounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+        context.withCGContext { cg in
+            cg.saveGState()
+            // Core Text measures from the baseline in a y-up coordinate space.
+            cg.translateBy(x: center.x - glyphBounds.midX, y: center.y + glyphBounds.midY)
+            cg.scaleBy(x: 1, y: -1)
+            cg.textMatrix = .identity
+            cg.textPosition = .zero
+            CTLineDraw(line, cg)
+            cg.restoreGState()
+        }
     }
 
     static func paint(_ color: AnnotationColor) -> Color {

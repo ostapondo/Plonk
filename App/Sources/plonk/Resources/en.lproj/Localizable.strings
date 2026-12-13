@@ -820,4 +820,4 @@
 "editor.stepNote" = "Step Description";
 "annotation.textGlyph" = "A";
 "annotation.fontSize" = "Font size";
-"annotation.stepDiameter" = "Step badge diameter";
+"annotation.stepDiameter" = "Size";

@@ -18,19 +18,15 @@ struct AnnotationStyleSettingRow: View {
 
     var body: some View {
         SettingBlock {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: edit.draft.error == nil ? .center : .top, spacing: 12) {
                 Label {
                     Text(kind.title)
                 } icon: {
-                    if kind == .text {
-                        Text(.annotationTextGlyph)
-                    } else {
-                        Image(systemName: kind.symbol)
-                    }
+                    ShotIconView(image: ShotIcons.annotations[kind], fallback: kind.symbol)
                 }
                 .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
                 if let color {
-                    AnnotationPalette(selection: color)
+                    AnnotationPalette(selection: color, paint: kind == .stepNumber ? StepBadge.paint : { $0.paint })
                 }
                 SettingsNumberInput(title: title, edit: edit, value: Decimal(width), unit: kind.sizeControl.unit,
                                     allowsStepping: true) { width = NSDecimalNumber(decimal: $0).intValue }

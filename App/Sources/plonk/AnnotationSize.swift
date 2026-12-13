@@ -13,8 +13,7 @@ enum AnnotationSize {
         case .stroke(let range): range
         case .regionBorder: 0...9999
         case .mosaicBlock: 4...64
-        case .font: 8...144
-        case .stepDiameter: 12...72
+        case .font, .stepDiameter: 8...144
         }
     }
 

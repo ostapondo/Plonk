@@ -7,6 +7,27 @@ import Testing
 struct ShotStepNumberTests {
     private let image = CGRect(x: 10, y: 20, width: 200, height: 100)
 
+    @Test func newBadgeUsesTheSavedColorAndClampedSize() throws {
+        let directory = TempDir()
+        let store = ConfigStore(directory: directory.url)
+        store.update { $0.shotAnnotationStyles.stepNumber = AnnotationStyle(width: 145, color: .blue) }
+        let restored = ConfigStore(directory: directory.url)
+        restored.load()
+        let defaults = restored.config.shotAnnotationStyles
+        #expect(defaults.stepNumber == AnnotationStyle(width: 144, color: .blue))
+
+        let state = ShotAnnotationState(defaults: defaults)
+        state.tool = .stepNumber
+        let marks = ShotMarkup()
+        let center = CGPoint(x: image.midX, y: image.midY)
+        #expect(marks.beginStep(at: center, count: 1, image: image, clip: image,
+                                captureWidth: image.width, session: state))
+        marks.endStep(at: center, image: image, clip: image)
+        let badge = try #require(marks.history.annotations.first?.stepBadge(in: image))
+        #expect(badge.color == .blue)
+        #expect(badge.bounds.height == 144)
+    }
+
     @Test func numberingUsesTheMaximumAcrossTheWholeHistoryState() throws {
         var history = AnnotationHistory()
         #expect(history.nextStepNumber == 1)
