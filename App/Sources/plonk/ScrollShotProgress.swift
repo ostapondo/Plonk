@@ -1,5 +1,5 @@
 struct ScrollShotProgress {
-    enum Phase { case preparing, scrolling, paused, retrying, limit, interrupted, generating }
+    enum Phase { case preparing, scrolling, paused, retrying, bottom, limit, interrupted, generating }
     enum Interruption { case restoreSelection, keepResult }
     enum AutomaticStop: String { case noMovement, unmatched }
 
@@ -18,7 +18,7 @@ struct ScrollShotProgress {
     var canOpenModeMenu: Bool { phase == .scrolling || phase == .paused || phase == .retrying }
     var canPassManualScroll: Bool { mode == .manual && canOpenModeMenu }
     var canPostAutomatically: Bool { mode == .automatic && phase == .scrolling }
-    var canOutput: Bool { canOpenModeMenu || phase == .limit || phase == .interrupted }
+    var canOutput: Bool { canOpenModeMenu || phase == .bottom || phase == .limit || phase == .interrupted }
     var isCapturing: Bool { phase == .preparing || canOpenModeMenu }
     var requiresReference: Bool { phase == .paused || targetMissing }
 
@@ -41,6 +41,11 @@ struct ScrollShotProgress {
 
     mutating func resumedManualInput() {
         targetMissing = false
+    }
+
+    mutating func reachBottom() {
+        guard phase == .scrolling else { return }
+        phase = .bottom
     }
 
     @discardableResult

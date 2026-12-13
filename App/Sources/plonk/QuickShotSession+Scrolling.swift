@@ -57,7 +57,7 @@ extension QuickShotSession {
         window.makeFirstResponder(scroll.view)
     }
 
-    private func finishScrolling(_ scroll: ScrollShotSession, image: CGImage, output: QuickShotOutput?,
+    private func finishScrolling(_ scroll: ScrollShotSession, image: CGImage, output: QuickShotOutput,
                                  in window: QuickShotWindow) {
         scroll.close()
         scrolling = nil
@@ -69,7 +69,7 @@ extension QuickShotSession {
                                                                  height: CGFloat(image.height) * scale))
         window.showScrollResult(bitmap, region: scroll.region, model: model, annotation: annotation)
         focus(window)
-        if let output, let crop = window.canvas.selectedCrop {
+        if let crop = window.canvas.selectedCrop {
             delivery.perform(output, crop: crop, in: window)
         }
     }

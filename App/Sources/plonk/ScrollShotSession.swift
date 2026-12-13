@@ -11,6 +11,7 @@ final class ScrollShotSession {
     private var inputTap: EventTap?
     private var controls: ScrollShotControls?
     private var progress: ScrollShotProgress
+    private let endProbe = ScrollShotEndProbe()
     private let eventSource = CGEventSource(stateID: .hidSystemState)
     private var automaticCycle: ScrollShotAutoCycle?
     private var automaticTarget: (point: CGPoint, windowNumber: Int)?
@@ -23,7 +24,7 @@ final class ScrollShotSession {
     private var frameRevision: UInt64 = 0
     var onCancel: (() -> Void)?
     var onRestoreSelection: (() -> Void)?
-    var onFinish: ((CGImage, QuickShotOutput?) -> Void)?
+    var onFinish: ((CGImage, QuickShotOutput) -> Void)?
 
     init(frame: CGRect, source: CGRect, sourceOnDesktop: CGRect, safeArea: CGRect, region: CGRect,
          defaultMode: ShotScrollMode) {
@@ -81,7 +82,7 @@ final class ScrollShotSession {
                                      flags: event.modifierFlags, repeating: event.isARepeat)
         switch command {
         case .cancel: perform(.cancel)
-        case .copy: finish(output: nil)
+        case .copy: perform(.output(.copy))
         case .toggleScrolling: selectMode(progress.mode.other)
         default: break
         }
@@ -150,6 +151,10 @@ final class ScrollShotSession {
                 view.updatePreview(preview, size: CGSize(width: snapshot.width, height: snapshot.height))
             }
         }
+        if progress.isCapturing, endProbe.reachedBottom(after: update, displayTime: frameTime) {
+            progress.reachBottom()
+            view.dismissModeMenu()
+        }
         updateControls()
         return progress.isCapturing ? .keep : .stop
     }
@@ -177,7 +182,7 @@ final class ScrollShotSession {
         }
     }
 
-    private func finish(output: QuickShotOutput?) {
+    private func finish(output: QuickShotOutput) {
         guard !closed, let snapshot, progress.beginOutput() else { return }
         stopCapture()
         view.update(progress)
@@ -204,6 +209,7 @@ final class ScrollShotSession {
         case .pass:
             if type == .scrollWheel, !menuIsOpen, progress.canPassManualScroll {
                 progress.resumedManualInput()
+                endProbe.manualScroll(event)
             }
             return Unmanaged.passUnretained(event)
         case .block:
@@ -221,6 +227,7 @@ final class ScrollShotSession {
     private func selectMode(_ mode: ShotScrollMode) {
         guard !closed, mode != progress.mode, progress.canSwitch(to: mode) else { return }
         frameRevision &+= 1
+        endProbe.track(nil)
         progress.select(mode)
         updateControls()
     }
@@ -239,13 +246,13 @@ final class ScrollShotSession {
     }
 
     private func startAutomatic() {
-        guard let point = input.automaticPoint,
-              let target = CGWindowID(exactly: windowNumber(at: point)),
+        guard let point = input.automaticPoint, let target = CGWindowID(exactly: windowNumber(at: point)),
               WindowServer.screenshotWindows().contains(where: { $0.id == target }) else {
             automaticTargetLeft()
             return
         }
         automaticTarget = (point, Int(target))
+        endProbe.track(point)
         automaticCycle = ScrollShotAutoCycle(height: source.height)
         let timer = Timer(timeInterval: 1.0 / Double(ScrollShotAutoCycle.ticksPerSecond), repeats: true) {
             [weak self] _ in
@@ -278,6 +285,7 @@ final class ScrollShotSession {
     private func automaticTargetLeft() {
         Self.log.debug("stop=targetLeft")
         frameRevision &+= 1
+        endProbe.track(nil)
         progress.targetLeft()
         stopAutomatic()
         view.update(progress)

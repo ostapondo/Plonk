@@ -114,6 +114,31 @@ struct ScrollShotProgressTests {
         #expect(progress.phase == .scrolling)
     }
 
+    @Test(arguments: ShotScrollMode.allCases)
+    func confirmedBottomStopsBothScrollModesAndKeepsOutput(mode: ShotScrollMode) {
+        var progress = ScrollShotProgress(defaultMode: mode)
+        progress.receive(.accepted)
+        progress.reachBottom()
+        progress.receive(.accepted)
+        #expect(progress.phase == .bottom)
+        #expect(!progress.isCapturing)
+        #expect(!progress.canPassManualScroll)
+        #expect(!progress.canPostAutomatically)
+        #expect(!progress.canOpenModeMenu)
+        let began = progress.beginOutput()
+        #expect(began)
+    }
+
+    @Test func reachingBottomWhilePausedStillRequiresRecovery() {
+        var progress = ScrollShotProgress()
+        progress.receive(.accepted)
+        progress.receive(.rejected)
+        progress.reachBottom()
+        #expect(progress.phase == .paused)
+        #expect(progress.requiresReference)
+        #expect(progress.canPassManualScroll)
+    }
+
     @Test func limitAndInterruptionKeepOutputAvailableAndBlockScrolling() {
         var limit = ScrollShotProgress()
         limit.receive(.accepted)
