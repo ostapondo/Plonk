@@ -14,7 +14,7 @@ struct ScrollShotAutoCycle {
     private enum Step {
         case sending
         case waiting(Observation, after: UInt64, deadline: UInt64)
-        case matching
+        case matching(Observation)
     }
 
     static let ticksPerSecond = 60
@@ -53,8 +53,17 @@ struct ScrollShotAutoCycle {
 
     mutating func observe(displayTime: UInt64) -> Observation? {
         guard case .waiting(let observation, let after, _) = step, displayTime > after else { return nil }
-        step = .matching
+        step = .matching(observation)
         return observation
+    }
+
+    mutating func resume(at time: UInt64) {
+        switch step {
+        case .sending:
+            break
+        case .waiting(let observation, _, _), .matching(let observation):
+            step = .waiting(observation, after: time + Self.settleTime, deadline: time + Self.frameTimeout)
+        }
     }
 
     mutating func resolve(retry: Bool, displayTime: UInt64, now: UInt64) {

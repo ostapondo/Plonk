@@ -9,10 +9,14 @@ What changed in each release, from a user's side. The commit log has the rest.
 - **Capture a scrolling page or document.** Select a region in Quick Actions
   and press S or click Scrolling Capture. Scroll inside the fixed selection
   or press Space to switch to automatic scrolling. Choose a default mode in
-  Screenshot settings. When the source app reports the bottom and the last
-  frame is stitched, capture stops and keeps the preview for output. Press
-  Enter to copy the long screenshot to the clipboard. The toolbar can open
-  the editor, save, or copy it. Escape cancels the capture.
+  Screenshot settings. Automatic scrolling targets the selection even when
+  the pointer is elsewhere. While scrolling, Plonk blocks pointer movement
+  events in the selection to avoid triggering hover effects in the source app.
+  Automatic scrolling continues when consecutive frames look identical. When
+  the source app reports the bottom and the last frame is stitched, capture
+  stops and keeps the preview for output. Press Enter to copy the long
+  screenshot to the clipboard. The toolbar can open the editor, save, or
+  copy it. Escape cancels the capture.
 - **Pin a region screenshot from Quick Actions.** Click the pin or press `T`
   after selecting an area; this needs "After capture" set to Quick Actions in
   Screenshot settings. The button moves to the left when it cannot fit on

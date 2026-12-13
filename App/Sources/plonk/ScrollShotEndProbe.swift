@@ -55,7 +55,7 @@ final class ScrollShotEndProbe {
         return false
     }
 
-    private func invalidate() {
+    func invalidate() {
         invalidatedAt = mach_absolute_time()
         bottom = nil
     }

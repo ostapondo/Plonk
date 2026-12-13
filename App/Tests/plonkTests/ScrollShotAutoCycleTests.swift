@@ -49,6 +49,24 @@ struct ScrollShotAutoCycleTests {
         #expect(!cycle.hasTimedOut(at: deadline))
     }
 
+    @Test(arguments: [false, true])
+    func closingTheMenuRechecksThePendingBatch(hasStartedMatching: Bool) {
+        var cycle = ScrollShotAutoCycle(height: 300)
+        let lastPost: UInt64 = 100
+        let points = sendBatch(&cycle, at: lastPost)
+        let firstSettledFrame = lastPost + ScrollShotAutoCycle.settleTime + 1
+        if hasStartedMatching {
+            #expect(cycle.observe(displayTime: firstSettledFrame) == .batch(points: points))
+        }
+        let resumedAt = firstSettledFrame + ScrollShotAutoCycle.frameTimeout
+        cycle.resume(at: resumedAt)
+        #expect(!cycle.hasTimedOut(at: resumedAt))
+        #expect(cycle.nextDelta() == 0)
+        let latestStale = resumedAt + ScrollShotAutoCycle.settleTime
+        #expect(cycle.observe(displayTime: latestStale) == nil)
+        #expect(cycle.observe(displayTime: latestStale + 1) == .batch(points: points))
+    }
+
     private func sendBatch(_ cycle: inout ScrollShotAutoCycle, at time: UInt64) -> Int {
         var total = 0
         for _ in 0..<60 {
