@@ -19,6 +19,7 @@ struct AnnotationEditTests {
     func eightHandlesUseCenterLinesAndShiftTracksTheOriginalRatio(_ kind: Annotation.Kind) throws {
         var history = drawing(kind)
         let original = try #require(history.annotations.first)
+        #expect(history.selectedShape == original.id)
         let controls = ShapeControls(original, size: view, viewport: pixels)
         #expect(controls.outline == CGRect(x: 64, y: 32, width: 128, height: 64))
         #expect(controls.handles.count == 8)
@@ -105,6 +106,7 @@ struct AnnotationEditTests {
         history.drag(to: end)
         history.end(at: CGPoint(x: 0.75, y: 0.25))
         let mark = try #require(history.annotations.first)
+        #expect(history.selectedShape == nil)
         let controls = ShapeControls(mark, size: view, viewport: pixels)
         #expect(controls.handles.isEmpty)
         #expect(controls.outline == CGRect(x: 60, y: 28, width: 136, height: 72))

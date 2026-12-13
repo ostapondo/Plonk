@@ -14,20 +14,22 @@ struct ShotEditorView: View {
     @ObservedObject private var annotation: ShotAnnotationState
     @StateObject private var marks: ShotMarkup
     @State private var status: String?
+    @State private var fittedWidth: CGFloat?
 
     init(model: AppModel, image: NSImage, history: AnnotationHistory, annotation: ShotAnnotationState?,
          mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil, defaultFolder: String,
          onRepin: ((AnnotationHistory) -> Bool)? = nil, onFinish: @escaping (Bool, String?) -> Void) {
         self.model = model
         self.image = image
-        self.mosaicSource = mosaicSource ?? ShotBitmap(capture: image).map { ShotMosaicSource(bitmap: $0) }
+        let mosaicSource = mosaicSource ?? ShotBitmap(capture: image).map { ShotMosaicSource(bitmap: $0) }
+        self.mosaicSource = mosaicSource
         self.defaultFolder = defaultFolder
         self.onFinish = onFinish
         self.onRepin = onRepin
         let annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         annotation.enterEditor()
         self.annotation = annotation
-        _marks = StateObject(wrappedValue: ShotMarkup(history: history, textDraft: textDraft))
+        _marks = StateObject(wrappedValue: ShotMarkup(history: history, textDraft: textDraft, mosaicSource: mosaicSource))
     }
 
     var body: some View {
@@ -51,8 +53,7 @@ struct ShotEditorView: View {
                 ForEach(Annotation.Kind.allCases) { choice in
                     let active = choice == annotation.tool
                     Button {
-                        if !active {
-                            marks.history.finishHighlightStyleEditing()
+                        if !active || marks.history.selectedShape != nil {
                             marks.selectTool(choice, in: annotation)
                             marks.input.restoreFocus()
                         }
@@ -78,22 +79,8 @@ struct ShotEditorView: View {
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
             .fixedSize()
 
-            if annotation.tool == .text {
-                AnnotationTextControls(style: marks.textStyle(annotation), onSelectColor: marks.input.restoreFocus) { editing in
-                    marks.textSizeEditingChanged(editing)
-                    if !editing { marks.input.restoreFocus() }
-                }
-            } else if annotation.tool == .mosaic {
-                AnnotationSizeSlider(value: $annotation.styles.mosaicBlockSize, kind: .mosaic)
-            } else if let kind = annotation.tool, let path = AnnotationStyles.path(for: kind) {
-                let style = Binding(get: { annotation.styles[keyPath: path] }, set: { value in
-                    annotation.styles[keyPath: path] = value
-                    if kind == .regionHighlight {
-                        marks.history.applyRegionHighlightStyle(value, pixelWidth: imagePixelSize.width)
-                    }
-                })
-                AnnotationPalette(selection: style.color)
-                AnnotationSizeSlider(value: style.width, kind: kind)
+            if let kind = annotation.styleKind(for: marks.history) {
+                styleControls(for: kind).id(kind)
             }
 
             Spacer()
@@ -101,6 +88,7 @@ struct ShotEditorView: View {
             if let onRepin {
                 Button {
                     marks.finishText()
+                    marks.history.finishShapeSizeEditing()
                     if !onRepin(marks.history) { status = String(localized: .shotCaptureFailed) }
                 } label: {
                     if let pin = PinnedShotIcons.pin {
@@ -140,6 +128,26 @@ struct ShotEditorView: View {
         .padding(10)
     }
 
+    @ViewBuilder
+    private func styleControls(for kind: Annotation.Kind) -> some View {
+        if kind == .text {
+            AnnotationTextControls(style: marks.textStyle(annotation), onSelectColor: marks.input.restoreFocus) { editing in
+                marks.textSizeEditingChanged(editing)
+                if !editing { marks.input.restoreFocus() }
+            }
+        } else if kind == .mosaic {
+            AnnotationSizeSlider(value: marks.mosaicSize(in: annotation), kind: kind) {
+                marks.sizeEditingChanged($0, kind: kind)
+            }
+        } else if let style = marks.strokeStyle(kind, in: annotation, viewWidth: fittedWidth ?? image.size.width,
+                                                pixelWidth: imagePixelSize.width) {
+            AnnotationPalette(selection: style.color)
+            AnnotationSizeSlider(value: style.width, kind: kind) {
+                marks.sizeEditingChanged($0, kind: kind)
+            }
+        }
+    }
+
     private var canvas: some View {
         GeometryReader { geo in
             // The image is aspect-fitted inside the pane, so gesture points get
@@ -151,6 +159,8 @@ struct ShotEditorView: View {
                            selection: annotation.selection(for: marks.history),
                            pixelViewport: viewport, mosaicSource: mosaicSource)
                 .frame(width: geo.size.width, height: geo.size.height)
+                .onAppear { fittedWidth = fitted.width }
+                .onChange(of: fitted.width) { fittedWidth = $0 }
                 .overlay {
                     ShotEditorDragInput(
                         imageFrame: fitted,
@@ -224,6 +234,7 @@ struct ShotEditorView: View {
 
     private func rendered() -> NSImage? {
         marks.finishText()
+        marks.history.finishShapeSizeEditing()
         return image.annotated(with: marks.history.annotations, pixelViewport: mosaicSource?.viewport)
     }
 

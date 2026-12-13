@@ -10,24 +10,38 @@ struct AnnotationHistory {
     private var editableHighlight: UUID?
     private(set) var selectedShape: UUID?
     private var edit: AnnotationEdit?
+    private var shapeBeforeResize: Annotation?
 
     var isEditingShape: Bool { edit != nil }
+    var shapeEditTarget: ShapeControls.Target? { edit?.target }
+    var selectedMark: Annotation? { selectedShapeIndex.map { annotations[$0] } }
+
+    private var selectedShapeIndex: Int? {
+        guard let selectedShape else { return nil }
+        return annotations.firstIndex { $0.id == selectedShape }
+    }
+
+    func selectedHandle(at point: CGPoint, size: CGSize, viewport: CGRect) -> ShapeControls.Target? {
+        guard let selectedMark, selectedMark.kind.hasShapeHandles else { return nil }
+        return ShapeControls(selectedMark, size: size, viewport: viewport).handle(at: point)
+    }
 
     mutating func beginEdit(at point: CGPoint, size: CGSize, viewport: CGRect) -> Bool {
+        finishShapeSizeEditing()
         let start = ImageFit.unitPoint(point, in: CGRect(origin: .zero, size: size))
-        if let selectedShape, let index = annotations.firstIndex(where: { $0.id == selectedShape }),
-           let handle = ShapeControls(annotations[index], size: size, viewport: viewport).handle(at: point) {
+        if let handle = selectedHandle(at: point, size: size, viewport: viewport),
+           let index = selectedShapeIndex {
             edit = AnnotationEdit(index: index, target: handle, start: start, viewport: viewport)
             return true
         }
         selectedShape = nil
+        finishHighlightStyleEditing()
         for layer in [Annotation.RenderLayer.drawing, .mosaic] {
             guard let index = annotations.lastIndex(where: {
                 $0.kind.renderLayer == layer && ShapeControls.contains(point, in: $0, size: size, viewport: viewport)
             }) else { continue }
             let mark = annotations[index]
             guard mark.kind != .text else { return false }
-            finishHighlightStyleEditing()
             selectedShape = mark.id
             edit = AnnotationEdit(index: index, target: .move, start: start, viewport: viewport)
             return true
@@ -36,7 +50,57 @@ struct AnnotationHistory {
     }
 
     var canUndo: Bool { !undoStack.isEmpty }
-    var canRedo: Bool { !redoStack.isEmpty }
+    var canRedo: Bool { !redoStack.isEmpty && (shapeBeforeResize == nil || shapeBeforeResize == selectedMark) }
+
+    mutating func deselectShape() {
+        finishShapeSizeEditing()
+        selectedShape = nil
+    }
+
+    mutating func beginShapeSizeEditing() {
+        if shapeBeforeResize == nil { shapeBeforeResize = selectedMark }
+    }
+
+    mutating func finishShapeSizeEditing() {
+        guard let before = shapeBeforeResize else { return }
+        shapeBeforeResize = nil
+        guard let index = annotations.firstIndex(where: { $0.id == before.id }) else { return }
+        record(Change(index: index, before: before, after: annotations[index]))
+    }
+
+    mutating func applySelectedShapeStyle(_ style: AnnotationStyle, referenceWidth: CGFloat) {
+        guard var mark = selectedMark else { return }
+        if style.width != mark.strokeStyle(referenceWidth: referenceWidth).width {
+            if let original = shapeBeforeResize, original.strokeStyle(referenceWidth: referenceWidth).width == style.width {
+                mark.width = original.width
+            } else {
+                mark.width = Double(style.width) / max(referenceWidth, 1)
+            }
+        }
+        mark.colorIndex = style.color.index
+        updateSelectedShape(mark)
+    }
+
+    mutating func applySelectedMosaicSize(_ size: Int, source: ShotMosaicSource) {
+        guard var mark = selectedMark, let patch = mark.mosaic, size != mark.mosaicBlockSize else { return }
+        if let original = shapeBeforeResize, original.mosaicBlockSize == size {
+            updateSelectedShape(original)
+        } else if let resized = source.render(patch, blockSize: size) {
+            mark.mosaic = resized
+            mark.mosaicBlockSize = size
+            updateSelectedShape(mark)
+        }
+    }
+
+    private mutating func updateSelectedShape(_ mark: Annotation) {
+        guard let index = annotations.firstIndex(where: { $0.id == mark.id }), annotations[index] != mark else { return }
+        if mark.id == editableHighlight { finishHighlightStyleEditing() }
+        if shapeBeforeResize?.id == mark.id {
+            annotations[index] = mark
+        } else {
+            record(Change(index: index, before: annotations[index], after: mark))
+        }
+    }
 
     /// The reference width uses the same unit as the style, whether view points or source pixels.
     mutating func begin(_ kind: Annotation.Kind, at point: CGPoint, style: AnnotationStyle, referenceWidth: CGFloat) {
@@ -105,6 +169,7 @@ struct AnnotationHistory {
             return
         }
         record(Change(index: annotations.count, before: nil, after: mark))
+        if mark.kind.hasShapeHandles { selectedShape = mark.id }
         if mark.kind == .regionHighlight { editableHighlight = mark.id }
     }
 
@@ -144,6 +209,7 @@ struct AnnotationHistory {
     }
 
     mutating func undo() {
+        finishShapeSizeEditing()
         cancel()
         guard var change = undoStack.popLast() else { return }
         if change.after != nil {
@@ -156,6 +222,7 @@ struct AnnotationHistory {
     }
 
     mutating func redo() {
+        finishShapeSizeEditing()
         cancel()
         guard let change = redoStack.popLast() else { return }
         apply(change.after, replacing: change.before, at: change.index)

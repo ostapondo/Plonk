@@ -102,8 +102,6 @@ struct ShapePreviewTests {
         var history = AnnotationHistory()
         history.begin(.line, at: CGPoint(x: 0.25, y: 0.5), color: 0, width: Double(width) / bounds.width)
         history.end(at: CGPoint(x: 0.75, y: 0.5))
-        #expect(history.beginEdit(at: CGPoint(x: 64, y: 48), size: bounds.size, viewport: bounds) == true)
-        history.end(at: CGPoint(x: 0.5, y: 0.5))
         let id = try #require(history.selectedShape)
         let selected = try preview(history, source: source, selection: .init(id: id, color: .blue))
         #expect(try red(selected, x: 32, y: 48) > 0.95)

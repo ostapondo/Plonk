@@ -25,7 +25,8 @@ extension QuickShotCanvas {
         }
         dimensions.onSizeChange = { [weak self] in
             guard let self, let selection, !controls.dimensions.isHidden else { return }
-            controls.place(over: geometry.viewRect(selection), on: bounds, annotation: self.annotation, marks: marks)
+            controls.place(over: geometry.viewRect(selection), on: bounds, annotation: self.annotation, marks: marks,
+                           viewWidth: markup.frame.width)
         }
     }
 
@@ -50,15 +51,6 @@ extension QuickShotCanvas {
         }
     }
 
-    func updateStyle(_ styles: AnnotationStyles) {
-        if annotation.tool == .regionHighlight, styles.regionHighlight != annotation.styles.regionHighlight {
-            marks.history.applyRegionHighlightStyle(styles.regionHighlight, pixelWidth: bitmap.size.width)
-        }
-        if annotation.tool == .regionHighlight || marks.history.selectedShape != nil {
-            refresh(styles: styles)
-        }
-    }
-
     func beginMark(at point: CGPoint, count: Int) -> QuickShotGesture? {
         if annotation.tool == .text, handleTextClick(at: point, count: count) { return nil }
         marks.deselectText()
@@ -68,8 +60,8 @@ extension QuickShotCanvas {
         return .mark(from: point, dragged: false)
     }
 
-    func refresh(styles: AnnotationStyles? = nil) {
-        let controlsSelection = annotation.selection(for: marks.history, styles: styles)
+    func refresh() {
+        let controlsSelection = annotation.selection(for: marks.history)
         controls.toolbar.update(tool: annotation.tool, canUndo: marks.canUndo, canRedo: marks.canRedo)
         if fixed {
             let frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation, marks: marks)
@@ -87,6 +79,6 @@ extension QuickShotCanvas {
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }
         controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)
-        controls.place(over: frame, on: bounds, annotation: annotation, marks: marks)
+        controls.place(over: frame, on: bounds, annotation: annotation, marks: marks, viewWidth: markup.frame.width)
     }
 }

@@ -5,6 +5,14 @@ struct ShapeControls {
         case move
         case endpoint(Int)
         case resize(CGPoint)
+
+        func cursor(dragging: Bool = false) -> NSCursor? {
+            switch self {
+            case .move: return nil
+            case .endpoint: return dragging ? .closedHand : .openHand
+            case .resize(let direction): return QuickShotResizeCursor.forHandle(direction)
+            }
+        }
     }
 
     struct Selection {

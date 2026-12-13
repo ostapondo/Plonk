@@ -141,12 +141,13 @@ struct QuickShotFixedTests {
         #expect(highlight == mosaic + 1)
         buttons[highlight].performClick(nil)
         try drawMark(in: canvas, imageFrame: markup.frame)
-        annotation.styles.regionHighlight = .init(width: 4, color: .blue)
+        let style = try #require(canvas.marks.strokeStyle(.regionHighlight, in: annotation, viewWidth: markup.frame.width))
+        style.wrappedValue = .init(width: 4, color: .blue)
         try drawMark(in: canvas, imageFrame: markup.frame.offsetBy(dx: 0, dy: -35))
-        annotation.styles.regionHighlight = .init(width: 8, color: .green)
+        style.wrappedValue = .init(width: 8, color: .green)
         rectangle.performClick(nil)
         buttons[highlight].performClick(nil)
-        annotation.styles.regionHighlight = .init(width: 6, color: .purple)
+        style.wrappedValue = .init(width: 6, color: .purple)
 
         var output: ShotCrop?
         canvas.onOutput = { action, crop in

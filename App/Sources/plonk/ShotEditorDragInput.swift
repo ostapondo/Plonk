@@ -25,6 +25,8 @@ struct ShotEditorDragInput: NSViewRepresentable {
         var input: ShotEditorDragInput
         private var gesture: (start: CGPoint, minimumDistance: CGFloat, moved: Bool)?
         private var dragging = false
+        private var pointerArea: NSTrackingArea?
+        private var viewport: CGRect { input.pixelViewport ?? CGRect(origin: .zero, size: input.imageFrame.size) }
 
         init(_ input: ShotEditorDragInput) {
             self.input = input
@@ -42,6 +44,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
+            window?.acceptsMouseMovedEvents = true
             if let marks = input.marks, marks.draft != nil {
                 marks.input.focus(asInitialResponder: true)
             }
@@ -49,11 +52,26 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
         func updateTextViewport() {
             input.marks?.input.setViewport(image: input.imageFrame, clip: input.imageFrame)
-            window?.invalidateCursorRects(for: self)
         }
 
-        override func resetCursorRects() {
-            if input.annotation?.tool == .text { addCursorRect(input.imageFrame, cursor: .iBeam) }
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            if let pointerArea { removeTrackingArea(pointerArea) }
+            let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseMoved, .cursorUpdate],
+                                      owner: self, userInfo: nil)
+            addTrackingArea(area)
+            pointerArea = area
+        }
+
+        override func cursorUpdate(with event: NSEvent) { mouseMoved(with: event) }
+
+        override func mouseMoved(with event: NSEvent) {
+            guard gesture == nil else { return }
+            let image = input.imageFrame
+            let point = convert(event.locationInWindow, from: nil)
+            let toolCursor: NSCursor = input.annotation?.tool == .text && image.contains(point) ? .iBeam : .arrow
+            let cursor = input.marks?.handleCursor(at: point, image: image, clip: image, viewport: viewport) ?? toolCursor
+            cursor.set()
         }
 
         override func mouseDown(with event: NSEvent) {
@@ -64,8 +82,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
             cancelMark()
             let point = convert(event.locationInWindow, from: nil)
             let image = input.imageFrame
-            if input.marks?.beginShapeEdit(at: point, image: image, clip: image,
-                                           viewport: input.pixelViewport ?? CGRect(origin: .zero, size: image.size)) == true {
+            if input.marks?.beginShapeEdit(at: point, image: image, clip: image, viewport: viewport) == true {
                 gesture = (point, 0, false)
                 return
             }
@@ -102,6 +119,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
                 return
             }
             input.onEnd(point, event.modifierFlags.contains(.shift))
+            mouseMoved(with: event)
         }
 
         private func handleTextClick(at point: CGPoint, count: Int) -> Bool {

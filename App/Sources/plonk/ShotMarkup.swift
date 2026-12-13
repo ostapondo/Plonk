@@ -14,7 +14,8 @@ final class ShotMarkup: ObservableObject {
 
     @Published var history: AnnotationHistory
     @Published private var textEditing: TextEditing = .none
-    var onTextChange: (() -> Void)?
+    let mosaicSource: ShotMosaicSource?
+    var onChange: (() -> Void)?
     private var lastUndoAvailability = (false, false)
 
     private(set) lazy var input: ShotTextInput = {
@@ -24,13 +25,14 @@ final class ShotMarkup: ObservableObject {
         input.onChange = { [weak self] in
             guard let self, lastUndoAvailability != (canUndo, canRedo) else { return }
             objectWillChange.send()
-            textChanged()
+            markupChanged()
         }
         return input
     }()
 
-    init(history: AnnotationHistory = .init(), textDraft: ShotTextDraft? = nil) {
+    init(history: AnnotationHistory = .init(), textDraft: ShotTextDraft? = nil, mosaicSource: ShotMosaicSource? = nil) {
         self.history = history
+        self.mosaicSource = mosaicSource
         if let textDraft {
             textEditing = .editing(textDraft.mark)
             input.begin(textDraft.mark, caretAt: nil, selection: textDraft.selection)
@@ -119,7 +121,7 @@ final class ShotMarkup: ObservableObject {
         case .none:
             return
         }
-        textChanged()
+        markupChanged()
     }
 
     func textSizeEditingChanged(_ editing: Bool) {
@@ -140,7 +142,13 @@ final class ShotMarkup: ObservableObject {
         } else {
             textEditing = .none
         }
-        textChanged()
+        markupChanged()
+    }
+
+    func handleCursor(at point: CGPoint, image: CGRect, clip: CGRect, viewport: CGRect) -> NSCursor? {
+        guard clip.contains(point) else { return nil }
+        let local = CGPoint(x: point.x - image.minX, y: point.y - image.minY)
+        return history.selectedHandle(at: local, size: image.size, viewport: viewport)?.cursor()
     }
 
     func beginShapeEdit(at point: CGPoint, image: CGRect, clip: CGRect, viewport: CGRect) -> Bool {
@@ -148,6 +156,7 @@ final class ShotMarkup: ObservableObject {
         let local = CGPoint(x: point.x - image.minX, y: point.y - image.minY)
         guard history.beginEdit(at: local, size: image.size, viewport: viewport) else { return false }
         deselectText()
+        history.shapeEditTarget?.cursor(dragging: true)?.set()
         return true
     }
 
@@ -167,7 +176,7 @@ final class ShotMarkup: ObservableObject {
                                        captureWidth: captureWidth)
             beginText(mark, caretAt: nil)
         }
-        textChanged()
+        markupChanged()
         return true
     }
 
@@ -181,19 +190,21 @@ final class ShotMarkup: ObservableObject {
         guard let mark = pendingText else { return }
         input.finish()
         textEditing = history.commitText(mark).map(TextEditing.selected) ?? .none
-        textChanged()
+        markupChanged()
     }
 
     func deselectText() {
         guard selectedText != nil else { return }
         finishTextResize()
         textEditing = .none
-        textChanged()
+        markupChanged()
     }
 
     func selectTool(_ tool: Annotation.Kind?, in session: ShotAnnotationState) {
         finishText()
         deselectText()
+        history.deselectShape()
+        history.finishHighlightStyleEditing()
         session.tool = tool
     }
 
@@ -202,7 +213,7 @@ final class ShotMarkup: ObservableObject {
         finishText()
         if redo { history.redo() } else { history.undo() }
         if let selectedText, committedText(selectedText) == nil { textEditing = .none }
-        textChanged()
+        markupChanged()
     }
 
     func deleteSelection(with event: NSEvent) -> Bool {
@@ -217,8 +228,8 @@ final class ShotMarkup: ObservableObject {
         return true
     }
 
-    private func textChanged() {
+    func markupChanged() {
         lastUndoAvailability = (canUndo, canRedo)
-        onTextChange?()
+        onChange?()
     }
 }

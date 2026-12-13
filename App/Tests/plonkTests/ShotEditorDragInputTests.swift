@@ -39,6 +39,7 @@ struct ShotEditorDragInputTests {
         view.mouseDragged(with: try mouse(.leftMouseDragged, at: end))
         view.mouseUp(with: try mouse(.leftMouseUp, at: end))
         #expect(marks.history.annotations.map(\.kind) == [.text, .arrow])
+        #expect(marks.handleCursor(at: start, image: frame, clip: frame, viewport: frame) == NSCursor.openHand)
 
         view.mouseDown(with: try mouse(.leftMouseDown, at: start))
         view.mouseUp(with: try mouse(.leftMouseUp, at: start))
@@ -99,6 +100,7 @@ struct ShotEditorDragInputTests {
         let end = CGPoint(x: 300, y: 260)
         input.mouseUp(with: try mouse(.leftMouseUp, at: end))
         let mark = try #require(history.annotations.first)
+        #expect(history.selectedShape == mark.id)
         #expect(mark.points == [ImageFit.unitPoint(start, in: frame), ImageFit.unitPoint(end, in: frame)])
         #expect(mark.colorIndex == AnnotationColor.red.index)
         #expect(mark.width * frame.width == 4)

@@ -3,7 +3,7 @@ import CoreGraphics
 
 final class ShotAnnotationState: ObservableObject {
     @Published var tool: Annotation.Kind? {
-        willSet { lastColor = controlColor(in: styles) }
+        willSet { lastColor = controlColor }
     }
     private var lastColor = AnnotationColor.red
     @Published var styles: AnnotationStyles
@@ -12,16 +12,20 @@ final class ShotAnnotationState: ObservableObject {
         styles = defaults
     }
 
-    private func controlColor(in styles: AnnotationStyles) -> AnnotationColor {
+    private var controlColor: AnnotationColor {
         guard let tool else { return lastColor }
         if tool == .text { return styles.text.color }
         guard let path = AnnotationStyles.path(for: tool) else { return lastColor }
         return styles[keyPath: path].color
     }
 
-    func selection(for history: AnnotationHistory, styles: AnnotationStyles? = nil) -> ShapeControls.Selection? {
-        guard let id = history.selectedShape else { return nil }
-        return ShapeControls.Selection(id: id, color: controlColor(in: styles ?? self.styles).paint)
+    func styleKind(for history: AnnotationHistory) -> Annotation.Kind? {
+        history.selectedMark?.kind ?? tool
+    }
+
+    func selection(for history: AnnotationHistory) -> ShapeControls.Selection? {
+        guard let mark = history.selectedMark else { return nil }
+        return ShapeControls.Selection(id: mark.id, color: mark.kind == .mosaic ? controlColor.paint : mark.color)
     }
 
     func enterEditor() {

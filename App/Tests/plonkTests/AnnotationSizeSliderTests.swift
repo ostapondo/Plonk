@@ -68,7 +68,7 @@ struct AnnotationSizeSliderTests {
         let marks = ShotMarkup(history: history)
         #expect(marks.clickText(at: CGPoint(x: 2, y: 2), count: 1, image: frame, clip: frame,
                                 captureWidth: frame.width, session: session))
-        let dial = QuickShotStyleControls(kind: .text, annotation: session, marks: marks,
+        let dial = QuickShotStyleControls(kind: .text, annotation: session, marks: marks, viewWidth: frame.width,
                                          sizeHovered: .constant(false)).sizeDial
 
         dial.onEditingChanged(true)

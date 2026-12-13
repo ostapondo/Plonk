@@ -40,9 +40,9 @@ struct QuickShotTextInputTests {
         window.sendEvent(try key("c", code: kVK_ANSI_C, window: window))
         #expect(editor.string == "c")
         #expect(canvas.marks.canUndo)
-        let refresh = canvas.marks.onTextChange
+        let refresh = canvas.marks.onChange
         var canvasRefreshes = 0
-        canvas.marks.onTextChange = {
+        canvas.marks.onChange = {
             canvasRefreshes += 1
             refresh?()
         }

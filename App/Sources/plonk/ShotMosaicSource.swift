@@ -22,7 +22,14 @@ struct ShotMosaicSource {
         let visible = rect.intersection(editing ? imageBounds : clip ?? viewport)
         guard !visible.isEmpty else { return nil }
         let pixels = visible.integral
+        return render(rect: editing ? rect.integral : pixels, pixels: pixels, blockSize: blockSize)
+    }
 
+    func render(_ patch: ShotMosaic, blockSize: Int) -> ShotMosaic? {
+        render(rect: patch.rect, pixels: patch.sampledRect, blockSize: blockSize)
+    }
+
+    private func render(rect: CGRect, pixels: CGRect, blockSize: Int) -> ShotMosaic? {
         let filter = CIFilter.pixellate()
         filter.inputImage = image
         filter.scale = Float(blockSize)
@@ -39,7 +46,7 @@ struct ShotMosaicSource {
         guard let output = filter.outputImage,
               let grid = Self.context.createCGImage(output, from: extent, format: .RGBA8, colorSpace: colorSpace),
               let patch = grid.cropping(to: pixels.offsetBy(dx: -tiles.minX, dy: -tiles.minY)) else { return nil }
-        return ShotMosaic(rect: editing ? rect.integral : pixels, image: patch, sampledRect: pixels)
+        return ShotMosaic(rect: rect, image: patch, sampledRect: pixels)
     }
 
     private func pixelPoint(_ point: CGPoint) -> CGPoint {

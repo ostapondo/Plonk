@@ -34,13 +34,16 @@ struct ShotMosaicTests {
         history.beginMosaic(at: start, blockSize: 16)
         history.end(at: unit(20.2, 20.2, in: source.viewport), mosaicSource: source)
         let first = try #require(history.annotations.first)
+        #expect(history.selectedShape == first.id)
         #expect(first.mosaic?.rect == CGRect(x: 20, y: 20, width: 1, height: 1))
         history.undo()
+        #expect(history.selectedShape == nil)
 
         for end in [start, unit(25, 20.1, in: source.viewport), unit(20.1, 25, in: source.viewport)] {
             history.beginMosaic(at: start, blockSize: 24)
             history.end(at: end, mosaicSource: source)
             #expect(history.live == nil)
+            #expect(history.selectedShape == nil)
             #expect(history.annotations.isEmpty && history.canRedo)
         }
         history.beginMosaic(at: start, blockSize: 24)
@@ -52,6 +55,35 @@ struct ShotMosaicTests {
         history.undo()
         draw(&history, in: source, from: (30, 30), to: (40, 40), blockSize: 24)
         #expect(!history.canRedo)
+    }
+
+    @Test func changingTheSelectedBlockSizeResamplesItsPatchAndUndoesInOneStep() throws {
+        let bitmap = try bitmap()
+        let source = ShotMosaicSource(bitmap: bitmap)
+        let marks = ShotMarkup(mosaicSource: source)
+        draw(&marks.history, in: source, from: (10, 10), to: (58, 42))
+        let original = try #require(marks.history.selectedMark)
+        let session = ShotAnnotationState(defaults: .init())
+        let size = marks.mosaicSize(in: session)
+
+        marks.sizeEditingChanged(true, kind: .mosaic)
+        size.wrappedValue = 8
+        size.wrappedValue = 4
+        marks.sizeEditingChanged(false, kind: .mosaic)
+        let updated = try #require(marks.history.selectedMark)
+        #expect(updated.id == original.id)
+        #expect(updated.mosaicBlockSize == 4)
+        #expect(updated.mosaic?.rect == original.mosaic?.rect)
+        #expect(updated.mosaic?.sampledRect == original.mosaic?.sampledRect)
+        var reference = AnnotationHistory()
+        draw(&reference, in: source, from: (10, 10), to: (58, 42), blockSize: 4)
+        let actual = try #require(updated.mosaic?.image.dataProvider?.data) as Data
+        let expected = try #require(reference.annotations.first?.mosaic?.image.dataProvider?.data) as Data
+        #expect(actual == expected)
+        marks.stepHistory(redo: false)
+        #expect(marks.history.selectedMark == original)
+        marks.stepHistory(redo: true)
+        #expect(marks.history.selectedMark == updated)
     }
 
     @Test(arguments: [1, 2])

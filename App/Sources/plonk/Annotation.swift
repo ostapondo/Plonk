@@ -56,6 +56,12 @@ struct Annotation: Identifiable, Equatable {
 
         var tracksEveryPoint: Bool { self == .pen || self == .highlight }
         var drawsLineSegment: Bool { self == .line || self == .arrow }
+        var hasShapeHandles: Bool {
+            switch self {
+            case .line, .arrow, .rectangle, .ellipse, .regionHighlight, .mosaic: return true
+            case .pen, .highlight, .text: return false
+            }
+        }
         var shiftConstraint: AnnotationConstraint? {
             switch self {
             case .line, .arrow: return .lineAngle
@@ -87,6 +93,14 @@ struct Annotation: Identifiable, Equatable {
     static let palette = AnnotationColor.allCases.map(\.paint)
 
     var color: Color { Self.palette[colorIndex.clamped(to: 0...(Self.palette.count - 1))] }
+
+    func strokeStyle(referenceWidth: CGFloat) -> AnnotationStyle {
+        let colors = AnnotationColor.allCases
+        let range = kind.widthRange
+        let size = (width * Double(max(referenceWidth, 1))).rounded()
+        return AnnotationStyle(width: Int(size.clamped(to: Double(range.lowerBound)...Double(range.upperBound))),
+                               color: colors[colorIndex.clamped(to: 0...(colors.count - 1))])
+    }
 
     func rebased(to crop: CGRect) -> Self {
         // Mosaic patches already live in the original bitmap's pixel space.

@@ -8,7 +8,7 @@ final class QuickShotCanvas: NSView {
     private let safeArea: CGRect
     let fixed: Bool, pinMode: ShotPinMode?
     let markup: QuickShotMarkupView
-    let marks = ShotMarkup()
+    let marks: ShotMarkup
     var selection: CGRect?
     var aspectRatio: CGFloat?
     private var gesture: QuickShotGesture?
@@ -17,7 +17,6 @@ final class QuickShotCanvas: NSView {
         [weak self] in self?.perform($0)
     }
     private var accentObservation: AnyCancellable?
-    private var styleObservation: AnyCancellable?
     var onCancel: (() -> Void)?
     var onSelect: (() -> Void)?
     var marksAnywhere: (() -> Bool)?
@@ -29,7 +28,9 @@ final class QuickShotCanvas: NSView {
     init(bitmap: ShotBitmap, size: CGSize, safeArea: CGRect, fixed: Bool, model: AppModel = AppModel(),
          annotation: ShotAnnotationState? = nil, pinMode: ShotPinMode? = nil) {
         self.bitmap = bitmap
-        mosaicSource = ShotMosaicSource(bitmap: bitmap)
+        let mosaicSource = ShotMosaicSource(bitmap: bitmap)
+        self.mosaicSource = mosaicSource
+        marks = ShotMarkup(mosaicSource: mosaicSource)
         self.annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         self.safeArea = safeArea
         self.fixed = fixed
@@ -46,13 +47,10 @@ final class QuickShotCanvas: NSView {
         marks.input.canvas = self
         marks.input.onEscape = { [weak self] in self?.handle(.cancel) }
         addSubview(marks.input)
-        marks.onTextChange = { [weak self] in self?.refresh() }
+        marks.onChange = { [weak self] in self?.refresh() }
         controls.views.forEach { addSubview($0) }
         accentObservation = model.$config.map(\.appearance).removeDuplicates().sink { [weak self] appearance in
             self?.controls.toolbar.accent = appearance.accent
-        }
-        styleObservation = self.annotation.$styles.dropFirst().sink { [weak self] styles in
-            self?.updateStyle(styles)
         }
         configureDimensions()
         refresh()
@@ -95,6 +93,10 @@ final class QuickShotCanvas: NSView {
     override func mouseMoved(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         guard !controls.contains(point) else { return }
+        if let clip = fixed ? markup.frame : regionFrame,
+           let cursor = marks.handleCursor(at: point, image: markup.frame, clip: clip, viewport: mosaicSource.viewport) {
+            return cursor.set()
+        }
         if fixed {
             let cursor = markup.frame.contains(point) && annotation.tool != nil ? markCursor : .arrow
             return cursor.set()
@@ -269,7 +271,6 @@ final class QuickShotCanvas: NSView {
             marks.stepHistory(redo: action == .redo)
             marks.input.restoreFocus()
         case .tool(let choice):
-            marks.history.finishHighlightStyleEditing()
             marks.selectTool(annotation.tool == choice ? nil : choice, in: annotation)
             if let window {
                 if !window.isKeyWindow { window.makeKey() }
@@ -281,6 +282,7 @@ final class QuickShotCanvas: NSView {
             gesture = nil
         case .output(let action):
             guard hasSelection, gesture == nil, action != .pin || pinMode != nil else { return }
+            marks.history.finishShapeSizeEditing()
             if action != .editor {
                 marks.finishText()
                 window?.makeFirstResponder(self)

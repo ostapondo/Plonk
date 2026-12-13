@@ -118,6 +118,10 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Changed
 
+- **Edit selected screenshot annotations.** Change the color, line width or
+  mosaic block size in Quick Actions or the screenshot editor. Undo a size
+  adjustment in a single step. New shapes show their handles as soon as you
+  finish drawing. The pointer shows each handle's drag direction.
 - **The settings window is Liquid Glass on macOS 26.** The ground is the
   desktop, blurred; the sidebar and the cards are glass over it, the selected
   page is a glass pill that slides between rows, and buttons, shortcut keys
