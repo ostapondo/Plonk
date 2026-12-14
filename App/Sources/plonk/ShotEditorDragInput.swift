@@ -1,17 +1,10 @@
 import SwiftUI
 
 struct ShotEditorDragInput: NSViewRepresentable {
-    let imageFrame: CGRect
-    let minimumDragDistance: CGFloat
-    var marks: ShotMarkup?
-    var annotation: ShotAnnotationState?
-    var captureWidth: CGFloat = 0
-    var pixelViewport: CGRect?
-    let onBegin: (CGPoint) -> Bool
-    let onDrag: (_ point: CGPoint, _ shift: Bool) -> Void
-    let onEnd: (_ point: CGPoint, _ shift: Bool) -> Void
-    let onShiftChange: (Bool) -> Void
-    let onCancel: () -> Void
+    let viewport: AnnotationViewport
+    let marks: ShotMarkup
+    let annotation: ShotAnnotationState
+    let captureWidth: CGFloat
     var onCopy: (() -> Void)?
 
     func makeNSView(context: Context) -> InputView { InputView(self) }
@@ -23,18 +16,14 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
     final class InputView: NSView {
         var input: ShotEditorDragInput
-        private var gesture: (start: CGPoint, minimumDistance: CGFloat, moved: Bool)?
-        private var dragging = false
+        private var gesture: AnnotationGesture?
         private var pointerArea: NSTrackingArea?
-        private var viewport: CGRect { input.pixelViewport ?? CGRect(origin: .zero, size: input.imageFrame.size) }
 
         init(_ input: ShotEditorDragInput) {
             self.input = input
             super.init(frame: .zero)
-            if let textInput = input.marks?.input {
-                textInput.canvas = self
-                addSubview(textInput)
-            }
+            input.marks.input.canvas = self
+            addSubview(input.marks.input)
         }
 
         required init?(coder: NSCoder) { nil }
@@ -45,13 +34,13 @@ struct ShotEditorDragInput: NSViewRepresentable {
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             window?.acceptsMouseMovedEvents = true
-            if let marks = input.marks, marks.draft != nil {
-                marks.input.focus(asInitialResponder: true)
+            if input.marks.draft != nil {
+                input.marks.input.focus(asInitialResponder: true)
             }
         }
 
         func updateTextViewport() {
-            input.marks?.input.setViewport(image: input.imageFrame, clip: input.imageFrame)
+            input.marks.input.setViewport(image: input.viewport.imageFrame, clip: input.viewport.clip)
         }
 
         override func updateTrackingAreas() {
@@ -67,72 +56,37 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
         override func mouseMoved(with event: NSEvent) {
             guard gesture == nil else { return }
-            let image = input.imageFrame
+            let image = input.viewport.imageFrame
             let point = convert(event.locationInWindow, from: nil)
-            let toolCursor: NSCursor = input.annotation?.tool == .text && image.contains(point) ? .iBeam : .arrow
-            let cursor = input.marks?.editCursor(at: point, image: image, clip: image, viewport: viewport,
-                                                tool: input.annotation?.tool) ?? toolCursor
+            let toolCursor: NSCursor = input.annotation.tool == .text && image.contains(point) ? .iBeam : .arrow
+            let cursor = input.marks.editCursor(at: point, in: input.viewport, tool: input.annotation.tool) ?? toolCursor
             cursor.set()
         }
 
         override func mouseDown(with event: NSEvent) {
-            // A second press can arrive mid-drag (a trackpad tap with another finger); it must not start a mark.
             guard gesture == nil else { return }
-            input.marks?.finishText()
+            input.marks.finishText()
             window?.makeFirstResponder(self)
-            cancelMark()
             let point = convert(event.locationInWindow, from: nil)
-            let image = input.imageFrame
-            if input.marks?.beginAnnotationEdit(at: point, image: image, clip: image, viewport: viewport,
-                                                tool: input.annotation?.tool) == true {
-                gesture = (point, 0, false)
-                return
-            }
-            if input.annotation?.tool == .text || event.clickCount >= 2,
-               handleTextClick(at: point, count: event.clickCount) { return }
-            input.marks?.deselectText()
-            guard input.imageFrame.contains(point), input.onBegin(point) else { return }
-            gesture = (point, input.minimumDragDistance, false)
+            gesture = input.marks.beginGesture(at: point, clicks: event.clickCount, in: input.viewport,
+                                               session: input.annotation, captureWidth: input.captureWidth)
         }
 
         override func mouseDragged(with event: NSEvent) {
-            guard var gesture else { return }
             let point = convert(event.locationInWindow, from: nil)
-            let distance = hypot(point.x - gesture.start.x, point.y - gesture.start.y)
-            if !gesture.moved, distance >= 1 {
-                gesture.moved = true
-                self.gesture = gesture
-            }
-            guard dragging || distance >= gesture.minimumDistance else { return }
-            dragging = true
-            input.onDrag(point, event.modifierFlags.contains(.shift))
+            gesture?.drag(to: point, shift: event.modifierFlags.contains(.shift))
         }
 
         override func mouseUp(with event: NSEvent) {
             guard let gesture else { return }
-            let release = convert(event.locationInWindow, from: nil)
-            // A click lands a fraction of a point from where it pressed on a trackpad; that is not a mark.
-            let point = hypot(release.x - gesture.start.x, release.y - gesture.start.y) >= 1 ? release : gesture.start
-            let isClick = !gesture.moved && point == gesture.start
             self.gesture = nil
-            dragging = false
-            if isClick, input.marks?.history.acceptsTextClick(event.clickCount) == true,
-               handleTextClick(at: point, count: event.clickCount) {
-                input.onCancel()
-                return
-            }
-            input.onEnd(point, event.modifierFlags.contains(.shift))
+            let point = convert(event.locationInWindow, from: nil)
+            gesture.end(at: point, shift: event.modifierFlags.contains(.shift), clicks: event.clickCount)
             mouseMoved(with: event)
         }
 
-        private func handleTextClick(at point: CGPoint, count: Int) -> Bool {
-            guard let marks = input.marks, let annotation = input.annotation else { return false }
-            return marks.clickText(at: point, count: count, image: input.imageFrame, clip: input.imageFrame,
-                                   captureWidth: input.captureWidth, session: annotation)
-        }
-
         override func flagsChanged(with event: NSEvent) {
-            if dragging { input.onShiftChange(event.modifierFlags.contains(.shift)) }
+            gesture?.updateShift(event.modifierFlags.contains(.shift))
             super.flagsChanged(with: event)
         }
 
@@ -142,7 +96,8 @@ struct ShotEditorDragInput: NSViewRepresentable {
         }
 
         override func performKeyEquivalent(with event: NSEvent) -> Bool {
-            if window?.firstResponder === self, let marks = input.marks {
+            if window?.firstResponder === self {
+                let marks = input.marks
                 switch ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
                                       flags: event.modifierFlags, repeating: event.isARepeat) {
                 case .undo:
@@ -151,7 +106,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
                 case .redo:
                     marks.stepHistory(redo: true)
                     return true
-                case .copy where input.annotation?.tool == .text && marks.draft == nil:
+                case .copy where input.annotation.tool == .text && marks.draft == nil:
                     input.onCopy?()
                     return input.onCopy != nil
                 default: break
@@ -161,7 +116,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
         }
 
         override func keyDown(with event: NSEvent) {
-            if input.marks?.deleteSelection(with: event) == true { return }
+            if input.marks.deleteSelection(with: event) { return }
             if gesture != nil, event.charactersIgnoringModifiers == "\u{1b}" {
                 cancelMark()
             } else {
@@ -170,10 +125,8 @@ struct ShotEditorDragInput: NSViewRepresentable {
         }
 
         private func cancelMark() {
-            guard gesture != nil else { return }
+            gesture?.cancel()
             gesture = nil
-            dragging = false
-            input.onCancel()
         }
     }
 }

@@ -84,7 +84,7 @@ struct QuickShotTextInputTests {
         }
         canvas.mouseDown(with: try dragEvent(.leftMouseDown, at: draftPoint))
         canvas.mouseDragged(with: try dragEvent(.leftMouseDragged, at: destination))
-        #expect(canvas.marks.history.live?.id == committed.id)
+        #expect(canvas.marks.interaction.live?.id == committed.id)
         #expect(canvas.marks.history.annotations == [committed])
         canvas.mouseUp(with: try dragEvent(.leftMouseUp, at: destination))
         let moved = try #require(canvas.marks.history.annotations.first)
@@ -187,7 +187,7 @@ struct QuickShotTextInputTests {
         editor.insertText("Original text", replacementRange: NSRange(location: NSNotFound, length: 0))
         arrow.performClick(nil)
         let original = try #require(marks.history.annotations.first)
-        marks.history.commitText(.text(at: .zero, content: "Later", style: state.styles.text, captureWidth: 900))
+        marks.interaction.commitText(.text(at: .zero, content: "Later", style: state.styles.text, captureWidth: 900))
         marks.stepHistory(redo: false)
 
         #expect(canvas.handleTextClick(at: anchor, count: 2))

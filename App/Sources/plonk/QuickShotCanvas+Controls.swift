@@ -51,17 +51,12 @@ extension QuickShotCanvas {
         }
     }
 
-    func beginMark(at point: CGPoint, count: Int) -> QuickShotGesture? {
-        if annotation.tool == .text, handleTextClick(at: point, count: count) { return nil }
-        marks.deselectText()
-        let start = ImageFit.unitPoint(point, in: markup.frame)
-        guard annotation.beginMark(in: &marks.history, at: start, viewWidth: markup.frame.width,
-                                   pixelWidth: bitmap.size.width) else { return nil }
-        return .mark(from: point, dragged: false)
+    var annotationViewport: AnnotationViewport {
+        AnnotationViewport(image: markup.frame, clip: fixed ? markup.frame : regionFrame ?? .zero, pixels: mosaicSource.viewport)
     }
 
     func refresh() {
-        let controlsSelection = annotation.selection(for: marks.history)
+        let controlsSelection = annotation.selection(for: marks.interaction)
         controls.toolbar.update(tool: annotation.tool, canUndo: marks.canUndo, canRedo: marks.canRedo)
         if fixed {
             let frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation, marks: marks)

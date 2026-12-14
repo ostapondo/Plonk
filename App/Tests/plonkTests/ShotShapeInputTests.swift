@@ -17,7 +17,7 @@ struct ShotShapeInputTests {
                                      model: AppModel(), annotation: state)
         let canvas = window.canvas
         canvas.select(CGRect(x: 100, y: 100, width: 700, height: 400))
-        func drag(_ start: CGPoint, _ end: CGPoint) throws {
+        func drag(_ start: CGPoint, _ end: CGPoint, release: CGPoint? = nil) throws {
             func mouse(_ type: NSEvent.EventType, _ point: CGPoint) throws -> NSEvent {
                 try #require(NSEvent.mouseEvent(with: type, location: canvas.convert(point, to: nil), modifierFlags: [],
                                                  timestamp: 0, windowNumber: window.windowNumber, context: nil,
@@ -25,7 +25,7 @@ struct ShotShapeInputTests {
             }
             canvas.mouseDown(with: try mouse(.leftMouseDown, start))
             canvas.mouseDragged(with: try mouse(.leftMouseDragged, end))
-            canvas.mouseUp(with: try mouse(.leftMouseUp, end))
+            canvas.mouseUp(with: try mouse(.leftMouseUp, release ?? end))
         }
         state.tool = .rectangle
         try drag(CGPoint(x: 200, y: 200), CGPoint(x: 400, y: 300))
@@ -33,20 +33,23 @@ struct ShotShapeInputTests {
         let rectangle = try #require(original.first)
         #expect(canvas.markup.rootView.selection?.id == rectangle.id)
         let corner = CGPoint(x: 400, y: 200)
-        let clip = try #require(canvas.regionFrame)
-        let hover = canvas.marks.editCursor(at: corner, image: canvas.markup.frame, clip: clip, viewport: frame)
+        let hover = canvas.marks.editCursor(at: corner, in: canvas.annotationViewport)
         #expect(hover != nil && hover != NSCursor.openHand)
         try drag(corner, CGPoint(x: 420, y: 180))
-        let resized = try #require(canvas.marks.history.selectedMark)
+        let resized = try #require(canvas.marks.interaction.selectedMark)
         let resizedRect = resized.boundingRect(in: frame.size)
         #expect(abs(resizedRect.maxX - 420) < 0.001 && abs(resizedRect.minY - 180) < 0.001)
         #expect(abs(resizedRect.minX - 200) < 0.001 && abs(resizedRect.maxY - 300) < 0.001)
         canvas.handle(.undo)
         #expect(canvas.marks.history.annotations == original)
 
+        try drag(corner, CGPoint(x: 450, y: 180), release: CGPoint(x: 400.5, y: 200))
+        #expect(canvas.marks.history.annotations == original)
+        #expect(canvas.marks.canRedo)
+
         state.tool = .arrow
         let edge = CGPoint(x: 250, y: 200)
-        #expect(canvas.marks.editCursor(at: edge, image: canvas.markup.frame, clip: clip, viewport: frame) == NSCursor.openHand)
+        #expect(canvas.marks.editCursor(at: edge, in: canvas.annotationViewport) == NSCursor.openHand)
         try drag(edge, CGPoint(x: 300, y: 250))
         let moved = canvas.marks.history.annotations
         #expect(moved.map(\.id) == original.map(\.id))
@@ -60,11 +63,11 @@ struct ShotShapeInputTests {
         canvas.handle(.redo)
         #expect(canvas.marks.history.annotations == moved)
 
-        let kind = try #require(state.styleKind(for: canvas.marks.history))
+        let kind = try #require(state.styleKind(for: canvas.marks.interaction))
         #expect(kind == .rectangle)
         let style = try #require(canvas.marks.strokeStyle(kind, in: state, viewWidth: frame.width))
         style.wrappedValue.color = .blue
-        let recolored = try #require(canvas.marks.history.selectedMark)
+        let recolored = try #require(canvas.marks.interaction.selectedMark)
         #expect(recolored.colorIndex == AnnotationColor.blue.index)
         #expect(recolored.width == rectangle.width)
         #expect(canvas.markup.rootView.selection?.color == AnnotationColor.blue.paint)
@@ -74,10 +77,11 @@ struct ShotShapeInputTests {
                                          viewWidth: frame.width, sizeHovered: .constant(false)).sizeDial
         dial.onEditingChanged(true)
         dial.value = 7
-        #expect(canvas.marks.history.selectedMark?.width == 7 / Double(frame.width))
+        #expect(canvas.marks.interaction.selectedMark?.width == 7 / Double(frame.width))
+        #expect(canvas.marks.history.annotations == [recolored])
         dial.value = 11
         dial.onEditingChanged(false)
-        #expect(canvas.marks.history.selectedMark?.width == 11 / Double(frame.width))
+        #expect(canvas.marks.interaction.selectedMark?.width == 11 / Double(frame.width))
         canvas.handle(.undo)
         #expect(canvas.marks.history.annotations == [recolored])
         dial.onEditingChanged(true)
@@ -87,11 +91,11 @@ struct ShotShapeInputTests {
         #expect(canvas.marks.history.annotations == [recolored])
         #expect(canvas.marks.canRedo)
         canvas.handle(.redo)
-        #expect(canvas.marks.history.selectedMark?.width == 11 / Double(frame.width))
+        #expect(canvas.marks.interaction.selectedMark?.width == 11 / Double(frame.width))
 
         let beforeDrawing = canvas.marks.history.annotations
         let blank = CGPoint(x: 350, y: 300)
-        #expect(canvas.marks.editCursor(at: blank, image: canvas.markup.frame, clip: clip, viewport: frame) == nil)
+        #expect(canvas.marks.editCursor(at: blank, in: canvas.annotationViewport) == nil)
         try drag(blank, CGPoint(x: 500, y: 400))
         #expect(canvas.marks.history.annotations.map(\.kind) == [.rectangle, .arrow])
         #expect(canvas.marks.history.annotations.first == beforeDrawing.first)
@@ -103,49 +107,48 @@ struct ShotShapeInputTests {
         let image = CGRect(x: 0, y: 50, width: 400, height: 200)
         let viewport = CGRect(x: 23, y: 40, width: 800, height: 400)
         let marks = ShotMarkup()
-        marks.history.begin(.ellipse, at: CGPoint(x: 0.25, y: 0.25), color: 0, width: 0.01)
-        marks.history.end(at: CGPoint(x: 0.75, y: 0.75))
+        marks.interaction.begin(.ellipse, at: CGPoint(x: 0.25, y: 0.25), color: 0, width: 0.01)
+        marks.interaction.end(at: CGPoint(x: 0.75, y: 0.75))
         let original = marks.history.annotations
         let input = ShotEditorDragInput.InputView(.init(
-            imageFrame: image, minimumDragDistance: 1, marks: marks, pixelViewport: viewport,
-            onBegin: { _ in
-                Issue.record("Unexpected new mark")
-                return false
-            },
-            onDrag: { point, shift in
-                marks.history.drag(to: ImageFit.unitPoint(point, in: image), constrainedIn: shift ? viewport.size : nil)
-            },
-            onEnd: { point, shift in
-                marks.history.end(at: ImageFit.unitPoint(point, in: image), constrainedIn: shift ? viewport.size : nil)
-            },
-            onShiftChange: { marks.history.updateShiftConstraint(in: $0 ? viewport.size : nil) },
-            onCancel: { marks.history.cancel() }
+            viewport: AnnotationViewport(image: image, pixels: viewport), marks: marks,
+            annotation: ShotAnnotationState(defaults: .init()), captureWidth: image.width
         ))
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = input
-        func mouse(_ type: NSEvent.EventType, _ x: Int, _ y: Int, shift: Bool = false) throws -> NSEvent {
+        func mouse(_ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat, shift: Bool = false) throws -> NSEvent {
             try #require(NSEvent.mouseEvent(with: type, location: input.convert(CGPoint(x: x, y: y), to: nil),
                                              modifierFlags: shift ? .shift : [], timestamp: 0,
                                              windowNumber: window.windowNumber, context: nil,
                                              eventNumber: 0, clickCount: 1, pressure: 1))
         }
         let corner = CGPoint(x: 300, y: 200)
-        #expect(marks.editCursor(at: corner, image: image, clip: image, viewport: viewport) != nil)
-        #expect(marks.editCursor(at: CGPoint(x: 350, y: 210), image: image, clip: image, viewport: viewport) == nil)
+        #expect(marks.editCursor(at: corner, in: input.input.viewport) != nil)
+        #expect(marks.editCursor(at: CGPoint(x: 350, y: 210), in: input.input.viewport) == nil)
         input.mouseDown(with: try mouse(.leftMouseDown, 300, 200))
         input.mouseDragged(with: try mouse(.leftMouseDragged, 350, 200))
-        #expect(marks.history.live?.points.last == CGPoint(x: 0.875, y: 0.75))
+        #expect(marks.interaction.live?.points.last == CGPoint(x: 0.875, y: 0.75))
         input.flagsChanged(with: try #require(NSEvent.keyEvent(
             with: .flagsChanged, location: .zero, modifierFlags: .shift, timestamp: 0,
             windowNumber: window.windowNumber, context: nil, characters: "", charactersIgnoringModifiers: "",
             isARepeat: false, keyCode: 56
         )))
-        let preview = try #require(marks.history.live)
+        let preview = try #require(marks.interaction.live)
         #expect(preview.points.last == CGPoint(x: 0.875, y: 0.875))
         #expect(marks.history.annotations == original)
         input.mouseUp(with: try mouse(.leftMouseUp, 350, 200, shift: true))
         #expect(marks.history.annotations == [preview])
         marks.stepHistory(redo: false)
         #expect(marks.history.annotations == original)
+        input.mouseDown(with: try mouse(.leftMouseDown, 300, 200))
+        input.mouseDragged(with: try mouse(.leftMouseDragged, 350, 200))
+        input.mouseUp(with: try mouse(.leftMouseUp, 300.5, 200))
+        #expect(marks.history.annotations == original)
+        #expect(marks.canRedo)
+        input.mouseDown(with: try mouse(.leftMouseDown, 300, 200))
+        input.mouseUp(with: try mouse(.leftMouseUp, 301, 200))
+        #expect(!marks.canRedo)
+        let resized = try #require(marks.history.annotations.first)
+        #expect(abs(resized.boundingRect(in: image.size).maxX - 301) < 0.001)
     }
 }

@@ -19,12 +19,12 @@ final class ShotAnnotationState: ObservableObject {
         return styles[keyPath: path].color
     }
 
-    func styleKind(for history: AnnotationHistory) -> Annotation.Kind? {
-        history.selectedMark?.kind ?? tool
+    func styleKind(for interaction: AnnotationInteraction) -> Annotation.Kind? {
+        interaction.selectedMark?.kind ?? tool
     }
 
-    func selection(for history: AnnotationHistory) -> ShapeControls.Selection? {
-        guard let mark = history.selectedMark else { return nil }
+    func selection(for interaction: AnnotationInteraction) -> ShapeControls.Selection? {
+        guard let mark = interaction.selectedMark, mark.kind != .text else { return nil }
         return ShapeControls.Selection(id: mark.id, color: mark.kind == .mosaic ? controlColor.paint : mark.color)
     }
 
@@ -33,14 +33,14 @@ final class ShotAnnotationState: ObservableObject {
     }
 
     @discardableResult
-    func beginMark(in history: inout AnnotationHistory, at point: CGPoint, viewWidth: CGFloat,
+    func beginMark(in interaction: inout AnnotationInteraction, at point: CGPoint, viewWidth: CGFloat,
                    pixelWidth: CGFloat? = nil) -> Bool {
         guard let tool, tool != .text else { return false }
         if let path = AnnotationStyles.path(for: tool) {
-            let referenceWidth = tool == .regionHighlight ? pixelWidth ?? viewWidth : viewWidth
-            history.begin(tool, at: point, style: styles[keyPath: path], referenceWidth: referenceWidth)
+            let referenceWidth = AnnotationViewport.referenceWidth(for: tool, viewWidth: viewWidth, pixelWidth: pixelWidth)
+            interaction.begin(tool, at: point, style: styles[keyPath: path], referenceWidth: referenceWidth)
         } else {
-            history.beginMosaic(at: point, blockSize: styles.mosaicBlockSize)
+            interaction.beginMosaic(at: point, blockSize: styles.mosaicBlockSize)
         }
         return true
     }

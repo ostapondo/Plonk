@@ -15,12 +15,12 @@ struct PinnedShotManagerTests {
         let image = try #require(context.makeImage())
         let bitmap = ShotBitmap(image: image, displaySize: size)
         let pixels = CGRect(origin: .zero, size: bitmap.size)
-        var history = AnnotationHistory()
-        history.begin(.regionHighlight, at: CGPoint(x: 0.1, y: 0.2), color: 0, width: 0.02)
-        history.end(at: CGPoint(x: 0.6, y: 0.8))
-        history.commitText(.text(at: CGPoint(x: 0.2, y: 0.3), content: "Note", style: AnnotationStyles().text,
+        var interaction = AnnotationInteraction()
+        interaction.begin(.regionHighlight, at: CGPoint(x: 0.1, y: 0.2), color: 0, width: 0.02)
+        interaction.end(at: CGPoint(x: 0.6, y: 0.8))
+        interaction.commitText(.text(at: CGPoint(x: 0.2, y: 0.3), content: "Note", style: AnnotationStyles().text,
                                  captureWidth: size.width))
-        let crop = try #require(ShotCrop(bitmap: bitmap, rect: pixels, history: history))
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: pixels, history: interaction.history))
         let document = PinnedShotDocument(crop: crop, annotation: ShotAnnotationState(defaults: .init()))
         let region = CGRect(x: screen.frame.minX, y: screen.frame.minY, width: size.width, height: size.height)
         let source = try #require(PinnedShotSource(displayID: displayID, displayFrame: region,

@@ -4,6 +4,13 @@ struct AnnotationStyle: Codable, Equatable {
     var width = 4
     var color: AnnotationColor = .red
 
+    func applyingChanges(from previous: Self, to updated: Self) -> Self {
+        var next = self
+        if previous.color != updated.color { next.color = updated.color }
+        if previous.width != updated.width { next.width = updated.width }
+        return next
+    }
+
     static func draggedWidth(from start: Int, horizontal: CGFloat, vertical: CGFloat,
                              in range: ClosedRange<Int>) -> Int {
         let steps = ((horizontal + vertical) / 4).rounded(.towardZero)

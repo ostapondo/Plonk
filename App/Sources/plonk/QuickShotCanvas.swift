@@ -3,7 +3,7 @@ import Combine
 
 final class QuickShotCanvas: NSView {
     let bitmap: ShotBitmap
-    private let mosaicSource: ShotMosaicSource
+    let mosaicSource: ShotMosaicSource
     let annotation: ShotAnnotationState
     private let safeArea: CGRect
     let fixed: Bool, pinMode: ShotPinMode?
@@ -93,9 +93,7 @@ final class QuickShotCanvas: NSView {
     override func mouseMoved(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         guard !controls.contains(point) else { return }
-        if let clip = fixed ? markup.frame : regionFrame,
-           let cursor = marks.editCursor(at: point, image: markup.frame, clip: clip,
-                                        viewport: mosaicSource.viewport, tool: annotation.tool) {
+        if let cursor = marks.editCursor(at: point, in: annotationViewport, tool: annotation.tool) {
             return cursor.set()
         }
         let markCursor: NSCursor = annotation.tool == .text ? .iBeam : .crosshair
@@ -125,23 +123,18 @@ final class QuickShotCanvas: NSView {
         marks.finishText()
         if window?.isKeyWindow == false { window?.makeKey() }
         window?.makeFirstResponder(self)
-        let previousShape = marks.history.selectedShape
-        if let clip = fixed ? markup.frame : regionFrame,
-           marks.beginAnnotationEdit(at: point, image: markup.frame, clip: clip, viewport: mosaicSource.viewport,
-                                     tool: annotation.tool) {
-            gesture = .mark(from: point, dragged: false)
+        let action = fixed ? QuickShotPress.mark : press(at: point)
+        if let drag = marks.beginGesture(at: point, clicks: event.clickCount, in: annotationViewport,
+                                         session: annotation, captureWidth: bitmap.displaySize.width,
+                                         allowsDrawing: action == .mark) {
+            gesture = .mark(drag)
             refresh()
             return
         }
-        if previousShape != marks.history.selectedShape { refresh() }
-        if event.clickCount >= 2, annotation.tool != .text, handleTextClick(at: point, count: event.clickCount) { return }
-        if fixed {
-            if markup.frame.contains(point) { gesture = beginMark(at: point, count: event.clickCount) }
-            else { marks.deselectText() }
-            return
-        }
-        switch press(at: point) {
-        case .mark: gesture = beginMark(at: point, count: event.clickCount)
+        refresh()
+        guard marks.draft == nil else { return }
+        switch action {
+        case .mark: break
         case .adjust(let handle):
             marks.deselectText()
             guard let selection else { return }
@@ -167,9 +160,9 @@ final class QuickShotCanvas: NSView {
             let delta = CGPoint(x: current.x - start.x, y: current.y - start.y)
             selection = handle == .zero ? geometry.move(original, by: delta)
                 : geometry.resize(original, handle: handle, by: delta, ratio: aspectRatio)
-        case .mark(let start, let dragged):
-            gesture = .mark(from: start, dragged: dragged || hypot(point.x - start.x, point.y - start.y) >= 1)
-            marks.history.drag(to: ImageFit.unitPoint(point, in: markup.frame), constrainedIn: constraintSize(for: event))
+        case .mark(var mark):
+            mark.drag(to: point, shift: event.modifierFlags.contains(.shift))
+            gesture = .mark(mark)
         case nil: return
         }
         refresh()
@@ -191,16 +184,9 @@ final class QuickShotCanvas: NSView {
                 // Only a click on exposed desktop selects the display; one on a window does nothing.
                 onSelectDisplay?(true)
             }
-        case .mark(let start, let dragged):
-            let click = !dragged && hypot(point.x - start.x, point.y - start.y) < 1
-            if click, marks.history.acceptsTextClick(event.clickCount), handleTextClick(at: start, count: event.clickCount) {
-                marks.history.cancel()
-            } else {
-                let release = click && marks.history.isEditingAnnotation ? start : point
-                marks.history.end(at: ImageFit.unitPoint(release, in: markup.frame),
-                                  constrainedIn: constraintSize(for: event),
-                                  mosaicSource: mosaicSource, mosaicClip: selection)
-            }
+        case .mark(let drag):
+            drag.end(at: point, shift: event.modifierFlags.contains(.shift), clicks: event.clickCount,
+                     mosaicClip: selection)
         case .adjust(let start, let original, let handle):
             if handle == .zero, selection == original, geometry.pixelPoint(point) == start,
                handleTextClick(at: point, count: 1) { break }
@@ -213,12 +199,8 @@ final class QuickShotCanvas: NSView {
     }
 
     override func flagsChanged(with event: NSEvent) {
-        if case .mark = gesture, marks.history.updateShiftConstraint(in: constraintSize(for: event)) { refresh() }
+        if case .mark(let drag) = gesture, drag.updateShift(event.modifierFlags.contains(.shift)) { refresh() }
         super.flagsChanged(with: event)
-    }
-
-    private func constraintSize(for event: NSEvent) -> CGSize? {
-        event.modifierFlags.contains(.shift) ? bitmap.size : nil
     }
 
     override func keyDown(with event: NSEvent) {
@@ -263,7 +245,7 @@ final class QuickShotCanvas: NSView {
         selection = rect
         aspectRatio = nil
         marks.selectTool(nil, in: annotation)
-        marks.history = AnnotationHistory()
+        marks.interaction = AnnotationInteraction()
     }
 
     private func perform(_ action: QuickShotToolbar.Action) {
@@ -278,12 +260,12 @@ final class QuickShotCanvas: NSView {
                 window.makeFirstResponder(self)
             }
         case .cancel:
-            guard marks.history.live?.kind == .mosaic else { onCancel?(); return }
-            marks.history.cancel()
+            guard case .mark(let drag) = gesture, marks.interaction.live?.kind == .mosaic else { onCancel?(); return }
+            drag.cancel()
             gesture = nil
         case .output(let action):
             guard hasSelection, gesture == nil, action != .pin || pinMode != nil else { return }
-            marks.history.finishShapeSizeEditing()
+            marks.interaction.finishSizeEditing()
             if action != .editor {
                 marks.finishText()
                 window?.makeFirstResponder(self)

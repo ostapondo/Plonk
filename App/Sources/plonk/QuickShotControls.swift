@@ -81,7 +81,7 @@ struct QuickShotControls {
 
     private func placeStylePanel(_ annotation: ShotAnnotationState, marks: ShotMarkup, avoiding content: CGRect,
                                  viewWidth: CGFloat) {
-        guard !toolbar.isHidden, let kind = annotation.styleKind(for: marks.history), let anchor = toolbar.anchor(for: kind) else {
+        guard !toolbar.isHidden, let kind = annotation.styleKind(for: marks.interaction), let anchor = toolbar.anchor(for: kind) else {
             return stylePanel.dismiss()
         }
         var obstacles = [content]

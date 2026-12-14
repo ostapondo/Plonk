@@ -12,16 +12,10 @@ struct ShotEditorDragInputTests {
         let marks = ShotMarkup()
         let mark = Annotation.text(at: CGPoint(x: 0.25, y: 0.25), content: "Existing text",
                                    style: annotation.styles.text, captureWidth: frame.width)
-        marks.history.commitText(mark)
+        marks.interaction.commitText(mark)
         let view = ShotEditorDragInput.InputView(.init(
-            imageFrame: frame, minimumDragDistance: 0, marks: marks, annotation: annotation,
-            captureWidth: frame.width,
-            onBegin: { point in
-                annotation.beginMark(in: &marks.history, at: ImageFit.unitPoint(point, in: frame), viewWidth: frame.width)
-            },
-            onDrag: { point, _ in marks.history.drag(to: ImageFit.unitPoint(point, in: frame)) },
-            onEnd: { point, _ in marks.history.end(at: ImageFit.unitPoint(point, in: frame)) },
-            onShiftChange: { _ in }, onCancel: { marks.history.cancel() }
+            viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
+            marks: marks, annotation: annotation, captureWidth: frame.width
         ))
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = view
@@ -39,11 +33,11 @@ struct ShotEditorDragInputTests {
         view.mouseDragged(with: try mouse(.leftMouseDragged, at: end))
         view.mouseUp(with: try mouse(.leftMouseUp, at: end))
         #expect(marks.history.annotations.map(\.kind) == [.text, .arrow])
-        #expect(marks.editCursor(at: start, image: frame, clip: frame, viewport: frame) == NSCursor.openHand)
+        #expect(marks.editCursor(at: start, in: view.input.viewport) == NSCursor.openHand)
 
         view.mouseDown(with: try mouse(.leftMouseDown, at: start))
         view.mouseUp(with: try mouse(.leftMouseUp, at: start))
-        #expect(marks.history.selectedShape == marks.history.annotations.last?.id)
+        #expect(marks.interaction.selectedID == marks.history.annotations.last?.id)
         #expect(annotation.tool == .arrow)
 
         let textPoint = CGPoint(x: 145, y: 85)
@@ -55,12 +49,12 @@ struct ShotEditorDragInputTests {
         #expect(marks.selectedText == mark.id)
         #expect(marks.draft == nil)
         #expect(marks.history.annotations.map(\.kind) == [.text, .arrow])
-        #expect(marks.history.live == nil)
+        #expect(marks.interaction.live == nil)
 
         let destination = CGPoint(x: textPoint.x + 40, y: textPoint.y + 30)
         view.mouseDown(with: try mouse(.leftMouseDown, at: textPoint, clicks: 2))
         view.mouseDragged(with: try mouse(.leftMouseDragged, at: destination, clicks: 2))
-        #expect(marks.history.live?.id == mark.id)
+        #expect(marks.interaction.live?.id == mark.id)
         view.mouseUp(with: try mouse(.leftMouseUp, at: destination, clicks: 2))
         let moved = try #require(marks.history.annotations.first)
         let position = try #require(moved.points.first)
@@ -71,6 +65,18 @@ struct ShotEditorDragInputTests {
         #expect(marks.history.annotations.first == mark)
         marks.stepHistory(redo: true)
         #expect(marks.history.annotations.first == moved)
+
+        view.mouseDown(with: try mouse(.leftMouseDown, at: destination))
+        view.mouseDragged(with: try mouse(.leftMouseDragged, at: textPoint))
+        let delete = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                   windowNumber: window.windowNumber, context: nil, characters: "\u{7f}",
+                                                   charactersIgnoringModifiers: "\u{7f}", isARepeat: false, keyCode: 51))
+        view.keyDown(with: delete)
+        #expect(marks.interaction.live == nil)
+        #expect(marks.history.annotations.map(\.kind) == [.arrow])
+        view.mouseUp(with: try mouse(.leftMouseUp, at: textPoint))
+        marks.stepHistory(redo: false)
+        #expect(marks.history.annotations.first == moved)
     }
 
     @Test(arguments: [Annotation.Kind.line, .arrow])
@@ -79,16 +85,10 @@ struct ShotEditorDragInputTests {
         let annotation = ShotAnnotationState(defaults: .init())
         annotation.tool = kind
         let frame = CGRect(x: 0, y: 50, width: 400, height: 200)
-        var history = AnnotationHistory()
+        let marks = ShotMarkup()
         let input = ShotEditorDragInput.InputView(.init(
-            imageFrame: frame, minimumDragDistance: 0,
-            onBegin: {
-                annotation.beginMark(in: &history, at: ImageFit.unitPoint($0, in: frame), viewWidth: frame.width)
-            },
-            onDrag: { point, _ in history.drag(to: ImageFit.unitPoint(point, in: frame)) },
-            onEnd: { point, _ in history.end(at: ImageFit.unitPoint(point, in: frame)) },
-            onShiftChange: { _ in },
-            onCancel: {}
+            viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
+            marks: marks, annotation: annotation, captureWidth: frame.width
         ))
         let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 400, height: 300),
                               styleMask: .borderless, backing: .buffered, defer: false)
@@ -104,22 +104,22 @@ struct ShotEditorDragInputTests {
         input.mouseDown(with: try mouse(.leftMouseDown, at: CGPoint(x: 100, y: 20)))
         input.mouseDragged(with: try mouse(.leftMouseDragged, at: start))
         input.mouseUp(with: try mouse(.leftMouseUp, at: start))
-        #expect(history.annotations.isEmpty)
+        #expect(marks.interaction.annotations.isEmpty)
 
         input.mouseDown(with: try mouse(.leftMouseDown, at: start))
         let keyPath = try #require(AnnotationStyles.path(for: kind))
         annotation.styles[keyPath: keyPath] = .init(width: 8, color: .blue)
         let bend = CGPoint(x: 100.5, y: 100)
         input.mouseDragged(with: try mouse(.leftMouseDragged, at: bend))
-        #expect(history.live?.points.last == ImageFit.unitPoint(bend, in: frame))
+        #expect(marks.interaction.live?.points.last == ImageFit.unitPoint(bend, in: frame))
         let end = CGPoint(x: 300, y: 260)
         input.mouseUp(with: try mouse(.leftMouseUp, at: end))
-        let mark = try #require(history.annotations.first)
-        #expect(history.selectedShape == mark.id)
+        let mark = try #require(marks.interaction.annotations.first)
+        #expect(marks.interaction.selectedID == mark.id)
         #expect(mark.points == [ImageFit.unitPoint(start, in: frame), ImageFit.unitPoint(end, in: frame)])
         #expect(mark.colorIndex == AnnotationColor.red.index)
         #expect(mark.width * frame.width == 4)
-        #expect(history.live == nil)
+        #expect(marks.interaction.live == nil)
     }
 
     @Test(arguments: [Annotation.Kind.line, .arrow])
@@ -128,16 +128,10 @@ struct ShotEditorDragInputTests {
         let annotation = ShotAnnotationState(defaults: .init())
         annotation.tool = kind
         let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
-        var history = AnnotationHistory()
+        let marks = ShotMarkup()
         let input = ShotEditorDragInput.InputView(.init(
-            imageFrame: frame, minimumDragDistance: 0,
-            onBegin: {
-                annotation.beginMark(in: &history, at: ImageFit.unitPoint($0, in: frame), viewWidth: frame.width)
-            },
-            onDrag: { point, _ in history.drag(to: ImageFit.unitPoint(point, in: frame)) },
-            onEnd: { point, _ in history.end(at: ImageFit.unitPoint(point, in: frame)) },
-            onShiftChange: { _ in },
-            onCancel: {}
+            viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
+            marks: marks, annotation: annotation, captureWidth: frame.width
         ))
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = input
@@ -150,34 +144,19 @@ struct ShotEditorDragInputTests {
         input.mouseDown(with: try mouse(.leftMouseDown, at: CGPoint(x: 100, y: 100)))
         input.mouseDragged(with: try mouse(.leftMouseDragged, at: CGPoint(x: 100.5, y: 100.25)))
         input.mouseUp(with: try mouse(.leftMouseUp, at: CGPoint(x: 100.5, y: 100.25)))
-        #expect(history.annotations.isEmpty)
-        #expect(history.live == nil)
+        #expect(marks.interaction.annotations.isEmpty)
+        #expect(marks.interaction.live == nil)
     }
 
     @Test func theCanvasReceivesShiftChangesAsFirstResponderDuringADrag() throws {
         _ = NSApplication.shared
-        var startPoint: CGPoint?
-        var dragPoint: CGPoint?
-        var endPoint: CGPoint?
-        var shiftChanges: [Bool] = []
-        var dragShift: Bool?
-        var endShift: Bool?
+        let frame = CGRect(x: 0, y: 0, width: 300, height: 200)
+        let marks = ShotMarkup()
+        let annotation = ShotAnnotationState(defaults: .init())
+        annotation.tool = .rectangle
         let input = ShotEditorDragInput.InputView(.init(
-            imageFrame: CGRect(x: 0, y: 0, width: 300, height: 200), minimumDragDistance: 1,
-            onBegin: { point in
-                startPoint = point
-                return true
-            },
-            onDrag: { point, shift in
-                dragPoint = point
-                dragShift = shift
-            },
-            onEnd: { point, shift in
-                endPoint = point
-                endShift = shift
-            },
-            onShiftChange: { shiftChanges.append($0) },
-            onCancel: {}
+            viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
+            marks: marks, annotation: annotation, captureWidth: frame.width
         ))
         let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 300, height: 200),
                               styleMask: .borderless, backing: .buffered, defer: false)
@@ -199,44 +178,46 @@ struct ShotEditorDragInputTests {
         input.mouseDown(with: try mouse(.leftMouseDown, x: 30, y: 160))
         #expect(window.firstResponder === input)
         input.mouseDragged(with: try mouse(.leftMouseDragged, x: 90, y: 140))
+        let free = [CGPoint(x: 0.1, y: 0.2), CGPoint(x: 0.3, y: 0.3)]
+        #expect(marks.interaction.live?.points == free)
         window.sendEvent(try shift(.shift))
+        let square = try #require(marks.interaction.live)
+        #expect(abs(square.boundingRect(in: frame.size).height - 60) < 0.001)
         window.sendEvent(try shift([]))
-        #expect(shiftChanges == [true, false])
-        #expect(startPoint == CGPoint(x: 30, y: 40))
-        #expect(dragPoint == CGPoint(x: 90, y: 60))
-
+        #expect(marks.interaction.live?.points == free)
         input.mouseUp(with: try mouse(.leftMouseUp, x: 90, y: 140))
         window.sendEvent(try shift(.shift))
-        #expect(endPoint == dragPoint)
-        #expect(shiftChanges == [true, false])
-        #expect(dragShift == false)
-        #expect(endShift == false)
+        #expect(marks.history.annotations.first?.points == free)
+        #expect(marks.interaction.live == nil)
+        marks.stepHistory(redo: false)
 
         input.mouseDown(with: try mouse(.leftMouseDown, x: 30, y: 160, flags: .shift))
         input.mouseDragged(with: try mouse(.leftMouseDragged, x: 90, y: 140, flags: .shift))
-        #expect(dragShift == true)
+        #expect(marks.interaction.live?.points == square.points)
         input.mouseUp(with: try mouse(.leftMouseUp, x: 90, y: 140, flags: .shift))
-        #expect(endShift == true)
+        #expect(marks.history.annotations.first?.points == square.points)
     }
 
     @Test func theFirstClickOnAnInactiveEditorDraws() {
         let input = ShotEditorDragInput.InputView(.init(
-            imageFrame: .zero, minimumDragDistance: 1, onBegin: { _ in true },
-            onDrag: { _, _ in }, onEnd: { _, _ in }, onShiftChange: { _ in }, onCancel: {}
+            viewport: AnnotationViewport(image: .zero, pixels: .zero), marks: ShotMarkup(),
+            annotation: ShotAnnotationState(defaults: .init()), captureWidth: 0
         ))
         #expect(input.acceptsFirstMouse(for: nil))
     }
 
     @Test func aSubpointMosaicClickEndsWhereItPressedAndCancellationStopsItFromCommitting() throws {
         _ = NSApplication.shared
-        var acceptsStart = false
-        var endPoints: [CGPoint] = []
-        var cancellations = 0
+        let frame = CGRect(x: 0, y: 0, width: 300, height: 200)
+        let annotation = ShotAnnotationState(defaults: .init())
+        let context = try #require(CGContext(data: nil, width: 300, height: 200, bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: CGColorSpaceCreateDeviceRGB(),
+                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
+        let marks = ShotMarkup(mosaicSource: ShotMosaicSource(bitmap: bitmap))
         let input = ShotEditorDragInput.InputView(.init(
-            imageFrame: CGRect(x: 0, y: 0, width: 300, height: 200), minimumDragDistance: 0,
-            onBegin: { _ in acceptsStart },
-            onDrag: { _, _ in }, onEnd: { point, _ in endPoints.append(point) },
-            onShiftChange: { _ in }, onCancel: { cancellations += 1 }
+            viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
+            marks: marks, annotation: annotation, captureWidth: frame.width
         ))
         let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 300, height: 200),
                               styleMask: .borderless, backing: .buffered, defer: false)
@@ -253,16 +234,18 @@ struct ShotEditorDragInputTests {
 
         input.mouseDown(with: down)
         input.mouseUp(with: up)
-        #expect(endPoints.isEmpty && cancellations == 0)
+        #expect(marks.interaction.live == nil && marks.history.annotations.isEmpty)
 
-        acceptsStart = true
+        annotation.tool = .mosaic
         input.mouseDown(with: down)
+        #expect(marks.interaction.live?.kind == .mosaic)
         input.mouseUp(with: up)
-        #expect(endPoints == [CGPoint(x: 30, y: 40)])
+        #expect(marks.history.annotations.isEmpty && marks.interaction.live == nil)
 
         input.mouseDown(with: down)
         window.sendEvent(escape)
+        #expect(marks.interaction.live == nil)
         input.mouseUp(with: up)
-        #expect(endPoints.count == 1 && cancellations == 1)
+        #expect(marks.history.annotations.isEmpty)
     }
 }

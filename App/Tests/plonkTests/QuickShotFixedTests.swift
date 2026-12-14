@@ -160,9 +160,9 @@ struct QuickShotFixedTests {
         #expect(crop.history.annotations.map { $0.width * crop.rect.width } == [4, 8])
         #expect(crop.history.annotations.map(\.colorIndex) == [AnnotationColor.blue.index, AnnotationColor.green.index])
         annotation.enterEditor()
-        var history = crop.history
-        annotation.beginMark(in: &history, at: .zero, viewWidth: 300, pixelWidth: crop.rect.width)
-        let next = try #require(history.live)
+        var interaction = AnnotationInteraction(history: crop.history)
+        annotation.beginMark(in: &interaction, at: .zero, viewWidth: 300, pixelWidth: crop.rect.width)
+        let next = try #require(interaction.live)
         #expect(next.width * crop.rect.width == 6)
         #expect(next.colorIndex == AnnotationColor.purple.index)
         #expect(ShotAnnotationState(defaults: .init()).styles.regionHighlight == .init(width: 0, color: .red))

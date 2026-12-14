@@ -27,60 +27,60 @@ struct ShotTextAnnotationTests {
     }
 
     @Test func emptyNewDraftAndNoOpEditKeepRedo() {
-        var history = AnnotationHistory()
+        var interaction = AnnotationInteraction()
         let original = draft("  原文\n  ", style: .init(width: 30, color: .blue))
-        history.commitText(original)
-        history.commitText(draft("later"))
-        history.undo()
-        #expect(history.annotations == [original])
-        history.commitText(draft(" \n\t"))
-        history.commitText(original)
-        #expect(history.annotations == [original])
-        #expect(history.canRedo)
-        history.redo()
-        #expect(history.annotations.count == 2)
+        interaction.commitText(original)
+        interaction.commitText(draft("later"))
+        interaction.undo()
+        #expect(interaction.annotations == [original])
+        interaction.commitText(draft(" \n\t"))
+        interaction.commitText(original)
+        #expect(interaction.annotations == [original])
+        #expect(interaction.canRedo)
+        interaction.redo()
+        #expect(interaction.annotations.count == 2)
     }
 
     @Test func editAndDeleteAreSingleStepsInMixedHistory() {
-        var history = AnnotationHistory()
+        var interaction = AnnotationInteraction()
         let first = draft("under")
-        history.commitText(first)
-        history.begin(.rectangle, at: .zero, color: 0, width: 0.02)
-        history.end(at: start)
+        interaction.commitText(first)
+        interaction.begin(.rectangle, at: .zero, color: 0, width: 0.02)
+        interaction.end(at: start)
         let last = draft("over")
-        history.commitText(last)
-        let originalOrder = history.annotations.map(\.id)
+        interaction.commitText(last)
+        let originalOrder = interaction.annotations.map(\.id)
         var revised = first
         revised.text?.content = "first\nsecond"
         revised.text?.fontSize = 36
         revised.colorIndex = AnnotationColor.green.index
-        history.commitText(revised)
-        history.deleteText(id: first.id)
-        #expect(history.annotations.map(\.kind) == [.rectangle, .text])
-        history.undo()
-        #expect(history.annotations.map(\.id) == originalOrder)
-        #expect(history.annotations.first == revised)
-        history.undo()
-        #expect(history.annotations.first == first)
-        history.undo()
-        #expect(history.annotations.count == 2)
-        history.commitText(draft("new"))
-        #expect(!history.canRedo)
+        interaction.commitText(revised)
+        interaction.remove(id: first.id)
+        #expect(interaction.annotations.map(\.kind) == [.rectangle, .text])
+        interaction.undo()
+        #expect(interaction.annotations.map(\.id) == originalOrder)
+        #expect(interaction.annotations.first == revised)
+        interaction.undo()
+        #expect(interaction.annotations.first == first)
+        interaction.undo()
+        #expect(interaction.annotations.count == 2)
+        interaction.commitText(draft("new"))
+        #expect(!interaction.canRedo)
     }
 
     @Test func croppedHistoryKeepsFontPixelsLineWidthAndBothDirections() throws {
-        var history = AnnotationHistory()
+        var interaction = AnnotationInteraction()
         let mark = draft("A long line that crosses the viewport\nSecond line")
-        history.commitText(mark)
+        interaction.commitText(mark)
         var updated = mark
         updated.text?.fontSize = 36
-        history.commitText(updated)
-        history.undo()
+        interaction.commitText(updated)
+        interaction.undo()
 
         let size = CGSize(width: 1600, height: 1200)
         let crop = CGRect(x: 0.3, y: 0.2, width: 0.5, height: 0.6)
         let croppedSize = CGSize(width: size.width * crop.width, height: size.height * crop.height)
-        var rebased = history.rebased(to: crop)
+        var rebased = interaction.history.rebased(to: crop)
         let before = try #require(rebased.annotations.first)
         #expect(before.points[0].x < 0)
         #expect(before.text?.fontSize == 24)
@@ -98,16 +98,16 @@ struct ShotTextAnnotationTests {
     }
 
     @Test func onlyVisibleTextCanBeHitAndLastTextWins() {
-        var history = AnnotationHistory()
+        var interaction = AnnotationInteraction()
         let under = draft("underneath")
         let top = draft("above")
-        history.commitText(under)
-        history.commitText(top)
+        interaction.commitText(under)
+        interaction.commitText(top)
         let frame = CGRect(x: 10, y: 20, width: 800, height: 600)
         let inside = CGPoint(x: 212, y: 173)
-        #expect(history.text(at: inside, in: frame, clippedTo: frame)?.id == top.id)
-        #expect(history.text(at: inside, in: frame, clippedTo: frame.insetBy(dx: 220, dy: 0)) == nil)
-        #expect(history.text(at: .zero, in: frame, clippedTo: frame) == nil)
+        #expect(interaction.hitTest.text(at: inside, in: frame, clippedTo: frame)?.id == top.id)
+        #expect(interaction.hitTest.text(at: inside, in: frame, clippedTo: frame.insetBy(dx: 220, dy: 0)) == nil)
+        #expect(interaction.hitTest.text(at: .zero, in: frame, clippedTo: frame) == nil)
     }
 
     @Test func textToolSymbolsAreAvailableForBothToolbars() {
@@ -208,10 +208,10 @@ struct ShotTextAnnotationTests {
         let defaults = AnnotationStyles(text: .init(width: 42, color: .green))
         let session = ShotAnnotationState(defaults: defaults)
         session.tool = .text
-        var history = AnnotationHistory()
+        var interaction = AnnotationInteraction()
         let original = draft("Original", style: .init(width: 30, color: .blue))
-        history.commitText(original)
-        let markup = ShotMarkup(history: history)
+        interaction.commitText(original)
+        let markup = ShotMarkup(history: interaction.history)
         let frame = CGRect(x: 0, y: 0, width: 800, height: 600)
         markup.input.setViewport(image: frame, clip: frame)
         let oldText = CGPoint(x: 212, y: 155)

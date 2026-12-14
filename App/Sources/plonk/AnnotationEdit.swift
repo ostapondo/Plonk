@@ -1,7 +1,6 @@
 import CoreGraphics
 
 struct AnnotationEdit {
-    let index: Int
     let target: ShapeControls.Target
     let start: CGPoint
     let viewport: CGRect

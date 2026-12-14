@@ -10,10 +10,7 @@ struct ShotMosaic: Equatable {
     }
 
     private func frame(for rect: CGRect, in size: CGSize, viewport: CGRect) -> CGRect {
-        let origin = ImageFit.unitPoint(rect.origin, in: viewport)
-        return CGRect(x: origin.x * size.width, y: origin.y * size.height,
-                      width: rect.width / viewport.width * size.width,
-                      height: rect.height / viewport.height * size.height)
+        AnnotationViewport(image: CGRect(origin: .zero, size: size), pixels: viewport).viewRect(for: rect)
     }
 
     func draw(in context: GraphicsContext, size: CGSize, viewport: CGRect) {

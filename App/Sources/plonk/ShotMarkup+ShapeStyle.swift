@@ -4,53 +4,75 @@ extension ShotMarkup {
     func strokeStyle(_ kind: Annotation.Kind, in session: ShotAnnotationState, viewWidth: CGFloat,
                      pixelWidth: CGFloat? = nil) -> Binding<AnnotationStyle>? {
         guard let path = AnnotationStyles.path(for: kind) else { return nil }
-        let referenceWidth = kind == .regionHighlight ? pixelWidth ?? mosaicSource?.viewport.width ?? viewWidth : viewWidth
+        let width = AnnotationViewport.referenceWidth(for: kind, viewWidth: viewWidth,
+                                                      pixelWidth: pixelWidth ?? mosaicSource?.viewport.width)
         return Binding(get: {
-            if let mark = self.history.selectedMark, mark.kind == kind {
-                return mark.strokeStyle(referenceWidth: referenceWidth)
+            if let mark = self.interaction.selectedMark, mark.kind == kind {
+                return mark.strokeStyle(referenceWidth: width)
             }
             return session.styles[keyPath: path]
         }, set: { style in
-            var next = session.styles[keyPath: path]
-            if let mark = self.history.selectedMark, mark.kind == kind {
-                let previous = mark.strokeStyle(referenceWidth: referenceWidth)
-                guard style != previous else { return }
-                self.history.applySelectedShapeStyle(style, referenceWidth: referenceWidth)
-                if style.color != previous.color { next.color = style.color }
-                if style.width != previous.width { next.width = style.width }
-            } else {
-                guard next != style else { return }
-                next = style
-                if kind == .regionHighlight {
-                    self.history.applyRegionHighlightStyle(style, pixelWidth: referenceWidth)
+            self.updateStroke(style, kind: kind, path: path, in: session, referenceWidth: width)
+        })
+    }
+
+    private func updateStroke(_ style: AnnotationStyle, kind: Annotation.Kind,
+                              path: WritableKeyPath<AnnotationStyles, AnnotationStyle>,
+                              in session: ShotAnnotationState, referenceWidth: CGFloat) {
+        let current = session.styles[keyPath: path]
+        let next: AnnotationStyle
+        if var mark = interaction.selectedMark, mark.kind == kind {
+            let previous = mark.strokeStyle(referenceWidth: referenceWidth)
+            guard style != previous else { return }
+            if style.width != previous.width {
+                if let original = interaction.sizeTransaction?.original,
+                   original.strokeStyle(referenceWidth: referenceWidth).width == style.width {
+                    mark.width = original.width
+                } else {
+                    mark.width = Double(style.width) / max(referenceWidth, 1)
                 }
             }
-            if next != session.styles[keyPath: path] { session.styles[keyPath: path] = next }
-            self.markupChanged()
-        })
+            mark.colorIndex = style.color.index
+            interaction.updateSelected(mark)
+            next = current.applyingChanges(from: previous, to: style)
+        } else {
+            guard current != style else { return }
+            next = style
+            if kind == .regionHighlight {
+                interaction.applyRegionHighlightStyle(style, pixelWidth: referenceWidth)
+            }
+        }
+        if next != current { session.styles[keyPath: path] = next }
+        markupChanged()
     }
 
     func mosaicSize(in session: ShotAnnotationState) -> Binding<Int> {
         Binding(get: {
-            self.history.selectedMark?.mosaicBlockSize ?? session.styles.mosaicBlockSize
-        }, set: { size in
-            if let current = self.history.selectedMark?.mosaicBlockSize {
-                guard current != size, let source = self.mosaicSource else { return }
-                self.history.applySelectedMosaicSize(size, source: source)
-                guard self.history.selectedMark?.mosaicBlockSize == size else { return }
+            self.interaction.selectedMark?.mosaicBlockSize ?? session.styles.mosaicBlockSize
+        }, set: { self.updateMosaicSize($0, in: session) })
+    }
+
+    private func updateMosaicSize(_ size: Int, in session: ShotAnnotationState) {
+        if var mark = interaction.selectedMark, let patch = mark.mosaic {
+            guard mark.mosaicBlockSize != size else { return }
+            if let original = interaction.sizeTransaction?.original, original.mosaicBlockSize == size {
+                interaction.updateSelected(original)
+            } else {
+                guard let resized = mosaicSource?.render(patch, blockSize: size) else { return }
+                mark.mosaic = resized
+                mark.mosaicBlockSize = size
+                interaction.updateSelected(mark)
             }
-            if session.styles.mosaicBlockSize != size { session.styles.mosaicBlockSize = size }
-            self.markupChanged()
-        })
+        }
+        if session.styles.mosaicBlockSize != size { session.styles.mosaicBlockSize = size }
+        markupChanged()
     }
 
     func sizeEditingChanged(_ editing: Bool, kind: Annotation.Kind) {
-        if kind == .text {
-            textSizeEditingChanged(editing)
-        } else if editing {
-            history.beginShapeSizeEditing()
+        if editing {
+            if interaction.selectedMark?.kind == kind { interaction.beginSizeEditing() }
         } else {
-            history.finishShapeSizeEditing()
+            interaction.finishSizeEditing()
             markupChanged()
         }
     }
