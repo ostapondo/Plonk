@@ -35,7 +35,7 @@ struct ShotShapeInputTests {
         let corner = CGPoint(x: 400, y: 200)
         let clip = try #require(canvas.regionFrame)
         let hover = canvas.marks.editCursor(at: corner, image: canvas.markup.frame, clip: clip, viewport: frame)
-        #expect(hover != nil)
+        #expect(hover != nil && hover != NSCursor.openHand)
         try drag(corner, CGPoint(x: 420, y: 180))
         let resized = try #require(canvas.marks.history.selectedMark)
         let resizedRect = resized.boundingRect(in: frame.size)
@@ -45,7 +45,9 @@ struct ShotShapeInputTests {
         #expect(canvas.marks.history.annotations == original)
 
         state.tool = .arrow
-        try drag(CGPoint(x: 250, y: 200), CGPoint(x: 300, y: 250))
+        let edge = CGPoint(x: 250, y: 200)
+        #expect(canvas.marks.editCursor(at: edge, image: canvas.markup.frame, clip: clip, viewport: frame) == NSCursor.openHand)
+        try drag(edge, CGPoint(x: 300, y: 250))
         let moved = canvas.marks.history.annotations
         #expect(moved.map(\.id) == original.map(\.id))
         let rect = try #require(moved.first?.boundingRect(in: frame.size))
@@ -87,8 +89,12 @@ struct ShotShapeInputTests {
         canvas.handle(.redo)
         #expect(canvas.marks.history.selectedMark?.width == 11 / Double(frame.width))
 
-        try drag(CGPoint(x: 350, y: 300), CGPoint(x: 500, y: 400))
+        let beforeDrawing = canvas.marks.history.annotations
+        let blank = CGPoint(x: 350, y: 300)
+        #expect(canvas.marks.editCursor(at: blank, image: canvas.markup.frame, clip: clip, viewport: frame) == nil)
+        try drag(blank, CGPoint(x: 500, y: 400))
         #expect(canvas.marks.history.annotations.map(\.kind) == [.rectangle, .arrow])
+        #expect(canvas.marks.history.annotations.first == beforeDrawing.first)
     }
 
     @Test func editorUsesTheFittedOriginAndReplaysShiftWithoutPointerMovement() throws {

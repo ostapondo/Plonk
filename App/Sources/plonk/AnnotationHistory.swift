@@ -30,32 +30,34 @@ struct AnnotationHistory {
         return annotations.firstIndex { $0.id == selectedShape }
     }
 
-    func selectedHandle(at point: CGPoint, size: CGSize, viewport: CGRect) -> ShapeControls.Target? {
-        guard let selectedMark, selectedMark.kind.hasShapeHandles else { return nil }
-        return ShapeControls(selectedMark, size: size, viewport: viewport).handle(at: point)
-    }
-
-    mutating func beginEdit(at point: CGPoint, size: CGSize, viewport: CGRect, allowsTextMove: Bool = false) -> Bool {
-        finishShapeSizeEditing()
-        let start = ImageFit.unitPoint(point, in: CGRect(origin: .zero, size: size))
-        if let handle = selectedHandle(at: point, size: size, viewport: viewport),
-           let index = selectedShapeIndex {
-            edit = AnnotationEdit(index: index, target: handle, start: start, viewport: viewport)
-            return true
-        }
-        selectedShape = nil
-        finishHighlightStyleEditing()
+    func editHit(at point: CGPoint, size: CGSize, viewport: CGRect,
+                 allowsTextMove: Bool = false) -> (index: Int, target: ShapeControls.Target, isSelectionControl: Bool)? {
+        let selected = selectedShapeIndex
+        let controls = selected.map { ShapeControls(annotations[$0], size: size, viewport: viewport) }
+        if let selected, let handle = controls?.handle(at: point) { return (selected, handle, true) }
         for layer in [Annotation.RenderLayer.drawing, .mosaic] {
             guard let index = annotations.lastIndex(where: {
                 $0.kind.renderLayer == layer && ShapeControls.contains(point, in: $0, size: size, viewport: viewport)
             }) else { continue }
-            let mark = annotations[index]
-            guard mark.kind != .text || allowsTextMove else { return false }
-            selectedShape = mark.kind == .text ? nil : mark.id
-            edit = AnnotationEdit(index: index, target: .move, start: start, viewport: viewport)
-            return true
+            return annotations[index].kind == .text && !allowsTextMove ? nil : (index, .move, false)
         }
-        return false
+        if let selected, controls?.containsOutline(point) == true { return (selected, .move, true) }
+        return nil
+    }
+
+    mutating func beginEdit(at point: CGPoint, size: CGSize, viewport: CGRect, allowsTextMove: Bool = false) -> Bool {
+        finishShapeSizeEditing()
+        guard let hit = editHit(at: point, size: size, viewport: viewport, allowsTextMove: allowsTextMove) else {
+            selectedShape = nil
+            finishHighlightStyleEditing()
+            return false
+        }
+        let mark = annotations[hit.index]
+        if !hit.isSelectionControl { finishHighlightStyleEditing() }
+        selectedShape = mark.kind == .text ? nil : mark.id
+        let start = ImageFit.unitPoint(point, in: CGRect(origin: .zero, size: size))
+        edit = AnnotationEdit(index: hit.index, target: hit.target, start: start, viewport: viewport)
+        return true
     }
 
     var canUndo: Bool { !undoStack.isEmpty }

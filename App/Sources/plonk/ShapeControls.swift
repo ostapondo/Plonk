@@ -6,10 +6,9 @@ struct ShapeControls {
         case endpoint(Int)
         case resize(CGPoint)
 
-        func cursor(dragging: Bool = false) -> NSCursor? {
+        func cursor(dragging: Bool = false) -> NSCursor {
             switch self {
-            case .move: return nil
-            case .endpoint: return dragging ? .closedHand : .openHand
+            case .move, .endpoint: return dragging ? .closedHand : .openHand
             case .resize(let direction): return QuickShotResizeCursor.forHandle(direction)
             }
         }
@@ -22,8 +21,10 @@ struct ShapeControls {
 
     private static let radius: CGFloat = 5
     private static let border: CGFloat = 2
+    private static let outlineStyle = StrokeStyle(lineWidth: 1, dash: [3, 2])
     let outline: CGRect?
     let handles: [(target: Target, center: CGPoint)]
+    private var outlinePath: Path? { outline.map { Path(roundedRect: $0, cornerRadius: 2) } }
 
     init(_ mark: Annotation, size: CGSize, viewport: CGRect) {
         switch mark.kind {
@@ -61,6 +62,13 @@ struct ShapeControls {
         return closest.target
     }
 
+    func containsOutline(_ point: CGPoint) -> Bool {
+        guard let outlinePath else { return false }
+        let style = Self.outlineStyle
+        let dashes = outlinePath.cgPath.copy(dashingWithPhase: style.dashPhase, lengths: style.dash)
+        return Path(dashes).strokedPath(StrokeStyle(lineWidth: style.lineWidth)).contains(point)
+    }
+
     static func contains(_ point: CGPoint, in mark: Annotation, size: CGSize, viewport: CGRect) -> Bool {
         switch mark.kind {
         case .mosaic:
@@ -76,9 +84,8 @@ struct ShapeControls {
     }
 
     func draw(in context: GraphicsContext, color: Color) {
-        if let outline {
-            context.stroke(Path(roundedRect: outline, cornerRadius: 2), with: .color(color),
-                           style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+        if let outlinePath {
+            context.stroke(outlinePath, with: .color(color), style: Self.outlineStyle)
         }
         for handle in handles {
             let rect = CGRect(origin: handle.center, size: .zero).insetBy(dx: -Self.radius, dy: -Self.radius)

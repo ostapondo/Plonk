@@ -94,9 +94,11 @@ final class QuickShotCanvas: NSView {
         let point = convert(event.locationInWindow, from: nil)
         guard !controls.contains(point) else { return }
         if let clip = fixed ? markup.frame : regionFrame,
-           let cursor = marks.editCursor(at: point, image: markup.frame, clip: clip, viewport: mosaicSource.viewport) {
+           let cursor = marks.editCursor(at: point, image: markup.frame, clip: clip,
+                                        viewport: mosaicSource.viewport, tool: annotation.tool) {
             return cursor.set()
         }
+        let markCursor: NSCursor = annotation.tool == .text ? .iBeam : .crosshair
         if fixed {
             let cursor = markup.frame.contains(point) && annotation.tool != nil ? markCursor : .arrow
             return cursor.set()
@@ -108,8 +110,6 @@ final class QuickShotCanvas: NSView {
         default: NSCursor.crosshair.set()
         }
     }
-
-    private var markCursor: NSCursor { annotation.tool == .text ? .iBeam : .crosshair }
 
     private func press(at point: CGPoint) -> QuickShotPress {
         let inside = selection.map { geometry.viewRect($0).contains(point) } ?? false

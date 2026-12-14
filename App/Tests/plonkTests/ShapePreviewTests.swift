@@ -75,7 +75,7 @@ struct ShapePreviewTests {
         #expect(history.annotations.first?.mosaic?.rect == CGRect(x: 32, y: 24, width: 64, height: 48))
         #expect(history.beginEdit(at: CGPoint(x: 96, y: 48), size: bounds.size, viewport: bounds) == true)
         history.end(at: .zero, mosaicSource: source)
-        #expect(history.annotations.first?.mosaic?.rect == CGRect(x: 32, y: 24, width: 1, height: 48))
+        #expect(history.annotations.first?.mosaic?.rect == CGRect(x: 0, y: 24, width: 32, height: 48))
     }
 
     @Test func movingABorderlessHighlightUpdatesTheUnionWhileDragging() throws {

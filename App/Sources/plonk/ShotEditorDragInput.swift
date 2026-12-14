@@ -70,7 +70,8 @@ struct ShotEditorDragInput: NSViewRepresentable {
             let image = input.imageFrame
             let point = convert(event.locationInWindow, from: nil)
             let toolCursor: NSCursor = input.annotation?.tool == .text && image.contains(point) ? .iBeam : .arrow
-            let cursor = input.marks?.editCursor(at: point, image: image, clip: image, viewport: viewport) ?? toolCursor
+            let cursor = input.marks?.editCursor(at: point, image: image, clip: image, viewport: viewport,
+                                                tool: input.annotation?.tool) ?? toolCursor
             cursor.set()
         }
 

@@ -145,14 +145,12 @@ final class ShotMarkup: ObservableObject {
         markupChanged()
     }
 
-    func editCursor(at point: CGPoint, image: CGRect, clip: CGRect, viewport: CGRect) -> NSCursor? {
+    func editCursor(at point: CGPoint, image: CGRect, clip: CGRect, viewport: CGRect,
+                    tool: Annotation.Kind? = nil) -> NSCursor? {
         guard clip.contains(point) else { return nil }
         let local = CGPoint(x: point.x - image.minX, y: point.y - image.minY)
-        if let cursor = history.selectedHandle(at: local, size: image.size, viewport: viewport)?.cursor() { return cursor }
-        if let selectedText, let mark = committedText(selectedText), mark.textBounds(in: image).contains(point) {
-            return .openHand
-        }
-        return nil
+        return history.editHit(at: local, size: image.size, viewport: viewport,
+                               allowsTextMove: tool == .text)?.target.cursor()
     }
 
     func beginAnnotationEdit(at point: CGPoint, image: CGRect, clip: CGRect, viewport: CGRect,
@@ -164,11 +162,10 @@ final class ShotMarkup: ObservableObject {
         }
         if let id = history.movingTextID {
             textEditing = .selected(id)
-            NSCursor.closedHand.set()
         } else {
             deselectText()
-            history.shapeEditTarget?.cursor(dragging: true)?.set()
         }
+        history.shapeEditTarget?.cursor(dragging: true).set()
         return true
     }
 

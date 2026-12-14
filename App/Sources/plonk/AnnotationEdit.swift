@@ -21,8 +21,11 @@ struct AnnotationEdit {
         case .move:
             mark.points = mark.points.map { CGPoint(x: $0.x + delta.x, y: $0.y + delta.y) }
         case .endpoint(let index):
-            mark.points[index].x += delta.x
-            mark.points[index].y += delta.y
+            var endpoint = CGPoint(x: mark.points[index].x + delta.x, y: mark.points[index].y + delta.y)
+            if shift, let constraint = mark.kind.shiftConstraint {
+                endpoint = constraint.endpoint(from: mark.points[1 - index], to: endpoint, in: viewport.size)
+            }
+            mark.points[index] = endpoint
         case .resize(let handle):
             let rect = mark.boundingRect(in: CGSize(width: 1, height: 1))
             let change = resize(rect, by: delta, handle: handle, shift: shift)
@@ -41,14 +44,20 @@ struct AnnotationEdit {
         let dy = delta.y * handle.y
         let minWidth = 1 / viewport.width
         let minHeight = 1 / viewport.height
+        let width = rect.width + dx
+        let height = rect.height + dy
+        var newWidth = max(abs(width), minWidth)
+        var newHeight = max(abs(height), minHeight)
         if shift, handle.x != 0, handle.y != 0, !rect.isEmpty {
             let scaleX = dx / rect.width
             let scaleY = dy / rect.height
-            let scale = max(abs(scaleX) >= abs(scaleY) ? scaleX : scaleY,
-                            minWidth / rect.width - 1, minHeight / rect.height - 1)
-            return CGPoint(x: handle.x * rect.width * scale, y: handle.y * rect.height * scale)
+            let extentScale = abs(scaleX) >= abs(scaleY) ? width / rect.width : height / rect.height
+            let scale = max(abs(extentScale), minWidth / rect.width, minHeight / rect.height)
+            newWidth = rect.width * scale
+            newHeight = rect.height * scale
         }
-        return CGPoint(x: handle.x * max(dx, minWidth - rect.width),
-                       y: handle.y * max(dy, minHeight - rect.height))
+        let signedWidth = width < 0 ? -newWidth : newWidth
+        let signedHeight = height < 0 ? -newHeight : newHeight
+        return CGPoint(x: handle.x * (signedWidth - rect.width), y: handle.y * (signedHeight - rect.height))
     }
 }

@@ -63,16 +63,52 @@ struct AnnotationEditTests {
         }
     }
 
-    @Test func edgeStopsAtOnePixelAndReturnsWithoutMovingTheOppositeSide() {
-        var history = drawing(.rectangle)
-        let middle = CGPoint(x: 192, y: 64)
-        #expect(history.beginEdit(at: middle, size: view, viewport: pixels) == true)
-        history.end(at: CGPoint(x: 0.75, y: 0.5))
-        #expect(history.beginEdit(at: middle, size: view, viewport: pixels) == true)
-        history.drag(to: .zero, constrainedIn: pixels.size)
-        #expect(history.live?.boundingRect(in: pixels.size) == CGRect(x: 128, y: 64, width: 1, height: 128))
-        history.end(at: CGPoint(x: 0.5, y: 0.125), constrainedIn: pixels.size)
-        #expect(history.annotations.first?.points == [start, CGPoint(x: 0.5, y: 0.75)])
+    @Test(arguments: [false, true], [false, true])
+    func edgesCrossAndReturnWithoutMovingTheOppositeSide(vertical: Bool, movesMaxEdge: Bool) throws {
+        let viewport = CGRect(x: 0, y: 0, width: 400, height: 400)
+        func point(_ edge: CGFloat) -> CGPoint {
+            vertical ? CGPoint(x: 175, y: edge) : CGPoint(x: edge, y: 175)
+        }
+        func dragPoint(_ edge: CGFloat) -> CGPoint { ImageFit.unitPoint(point(edge), in: viewport) }
+        var history = AnnotationHistory()
+        history.begin(.rectangle, at: start, color: 0, width: 0.01)
+        history.end(at: CGPoint(x: 0.625, y: 0.625))
+        let original = try #require(history.selectedMark)
+        #expect(history.beginEdit(at: point(movesMaxEdge ? 250 : 100), size: viewport.size, viewport: viewport) == true)
+
+        history.drag(to: dragPoint(movesMaxEdge ? 100 : 250))
+        let atAnchor = try #require(history.live?.boundingRect(in: viewport.size))
+        #expect(abs((vertical ? atAnchor.height : atAnchor.width) - 1) < 0.0001)
+
+        let cross = dragPoint(movesMaxEdge ? 50 : 300)
+        let lowerEdge = movesMaxEdge ? 50.0 : 250.0
+        let crossedRect = vertical ? CGRect(x: 100, y: lowerEdge, width: 150, height: 50)
+            : CGRect(x: lowerEdge, y: 100, width: 50, height: 150)
+        history.drag(to: cross)
+        #expect(history.live?.boundingRect(in: viewport.size) == crossedRect)
+        history.drag(to: dragPoint(175))
+        let returnedEdge = movesMaxEdge ? 100.0 : 175.0
+        let returnedRect = vertical ? CGRect(x: 100, y: returnedEdge, width: 150, height: 75)
+            : CGRect(x: returnedEdge, y: 100, width: 75, height: 150)
+        #expect(history.live?.boundingRect(in: viewport.size) == returnedRect)
+        history.end(at: cross)
+        #expect(history.selectedMark?.boundingRect(in: viewport.size) == crossedRect)
+        history.undo()
+        #expect(history.selectedMark == original)
+        history.redo()
+        #expect(history.selectedMark?.boundingRect(in: viewport.size) == crossedRect)
+    }
+
+    @Test func cornerKeepsItsRatioAcrossOneOrBothAxesWithShift() {
+        var history = drawing(.ellipse)
+        #expect(history.beginEdit(at: CGPoint(x: 192, y: 96), size: view, viewport: pixels) == true)
+        let acrossX = CGPoint(x: 0.125, y: 0.625)
+        history.drag(to: acrossX)
+        #expect(history.live?.points == [start, acrossX])
+        #expect(history.updateShiftConstraint(in: pixels.size) == true)
+        #expect(history.live?.points == [start, CGPoint(x: 0.125, y: 0.375)])
+        history.end(at: CGPoint(x: 0.125, y: 0.0625), constrainedIn: pixels.size)
+        #expect(history.selectedMark?.points == [start, CGPoint(x: 0.0625, y: 0.0625)])
     }
 
     @Test(arguments: [Annotation.Kind.arrow, .line])
@@ -98,8 +134,37 @@ struct AnnotationEditTests {
         #expect(history.annotations.first?.points == [reversed, end])
     }
 
+    @Test(arguments: [Annotation.Kind.arrow, .line], [0, 1])
+    func shiftSnapsTheDraggedEndpointAroundTheFixedEndpoint(_ kind: Annotation.Kind, _ index: Int) throws {
+        var history = drawing(kind)
+        let original = try #require(history.selectedMark)
+        let moving = original.points[index]
+        let fixed = original.points[1 - index]
+        let grip = CGPoint(x: moving.x * view.width, y: moving.y * view.height)
+        let pointer = CGPoint(x: fixed.x + 0.125, y: fixed.y + 0.125)
+        #expect(history.beginEdit(at: grip, size: view, viewport: pixels) == true)
+        history.drag(to: pointer)
+        #expect(history.live?.points[index] == pointer)
+        #expect(history.updateShiftConstraint(in: pixels.size) == true)
+
+        let snapped = try #require(history.live)
+        let endpoint = snapped.points[index]
+        let dx = (endpoint.x - fixed.x) * pixels.width
+        let dy = (endpoint.y - fixed.y) * pixels.height
+        #expect(snapped.points[1 - index] == fixed)
+        #expect(abs(atan2(dy, dx) - .pi / 6) < 1e-10)
+        #expect(abs(hypot(dx, dy) - hypot(pixels.width / 8, pixels.height / 8)) < 1e-10)
+
+        #expect(history.updateShiftConstraint(in: nil) == true)
+        #expect(history.live?.points[index] == pointer)
+        history.end(at: pointer, constrainedIn: pixels.size)
+        #expect(history.annotations == [snapped])
+        history.undo()
+        #expect(history.annotations == [original])
+    }
+
     @Test(arguments: [Annotation.Kind.pen, .highlight])
-    func strokeBoundsIncludeAllSamplesButOnlyInkCanMove(_ kind: Annotation.Kind) throws {
+    func strokeBoundsIncludeAllSamplesAndOnlyInkSelects(_ kind: Annotation.Kind) throws {
         var history = AnnotationHistory()
         history.begin(kind, at: start, color: 1, width: 0.03125)
         history.drag(to: CGPoint(x: 0.25, y: 0.75))
@@ -114,6 +179,43 @@ struct AnnotationEditTests {
         #expect(history.beginEdit(at: CGPoint(x: 67, y: 64), size: view, viewport: pixels) == true)
         history.end(at: CGPoint(x: 99.0 / 256, y: 0.625))
         #expect(history.annotations[0].points == mark.points.map { CGPoint(x: $0.x + 0.125, y: $0.y + 0.125) })
+        let edge = (144...150).map { CGPoint(x: $0, y: 44) }
+        #expect(edge.contains { history.editHit(at: $0, size: view, viewport: pixels) != nil })
+    }
+
+    @Test func selectedEllipseMovesFromTheOutlineOutsideItsInk() throws {
+        var history = drawing(.ellipse, width: 0.01)
+        let original = try #require(history.selectedMark)
+        let controls = ShapeControls(original, size: view, viewport: pixels)
+        let edgePoints = (80...92).map { CGPoint(x: $0, y: 32) }
+        let edge = try #require(edgePoints.first(where: controls.containsOutline))
+        let gap = try #require(edgePoints.first { !controls.containsOutline($0) })
+        #expect(!ShapeControls.contains(edge, in: original, size: view, viewport: pixels))
+        #expect(history.editHit(at: gap, size: view, viewport: pixels) == nil)
+        #expect(history.editHit(at: CGPoint(x: 128, y: 64), size: view, viewport: pixels) == nil)
+        #expect(history.beginEdit(at: edge, size: view, viewport: pixels) == true)
+        history.end(at: CGPoint(x: (edge.x + 32) / view.width, y: 48.0 / 128))
+        #expect(history.selectedMark?.points == [CGPoint(x: 0.375, y: 0.375), CGPoint(x: 0.875, y: 0.875)])
+        history.undo()
+        #expect(history.selectedMark == original)
+        history.deselectShape()
+        #expect(history.beginEdit(at: edge, size: view, viewport: pixels) == false)
+    }
+
+    @Test func drawnStrokeTakesPriorityOverTheSelectedShapesOutline() throws {
+        var history = AnnotationHistory()
+        history.begin(.line, at: CGPoint(x: 0.25, y: 0.25), color: 0, width: 0.01)
+        history.end(at: CGPoint(x: 0.5, y: 0.25))
+        history.begin(.ellipse, at: start, color: 0, width: 0.01)
+        history.end(at: end)
+        let ellipse = try #require(history.selectedMark)
+        let controls = ShapeControls(ellipse, size: view, viewport: pixels)
+        let overlap = try #require((80...92).map { CGPoint(x: $0, y: 32) }.first(where: controls.containsOutline))
+        #expect(history.editHit(at: overlap, size: view, viewport: pixels)?.index == 0)
+        #expect(history.beginEdit(at: overlap, size: view, viewport: pixels) == true)
+        history.end(at: CGPoint(x: overlap.x / view.width, y: 0.375))
+        #expect(history.annotations.first?.points == [CGPoint(x: 0.25, y: 0.375), CGPoint(x: 0.5, y: 0.375)])
+        #expect(history.annotations.last == ellipse)
     }
 
     @Test func arrowWingsAreSelectableOutsideTheShaft() {
