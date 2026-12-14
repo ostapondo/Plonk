@@ -23,7 +23,7 @@ enum CaptureMode: String {
     var arguments: [String] {
         switch self {
         case .region: return ["-i", "-o"]
-        case .window: return ["-i", "-w", "-o"]
+        case .window: return ["-i", "-w"]
         case .screen: return []
         }
     }
@@ -51,7 +51,11 @@ enum ScreenshotManager {
     /// The interactive modes wait for the user, so this never blocks the caller.
     /// `completion` runs on the main queue with nil when the user cancels.
     static func capture(_ mode: CaptureMode, completion: @escaping (NSImage?) -> Void) {
-        run(mode.arguments, completion: completion)
+        if mode == .window {
+            launch(mode.arguments, whiteBackground: true) { completion($0.image) }
+        } else {
+            run(mode.arguments, completion: completion)
+        }
     }
 
     /// Captures a rect given in CG coordinates — origin top-left of the primary
@@ -65,10 +69,11 @@ enum ScreenshotManager {
 
     /// Photographs one window by id, whatever is stacked on top of it, and
     /// without raising it or taking focus. `-l` asks the window server for that
-    /// window's own image rather than for the pixels standing where it is, and
-    /// `-o` leaves the drop shadow off. WindowCapture finds the id.
-    static func captureWindow(_ id: CGWindowID, completion: @escaping (NSImage?) -> Void) {
-        run(["-o", "-l", String(id)], completion: completion)
+    /// window's own image. Agent captures omit shadows by default.
+    @discardableResult
+    static func captureWindow(_ id: CGWindowID, includingShadow: Bool = false,
+                              completion: @escaping (NSImage?) -> Void) -> Process? {
+        run((includingShadow ? [] : ["-o"]) + ["-l", String(id)], completion: completion)
     }
 
     enum CaptureOutcome {
@@ -82,6 +87,7 @@ enum ScreenshotManager {
         }
     }
 
+    @discardableResult
     static func pickWindow(completion: @escaping (CaptureOutcome) -> Void) -> Process? {
         launch(CaptureMode.window.arguments, completion: completion)
     }
@@ -92,7 +98,8 @@ enum ScreenshotManager {
     }
 
     @discardableResult
-    private static func launch(_ arguments: [String], completion: @escaping (CaptureOutcome) -> Void) -> Process? {
+    private static func launch(_ arguments: [String], whiteBackground: Bool = false,
+                               completion: @escaping (CaptureOutcome) -> Void) -> Process? {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("plonk-capture-\(UUID().uuidString).png")
         let task = Process()
@@ -103,7 +110,11 @@ enum ScreenshotManager {
             // the user backs out, and callers tell that from a refusal by the permission.
             let result: CaptureOutcome
             if let image = NSImage(contentsOf: url) {
-                result = .captured(image)
+                if whiteBackground {
+                    result = ShotBitmap(capture: image)?.compositedOnWhite().map(CaptureOutcome.captured) ?? .failed
+                } else {
+                    result = .captured(image)
+                }
             } else {
                 if finished.terminationStatus != 0 {
                     NSLog("Plonk: screencapture exited \(finished.terminationStatus) with no image")

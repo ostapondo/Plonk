@@ -34,6 +34,11 @@ final class QuickShotWindow: NSPanel {
         }
         super.init(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         setFrame(frame, display: false)
+        if fixed {
+            isOpaque = false
+            backgroundColor = .clear
+            hasShadow = false
+        }
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
         animationBehavior = .none

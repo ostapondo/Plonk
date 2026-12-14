@@ -1,6 +1,16 @@
 import AppKit
 
 extension QuickShotCanvas {
+    var markCursor: NSCursor { annotation.tool == .text ? .iBeam : .crosshair }
+
+    func press(at point: CGPoint) -> QuickShotPress {
+        let inside = selection.map { geometry.viewRect($0).contains(point) } ?? false
+        if inside, annotation.tool == .mosaic { return .mark }
+        let handle = selection.map { geometry.handle(at: point, of: $0) } ?? .zero
+        return QuickShotPress(handle: handle, insideSelection: inside, coversDisplay: selection == mosaicSource.viewport,
+                              drawing: annotation.tool != nil, marksExist: marksAnywhere?() ?? hasMarks)
+    }
+
     var selectedCrop: ShotCrop? {
         selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: marks.history, textDraft: marks.textDraft) }
     }
@@ -53,7 +63,8 @@ extension QuickShotCanvas {
     func refresh() {
         controls.toolbar.update(tool: annotation.tool, canUndo: marks.canUndo, canRedo: marks.canRedo)
         if fixed {
-            let frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation, marks: marks)
+            let frame = controls.placeFixed(imageSize: bitmap.displaySize, preferred: preferredPreview,
+                                            annotation: annotation, marks: marks)
             markup.frame = frame
             markup.show(marks, clippedTo: markup.bounds, pixelSelection: selection)
             marks.input.setViewport(image: frame, clip: frame)
@@ -63,7 +74,7 @@ extension QuickShotCanvas {
         let draft = drawingRegion
         let frame = regionFrame
         markup.show(marks, clippedTo: draft == nil ? frame : nil, pixelSelection: selection,
-                    backdrop: QuickShotBackdrop(selection: frame))
+                    backdrop: frame == nil ? windowOutlines : QuickShotBackdrop(selection: frame))
         marks.input.setViewport(image: markup.frame, clip: frame ?? .zero)
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }

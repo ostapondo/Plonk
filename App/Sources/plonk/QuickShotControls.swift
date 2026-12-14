@@ -65,9 +65,9 @@ struct QuickShotControls {
         placeStylePanel(annotation, marks: marks, avoiding: selection)
     }
 
-    func placeFixed(imageSize: CGSize, annotation: ShotAnnotationState, marks: ShotMarkup) -> CGRect {
+    func placeFixed(imageSize: CGSize, preferred: CGRect?, annotation: ShotAnnotationState, marks: ShotMarkup) -> CGRect {
         let position = QuickShotLayout.fixed(image: imageSize, toolbar: fittedToolbarSize(),
-                                             reserve: QuickShotStyleControls.size.height, area: safeArea)
+                                             reserve: QuickShotStyleControls.size.height, area: safeArea, preferred: preferred)
         toolbar.frame = position.toolbar
         placeStylePanel(annotation, marks: marks, avoiding: position.image)
         return position.image

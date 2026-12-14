@@ -3,7 +3,7 @@ import Combine
 
 final class QuickShotCanvas: NSView {
     let bitmap: ShotBitmap
-    private let mosaicSource: ShotMosaicSource
+    let mosaicSource: ShotMosaicSource
     let annotation: ShotAnnotationState
     private let safeArea: CGRect
     let fixed: Bool, pinMode: ShotPinMode?
@@ -23,7 +23,12 @@ final class QuickShotCanvas: NSView {
     var marksAnywhere: (() -> Bool)?
     var onSelectDisplay: ((Bool) -> Void)?
     var onDragStateChange: (() -> Void)?
-    var startsOnWindow: ((CGPoint) -> Bool)?
+    var windowTarget: ((CGPoint) -> ShotWindowTargets.Target?)?
+    var onWindowClick: ((CGWindowID?, Bool, Bool) -> Void)?
+    var windowOutlines = QuickShotBackdrop(selection: nil) {
+        didSet { if oldValue != windowOutlines { refresh() } }
+    }
+    var preferredPreview: CGRect?
     var onOutput: ((QuickShotOutput, ShotCrop) -> Void)?
 
     init(bitmap: ShotBitmap, size: CGSize, safeArea: CGRect, fixed: Bool, model: AppModel = AppModel(),
@@ -38,8 +43,9 @@ final class QuickShotCanvas: NSView {
         markup = QuickShotMarkupView(frame: frame, image: bitmap.image, mosaicSource: mosaicSource)
         super.init(frame: frame)
         if fixed {
-            wantsLayer = true
-            layer?.backgroundColor = NSColor(calibratedWhite: 0.11, alpha: 1).cgColor
+            markup.wantsLayer = true
+            markup.layer?.borderWidth = 2
+            markup.layer?.borderColor = QuickShotBackdrop.accent.cgColor
             selection = CGRect(origin: .zero, size: bitmap.size)
         }
         addSubview(markup)
@@ -110,16 +116,6 @@ final class QuickShotCanvas: NSView {
         }
     }
 
-    private var markCursor: NSCursor { annotation.tool == .text ? .iBeam : .crosshair }
-
-    private func press(at point: CGPoint) -> QuickShotPress {
-        let inside = selection.map { geometry.viewRect($0).contains(point) } ?? false
-        if inside, annotation.tool == .mosaic { return .mark }
-        let handle = selection.map { geometry.handle(at: point, of: $0) } ?? .zero
-        return QuickShotPress(handle: handle, insideSelection: inside, coversDisplay: selection == mosaicSource.viewport,
-                              drawing: annotation.tool != nil, marksExist: marksAnywhere?() ?? hasMarks)
-    }
-
     override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         guard gesture == nil, !controls.contains(point) else { return }
@@ -140,7 +136,10 @@ final class QuickShotCanvas: NSView {
             gesture = .adjust(from: geometry.pixelPoint(point), original: selection, handle: handle)
             if handle == .zero { NSCursor.closedHand.set() }
         case .select:
-            gesture = .create(ShotRegionGesture(start: point, startsOnWindow: startsOnWindow?(point) == true))
+            let target = windowTarget?(point) ?? .desktop
+            gesture = .create(ShotRegionGesture(start: point, target: target,
+                                                extending: !hasSelection && onWindowClick != nil
+                                                    && event.modifierFlags.contains(.shift)))
         case .ignore: marks.deselectText()
         }
     }
@@ -180,17 +179,16 @@ final class QuickShotCanvas: NSView {
         let point = convert(event.locationInWindow, from: nil)
         switch gesture {
         case .create(var region):
-            region.update(to: point)
             gesture = nil
-            if region.isDragging {
-                if let rect = geometry.selection(from: region.start, to: region.end) {
-                    confirmSelection(rect)
-                } else {
-                    onDragStateChange?()
-                }
-            } else if !region.startsOnWindow {
-                // Only a click on exposed desktop selects the display; one on a window does nothing.
-                onSelectDisplay?(true)
+            let target = windowTarget?(point) ?? (bounds.contains(point) ? .desktop : nil)
+            let shift = event.modifierFlags.contains(.shift)
+            switch region.finish(at: point, target: target) {
+            case .region:
+                if let rect = geometry.selection(from: region.start, to: region.end) { confirmSelection(rect) }
+                else { onDragStateChange?() }
+            case .window(let id): onWindowClick?(id, region.extending, shift)
+            case .display: onSelectDisplay?(true)
+            case .waiting: onWindowClick?(nil, region.extending, shift)
             }
         case .mark(let start, let dragged):
             if !dragged, hypot(point.x - start.x, point.y - start.y) < 1, handleTextClick(at: start, count: 1) {

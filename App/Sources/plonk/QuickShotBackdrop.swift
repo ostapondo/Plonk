@@ -1,12 +1,25 @@
 import SwiftUI
 
-struct QuickShotBackdrop {
+struct QuickShotBackdrop: Equatable {
     static let accent = NSColor(srgbRed: 0, green: 119 / 255, blue: 246 / 255, alpha: 1)
     let selection: CGRect?
+    var hover: CGRect?
+    var selected: [CGRect] = []
+    var extending = false
 
     func draw(in context: GraphicsContext, bounds: CGRect) {
-        ShotHighlightMask.draw(in: context, bounds: bounds, keepingBright: selection.map { [$0] } ?? [])
-        drawOutline(in: context)
+        if let selection {
+            ShotHighlightMask.draw(in: context, bounds: bounds, keepingBright: [selection])
+            drawOutline(in: context)
+            return
+        }
+        let hover = hover.flatMap { selected.contains($0) ? nil : $0 }
+        ShotHighlightMask.draw(in: context, bounds: bounds, keepingBright: selected + (hover.map { [$0] } ?? []))
+        let color = GraphicsContext.Shading.color(Color(nsColor: Self.accent))
+        for frame in selected { context.stroke(Path(frame), with: color, lineWidth: 2) }
+        if let hover {
+            context.stroke(Path(hover), with: color, style: StrokeStyle(lineWidth: 2, dash: extending ? [5, 4] : []))
+        }
     }
 
     private func drawOutline(in context: GraphicsContext) {
