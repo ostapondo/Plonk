@@ -17,6 +17,8 @@ final class PinnedShotControls: PinnedShotHoverView {
         closeButton = QuickShotButton(symbol: "xmark", title: .editClose, cancel: true, invoke: close)
         unpinButton = QuickShotButton(symbol: "pin.fill", title: .shotPinUnpin, invoke: unpin)
         super.init(frame: .zero)
+        closeButton.focusRingType = .none
+        unpinButton.focusRingType = .none
         closeButton.setTemplateImage(PinnedShotIcons.close, side: Self.iconSide,
                                      tint: NSColor(srgbRed: 1, green: 74 / 255, blue: 77 / 255, alpha: 1))
         unpinButton.setTemplateImage(PinnedShotIcons.pin, side: Self.iconSide,
