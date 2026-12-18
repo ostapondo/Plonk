@@ -127,7 +127,7 @@ struct QuickShotLayoutTests {
         #expect(area.contains(placement.panel))
         #expect(area.contains(placement.help))
         #expect(placement.panel.minY > bar.maxY)
-        #expect((anchor.minX...anchor.maxX).contains(placement.anchorX))
+        #expect((placement.panel.minX...placement.panel.maxX).contains(anchor.midX))
     }
 
     @Test func stylePanelFlipsAboveTheToolbarNearTheBottom() {
@@ -175,6 +175,13 @@ struct QuickShotLayoutTests {
 
     @Test func textUsesTheSameStylePanelSizeAsRectangle() {
         #expect(QuickShotStyleControls.size(for: .text) == QuickShotStyleControls.size(for: .rectangle))
+    }
+
+    @Test func stylePanelFitsTheDesignWithAndWithoutThePalette() {
+        let full = CGSize(width: 160, height: 46)
+        #expect(QuickShotStyleControls.size(for: .rectangle) == full)
+        #expect(QuickShotStyleControls.size(for: .stepNumber) == full)
+        #expect(QuickShotStyleControls.size(for: .mosaic) == CGSize(width: 60, height: 46))
     }
 
     @Test func fixedLayoutLeavesRoomForTheStylePanelUnderTheImage() {

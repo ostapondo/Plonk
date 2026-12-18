@@ -17,7 +17,7 @@ final class PinnedShot: NSObject, NSWindowDelegate {
     private var receiving: Task<Void, Never>?
 
     init(source: PinnedShotSource, placement: PinnedShotGeometry.Placement, document: PinnedShotDocument?,
-         firstFrame: CGImage, stream: PinnedShotStream?, annotationDefaults: @escaping () -> AnnotationStyles,
+         firstFrame: CGImage, contentSize: CGSize, stream: PinnedShotStream?, annotationDefaults: @escaping () -> AnnotationStyles,
          onUnpin: @escaping (PinnedShotDocument, PinnedShotGeometry.Placement) -> Bool,
          onClose: @escaping (PinnedShot) -> Void) {
         self.source = source
@@ -26,7 +26,7 @@ final class PinnedShot: NSObject, NSWindowDelegate {
         self.onUnpin = onUnpin
         self.onClose = onClose
         latestFrame = firstFrame
-        panel = PinnedShotPanel(placement: placement, originalSize: source.rect.size,
+        panel = PinnedShotPanel(placement: placement, originalSize: contentSize,
                                 mode: stream == nil ? .still : .live)
         super.init()
         panel.delegate = self
@@ -38,6 +38,7 @@ final class PinnedShot: NSObject, NSWindowDelegate {
 
     private func receive(_ stream: PinnedShotStream, firstFrame: CGImage, annotations: CGImage?) {
         self.stream = stream
+        panel.updateOriginalSize(source.rect.size)
         panel.displayAnnotations(annotations)
         update(firstFrame)
         panel.mode = .live
@@ -73,9 +74,11 @@ final class PinnedShot: NSObject, NSWindowDelegate {
             let previous = document.flatMap { $0.hasUnsavedAnnotations ? $0 : nil }
             guard let still = previous ?? PinnedShotDocument(frame: latestFrame, displaySize: source.rect.size,
                                                                defaults: annotationDefaults),
-                  let image = still.rendered()?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+                  let rendered = still.rendered(),
+                  let image = rendered.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
             stopStream()
             document = still
+            panel.updateOriginalSize(rendered.size)
             panel.displayAnnotations(nil)
             update(image)
             panel.mode = .still

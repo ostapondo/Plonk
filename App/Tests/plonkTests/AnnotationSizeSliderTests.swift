@@ -14,8 +14,8 @@ struct AnnotationSizeSliderTests {
         }
     }
 
-    @Test(arguments: [Annotation.Kind.mosaic, .text])
-    func mosaicStrengthAndFontSizeUseLinearSteps(kind: Annotation.Kind) {
+    @Test(arguments: [Annotation.Kind.mosaic, .text, .stepNumber])
+    func linearSlidersRoundAndClampSize(kind: Annotation.Kind) {
         let range = kind.widthRange
         for size in range {
             let position = AnnotationSizeSlider.position(for: size, kind: kind)
@@ -40,13 +40,13 @@ struct AnnotationSizeSliderTests {
                                 captureWidth: frame.width, session: session))
         let style = marks.textStyle(session)
 
-        marks.textSizeEditingChanged(true)
+        marks.sizeEditingChanged(true)
         for size in [8, 36, 144] {
             style.wrappedValue.width = size
             #expect(marks.visibleMarks.first?.text?.fontSize == size)
             #expect(marks.history.annotations == [original])
         }
-        marks.textSizeEditingChanged(false)
+        marks.sizeEditingChanged(false)
 
         #expect(marks.history.annotations.first?.text?.fontSize == 144)
         marks.stepHistory(redo: false)

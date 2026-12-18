@@ -18,6 +18,7 @@ struct AnnotationStyleDecodingTests {
         #expect(line["color"] as? String == "red")
         #expect(arrow["width"] as? Int == 8)
         #expect(arrow["color"] as? String == "blue")
+        #expect(config.shotAnnotationStyles.stepNumber == AnnotationStyle(width: 23, color: .red))
     }
 
     @Test func unknownColorFallsBackWithoutLosingTheConfig() throws {
