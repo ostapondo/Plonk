@@ -6,6 +6,9 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Manage saved workspaces, custom zone sets, and updates from the command line.**
+  `plonk workspaces delete|rename`, `plonk zones save|delete`, and
+  `plonk update state|check|install` expose routes that previously had no CLI command.
 - **Number the steps in a screenshot.** Pick the Step tool in Quick Actions
   or the editor and click to place a numbered badge; each new badge takes the
   next number. Type a note right after placing one, or double-click a badge to

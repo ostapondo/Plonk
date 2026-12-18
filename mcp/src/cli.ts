@@ -5,27 +5,11 @@
 // neither helps a script, a Raycast command or a Makefile. This is that gap:
 // every subcommand is one HTTP call to 127.0.0.1, and nothing here holds state.
 import { spawn } from "node:child_process";
-import { BASE, call, INTERACTIVE_TIMEOUT_MS, processIdentityHolder, type AppRule, type State } from "./api.js";
+import { call, INTERACTIVE_TIMEOUT_MS, processIdentityHolder, type AppRule, type State } from "./api.js";
 import { options } from "./args.js";
 import { CLI_NAME } from "./messages.js";
+import { USAGE } from "./usage.js";
 import { PACKAGE_VERSION } from "./version.js";
-
-const USAGE = `plonk — drive the Plonk menu bar app from a shell
-
-  plonk state [--json]              screens, windows, zone sets, workspaces
-  plonk snap <app> <zone>           drop a window into a zone, by number or name
-  plonk workspaces                  list saved workspaces
-  plonk launch <name> [--screen N]  launch one
-  plonk save <name>                 save the desktop as one
-  plonk zones [--screen N] <set>    assign a zone set to a monitor
-  plonk awake off
-  plonk awake on [--minutes N] [--until HH:MM] [--pid N]
-  plonk awake while <command...>    stay awake until that command exits
-  plonk measure [X Y] [--screen N] [--tolerance N]   measure at that point
-  plonk text [--mode region|window|screen] [--path FILE]
-  plonk shot [--mode region|window|screen] [--path FILE]
-
-Everything talks to ${BASE}; Plonk.app has to be running.`;
 
 /** Unwinds to the top instead of calling process.exit, which on a pipe cuts
  * stdout off mid-write: `plonk state --json | jq` would get invalid JSON.
@@ -170,6 +154,17 @@ async function main(): Promise<void> {
     }
 
     case "workspaces": {
+      const [action, name, newName] = args;
+      if (action === "delete") {
+        if (!name) fail("workspaces delete needs a name");
+        report(await call("/workspaces/delete", { method: "POST", body: { name } }));
+      }
+      if (action === "rename") {
+        if (!name || !newName) fail("workspaces rename needs the old and new names");
+        report(await call("/workspaces/rename", { method: "POST", body: { from: name, to: newName } }));
+      }
+
+      if (action !== undefined) fail(`unknown workspaces command "${action}"; use delete, rename, or no subcommand`);
       const state = await call<State>("/state");
       if ("error" in state) report(state);
       console.log(state.saved_layouts.join("\n"));
@@ -188,9 +183,42 @@ async function main(): Promise<void> {
       if (!args[0]) fail("save needs a name for the workspace");
       report(await call("/workspaces/save", { method: "POST", body: { name: args[0] } }));
 
-    case "zones":
-      if (!args[0]) fail("zones needs a set name, or 'edge' for edge snapping");
-      report(await call("/zones/assign", { method: "POST", body: { screen: screen ?? 0, name: args[0] } }));
+    case "zones": {
+      const [action, name, rawZones] = args;
+      if (action === "delete") {
+        if (!name) fail("zones delete needs a name");
+        report(await call("/zones/delete", { method: "POST", body: { name } }));
+      }
+      if (action === "save") {
+        if (!name || !rawZones) fail("zones save needs a name and a JSON array of zone rectangles");
+        let zones: unknown;
+        try {
+          zones = JSON.parse(rawZones);
+        } catch {
+          fail("zones save needs valid JSON, e.g. '[{\"x\":0,\"y\":0,\"w\":0.5,\"h\":1}]'");
+        }
+        if (!Array.isArray(zones)) fail("zones save expects a JSON array of zone rectangles");
+        report(await call("/zones/save", {
+          method: "POST",
+          body: {
+            name,
+            zones,
+            screen: flags.screen !== undefined ? screen : undefined,
+            gap: number(flags.gap, "--gap"),
+          },
+        }));
+      }
+      if (!action) fail("zones needs a set name, 'save <name> <json>', 'delete <name>', or 'edge'");
+      report(await call("/zones/assign", { method: "POST", body: { screen: screen ?? 0, name: action } }));
+    }
+
+    case "update": {
+      const action = args[0] ?? "state";
+      if (action === "state") report(await call("/update/state"));
+      if (action === "check") report(await call("/update/check", { method: "POST" }));
+      if (action === "install") report(await call("/update/install", { method: "POST" }));
+      fail(`unknown update command "${action}"; use state, check, or install`);
+    }
 
     case "awake": {
       // `while` is handled before flags are parsed; anything else must be on/off.

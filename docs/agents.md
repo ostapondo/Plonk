@@ -74,9 +74,14 @@ plonk ping                       # is the app up
 plonk state [--json]             # screens, windows, zone sets, workspaces
 plonk snap <app> <zone>          # drop a window into a zone, by number or by name
 plonk workspaces                 # list the saved ones
+plonk workspaces delete <name>   # delete one
+plonk workspaces rename <old> <new>
 plonk launch <name> [--screen N] # launch one, optionally onto one monitor
 plonk save <name>                # save the desktop as one
 plonk zones [--screen N] <set>   # assign a zone set to a monitor
+plonk zones save <name> '[{"x":0,"y":0,"w":0.5,"h":1}]' [--screen N] [--gap N]
+plonk zones delete <name>        # delete a custom zone set
+plonk update [state|check|install]  # check only starts a check; read state after
 plonk awake on [--minutes N] [--until HH:MM] [--pid N]
 plonk awake off
 plonk awake while npm run build  # awake for exactly as long as the build
