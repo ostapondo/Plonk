@@ -48,10 +48,10 @@ enum WindowServer {
         }
     }
 
-    static func screenshotWindowBounds() -> [CGRect] {
+    static func screenshotWindows() -> [Window] {
         let levels = [NSWindow.Level.normal.rawValue, NSWindow.Level.floating.rawValue,
                       NSWindow.Level.modalPanel.rawValue, Int(CGWindowLevelForKey(.utilityWindow))]
-        return windows(onScreenOnly: true, levels: Set(levels), minimumSide: 1).map(\.bounds)
+        return windows(onScreenOnly: true, levels: Set(levels), minimumSide: 1)
     }
 
     /// The same window seen through the window server and through

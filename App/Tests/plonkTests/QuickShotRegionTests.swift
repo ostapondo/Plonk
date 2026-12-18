@@ -215,7 +215,7 @@ struct QuickShotRegionTests {
         let lineIndex = try #require(buttons.firstIndex { $0.accessibilityLabel() == lineTitle })
         let arrowIndex = try #require(buttons.firstIndex { $0.accessibilityLabel() == String(localized: .toolArrow) })
         #expect(lineIndex + 1 == arrowIndex)
-        #expect(buttons[lineIndex].toolTip == lineTitle)
+        #expect(String(localized: buttons[lineIndex].tooltipTitle) == lineTitle)
         #expect(buttons[lineIndex].image != nil)
         buttons[lineIndex].performClick(nil)
         #expect(buttons[lineIndex].isSelectedTool == true)

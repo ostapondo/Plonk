@@ -8,8 +8,9 @@ struct QuickShotControls {
     private let stylePanel = QuickShotStylePanel()
     private let safeArea: CGRect
 
-    init(fixed: Bool, safeArea: CGRect, pinMode: ShotPinMode?, perform: @escaping (QuickShotToolbar.Action) -> Void) {
-        toolbar = QuickShotToolbar(perform: perform)
+    init(fixed: Bool, safeArea: CGRect, pinMode: ShotPinMode?, allowsScrolling: Bool,
+         perform: @escaping (QuickShotToolbar.Action) -> Void) {
+        toolbar = QuickShotToolbar(fixed: fixed, allowsScrolling: allowsScrolling, perform: perform)
         pinButton = fixed ? nil : pinMode.map { mode in
             let button = QuickShotButton(symbol: "pin.fill", title: mode.actionTitle) { perform(.output(.pin)) }
             button.setTemplateImage(ShotIcons.pin, side: 24,

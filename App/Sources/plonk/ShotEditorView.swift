@@ -7,6 +7,7 @@ struct ShotEditorView: View {
     @ObservedObject var model: AppModel
     let image: NSImage
     private let mosaicSource: ShotMosaicSource?
+    private let scrollable: Bool
     let defaultFolder: String
     let onFinish: (_ copied: Bool, _ savedPath: String?) -> Void
     private let onRepin: ((AnnotationHistory) -> Bool)?
@@ -29,11 +30,13 @@ struct ShotEditorView: View {
     }
 
     init(model: AppModel, image: NSImage, history: AnnotationHistory, annotation: ShotAnnotationState?,
-         mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil, defaultFolder: String,
+         mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil, scrollable: Bool = false,
+         defaultFolder: String,
          onRepin: ((AnnotationHistory) -> Bool)? = nil, onFinish: @escaping (Bool, String?) -> Void) {
         self.model = model
         self.image = image
         self.mosaicSource = mosaicSource ?? ShotBitmap(capture: image).map { ShotMosaicSource(bitmap: $0) }
+        self.scrollable = scrollable
         self.defaultFolder = defaultFolder
         self.onFinish = onFinish
         self.onRepin = onRepin
@@ -168,38 +171,49 @@ struct ShotEditorView: View {
 
     private var canvas: some View {
         GeometryReader { geo in
-            // The image is aspect-fitted inside the pane, so gesture points get
-            // mapped against that rect and not the pane.
-            let viewport = mosaicSource?.viewport
-            let imageSize = imagePixelSize
-            let fitted = ImageFit.rect(for: imageSize, in: geo.size)
-            AnnotatedImage(image: image, annotations: marks.visibleMarks, live: marks.history.live, selectedText: marks.selectedText,
-                           pixelViewport: viewport, mosaicSource: mosaicSource)
-                .frame(width: geo.size.width, height: geo.size.height)
-                .overlay {
-                    ShotEditorDragInput(
-                        imageFrame: fitted,
-                        minimumDragDistance: annotation.tool == .mosaic || annotation.tool?.drawsLineSegment == true
-                            ? 0 : 1,
-                        marks: marks, annotation: annotation, captureWidth: image.size.width
-                    ) { point in
-                        annotation.beginMark(in: &marks.history, at: ImageFit.unitPoint(point, in: fitted),
-                                             viewWidth: fitted.width, pixelWidth: imageSize.width)
-                    } onDrag: { point, shift in
-                        marks.history.drag(to: ImageFit.unitPoint(point, in: fitted), constrainedIn: shift ? imageSize : nil)
-                    } onEnd: { point, shift in
-                        marks.history.end(at: ImageFit.unitPoint(point, in: fitted), constrainedIn: shift ? imageSize : nil,
-                                    mosaicSource: mosaicSource)
-                    } onShiftChange: { shift in
-                        marks.history.updateShiftConstraint(in: shift ? imageSize : nil)
-                    } onCancel: {
-                        marks.history.cancel()
-                    } onCopy: {
-                        copy()
-                    }
-                    .frame(width: geo.size.width, height: geo.size.height)
+            if scrollable {
+                let width = min(geo.size.width, imagePixelSize.width)
+                let size = CGSize(width: width, height: imagePixelSize.height * width / imagePixelSize.width)
+                ScrollView(.vertical) {
+                    canvasImage(in: size)
+                        .frame(maxWidth: .infinity)
                 }
+            } else {
+                canvasImage(in: geo.size)
+            }
         }
+    }
+
+    private func canvasImage(in size: CGSize) -> some View {
+        let viewport = mosaicSource?.viewport
+        let imageSize = imagePixelSize
+        let fitted = ImageFit.rect(for: imageSize, in: size)
+        return AnnotatedImage(image: image, annotations: marks.visibleMarks, live: marks.history.live,
+                              selectedText: marks.selectedText, pixelViewport: viewport, mosaicSource: mosaicSource)
+            .frame(width: size.width, height: size.height)
+            .overlay {
+                ShotEditorDragInput(
+                    imageFrame: fitted,
+                    minimumDragDistance: annotation.tool == .mosaic || annotation.tool?.drawsLineSegment == true
+                        ? 0 : 1,
+                    marks: marks, annotation: annotation, captureWidth: image.size.width
+                ) { point in
+                    annotation.beginMark(in: &marks.history, at: ImageFit.unitPoint(point, in: fitted),
+                                         viewWidth: fitted.width, pixelWidth: imageSize.width)
+                } onDrag: { point, shift in
+                    marks.history.drag(to: ImageFit.unitPoint(point, in: fitted), constrainedIn: shift ? imageSize : nil)
+                } onEnd: { point, shift in
+                    marks.history.end(at: ImageFit.unitPoint(point, in: fitted), constrainedIn: shift ? imageSize : nil,
+                                      mosaicSource: mosaicSource)
+                } onShiftChange: { shift in
+                    marks.history.updateShiftConstraint(in: shift ? imageSize : nil)
+                } onCancel: {
+                    marks.history.cancel()
+                } onCopy: {
+                    copy()
+                }
+                .frame(width: size.width, height: size.height)
+            }
     }
 
     private var imagePixelSize: CGSize {

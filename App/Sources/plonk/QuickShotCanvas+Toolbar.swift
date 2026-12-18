@@ -1,0 +1,47 @@
+import AppKit
+
+extension QuickShotCanvas {
+    func handle(_ command: ShotKeyCommand) {
+        if command == .selectDisplay { onSelectDisplay?(false); return }
+        if command == .cancel, marks.draft != nil {
+            if !marks.input.hasMarkedText { marks.finishText() }
+            return
+        }
+        if let action = command.toolbarAction { perform(action) }
+    }
+
+    func perform(_ action: QuickShotToolbar.Action) {
+        switch action {
+        case .undo, .redo:
+            marks.stepHistory(redo: action == .redo)
+            marks.input.restoreFocus()
+        case .tool(let choice):
+            marks.history.finishHighlightStyleEditing()
+            marks.selectTool(annotation.tool == choice ? nil : choice, in: annotation)
+            if let window {
+                if !window.isKeyWindow { window.makeKey() }
+                window.makeFirstResponder(self)
+            }
+        case .scroll:
+            if scrollSelection != nil { onScroll?() }
+            return
+        case .cancel:
+            guard marks.history.live?.kind == .mosaic else { onCancel?(); return }
+            marks.history.cancel()
+            gesture = nil
+        case .output(let action):
+            guard hasSelection, gesture == nil, action != .pin || pinMode != nil else { return }
+            if action != .editor {
+                marks.finishText()
+                window?.makeFirstResponder(self)
+            }
+            guard let crop = selectedCrop else {
+                HUD.shared.show(.shotEditorRenderFailed)
+                return
+            }
+            onOutput?(action, crop)
+            return
+        }
+        refresh()
+    }
+}
