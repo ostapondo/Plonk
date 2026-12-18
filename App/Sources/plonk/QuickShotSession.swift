@@ -203,6 +203,8 @@ final class QuickShotSession: NSObject {
     }
 
     func handleShortcut(_ event: NSEvent) -> Bool {
+        // Typing in another Plonk window, such as a Settings field or the Save As sheet, stays there.
+        if let typed = event.window, !windows.contains(where: { $0 === typed }), typed.firstResponder is NSTextView { return false }
         let recipient = event.window.flatMap { target in
             windows.first { $0 === target || $0.attachedSheet === target }
         } ?? windows.first(where: { $0.isKeyWindow || $0.attachedSheet?.isKeyWindow == true })
