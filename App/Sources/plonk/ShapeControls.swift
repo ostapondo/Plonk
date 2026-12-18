@@ -22,6 +22,7 @@ struct ShapeControls {
     private static let radius: CGFloat = 5
     private static let border: CGFloat = 2
     private static let outlineStyle = StrokeStyle(lineWidth: 1, dash: [3, 2])
+    private static let edgeReach: CGFloat = 6
     let outline: CGRect?
     let handles: [(target: Target, center: CGPoint)]
     private var outlinePath: Path? { outline.map { Path(roundedRect: $0, cornerRadius: 2) } }
@@ -69,13 +70,19 @@ struct ShapeControls {
         return Path(dashes).strokedPath(StrokeStyle(lineWidth: style.lineWidth)).contains(point)
     }
 
-    static func contains(_ point: CGPoint, in mark: Annotation, size: CGSize, viewport: CGRect) -> Bool {
+    /// With `interior` false an area mark counts only near its edge, so a drawing tool can start inside it.
+    static func contains(_ point: CGPoint, in mark: Annotation, size: CGSize, viewport: CGRect,
+                         interior: Bool = true) -> Bool {
+        func covers(_ frame: CGRect) -> Bool {
+            interior ? frame.contains(point) : frame.insetBy(dx: -edgeReach, dy: -edgeReach).contains(point)
+                && !frame.insetBy(dx: edgeReach, dy: edgeReach).contains(point)
+        }
         switch mark.kind {
         case .mosaic:
-            return mark.mosaic?.frame(in: size, viewport: viewport).contains(point) == true
+            return mark.mosaic.map { covers($0.frame(in: size, viewport: viewport)) } == true
         case .text:
             return mark.textBounds(in: CGRect(origin: .zero, size: size)).contains(point)
-        case .regionHighlight where mark.boundingRect(in: size).contains(point):
+        case .regionHighlight where covers(mark.boundingRect(in: size)):
             return true
         default:
             let stroke = AnnotationRenderer.stroke(for: mark, in: size)

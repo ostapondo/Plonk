@@ -183,6 +183,17 @@ struct AnnotationEditTests {
         #expect(edge.contains { interaction.hitTest.hit(at: $0, size: view, viewport: pixels) != nil })
     }
 
+    @Test func aDrawingToolStartsInsideARegionHighlightAndGrabsItOnlyByItsEdge() {
+        var interaction = drawing(.regionHighlight, width: 0)
+        let inside = CGPoint(x: 100, y: 60)
+        #expect(interaction.selectedID != nil)
+        #expect(interaction.beginEdit(at: inside, size: view, viewport: pixels, drawing: true) == false)
+        #expect(interaction.beginEdit(at: CGPoint(x: 100, y: 94), size: view, viewport: pixels, drawing: true) == true)
+        interaction.cancel()
+        interaction.select(nil)
+        #expect(interaction.beginEdit(at: inside, size: view, viewport: pixels) == true)
+    }
+
     @Test func selectedEllipseMovesFromTheOutlineOutsideItsInk() throws {
         var interaction = drawing(.ellipse, width: 0.01)
         let original = try #require(interaction.selectedMark)

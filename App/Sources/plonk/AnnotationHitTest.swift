@@ -21,12 +21,14 @@ struct AnnotationHitTest {
     let annotations: [Annotation]
     let selected: Annotation?
 
-    func hit(at point: CGPoint, size: CGSize, viewport: CGRect, allowsText: Bool = false) -> Hit? {
+    func hit(at point: CGPoint, size: CGSize, viewport: CGRect, allowsText: Bool = false,
+             drawing: Bool = false) -> Hit? {
         let controls = selected.map { ShapeControls($0, size: size, viewport: viewport) }
         if let selected, let handle = controls?.handle(at: point) { return .handle(selected, handle) }
         for layer in [Annotation.RenderLayer.drawing, .mosaic] {
             if let mark = annotations.last(where: {
-                $0.kind.renderLayer == layer && ShapeControls.contains(point, in: $0, size: size, viewport: viewport)
+                $0.kind.renderLayer == layer
+                    && ShapeControls.contains(point, in: $0, size: size, viewport: viewport, interior: !drawing)
             }) { return mark.kind == .text && !allowsText ? nil : .body(mark) }
         }
         if let selected, controls?.containsOutline(point) == true { return .outline(selected) }

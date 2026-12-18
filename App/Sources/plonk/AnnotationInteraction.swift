@@ -50,9 +50,11 @@ struct AnnotationInteraction {
         selectedID = id
     }
 
-    mutating func beginEdit(at point: CGPoint, size: CGSize, viewport: CGRect, allowsText: Bool = false) -> Bool {
+    mutating func beginEdit(at point: CGPoint, size: CGSize, viewport: CGRect, allowsText: Bool = false,
+                            drawing: Bool = false) -> Bool {
         finishSizeEditing()
-        guard let hit = hitTest.hit(at: point, size: size, viewport: viewport, allowsText: allowsText) else {
+        guard let hit = hitTest.hit(at: point, size: size, viewport: viewport, allowsText: allowsText,
+                                    drawing: drawing) else {
             selectedID = nil
             finishHighlightStyleEditing()
             return false

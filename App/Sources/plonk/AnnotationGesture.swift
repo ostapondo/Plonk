@@ -57,7 +57,7 @@ extension ShotMarkup {
     func editCursor(at point: CGPoint, in viewport: AnnotationViewport, tool: Annotation.Kind? = nil) -> NSCursor? {
         guard let local = viewport.localPoint(point) else { return nil }
         return interaction.hitTest.hit(at: local, size: viewport.imageFrame.size, viewport: viewport.pixelViewport,
-                                       allowsText: tool == .text)?.target.cursor()
+                                       allowsText: tool == .text, drawing: tool != nil)?.target.cursor()
     }
 
     func beginGesture(at point: CGPoint, clicks: Int, in viewport: AnnotationViewport, session: ShotAnnotationState,
@@ -69,7 +69,7 @@ extension ShotMarkup {
         let gesture = AnnotationGesture(start: point, viewport: viewport, marks: self, session: session,
                                         captureWidth: captureWidth)
         if interaction.beginEdit(at: local, size: viewport.imageFrame.size, viewport: viewport.pixelViewport,
-                                 allowsText: session.tool == .text) {
+                                 allowsText: session.tool == .text, drawing: session.tool != nil) {
             interaction.dragTarget?.cursor(dragging: true).set()
             return gesture
         }
