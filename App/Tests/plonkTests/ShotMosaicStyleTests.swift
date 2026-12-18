@@ -41,7 +41,7 @@ struct ShotMosaicStyleTests {
     func quickActionsOffersOnlyEditorCopyAndSaveOutputs() {
         _ = NSApplication.shared
         var outputs: [QuickShotOutput] = []
-        let toolbar = QuickShotToolbar { action in
+        let toolbar = QuickShotToolbar(fixed: false) { action in
             if case .output(let output) = action { outputs.append(output) }
         }
         for case let button as QuickShotButton in toolbar.subviews {

@@ -5,6 +5,7 @@ final class QuickShotButton: NSButton {
     static let toolInk = NSColor(srgbRed: 228 / 255, green: 232 / 255, blue: 238 / 255, alpha: 1)
 
     private let invoke: () -> Void
+    var tooltipTitle: LocalizedStringResource
     var isSelectedTool: Bool? {
         didSet {
             guard isSelectedTool != oldValue else { return }
@@ -15,6 +16,7 @@ final class QuickShotButton: NSButton {
     init(symbol: String, icon: NSImage? = nil, title: LocalizedStringResource,
          cancel: Bool = false, invoke: @escaping () -> Void) {
         self.invoke = invoke
+        tooltipTitle = title
         super.init(frame: .zero)
         let label = String(localized: title)
         imagePosition = .imageOnly
@@ -47,6 +49,11 @@ final class QuickShotButton: NSButton {
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        (superview as? QuickShotToolbar)?.dismissTooltip()
+        super.mouseDown(with: event)
+    }
 
     override func resetCursorRects() {
         addCursorRect(bounds, cursor: isEnabled ? .pointingHand : .arrow)

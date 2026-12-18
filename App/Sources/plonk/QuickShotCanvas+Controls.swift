@@ -3,52 +3,11 @@ import AppKit
 extension QuickShotCanvas {
     var stepClip: CGRect { (fixed ? markup.frame : regionFrame) ?? .zero }
 
-    func handle(_ command: ShotKeyCommand) {
-        if command == .selectDisplay { onSelectDisplay?(false); return }
-        if command == .cancel, marks.isTrackingStep {
-            marks.cancelStep()
-            refresh()
-            return
-        }
-        if command == .cancel, marks.draft != nil {
-            if !marks.input.hasMarkedText { marks.finishText() }
-            return
-        }
-        if let action = command.toolbarAction { perform(action) }
-    }
-
-    func perform(_ action: QuickShotToolbar.Action) {
-        switch action {
-        case .undo, .redo:
-            marks.stepHistory(redo: action == .redo)
-            marks.input.restoreFocus()
-        case .tool(let choice):
-            marks.history.finishHighlightStyleEditing()
-            marks.selectTool(annotation.tool == choice ? nil : choice, in: annotation)
-            if let window {
-                if !window.isKeyWindow { window.makeKey() }
-                window.makeFirstResponder(self)
-            }
-        case .cancel:
-            guard cancelMosaicGesture() else { onCancel?(); return }
-        case .output(let action):
-            guard hasSelection, !isTrackingPointer, action != .pin || pinMode != nil else { return }
-            if action != .editor {
-                marks.finishText()
-                window?.makeFirstResponder(self)
-            }
-            guard let crop = selectedCrop else {
-                HUD.shared.show(.shotEditorRenderFailed)
-                return
-            }
-            onOutput?(action, crop)
-            return
-        }
-        refresh()
-    }
-
     var selectedCrop: ShotCrop? {
-        selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: marks.history, textDraft: marks.textDraft) }
+        selection.flatMap {
+            ShotCrop(bitmap: bitmap, rect: $0, history: marks.history,
+                     textDraft: marks.textDraft, scrollable: scrollableResult)
+        }
     }
 
     func configureDimensions() {

@@ -6,20 +6,23 @@ final class QuickShotCanvas: NSView {
     private let mosaicSource: ShotMosaicSource
     let annotation: ShotAnnotationState
     private let safeArea: CGRect
-    let fixed: Bool, pinMode: ShotPinMode?
+    let fixed: Bool
+    let pinMode: ShotPinMode?
+    private let allowsScrolling: Bool
+    let scrollableResult: Bool
     let markup: QuickShotMarkupView
     let marks = ShotMarkup()
     var selection: CGRect?
     var aspectRatio: CGFloat?
-    private var gesture: QuickShotGesture?
+    var gesture: QuickShotGesture?
     private var pointerArea: NSTrackingArea?
-    lazy var controls = QuickShotControls(fixed: fixed, safeArea: safeArea, pinMode: pinMode) {
-        [weak self] in self?.perform($0)
-    }
+    lazy var controls = QuickShotControls(fixed: fixed, safeArea: safeArea, pinMode: pinMode,
+                                          allowsScrolling: allowsScrolling) { [weak self] in self?.perform($0) }
     private var accentObservation: AnyCancellable?
     private var highlightStyleObservation: AnyCancellable?
     var onCancel: (() -> Void)?
     var onSelect: (() -> Void)?
+    var onScroll: (() -> Void)?
     var marksAnywhere: (() -> Bool)?
     var onSelectDisplay: ((Bool) -> Void)?
     var onDragStateChange: (() -> Void)?
@@ -27,13 +30,16 @@ final class QuickShotCanvas: NSView {
     var onOutput: ((QuickShotOutput, ShotCrop) -> Void)?
 
     init(bitmap: ShotBitmap, size: CGSize, safeArea: CGRect, fixed: Bool, model: AppModel = AppModel(),
-         annotation: ShotAnnotationState? = nil, pinMode: ShotPinMode? = nil) {
+         annotation: ShotAnnotationState? = nil, pinMode: ShotPinMode? = nil,
+         allowsScrolling: Bool = false, scrollableResult: Bool = false) {
         self.bitmap = bitmap
         mosaicSource = ShotMosaicSource(bitmap: bitmap)
         self.annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         self.safeArea = safeArea
         self.fixed = fixed
         self.pinMode = pinMode
+        self.allowsScrolling = allowsScrolling && !fixed
+        self.scrollableResult = scrollableResult
         let frame = CGRect(origin: .zero, size: size)
         markup = QuickShotMarkupView(frame: frame, image: bitmap.image, mosaicSource: mosaicSource)
         super.init(frame: frame)
@@ -74,6 +80,7 @@ final class QuickShotCanvas: NSView {
     var drawingRegion: ShotRegionGesture? { gesture?.drawingRegion }
 
     var hasSelection: Bool { selection != nil }
+    var scrollSelection: CGRect? { allowsScrolling && !isTrackingPointer ? selection : nil }
     var isTrackingPointer: Bool { gesture != nil || marks.isTrackingStep }
     var isWaitingForSelection: Bool { !fixed && !hasSelection && drawingRegion == nil }
     var hint: QuickShotTips? { controls.hint }
@@ -272,12 +279,5 @@ final class QuickShotCanvas: NSView {
         aspectRatio = nil
         marks.selectTool(nil, in: annotation)
         marks.history = AnnotationHistory()
-    }
-
-    func cancelMosaicGesture() -> Bool {
-        guard marks.history.live?.kind == .mosaic else { return false }
-        marks.history.cancel()
-        gesture = nil
-        return true
     }
 }

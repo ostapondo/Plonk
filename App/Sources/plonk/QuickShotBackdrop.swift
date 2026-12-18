@@ -3,6 +3,7 @@ import SwiftUI
 struct QuickShotBackdrop {
     static let accent = NSColor(srgbRed: 0, green: 119 / 255, blue: 246 / 255, alpha: 1)
     let selection: CGRect?
+    var handles = true
 
     func draw(in context: GraphicsContext, bounds: CGRect) {
         ShotHighlightMask.draw(in: context, bounds: bounds, keepingBright: selection.map { [$0] } ?? [])
@@ -14,6 +15,7 @@ struct QuickShotBackdrop {
         let accent = GraphicsContext.Shading.color(Color(nsColor: Self.accent))
         context.stroke(Path(frame), with: accent, lineWidth: 1)
 
+        guard handles else { return }
         let dx = min(ShotSelection.handleLength, frame.width / 2)
         let dy = min(ShotSelection.handleLength, frame.height / 2)
         let corners = Path { path in
