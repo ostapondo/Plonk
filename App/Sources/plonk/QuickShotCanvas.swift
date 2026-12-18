@@ -6,7 +6,10 @@ final class QuickShotCanvas: NSView {
     let mosaicSource: ShotMosaicSource
     let annotation: ShotAnnotationState
     private let safeArea: CGRect
-    let fixed: Bool, pinMode: ShotPinMode?
+    let previewFrame: CGRect?
+    private let allowsRegion: Bool
+    var fixed: Bool { previewFrame != nil }
+    let pinMode: ShotPinMode?
     let markup: QuickShotMarkupView
     let marks = ShotMarkup()
     var selection: CGRect?
@@ -28,16 +31,17 @@ final class QuickShotCanvas: NSView {
     var windowOutlines = QuickShotBackdrop(selection: nil) {
         didSet { if oldValue != windowOutlines { refresh() } }
     }
-    var preferredPreview: CGRect?
     var onOutput: ((QuickShotOutput, ShotCrop) -> Void)?
 
-    init(bitmap: ShotBitmap, size: CGSize, safeArea: CGRect, fixed: Bool, model: AppModel = AppModel(),
+    init(bitmap: ShotBitmap, size: CGSize, safeArea: CGRect, previewFrame: CGRect? = nil,
+         allowsRegion: Bool = true, model: AppModel = AppModel(),
          annotation: ShotAnnotationState? = nil, pinMode: ShotPinMode? = nil) {
         self.bitmap = bitmap
         mosaicSource = ShotMosaicSource(bitmap: bitmap)
         self.annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         self.safeArea = safeArea
-        self.fixed = fixed
+        self.previewFrame = previewFrame
+        self.allowsRegion = allowsRegion
         self.pinMode = pinMode
         let frame = CGRect(origin: .zero, size: size)
         markup = QuickShotMarkupView(frame: frame, image: bitmap.image, mosaicSource: mosaicSource)
@@ -137,7 +141,7 @@ final class QuickShotCanvas: NSView {
             if handle == .zero { NSCursor.closedHand.set() }
         case .select:
             let target = windowTarget?(point) ?? .desktop
-            gesture = .create(ShotRegionGesture(start: point, target: target,
+            gesture = .create(ShotRegionGesture(start: point, target: target, allowsRegion: allowsRegion,
                                                 extending: !hasSelection && onWindowClick != nil
                                                     && event.modifierFlags.contains(.shift)))
         case .ignore: marks.deselectText()
@@ -238,7 +242,7 @@ final class QuickShotCanvas: NSView {
     /// Replaces selection and marks with `rect` in pixels, or the whole display.
     func select(_ rect: CGRect? = nil) {
         let rect = rect ?? mosaicSource.viewport
-        guard !fixed, selection != rect else { return }
+        guard !fixed, allowsRegion, selection != rect else { return }
         confirmSelection(rect)
         refresh()
     }

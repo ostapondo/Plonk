@@ -62,9 +62,8 @@ extension QuickShotCanvas {
 
     func refresh() {
         controls.toolbar.update(tool: annotation.tool, canUndo: marks.canUndo, canRedo: marks.canRedo)
-        if fixed {
-            let frame = controls.placeFixed(imageSize: bitmap.displaySize, preferred: preferredPreview,
-                                            annotation: annotation, marks: marks)
+        if let frame = previewFrame {
+            controls.placeAroundWindow(frame, annotation: annotation, marks: marks)
             markup.frame = frame
             markup.show(marks, clippedTo: markup.bounds, pixelSelection: selection)
             marks.input.setViewport(image: frame, clip: frame)

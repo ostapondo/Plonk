@@ -127,26 +127,13 @@ enum QuickShotLayout {
         return (CGSize(width: right + inset, height: y + buttonHeight + padding), frames)
     }
 
-    /// `reserve` is kept free under the toolbar for the style panel, so picking a tool never
-    /// puts the panel over the image.
-    static func fixed(image: CGSize, toolbar: CGSize, reserve: CGFloat = 0,
-                      area: CGRect, preferred: CGRect? = nil) -> (image: CGRect, toolbar: CGRect) {
+    static func windowToolbar(_ size: CGSize, outside frame: CGRect, in area: CGRect) -> CGRect {
         let area = area.insetBy(dx: controlInset, dy: controlInset)
-        if let preferred {
-            let bar = regionToolbar(toolbar, outside: preferred, in: area)
-            if !bar.intersects(preferred) { return (preferred, bar) }
-            let above = CGRect(x: bar.minX, y: preferred.minY - selectionToolbarGap - toolbar.height,
-                               width: toolbar.width, height: toolbar.height)
-            return (preferred, area.contains(above) ? above : bar)
-        }
-        let gap: CGFloat = 12
-        let panelSpace = reserve > 0 ? gap + reserve : 0
-        let bar = bottomToolbar(toolbar, in: area).offsetBy(dx: 0, dy: -panelSpace)
-        let previewHeight = max(1, bar.minY - gap - area.minY)
-        let scale = min(1, area.width / image.width, previewHeight / image.height)
-        let size = CGSize(width: image.width * scale, height: image.height * scale)
-        let top = area.minY + (previewHeight - size.height) / 2
-        return (CGRect(x: area.midX - size.width / 2, y: top, width: size.width, height: size.height), bar)
+        let bar = regionToolbar(size, outside: frame, in: area)
+        guard bar.intersects(frame) else { return bar }
+        let above = CGRect(x: bar.minX, y: frame.minY - selectionToolbarGap - size.height,
+                           width: size.width, height: size.height)
+        return area.contains(above) ? above : bar
     }
 
     static func place(dimensions: CGSize, toolbar: CGSize, selection: CGRect, area: CGRect)

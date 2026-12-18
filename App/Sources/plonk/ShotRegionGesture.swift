@@ -10,14 +10,16 @@ struct ShotRegionGesture {
 
     private static let windowDragThreshold: CGFloat = 4
 
+    private let allowsRegion: Bool
     let extending: Bool
     let start: CGPoint
     private let startTarget: ShotWindowTargets.Target
     private(set) var end: CGPoint
     private var moved = false
-    var isDragging: Bool { moved && !extending }
+    var isDragging: Bool { moved && allowsRegion && !extending }
 
-    init(start: CGPoint, target: ShotWindowTargets.Target, extending: Bool = false) {
+    init(start: CGPoint, target: ShotWindowTargets.Target, allowsRegion: Bool = true, extending: Bool = false) {
+        self.allowsRegion = allowsRegion
         self.extending = extending
         self.start = start
         startTarget = target
@@ -34,11 +36,11 @@ struct ShotRegionGesture {
 
     mutating func finish(at point: CGPoint, target: ShotWindowTargets.Target?) -> Outcome {
         update(to: point)
-        if moved { return extending ? .waiting : .region }
+        if moved { return isDragging ? .region : .waiting }
         guard startTarget == target else { return .waiting }
         switch startTarget {
         case .window(let id): return .window(id)
-        case .desktop: return extending ? .waiting : .display
+        case .desktop: return allowsRegion && !extending ? .display : .waiting
         case .blocked: return .waiting
         }
     }

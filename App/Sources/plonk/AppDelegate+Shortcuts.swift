@@ -52,7 +52,7 @@ extension AppDelegate {
             beginZonePick()
             dragSnap.endPick()
         case .captureRegion:
-            captureManually(.region)
+            capture(.region)
         case .captureText:
             captureText()
         case .voice:

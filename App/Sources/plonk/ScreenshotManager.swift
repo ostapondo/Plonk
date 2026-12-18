@@ -1,34 +1,5 @@
 import AppKit
 
-// Capture goes through /usr/sbin/screencapture: it gives the native crosshair
-// and window picker for free, and handles the Screen Recording permission the
-// same way the system shortcuts do.
-
-enum CaptureMode: String {
-    case region
-    case window
-    case screen
-
-    var quickShotNeedsHiddenWindows: Bool { self == .window }
-
-    /// Read out loud rather than sent over the API, which uses `rawValue`.
-    var title: LocalizedStringResource {
-        switch self {
-        case .region: return .captureRegion
-        case .window: return .captureWindow
-        case .screen: return .captureScreen
-        }
-    }
-
-    var arguments: [String] {
-        switch self {
-        case .region: return ["-i", "-o"]
-        case .window: return ["-i", "-w"]
-        case .screen: return []
-        }
-    }
-}
-
 enum ScreenshotManager {
 
     enum Destination {
@@ -48,14 +19,12 @@ enum ScreenshotManager {
         }
     }
 
-    /// The interactive modes wait for the user, so this never blocks the caller.
-    /// `completion` runs on the main queue with nil when the user cancels.
-    static func capture(_ mode: CaptureMode, completion: @escaping (NSImage?) -> Void) {
-        if mode == .window {
-            launch(mode.arguments, whiteBackground: true) { completion($0.image) }
-        } else {
-            run(mode.arguments, completion: completion)
-        }
+    static func captureScreen(completion: @escaping (NSImage?) -> Void) {
+        run([], completion: completion)
+    }
+
+    static func selectRegion(completion: @escaping (NSImage?) -> Void) {
+        run(["-i", "-o"], completion: completion)
     }
 
     /// Captures a rect given in CG coordinates — origin top-left of the primary
@@ -76,60 +45,27 @@ enum ScreenshotManager {
         run((includingShadow ? [] : ["-o"]) + ["-l", String(id)], completion: completion)
     }
 
-    enum CaptureOutcome {
-        case captured(NSImage)
-        case noImage
-        case failed
-
-        var image: NSImage? {
-            if case .captured(let image) = self { return image }
-            return nil
-        }
-    }
-
-    @discardableResult
-    static func pickWindow(completion: @escaping (CaptureOutcome) -> Void) -> Process? {
-        launch(CaptureMode.window.arguments, completion: completion)
-    }
-
     @discardableResult
     private static func run(_ arguments: [String], completion: @escaping (NSImage?) -> Void) -> Process? {
-        launch(arguments) { completion($0.image) }
-    }
-
-    @discardableResult
-    private static func launch(_ arguments: [String], whiteBackground: Bool = false,
-                               completion: @escaping (CaptureOutcome) -> Void) -> Process? {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("plonk-capture-\(UUID().uuidString).png")
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
         task.arguments = ["-x"] + arguments + [url.path]
         task.terminationHandler = { finished in
-            // No file is not a failure by itself: interactive modes exit with no image when
-            // the user backs out, and callers tell that from a refusal by the permission.
-            let result: CaptureOutcome
-            if let image = NSImage(contentsOf: url) {
-                if whiteBackground {
-                    result = ShotBitmap(capture: image)?.compositedOnWhite().map(CaptureOutcome.captured) ?? .failed
-                } else {
-                    result = .captured(image)
-                }
-            } else {
-                if finished.terminationStatus != 0 {
-                    NSLog("Plonk: screencapture exited \(finished.terminationStatus) with no image")
-                }
-                result = .noImage
+            let image = NSImage(contentsOf: url)
+            if image == nil, finished.terminationStatus != 0 {
+                NSLog("Plonk: screencapture exited \(finished.terminationStatus) with no image")
             }
             try? FileManager.default.removeItem(at: url)
-            DispatchQueue.main.async { completion(result) }
+            DispatchQueue.main.async { completion(image) }
         }
         do {
             try task.run()
             return task
         } catch {
             NSLog("Plonk: screencapture failed to launch: \(error)")
-            DispatchQueue.main.async { completion(.failed) }
+            DispatchQueue.main.async { completion(nil) }
             return nil
         }
     }

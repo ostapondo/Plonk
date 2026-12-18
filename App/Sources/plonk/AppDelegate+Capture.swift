@@ -68,7 +68,7 @@ extension AppDelegate {
         }
     }
 
-    func captureManually(_ mode: CaptureMode) {
+    func capture(_ mode: CaptureMode) {
         startQuickShot(mode)
     }
 
@@ -77,39 +77,32 @@ extension AppDelegate {
             onImage?(nil)
             return
         }
-        let screen = mode == .screen ? ScreenIdentity.screen(at: NSEvent.mouseLocation) : nil
-        guard mode == .window || CGPreflightScreenCaptureAccess() else {
+        guard CGPreflightScreenCaptureAccess() else {
             // The permission request may wait for the user to answer.
             DispatchQueue.global(qos: .userInitiated).async { _ = CGRequestScreenCaptureAccess() }
             HUD.shared.show(.shotCaptureFailed)
             onImage?(nil)
             return
         }
-        MainActor.assumeIsolated { beginQuickShot(mode, screen: screen, onImage: onImage) }
+        MainActor.assumeIsolated { beginQuickShot(mode, onImage: onImage) }
     }
 
-    @MainActor private func beginQuickShot(_ mode: CaptureMode, screen: NSScreen?,
-                                          onImage: ((NSImage?) -> Void)?) {
+    @MainActor private func beginQuickShot(_ mode: CaptureMode, onImage: ((NSImage?) -> Void)?) {
         let previousWindow = NSApp.keyWindow
         let previousApp = NSWorkspace.shared.frontmostApplication
         hotkeys.setSuspended(true) { action, shortcut in
             action == .captureRegion && ShotKeyCommand(hotkey: shortcut) == nil
         }
         HUD.shared.dismiss()
-        let hidden = mode.quickShotNeedsHiddenWindows ? hideOwnWindows() : nil
-        if hidden == nil { suspendCaptureOverlays() }
-        let session = QuickShotSession(previousApp: previousApp, model: model, lastRegion: lastShotRegion,
+        suspendCaptureOverlays()
+        let session = QuickShotSession(mode: mode, previousApp: previousApp, model: model, lastRegion: lastShotRegion,
                                        rememberRegion: { [weak self] in self?.lastShotRegion = $0 },
                                        folder: { [weak self] in
             self?.store.config.shotFolder ?? Config().shotFolder
         }, onClose: { [weak self, weak previousWindow] in
             guard let self else { return }
             quickShot = nil
-            if let hidden {
-                showOwnWindows(hidden)
-            } else {
-                resumeCaptureOverlays()
-            }
+            resumeCaptureOverlays()
             if NSApp.isActive, let previousWindow, previousWindow.isVisible {
                 previousWindow.makeKey()
             }
@@ -120,23 +113,31 @@ extension AppDelegate {
                                           mosaicSource: crop.mosaicSource, textDraft: crop.textDraft)
         }, onFinish: { [weak self] copied, path in
             self?.finishShot(copied: copied, path: path)
-        }, onImage: onImage, pinMode: mode == .region ? model.config.shotPinMode : nil,
+        }, onImage: onImage, pinMode: mode == .screen ? nil : model.config.shotPinMode,
            onPin: { [weak self] mode, source, document in
             guard let self else { return false }
             return await pins.pin(mode, source: source, document: document)
         })
         quickShot = session
-        session.begin(mode, screen: screen)
+        session.begin()
     }
 
-    func runCapture(_ mode: CaptureMode, openEditor: Bool,
-                    completion: @escaping (NSImage?) -> Void = { _ in }) {
-        guard quickShot == nil else { return completion(nil) }
-        let hidden = hideOwnWindows()
-        ScreenshotManager.capture(mode) { [weak self] image in
-            self?.showOwnWindows(hidden)
+    private func runCapture(_ mode: CaptureMode, openEditor: Bool, completion: @escaping (NSImage?) -> Void) {
+        let finish: (NSImage?) -> Void = { [weak self] image in
             if let image, openEditor { self?.presenter.showShotEditor(image: image) }
             completion(image)
+        }
+        switch mode {
+        case .window:
+            startQuickShot(.window, onImage: finish)
+        case .region, .screen:
+            guard quickShot == nil else { return completion(nil) }
+            let hidden = hideOwnWindows()
+            let capture = mode == .region ? ScreenshotManager.selectRegion : ScreenshotManager.captureScreen
+            capture { [weak self] image in
+                self?.showOwnWindows(hidden)
+                finish(image)
+            }
         }
     }
 

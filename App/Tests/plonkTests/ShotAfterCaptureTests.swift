@@ -101,6 +101,62 @@ struct ShotAfterCaptureTests {
     }
 
     @MainActor
+    @Test func windowEntryKeepsWindowSelectionWhenOpeningTheEditor() throws {
+        let model = AppModel()
+        model.config.shotAfterCapture = .editor
+        var edited: ShotCrop?
+        var closed = false
+        let session = QuickShotSession(mode: .window, previousApp: nil, model: model, lastRegion: nil,
+                                       rememberRegion: { _ in Issue.record("A window must not replace the last region") },
+                                       folder: { "/tmp" }, onClose: { closed = true },
+                                       onEditor: { crop, _ in
+            #expect(closed)
+            edited = crop
+        }, onFinish: { _, _ in Issue.record("Unexpected copy or save") })
+        let window = try makeRegionWindow(in: session)
+        #expect(window.canvas.onWindowClick != nil)
+        let result = try makeWindowCapture()
+        session.presentWindowCapture(result, on: try #require(NSScreen.main))
+
+        #expect(edited?.rect == CGRect(origin: .zero, size: result.bitmap.size))
+        #expect(edited?.image.size == result.frame.size)
+        #expect(session.windows.isEmpty)
+    }
+
+    @MainActor
+    @Test(arguments: [false, true])
+    func windowRequestReturnsOnlyTheWindowOrCancellation(cancelled: Bool) throws {
+        var results: [NSImage?] = []
+        let session = QuickShotSession(mode: .window, previousApp: nil, model: AppModel(), lastRegion: nil,
+                                       rememberRegion: { _ in Issue.record("Unexpected region") },
+                                       folder: { "/tmp" }, onClose: {},
+                                       onEditor: { _, _ in Issue.record("Unexpected editor") },
+                                       onFinish: { _, _ in Issue.record("Unexpected copy or save") },
+                                       onImage: { results.append($0) })
+        let window = try makeRegionWindow(in: session)
+        let canvas = window.canvas
+        #expect(canvas.onWindowClick != nil)
+        #expect(canvas.hint?.accessibilityLabel() == String(localized: .shotSelectMultipleWindowsHint))
+        canvas.handle(.selectDisplay)
+        canvas.select(CGRect(x: 2, y: 2, width: 100, height: 60))
+        #expect(results.isEmpty && !canvas.hasSelection)
+        let result = try makeWindowCapture()
+        if !cancelled { session.presentWindowCapture(result, on: try #require(NSScreen.main)) }
+        canvas.handle(.cancel)
+        #expect(results.count == 1)
+        let bitmap = ShotBitmap(capture: results.first ?? nil)
+        if cancelled { #expect(bitmap == nil) }
+        else { #expect(bitmap?.size == result.bitmap.size) }
+    }
+
+    private func makeWindowCapture() throws -> ShotPlacedBitmap {
+        let frame = CGRect(x: -14, y: 30, width: 140, height: 90)
+        let context = try #require(ShotBitmap.whiteBackgroundContext(width: 280, height: 180))
+        let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
+        return ShotPlacedBitmap(bitmap: bitmap, frame: frame)
+    }
+
+    @MainActor
     private func makeRegionWindow(in session: QuickShotSession) throws -> QuickShotWindow {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)
@@ -108,6 +164,6 @@ struct ShotAfterCaptureTests {
             data: nil, width: 320, height: 240, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: screen.frame.size)
-        return session.addWindow(for: screen, bitmap: bitmap, fixed: false)
+        return session.addWindow(for: screen, bitmap: bitmap)
     }
 }

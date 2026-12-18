@@ -4,12 +4,6 @@ import Testing
 @testable import plonk
 
 struct ShotDisplayCaptureTests {
-    @Test func onlyNativeWindowPickerNeedsPlonkWindowsHidden() {
-        #expect(!CaptureMode.region.quickShotNeedsHiddenWindows)
-        #expect(CaptureMode.window.quickShotNeedsHiddenWindows)
-        #expect(!CaptureMode.screen.quickShotNeedsHiddenWindows)
-    }
-
     @Test(arguments: [1, 2])
     func requestsBackingPixelsWithoutThePointer(_ scale: Int) {
         let configuration = ShotDisplayCapture.configuration(

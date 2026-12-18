@@ -90,42 +90,38 @@ struct QuickShotWindowSnapTests {
         CGRect(x: -38, y: -12, width: 1176, height: 734),
         CGRect(x: 20, y: 38, width: 1060, height: 614)
     ])
-    func windowPreviewKeepsItsFrameEvenWhenTheToolbarMustOverlap(_ frame: CGRect) {
+    func windowToolbarStaysOnScreenEvenWhenItMustOverlap(_ frame: CGRect) {
         let area = CGRect(x: 0, y: 20, width: 1100, height: 650)
         let toolbar = CGSize(width: 520, height: 42)
-        let layout = QuickShotLayout.fixed(image: frame.size, toolbar: toolbar, area: area, preferred: frame)
-        #expect(layout.image == frame)
-        #expect(area.contains(layout.toolbar))
-        if frame.height == 300 { #expect(!layout.image.intersects(layout.toolbar)) }
+        let bar = QuickShotLayout.windowToolbar(toolbar, outside: frame, in: area)
+        #expect(area.contains(bar))
+        if frame.height == 300 { #expect(!frame.intersects(bar)) }
     }
 
     @Test func toolbarMovesAboveABottomAlignedWindowWithoutMovingTheImage() {
         let area = CGRect(x: 0, y: 20, width: 1100, height: 650)
         let frame = CGRect(x: 0, y: 160, width: 1100, height: 520)
-        let layout = QuickShotLayout.fixed(image: frame.size, toolbar: CGSize(width: 520, height: 42),
-                                           area: area, preferred: frame)
-        #expect(layout.image == frame)
-        #expect(area.contains(layout.toolbar))
-        #expect(layout.toolbar.maxY < frame.minY)
+        let bar = QuickShotLayout.windowToolbar(CGSize(width: 520, height: 42), outside: frame, in: area)
+        #expect(area.contains(bar))
+        #expect(bar.maxY < frame.minY)
     }
 
-    @Test func selectionFeedbackPreservesTheFrozenPixelAndClearsDuringMultiSelect() throws {
+    @Test(arguments: [CaptureMode.region, .window])
+    func selectionFeedbackPreservesTheFrozenPixelAndClearsDuringMultiSelect(_ mode: CaptureMode) throws {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.screens.first)
-        let session = QuickShotSession(previousApp: nil, model: AppModel(), lastRegion: nil,
+        let session = QuickShotSession(mode: mode, previousApp: nil, model: AppModel(), lastRegion: nil,
                                        rememberRegion: { _ in }, folder: { "/tmp" }, onClose: {},
                                        onEditor: { _, _ in }, onFinish: { _, _ in })
         let context = try #require(ShotBitmap.whiteBackgroundContext(width: 500, height: 300))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: screen.frame.size)
-        let window = session.addWindow(for: screen, bitmap: bitmap, fixed: false)
+        let window = session.addWindow(for: screen, bitmap: bitmap)
         defer { window.canvas.handle(.cancel) }
         let display = CGSpace.flip(screen.frame)
         let local = CGRect(x: 40, y: 0, width: 180, height: 150)
         let bounds = local.offsetBy(dx: display.minX, dy: display.minY)
         let pointer = CGPoint(x: screen.frame.minX + 60, y: screen.frame.maxY)
         session.windowTargets = ShotWindowTargets(frontToBack: [.init(id: 7, bounds: bounds, isSelectable: true)])
-        session.snapping = true
-        session.configureTargets(in: window, on: screen)
         session.updateSelectionHints()
         session.updatePointer(at: pointer)
         let canvas = window.canvas
@@ -162,7 +158,7 @@ struct QuickShotWindowSnapTests {
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 800, height: 500))
         let frame = CGRect(origin: .zero, size: bitmap.displaySize)
-        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, fixed: false)
+        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame)
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = canvas
         return (canvas, window)

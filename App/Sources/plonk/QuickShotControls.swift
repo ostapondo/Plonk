@@ -27,7 +27,7 @@ struct QuickShotControls {
         }
         self.safeArea = safeArea
         dimensions.isHidden = fixed
-        hint = fixed ? nil : QuickShotTips([.shotSelectDisplayHint, .shotCopyColorHint])
+        hint = fixed ? nil : QuickShotTips([])
         if let hint {
             let margin = QuickShotLayout.controlInset
             // The flipped canvas puts its bottom edge at maxY.
@@ -65,12 +65,9 @@ struct QuickShotControls {
         placeStylePanel(annotation, marks: marks, avoiding: selection)
     }
 
-    func placeFixed(imageSize: CGSize, preferred: CGRect?, annotation: ShotAnnotationState, marks: ShotMarkup) -> CGRect {
-        let position = QuickShotLayout.fixed(image: imageSize, toolbar: fittedToolbarSize(),
-                                             reserve: QuickShotStyleControls.size.height, area: safeArea, preferred: preferred)
-        toolbar.frame = position.toolbar
-        placeStylePanel(annotation, marks: marks, avoiding: position.image)
-        return position.image
+    func placeAroundWindow(_ frame: CGRect, annotation: ShotAnnotationState, marks: ShotMarkup) {
+        toolbar.frame = QuickShotLayout.windowToolbar(fittedToolbarSize(), outside: frame, in: safeArea)
+        placeStylePanel(annotation, marks: marks, avoiding: frame)
     }
 
     private func fittedToolbarSize() -> CGSize {

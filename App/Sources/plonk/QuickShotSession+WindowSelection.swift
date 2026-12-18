@@ -1,33 +1,8 @@
 import AppKit
 
 extension QuickShotSession {
-    /// Plonk's own windows stay up: the capture leaves them out, so nothing flickers.
-    func captureDisplays(_ screens: [NSScreen], selectingEntireDisplay: Bool = false) {
-        if !selectingEntireDisplay {
-            windowTargets = ShotWindowTargets(windows: WindowServer.screenshotWindows())
-            snapping = !delivery.completesOnSelect
-        }
-        captureTask = Task { [weak self] in
-            do {
-                let bitmaps = try await ShotDisplayCapture.capture(screens)
-                try Task.checkCancellation()
-                guard let self, onClose != nil else { return }
-                guard !hasSwitchedApps else { return cancelOnAppSwitch() }
-                for (screen, bitmap) in zip(screens, bitmaps) {
-                    let window = addWindow(for: screen, bitmap: bitmap, fixed: false)
-                    if !selectingEntireDisplay { configureTargets(in: window, on: screen) }
-                }
-                if selectingEntireDisplay, let window = windows.first { selectEntireDisplay(in: window) }
-                present()
-            } catch {
-                guard let self, onClose != nil else { return }
-                captureFailed()
-            }
-        }
-    }
-
     var isWaitingForSelection: Bool {
-        windowCapture == nil && windows.allSatisfy { $0.canvas.isWaitingForSelection }
+        onClose != nil && windowCapture == nil && windows.allSatisfy { $0.canvas.isWaitingForSelection }
     }
 
     var canSample: Bool { isWaitingForSelection && !extending }
@@ -37,11 +12,7 @@ extension QuickShotSession {
         window.canvas.windowTarget = { [weak self] point in
             self?.windowTargets.target(at: point, from: display)
         }
-        guard snapping else { return }
-        var tips: [LocalizedStringResource] = [.shotSelectDisplayHint, .shotSelectMultipleWindowsHint]
-        if window.restorableRegion != nil { tips.append(.shotRestoreRegionHint) }
-        tips.append(.shotCopyColorHint)
-        window.canvas.hint?.setTips(tips)
+        guard selectionMode.allowsWindows else { return }
         window.canvas.onWindowClick = { [weak self] id, adding, shiftHeld in
             guard let self, isWaitingForSelection else { return }
             if let id {
@@ -53,7 +24,8 @@ extension QuickShotSession {
     }
 
     func shiftChanged(held: Bool) {
-        guard snapping, isWaitingForSelection, !windows.contains(where: { $0.canvas.isTrackingPointer }) else { return }
+        guard selectionMode.allowsWindows, isWaitingForSelection,
+              !windows.contains(where: { $0.canvas.isTrackingPointer }) else { return }
         extending = held
         if !held, let display = windowSelection.display,
            let screen = NSScreen.screens.first(where: { CGSpace.flip($0.frame) == display }) {
@@ -73,7 +45,7 @@ extension QuickShotSession {
 
     func updatePointer(at pointer: CGPoint) {
         magnifier.update(at: pointer)
-        guard snapping else { return }
+        guard selectionMode.allowsWindows, windows.first?.canvas.fixed == false else { return }
         let waiting = isWaitingForSelection
         if waiting && windows.contains(where: { $0.canvas.isTrackingPointer }) { return }
         for window in windows {
@@ -114,36 +86,18 @@ extension QuickShotSession {
         }
     }
 
-    func preparePickedWindow(_ image: NSImage, candidates: [WindowServer.Window], at point: CGPoint) {
-        guard let bitmap = ShotBitmap(capture: image), let screen = ScreenIdentity.screen(at: point) else {
-            return captureFailed()
-        }
-        let location = CGSpace.flip(point)
-        let bounds = candidates.first { $0.bounds.contains(location) }?.bounds
-        let fallback = CGSpace.flip(screen.visibleFrame)
-        DispatchQueue.global(qos: .userInitiated).async {
-            let frame = bounds.map { ShotPlacedBitmap.layer(bitmap, windowBounds: $0).frame }
-                ?? CGRect(x: fallback.midX - bitmap.displaySize.width / 2,
-                          y: fallback.midY - bitmap.displaySize.height / 2,
-                          width: bitmap.displaySize.width, height: bitmap.displaySize.height)
-            let placed = ShotPlacedBitmap.composite([ShotPlacedBitmap(bitmap: bitmap, frame: frame)])
-            DispatchQueue.main.async { [weak self] in
-                guard let self, onClose != nil else { return }
-                guard let placed, let screen = ScreenIdentity.screen(at: point) else { return captureFailed() }
-                presentWindowCapture(placed, on: screen)
-            }
-        }
-    }
-
     func presentWindowCapture(_ image: ShotPlacedBitmap, on screen: NSScreen) {
+        guard onClose != nil else { return }
+        if delivery.completesOnSelect {
+            let crop = ShotCrop(bitmap: image.bitmap, rect: CGRect(origin: .zero, size: image.bitmap.size),
+                                history: AnnotationHistory())
+            return delivery.completeSelection(crop, on: nil)
+        }
         let previous = windows
         windows.removeAll()
-        snapping = false
-        let window = addWindow(for: screen, bitmap: image.bitmap, fixed: true)
         let display = CGSpace.flip(screen.frame)
-        window.canvas.preferredPreview = image.frame.offsetBy(dx: -display.minX, dy: -display.minY)
-        window.canvas.refresh()
-        selectionReady(in: window)
+        let frame = image.frame.offsetBy(dx: -display.minX, dy: -display.minY)
+        addWindow(for: screen, bitmap: image.bitmap, previewFrame: frame)
         present()
         previous.forEach(dismiss)
     }

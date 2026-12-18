@@ -160,15 +160,14 @@ struct QuickShotLayoutTests {
         #expect(QuickShotStyleControls.size(for: .text) == QuickShotStyleControls.size(for: .rectangle))
     }
 
-    @Test func fixedLayoutLeavesRoomForTheStylePanelUnderTheImage() {
+    @Test func windowStylePanelAvoidsThePreviewWhenThereIsSpaceBelow() {
         let area = CGRect(x: 0, y: 0, width: 800, height: 900)
-        let reserve = QuickShotStyleControls.size.height
-        let layout = QuickShotLayout.fixed(image: CGSize(width: 400, height: 1200), toolbar: toolbar,
-                                           reserve: reserve, area: area)
-        let anchor = CGRect(x: layout.toolbar.minX, y: layout.toolbar.minY, width: 34, height: toolbar.height)
-        let placement = stylePanel(anchor: anchor, toolbar: layout.toolbar, avoiding: [layout.image], in: area)
-        #expect(!placement.panel.intersects(layout.image))
-        #expect(placement.panel.minY > layout.toolbar.maxY)
+        let image = CGRect(x: 100, y: 80, width: 400, height: 320)
+        let bar = QuickShotLayout.windowToolbar(toolbar, outside: image, in: area)
+        let anchor = CGRect(x: bar.minX, y: bar.minY, width: 34, height: toolbar.height)
+        let placement = stylePanel(anchor: anchor, toolbar: bar, avoiding: [image], in: area)
+        #expect(!placement.panel.intersects(image))
+        #expect(placement.panel.minY > bar.maxY)
         #expect(area.contains(placement.panel))
     }
 

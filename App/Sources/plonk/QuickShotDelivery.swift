@@ -19,7 +19,6 @@ final class QuickShotDelivery {
     /// Ends the session; the argument says whether focus goes back to the previous app.
     var close: (Bool) -> Void = { _ in }
     var isOpen: () -> Bool = { false }
-    var remembersRegion = true
     var allowsColorCopy: Bool { onImage == nil }
     var completesOnSelect: Bool { onImage != nil || afterCapture == .editor }
 
@@ -40,21 +39,19 @@ final class QuickShotDelivery {
         self.onPin = onPin
     }
 
-    func completeSelection(in window: QuickShotWindow) -> Bool {
-        guard completesOnSelect else { return false }
-        guard let crop = window.canvas.selectedCrop else {
+    func completeSelection(_ crop: ShotCrop?, on display: ShotRegionRecord.Display?) {
+        guard let crop else {
             close(true)
             HUD.shared.show(.shotCaptureFailed)
-            return true
+            return
         }
         if let onImage {
             self.onImage = nil
             close(true)
             onImage(crop.image)
         } else {
-            perform(.editor, crop: crop, in: window)
+            openEditor(crop, on: display)
         }
-        return true
     }
 
     func cancelPendingCapture() {
@@ -71,16 +68,14 @@ final class QuickShotDelivery {
         case .pin:
             pin(crop, in: window)
         case .editor:
-            remember(crop, in: window)
-            close(false)
-            onEditor(crop, annotation)
+            openEditor(crop, on: window.regionDisplay)
         case .copy:
             guard let image = render(crop) else { return }
             guard ScreenshotManager.copyToClipboard(image) else {
                 HUD.shared.show(.shotCopyFailed)
                 return
             }
-            remember(crop, in: window)
+            remember(crop, on: window.regionDisplay)
             close(true)
             onFinish(true, nil)
         case .save:
@@ -108,7 +103,7 @@ final class QuickShotDelivery {
             guard let self, let window, isOpen(), !Task.isCancelled else { return }
             pinTask = nil
             if shown {
-                remember(crop, in: window)
+                remember(crop, on: window.regionDisplay)
                 close(true)
             } else {
                 HUD.shared.show(.shotCaptureFailed)
@@ -128,13 +123,19 @@ final class QuickShotDelivery {
             HUD.shared.show(.shotEditorWriteFailed)
             return
         }
-        remember(crop, in: window)
+        remember(crop, on: window.regionDisplay)
         close(true)
         onFinish(false, path)
     }
 
-    private func remember(_ crop: ShotCrop, in window: QuickShotWindow) {
-        guard remembersRegion, let display = window.regionDisplay else { return }
+    private func openEditor(_ crop: ShotCrop, on display: ShotRegionRecord.Display?) {
+        remember(crop, on: display)
+        close(false)
+        onEditor(crop, annotation)
+    }
+
+    private func remember(_ crop: ShotCrop, on display: ShotRegionRecord.Display?) {
+        guard let display else { return }
         rememberRegion(ShotRegionRecord(display: display, rect: crop.rect))
     }
 }

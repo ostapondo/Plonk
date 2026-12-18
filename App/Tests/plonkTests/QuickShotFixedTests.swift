@@ -4,17 +4,10 @@ import Testing
 
 @MainActor
 struct QuickShotFixedTests {
-    @Test func scaledImageAndToolbarBothFitInTheVisibleArea() {
-        let area = CGRect(x: 0, y: 24, width: 400, height: 276)
-        let original = CGSize(width: 602, height: 402)
-        let layout = QuickShotLayout.fixed(image: original, toolbar: CGSize(width: 260, height: 42),
-                                           reserve: QuickShotStyleControls.size.height, area: area)
-
-        #expect(area.contains(layout.image))
-        #expect(area.contains(layout.toolbar))
-        #expect(!layout.image.intersects(layout.toolbar))
-        #expect(layout.image.width < original.width)
-        #expect(abs(layout.image.width / layout.image.height - original.width / original.height) < 0.0001)
+    @Test func partlyOffscreenWindowKeepsItsOriginalPositionAndSize() throws {
+        let canvas = try makeCanvas(partlyOffscreen: true)
+        #expect(canvas.markup.frame == CGRect(x: 130, y: -20, width: 602, height: 402))
+        #expect(canvas.bounds.contains(canvas.controls.toolbar.frame))
     }
 
     @Test func fixedCanvasHidesTheCropControls() throws {
@@ -29,8 +22,8 @@ struct QuickShotFixedTests {
         })
     }
 
-    @Test func markedOutputKeepsTheCapturePixelsAfterScalingThePreview() throws {
-        let canvas = try makeCanvas()
+    @Test func markedOutputKeepsAllPixelsWhenThePreviewExtendsPastTheDisplay() throws {
+        let canvas = try makeCanvas(partlyOffscreen: true)
         let toolbar = try #require(canvas.subviews.compactMap { $0 as? QuickShotToolbar }.first)
         let pen = try #require(toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
             $0.accessibilityLabel() == String(localized: Annotation.Kind.pen.title)
@@ -196,14 +189,17 @@ struct QuickShotFixedTests {
         #expect(markup.rootView.annotations == [preview])
     }
 
-    private func makeCanvas(annotation: ShotAnnotationState? = nil) throws -> QuickShotCanvas {
+    private func makeCanvas(annotation: ShotAnnotationState? = nil, partlyOffscreen: Bool = false) throws -> QuickShotCanvas {
         _ = NSApplication.shared
         let context = try #require(CGContext(
             data: nil, width: 1204, height: 804, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 602, height: 402))
-        let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
-        return QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, fixed: true, annotation: annotation)
+        let frame = CGRect(x: 0, y: 0, width: 900, height: 700)
+        let origin = partlyOffscreen ? CGPoint(x: 130, y: -20) : CGPoint(x: 130, y: 80)
+        let preview = CGRect(origin: origin, size: bitmap.displaySize)
+        return QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, previewFrame: preview,
+                               annotation: annotation)
     }
 
     private func drawMark(in canvas: QuickShotCanvas, imageFrame: CGRect) throws {

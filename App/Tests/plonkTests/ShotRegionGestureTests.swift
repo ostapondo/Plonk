@@ -3,6 +3,17 @@ import Testing
 @testable import plonk
 
 struct ShotRegionGestureTests {
+    @Test func windowOnlyRequestIgnoresRegionAndDesktopGestures() {
+        var window = ShotRegionGesture(start: .zero, target: .window(7), allowsRegion: false)
+        window.update(to: CGPoint(x: 20, y: 30))
+        #expect(!window.isDragging)
+        #expect(window.finish(at: .zero, target: .window(7)) == .waiting)
+        var desktop = ShotRegionGesture(start: .zero, target: .desktop, allowsRegion: false)
+        #expect(desktop.finish(at: .zero, target: .desktop) == .waiting)
+        var click = ShotRegionGesture(start: .zero, target: .window(7), allowsRegion: false)
+        #expect(click.finish(at: .zero, target: .window(7)) == .window(7))
+    }
+
     @Test func aPressWithoutMovementIsAClick() {
         var desktop = ShotRegionGesture(start: CGPoint(x: 10, y: 10), target: .desktop)
         desktop.update(to: CGPoint(x: 10, y: 10))
