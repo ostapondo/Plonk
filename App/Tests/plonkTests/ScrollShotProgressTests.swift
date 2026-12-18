@@ -107,9 +107,12 @@ struct ScrollShotProgressTests {
         var progress = ScrollShotProgress()
         progress.receive(.accepted)
         #expect(progress.phase == .scrolling)
-        progress.receive(.rejected)
+        let paused = progress.receive(.rejected)
+        #expect(paused == .unmatched)
         #expect(progress.phase == .paused)
         #expect(progress.canPassManualScroll)
+        let again = progress.receive(.rejected)
+        #expect(again == nil)
         progress.receive(.unchanged)
         #expect(progress.phase == .scrolling)
     }

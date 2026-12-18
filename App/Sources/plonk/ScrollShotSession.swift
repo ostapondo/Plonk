@@ -131,11 +131,11 @@ final class ScrollShotSession {
             return .discard
         }
         let stop = progress.receive(update, observation: check.automatic)
+        if stop != nil { HUD.shared.show(.shotScrollRecoveryNeeded) }
         if let observation = check.automatic {
             Self.log.debug("frame=\(frameTime) points=\(observation.points) result=\(String(describing: update), privacy: .public)")
             if let stop {
                 Self.log.debug("stop=\(stop.rawValue, privacy: .public)")
-                HUD.shared.show(.shotScrollRecoveryNeeded)
             } else if progress.phase == .limit {
                 Self.log.debug("stop=imageLimit")
             } else {

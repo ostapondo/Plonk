@@ -1,7 +1,7 @@
 struct ScrollShotProgress {
     enum Phase { case preparing, scrolling, paused, retrying, bottom, limit, interrupted, generating }
     enum Interruption { case restoreSelection, keepResult }
-    enum AutomaticStop: String { case unmatched }
+    enum Stop: String { case unmatched }
 
     private(set) var phase: Phase = .preparing
     private(set) var mode: ShotScrollMode = .manual
@@ -49,7 +49,7 @@ struct ScrollShotProgress {
 
     @discardableResult
     mutating func receive(_ update: ScrollShotStitcher.Update,
-                          observation: ScrollShotAutoCycle.Observation? = nil) -> AutomaticStop? {
+                          observation: ScrollShotAutoCycle.Observation? = nil) -> Stop? {
         guard isCapturing, mode == .manual || observation != nil else { return nil }
         if update == .accepted {
             if phase == .preparing { mode = defaultMode }
@@ -63,14 +63,18 @@ struct ScrollShotProgress {
             phase = .limit
         } else if let observation {
             return resolveAutomatic(update, observation: observation)
+        } else if update == .rejected {
+            // Manual input pauses silently otherwise: the preview just stops growing.
+            defer { phase = .paused }
+            return phase == .paused ? nil : .unmatched
         } else {
-            phase = update == .rejected ? .paused : .scrolling
+            phase = .scrolling
         }
         return nil
     }
 
     private mutating func resolveAutomatic(_ update: ScrollShotStitcher.Update,
-                                           observation: ScrollShotAutoCycle.Observation) -> AutomaticStop? {
+                                           observation: ScrollShotAutoCycle.Observation) -> Stop? {
         if update == .rejected {
             rejectedChecks += 1
             if observation == .retry { retryFailures += 1 }
