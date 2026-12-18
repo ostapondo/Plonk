@@ -93,6 +93,7 @@
 "shot.scrollFailed" = "无法开始滚动截图。";
 "shot.scrollCaptureInterrupted" = "取帧已中断，可以输出已捕获的长图。";
 "shot.scrollRecoveryNeeded" = "拼接已暂停，请向上滚回上次成功位置。";
+"shot.scrollHasMarks" = "滚动截图只能从没有标注的选区开始。请先撤销标注。";
 "shot.selectionWidth" = "选区宽度";
 "shot.selectionHeight" = "选区高度";
 "shot.selectionPixels" = "px";

@@ -100,6 +100,7 @@
 "shot.scrollFailed" = "Could not start Scrolling Capture.";
 "shot.scrollCaptureInterrupted" = "Scrolling capture was interrupted. You can keep the captured image.";
 "shot.scrollRecoveryNeeded" = "Could not join the new frames. Scroll back to the last matched position.";
+"shot.scrollHasMarks" = "Scrolling Capture starts from a selection without marks. Undo the marks first.";
 "shot.selectionWidth" = "Selection width";
 "shot.selectionHeight" = "Selection height";
 "shot.selectionPixels" = "px";

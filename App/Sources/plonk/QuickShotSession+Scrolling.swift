@@ -5,6 +5,12 @@ extension QuickShotSession {
     func beginScrolling(in window: QuickShotWindow, displayID: CGDirectDisplayID) {
         guard onClose != nil, scrolling == nil, let region = window.canvas.scrollSelection,
               let source = window.canvas.regionFrame else { return }
+        // The result opens on a fresh canvas, so marks drawn on the selection would be lost.
+        let marked = windows.contains { !$0.canvas.marks.history.annotations.isEmpty || $0.canvas.marks.draft != nil }
+        guard !marked else {
+            HUD.shared.show(.shotScrollHasMarks)
+            return
+        }
         guard AXIsProcessTrusted(), CGPreflightPostEventAccess() else {
             HUD.shared.show(.shotScrollAccessibility)
             return
