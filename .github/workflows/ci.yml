@@ -39,8 +39,9 @@ jobs:
       - run: ./scripts/check-security-claims.sh
 
   app:
-    # macos-14 still ships Swift 5.10; Package.swift needs tools version 6.0.
-    runs-on: macos-15
+    # The runner release.yml tests on, so a test that only fails there fails
+    # here first instead of after the tag is pushed.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build
