@@ -169,7 +169,7 @@ final class QuickShotSession: NSObject {
         guard windows.contains(where: { $0 === window }), !windows.contains(where: \.canvas.hasMarks) else { return }
         window.canvas.select()
         guard onClose != nil else { return }
-        if window.isVisible { focus(window) }
+        if window.isVisible { window.focusCanvas() }
         windows.filter { $0 !== window }.forEach(dismiss)
         windows = [window]
     }
@@ -190,7 +190,7 @@ final class QuickShotSession: NSObject {
             )
             window.show()
         }
-        if let target = windowUnderPointer ?? windows.first { focus(target) }
+        (windowUnderPointer ?? windows.first)?.focusCanvas()
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             self?.handleShortcut(event) == true ? nil : event
         }
@@ -202,15 +202,12 @@ final class QuickShotSession: NSObject {
         return windows.first { NSMouseInRect(pointer, $0.frame, false) }
     }
 
-    private func focus(_ window: QuickShotWindow) {
-        window.makeKey()
-        window.makeFirstResponder(window.canvas)
-    }
-
-    private func handleShortcut(_ event: NSEvent) -> Bool {
-        guard let window = windows.first(where: \.isKeyWindow), let command = window.shortcut(for: event) else {
-            return false
-        }
+    func handleShortcut(_ event: NSEvent) -> Bool {
+        let recipient = event.window.flatMap { target in
+            windows.first { $0 === target || $0.attachedSheet === target }
+        } ?? windows.first(where: { $0.isKeyWindow || $0.attachedSheet?.isKeyWindow == true })
+            ?? windows.first(where: \.canvas.hasSelection) ?? windowUnderPointer ?? windows.first
+        guard let window = recipient, let command = window.shortcut(for: event) else { return false }
         if delivery.isPinPending && command != .cancel { return true }
         if command == .pin && (delivery.pinMode == nil || !window.canvas.hasSelection) { return false }
         switch command {
@@ -224,7 +221,7 @@ final class QuickShotSession: NSObject {
                   let target = windows.first(where: { $0.restorableRegion != nil }) else { break }
             target.canvas.select(target.restorableRegion)
             guard onClose != nil else { break }
-            focus(target)
+            target.focusCanvas()
             magnifier.update(at: NSEvent.mouseLocation)
         case .copyColor:
             // Copying ends the capture, so it must not throw away marks drawn on a selection.
@@ -288,6 +285,7 @@ final class QuickShotSession: NSObject {
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
         keyMonitor = nil
         magnifier.stop()
+        if restoreFocus, windows.contains(where: \.isVisible) { NSCursor.arrow.set() }
         windows.forEach(dismiss)
         windows.removeAll()
         onClose()

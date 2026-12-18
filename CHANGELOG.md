@@ -146,6 +146,8 @@ What changed in each release, from a user's side. The commit log has the rest.
   window, on any keyboard layout.
 - Clicking while a screenshot mark is still being drawn no longer starts a
   second mark.
+- Escape cancel and other region-capture shortcuts still work while a Settings
+  or other window is open over the capture.
 
 ## 0.4.3 — 2026-09-22
 

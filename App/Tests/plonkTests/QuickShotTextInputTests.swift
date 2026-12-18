@@ -37,7 +37,10 @@ struct QuickShotTextInputTests {
         let editor = try #require(window.firstResponder as? NSTextView)
         let draftPoint = CGPoint(x: point.x + 2, y: point.y + 2)
         #expect(canvas.hitTest(canvas.convert(draftPoint, to: canvas.superview)) === editor)
-        window.sendEvent(try key("c", code: kVK_ANSI_C, window: window))
+        #expect(window.shortcut(for: escape) == nil)
+        let copyColor = try key("c", code: kVK_ANSI_C, window: window)
+        #expect(window.shortcut(for: copyColor) == nil)
+        window.sendEvent(copyColor)
         #expect(editor.string == "c")
         #expect(canvas.marks.canUndo)
         let refresh = canvas.marks.onTextChange
