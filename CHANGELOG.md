@@ -6,6 +6,16 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Capture scrolling pages and documents.** Select a region in Quick Actions
+  and press `S` or click **Scrolling Capture**. Scroll inside the fixed
+  selection or switch to smooth automatic scrolling with `Space` or the
+  toolbar. Choose the starting mode in Screenshot settings. Plonk stitches at
+  the original resolution, shows a live preview, and keeps one copy of
+  detected fixed headers and footers. At a confirmed page bottom, the image
+  limit, or an interruption, the captured portion stays available. Hover
+  over the scrolling button to see the next mode. Press `Enter` to copy the
+  image, or use the toolbar to save a PNG, open the editor, or copy text
+  recognized on this Mac. Press `Esc` to cancel.
 - **Pin a region screenshot from Quick Actions.** Click the pin or press `T`
   after selecting an area; this needs "After capture" set to Quick Actions in
   Screenshot settings. The button moves to the left when it cannot fit on
