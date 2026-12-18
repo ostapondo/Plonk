@@ -241,25 +241,13 @@ struct ShotEditorView: View {
                 Text(status).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            outputButton(.shotEditorSaveAs, action: saveAs)
-            outputButton(.shotEditorSaveToFolder) { save(to: .folder(defaultFolder)) }
-            outputButton(.shotEditorCopy, prominent: true, action: copy)
+            ShotEditorOutputButton(title: .shotEditorSaveAs, action: saveAs)
+            ShotEditorOutputButton(title: .shotEditorSaveToFolder) { save(to: .folder(defaultFolder)) }
+            ShotEditorOutputButton(title: .shotEditorCopy, prominent: true, action: copy)
                 .keyboardShortcut(annotation.tool == .text || annotation.tool == .stepNumber ? nil : .defaultAction)
         }
         .padding(.horizontal, Self.sideInset)
         .frame(height: Self.footerHeight)
-    }
-
-    private func outputButton(_ title: LocalizedStringResource, prominent: Bool = false,
-                              action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 12, weight: .medium))
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, 12)
-        }
-        .buttonStyle(ShotEditorButtonStyle(prominent: prominent))
     }
 
     // MARK: - Output
