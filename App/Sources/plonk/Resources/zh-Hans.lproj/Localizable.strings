@@ -822,4 +822,7 @@
 /* Stand-in for an app that will not say what it is called. */
 "guide.thisApp" = "此应用";
 "editor.toolText" = "文字";
+"editor.toolStepNumber" = "步骤编号";
+"editor.stepNote" = "步骤说明";
 "annotation.fontSize" = "字号";
+"annotation.stepDiameter" = "大小";

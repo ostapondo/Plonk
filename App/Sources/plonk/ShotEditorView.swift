@@ -91,10 +91,16 @@ struct ShotEditorView: View {
                             marks.input.restoreFocus()
                         }
                     } label: {
-                        ShotIconView(image: ShotIcons.annotations[choice], fallback: choice.editorSymbol)
-                            .foregroundStyle(active ? accent : .primary.opacity(0.9))
-                            .frame(width: 24, height: 24)
-                            .contentShape(Rectangle())
+                        Group {
+                            if choice == .stepNumber {
+                                StepToolIcon(number: marks.history.nextStepNumber)
+                            } else {
+                                ShotIconView(image: ShotIcons.annotations[choice], fallback: choice.editorSymbol)
+                            }
+                        }
+                        .foregroundStyle(active ? accent : .primary.opacity(0.9))
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(choice == .mosaic && mosaicSource == nil)
@@ -108,7 +114,16 @@ struct ShotEditorView: View {
 
             if annotation.tool == .text {
                 AnnotationTextControls(style: marks.textStyle(annotation), onSelectColor: marks.input.restoreFocus) { editing in
-                    marks.textSizeEditingChanged(editing)
+                    marks.sizeEditingChanged(editing)
+                    if !editing { marks.input.restoreFocus() }
+                }
+            } else if annotation.tool == .stepNumber {
+                AnnotationPalette(selection: marks.stepColor(annotation), compact: true, paint: StepBadge.paint) {
+                    marks.finishText()
+                    marks.input.restoreFocus()
+                }
+                AnnotationSizeSlider(value: marks.stepDiameter(annotation), kind: .stepNumber) { editing in
+                    marks.sizeEditingChanged(editing)
                     if !editing { marks.input.restoreFocus() }
                 }
             } else if annotation.tool == .mosaic {
@@ -189,14 +204,14 @@ struct ShotEditorView: View {
         let imageSize = imagePixelSize
         let fitted = ImageFit.rect(for: imageSize, in: size)
         return AnnotatedImage(image: image, annotations: marks.visibleMarks, live: marks.history.live,
-                              selectedText: marks.selectedText, pixelViewport: viewport, mosaicSource: mosaicSource)
+                              selectedMark: marks.selectedMark, pixelViewport: viewport, mosaicSource: mosaicSource)
             .frame(width: size.width, height: size.height)
             .overlay {
                 ShotEditorDragInput(
                     imageFrame: fitted,
                     minimumDragDistance: annotation.tool == .mosaic || annotation.tool?.drawsLineSegment == true
                         ? 0 : 1,
-                    marks: marks, annotation: annotation, captureWidth: image.size.width
+                    marks: marks, annotation: annotation, captureWidth: image.size.width, pixelViewport: viewport
                 ) { point in
                     annotation.beginMark(in: &marks.history, at: ImageFit.unitPoint(point, in: fitted),
                                          viewWidth: fitted.width, pixelWidth: imageSize.width)
@@ -226,25 +241,13 @@ struct ShotEditorView: View {
                 Text(status).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            outputButton(.shotEditorSaveAs, action: saveAs)
-            outputButton(.shotEditorSaveToFolder) { save(to: .folder(defaultFolder)) }
-            outputButton(.shotEditorCopy, prominent: true, action: copy)
-                .keyboardShortcut(annotation.tool == .text ? nil : .defaultAction)
+            ShotEditorOutputButton(title: .shotEditorSaveAs, action: saveAs)
+            ShotEditorOutputButton(title: .shotEditorSaveToFolder) { save(to: .folder(defaultFolder)) }
+            ShotEditorOutputButton(title: .shotEditorCopy, prominent: true, action: copy)
+                .keyboardShortcut(annotation.tool == .text || annotation.tool == .stepNumber ? nil : .defaultAction)
         }
         .padding(.horizontal, Self.sideInset)
         .frame(height: Self.footerHeight)
-    }
-
-    private func outputButton(_ title: LocalizedStringResource, prominent: Bool = false,
-                              action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 12, weight: .medium))
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, 12)
-        }
-        .buttonStyle(ShotEditorButtonStyle(prominent: prominent))
     }
 
     // MARK: - Output

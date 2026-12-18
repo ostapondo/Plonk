@@ -20,6 +20,7 @@ final class QuickShotToolbar: NSView {
     private var tools: [(QuickShotButton, Annotation.Kind)] = []
     private let undo: QuickShotButton
     private let redo: QuickShotButton
+    private var nextStepNumber: Int?
     private let isSecondary: Bool
     private var hoverArea: NSTrackingArea?
     private weak var hoveredButton: QuickShotButton?
@@ -215,7 +216,13 @@ final class QuickShotToolbar: NSView {
         addSubview(divider)
     }
 
-    func update(tool: Annotation.Kind?, canUndo: Bool, canRedo: Bool) {
+    func update(tool: Annotation.Kind?, canUndo: Bool, canRedo: Bool, nextStepNumber: Int = 1) {
+        if self.nextStepNumber != nextStepNumber {
+            self.nextStepNumber = nextStepNumber
+            let button = tools.first(where: { $0.1 == .stepNumber })?.0
+            button?.setTemplateImage(StepToolIcon(number: nextStepNumber).templateImage(),
+                                     side: QuickShotButton.iconSide, tint: QuickShotButton.toolInk)
+        }
         for (button, kind) in tools { button.isSelectedTool = kind == tool }
         tintTools()
         undo.isEnabled = canUndo

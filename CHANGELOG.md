@@ -6,6 +6,14 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Number the steps in a screenshot.** Pick the Step tool in Quick Actions
+  or the editor and click to place a numbered badge; each new badge takes the
+  next number. Type a note right after placing one, or double-click a badge to
+  edit its note, and copied or saved images list the notes beside the
+  screenshot. Drag a badge to move it. Drag the size dot in Quick Actions or
+  use the size slider in the editor to resize the selected badge and new
+  badges on that screenshot. Set the default color and size in Screenshot
+  settings.
 - **Capture scrolling pages and documents.** Select a region in Quick Actions
   and press `S` or click **Scrolling Capture**. Scroll inside the fixed
   selection or switch to smooth automatic scrolling with `Space` or the

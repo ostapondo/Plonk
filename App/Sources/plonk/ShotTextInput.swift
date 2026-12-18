@@ -3,6 +3,7 @@ import AppKit
 /// The input layer uses the same unwrapped TextKit layout as the exported marks.
 final class ShotTextInput: NSView, NSTextViewDelegate {
     private var editor: Editor?
+    private var bubble: ShotStepNoteBubble?
     private var imageFrame = CGRect.zero
     private var clip = CGRect.zero
     private var mark: Annotation?
@@ -36,19 +37,42 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
         placeEditor()
     }
 
+    func isVisible(_ mark: Annotation) -> Bool {
+        guard imageFrame.width > 0, let badge = mark.stepBadge(in: imageFrame) else { return true }
+        return badge.intersects(clip)
+    }
+
     func begin(_ mark: Annotation, caretAt point: CGPoint?, selection: NSRange? = nil) {
-        guard let text = mark.text, let style = mark.textStyle else { return }
-        let editor = Editor(onEscape: onEscape, onStepHistory: onStepHistory) { [weak self] in self?.updateAfterEdit() }
+        guard let content = mark.draftContent else { return }
+        let isStepNote = mark.step != nil
+        let editor = Editor(stepNote: isStepNote, onEscape: onEscape, onStepHistory: onStepHistory) { [weak self] in self?.updateAfterEdit() }
         self.editor = editor
         self.mark = mark
         editor.delegate = self
-        editor.string = text.content
-        editor.apply(style)
-        addSubview(editor)
+        editor.string = content
+        if isStepNote {
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.minimumLineHeight = ShotStepNoteBubble.lineHeight
+            paragraph.lineBreakMode = .byWordWrapping
+            editor.font = .systemFont(ofSize: ShotStepNoteBubble.fontSize)
+            editor.textColor = NSColor(srgbRed: 246 / 255, green: 247 / 255, blue: 249 / 255, alpha: 1)
+            editor.defaultParagraphStyle = paragraph
+            editor.textStorage?.addAttribute(.paragraphStyle, value: paragraph,
+                                             range: NSRange(location: 0, length: content.utf16.count))
+            editor.typingAttributes[.paragraphStyle] = paragraph
+            editor.insertionPointColor = NSColor(srgbRed: 10 / 255, green: 132 / 255, blue: 1, alpha: 1)
+            let bubble = ShotStepNoteBubble(editor: editor)
+            self.bubble = bubble
+            addSubview(bubble)
+        } else {
+            if let style = mark.textStyle { editor.apply(style) }
+            addSubview(editor)
+        }
         placeEditor()
         focus()
         if let selection {
             editor.setSelectedRange(selection)
+            if isStepNote { editor.scrollRangeToVisible(selection) }
         } else if let point, let canvas {
             let local = editor.convert(point, from: canvas)
             editor.setSelectedRange(NSRange(location: editor.characterIndexForInsertion(at: local), length: 0))
@@ -58,6 +82,8 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
     func finish() {
         guard let editor else { return }
         if let canvas { window?.makeFirstResponder(canvas) }
+        bubble?.removeFromSuperview()
+        bubble = nil
         editor.removeFromSuperview()
         self.editor = nil
         mark = nil
@@ -75,9 +101,9 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
     }
 
     func updateStyle(_ mark: Annotation) {
-        guard let editor, let style = mark.textStyle else { return }
+        guard let editor else { return }
         self.mark = mark
-        editor.apply(style)
+        if let style = mark.textStyle { editor.apply(style) }
         placeEditor()
     }
 
@@ -91,10 +117,24 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
     }
 
     private func placeEditor() {
-        guard let editor, let container = editor.textContainer, imageFrame.width > 0,
-              let placement = mark?.textPlacement(in: imageFrame) else { return }
+        guard let editor, let container = editor.textContainer, imageFrame.width > 0 else { return }
         if frame != clip { frame = clip }
         if isHidden != clip.isEmpty { isHidden = clip.isEmpty }
+        guard !clip.isEmpty else { return }
+        if let bubble, let badge = mark?.stepBadge(in: imageFrame) {
+            let first = ShotStepNoteBubble.placement(badge: badge.bounds, clip: clip, height: 0)
+            let width = first.textWidth
+            let containerSize = CGSize(width: width, height: CGFloat.greatestFiniteMagnitude)
+            if container.containerSize != containerSize { container.containerSize = containerSize }
+            let documentHeight = ceil(ShotTextLayout.size(of: container).height)
+            let placement = ShotStepNoteBubble.placement(badge: badge.bounds, clip: clip,
+                                                         height: documentHeight)
+            bubble.place(placement, clip: clip, documentHeight: documentHeight)
+            editor.scrollRangeToVisible(editor.selectedRange())
+            editor.inputContext?.invalidateCharacterCoordinates()
+            return
+        }
+        guard let placement = mark?.textPlacement(in: imageFrame) else { return }
         let bounds = placement.editingBounds(for: ShotTextLayout.size(of: container))
         let frame = placement.frame(for: bounds).offsetBy(dx: -clip.minX, dy: -clip.minY)
         if editor.frame != frame || editor.bounds != bounds {
@@ -134,11 +174,11 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
         var committedString: String { hasMarkedText() ? beforeComposition?.content ?? string : string }
         var committedSelection: NSRange { hasMarkedText() ? beforeComposition?.selection ?? selectedRange() : selectedRange() }
 
-        init(onEscape: (() -> Void)?, onStepHistory: ((Bool) -> Void)?, onChange: (() -> Void)?) {
+        init(stepNote: Bool, onEscape: (() -> Void)?, onStepHistory: ((Bool) -> Void)?, onChange: (() -> Void)?) {
             self.onEscape = onEscape
             self.onStepHistory = onStepHistory
             self.onChange = onChange
-            let manager = EditorLayoutManager()
+            let manager = stepNote ? NSLayoutManager() : EditorLayoutManager()
             let container = ShotTextLayout.makeContainer()
             storage.addLayoutManager(manager)
             manager.addTextContainer(container)
@@ -148,7 +188,7 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
             drawsBackground = false
             textContainerInset = .zero
             isHorizontallyResizable = false
-            isVerticallyResizable = false
+            isVerticallyResizable = stepNote
             allowsUndo = false
             isAutomaticQuoteSubstitutionEnabled = false
             isAutomaticDashSubstitutionEnabled = false
@@ -157,7 +197,8 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
             wantsLayer = true
             outline.fillColor = nil
             layer?.addSublayer(outline)
-            setAccessibilityLabel(String(localized: .toolText))
+            if stepNote { textContainer?.lineBreakMode = .byWordWrapping }
+            setAccessibilityLabel(String(localized: stepNote ? .shotStepNote : .toolText))
         }
 
         required init?(coder: NSCoder) { nil }

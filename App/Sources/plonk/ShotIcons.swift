@@ -15,6 +15,7 @@ enum ShotIcons {
         .mosaic: load("Mosaic"),
         .regionHighlight: load("RegionHighlight"),
         .text: load("Text"),
+        .stepNumber: load("Number"),
     ].compactMapValues { $0 }
 
     static func load(_ name: String) -> NSImage? {

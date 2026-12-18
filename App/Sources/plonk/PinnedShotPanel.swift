@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 
 final class PinnedShotPanel: NSPanel {
-    let originalSize: CGSize
+    private(set) var originalSize: CGSize
     private(set) var percent: Int
     var mode: ShotPinMode
     var onUnpin: (() -> Void)?
@@ -98,6 +98,12 @@ final class PinnedShotPanel: NSPanel {
 
     func zoomToPreset(_ percent: Int) {
         setZoom(percent, at: CGPoint(x: frame.midX, y: frame.midY), anchor: .center)
+    }
+
+    func updateOriginalSize(_ size: CGSize) {
+        guard size != originalSize else { return }
+        originalSize = size
+        setZoom(percent, at: CGPoint(x: frame.minX, y: frame.maxY), anchor: .topLeft)
     }
 
     private func setZoom(_ percent: Int, at point: CGPoint, anchor: PinnedShotGeometry.Anchor) {

@@ -27,6 +27,24 @@ struct AnnotationPaletteTests {
         #expect(selected != ordinary)
     }
 
+    @Test(arguments: [AnnotationColor.red, .blue])
+    func stepStylePanelUsesTheSameSizeDotAndPaletteAsRectangle(_ color: AnnotationColor) throws {
+        let state = ShotAnnotationState(defaults: .init())
+        state.stepColor = color
+        state.styles.rectangle.color = color
+
+        func panel(_ kind: Annotation.Kind) throws -> NSBitmapImageRep {
+            let view = QuickShotStyleControls(kind: kind, annotation: state, marks: ShotMarkup(), sizeHovered: .constant(false))
+            return NSBitmapImageRep(cgImage: try #require(ImageRenderer(content: view).cgImage))
+        }
+
+        let step = try panel(.stepNumber)
+        let rectangle = try panel(.rectangle)
+        #expect(step.pixelsWide == 160 && step.pixelsHigh == 46)
+        let stepImage = try #require(step.representation(using: .png, properties: [:]))
+        #expect(stepImage == rectangle.representation(using: .png, properties: [:]))
+    }
+
     private func swatch(_ color: AnnotationColor, selected: AnnotationColor? = nil,
                         layout: AnnotationPalette.Layout) throws -> [NSColor] {
         let view = AnnotationPalette(selection: .constant(selected ?? color), layout: layout)

@@ -1,6 +1,7 @@
 import AppKit
 
 final class QuickShotButton: NSButton {
+    static let iconSide: CGFloat = 24
     static let toolInk = NSColor(srgbRed: 228 / 255, green: 232 / 255, blue: 238 / 255, alpha: 1)
 
     private let invoke: () -> Void
@@ -27,7 +28,7 @@ final class QuickShotButton: NSButton {
         toolTip = label
         setAccessibilityLabel(label)
         if let icon {
-            setTemplateImage(icon, side: 24, tint: tint)
+            setTemplateImage(icon, side: Self.iconSide, tint: tint)
         } else {
             image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)?
                 .withSymbolConfiguration(.init(pointSize: 17, weight: .medium))

@@ -55,7 +55,7 @@ struct ShotTextAnnotationTests {
         revised.text?.fontSize = 36
         revised.colorIndex = AnnotationColor.green.index
         history.commitText(revised)
-        history.deleteText(id: first.id)
+        history.deleteMark(id: first.id)
         #expect(history.annotations.map(\.kind) == [.rectangle, .text])
         history.undo()
         #expect(history.annotations.map(\.id) == originalOrder)
