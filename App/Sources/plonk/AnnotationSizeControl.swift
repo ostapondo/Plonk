@@ -66,7 +66,8 @@ struct AnnotationSizeControl: View {
 
     private var dial: some View {
         let pixel = 1 / displayScale
-        let fill = (6 + 0.65 * CGFloat(value - 1)).rounded()
+        let dotValue = kind == .stepNumber ? 4 * CGFloat(value) / CGFloat(AnnotationStep.defaultDiameter) : CGFloat(value)
+        let fill = (6 + 0.65 * (dotValue - 1)).rounded()
         let dotInset = max((diameter - fill) / 2, rim + pixel)
         return AnnotationCircle(fill: ink, fillInset: dotInset, background: surface,
                                 strokes: [.init(color: ink.opacity(0.68), width: rim)])

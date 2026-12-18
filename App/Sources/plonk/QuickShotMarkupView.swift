@@ -18,7 +18,7 @@ final class QuickShotMarkupView: NSHostingView<AnnotationLayer> {
               backdrop: QuickShotBackdrop? = nil) {
         let current = rootView
         rootView = AnnotationLayer(image: current.image, annotations: frame == nil ? [] : markup.visibleMarks,
-                                   live: frame == nil ? nil : markup.history.live, selectedText: markup.selectedText, clip: frame,
+                                   live: frame == nil ? nil : markup.history.live, selectedMark: markup.selectedMark, clip: frame,
                                    pixelViewport: current.pixelViewport, mosaicSource: current.mosaicSource,
                                    mosaicClip: pixelSelection, selectionOverlay: backdrop.map { $0.draw(in:bounds:) })
     }

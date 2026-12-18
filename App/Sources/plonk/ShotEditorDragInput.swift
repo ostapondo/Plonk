@@ -6,6 +6,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
     var marks: ShotMarkup?
     var annotation: ShotAnnotationState?
     var captureWidth: CGFloat = 0
+    var pixelViewport: CGRect?
     let onBegin: (CGPoint) -> Bool
     let onDrag: (_ point: CGPoint, _ shift: Bool) -> Void
     let onEnd: (_ point: CGPoint, _ shift: Bool) -> Void
@@ -57,21 +58,28 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
         override func mouseDown(with event: NSEvent) {
             // A second press can arrive mid-drag (a trackpad tap with another finger); it must not start a mark.
-            guard gesture == nil else { return }
+            guard gesture == nil, input.marks?.isTrackingStep != true else { return }
             input.marks?.finishText()
             window?.makeFirstResponder(self)
             cancelMark()
             let point = convert(event.locationInWindow, from: nil)
+            if let marks = input.marks, let annotation = input.annotation,
+               marks.beginStep(at: point, count: event.clickCount, image: input.imageFrame, clip: input.imageFrame,
+                               captureWidth: input.captureWidth, session: annotation, pixelViewport: input.pixelViewport) { return }
             if input.annotation?.tool == .text || event.clickCount >= 2,
                handleTextClick(at: point, count: event.clickCount) { return }
-            input.marks?.deselectText()
+            input.marks?.deselect()
             guard input.imageFrame.contains(point), input.onBegin(point) else { return }
             gesture = (point, input.minimumDragDistance, false)
         }
 
         override func mouseDragged(with event: NSEvent) {
-            guard var gesture else { return }
             let point = convert(event.locationInWindow, from: nil)
+            if let marks = input.marks, marks.isTrackingStep {
+                marks.dragStep(to: point, image: input.imageFrame, clip: input.imageFrame)
+                return
+            }
+            guard var gesture else { return }
             let distance = hypot(point.x - gesture.start.x, point.y - gesture.start.y)
             if !gesture.moved, distance >= 1 {
                 gesture.moved = true
@@ -83,8 +91,12 @@ struct ShotEditorDragInput: NSViewRepresentable {
         }
 
         override func mouseUp(with event: NSEvent) {
-            guard let gesture else { return }
             let release = convert(event.locationInWindow, from: nil)
+            if let marks = input.marks, marks.isTrackingStep {
+                marks.endStep(at: release, image: input.imageFrame, clip: input.imageFrame)
+                return
+            }
+            guard let gesture else { return }
             // A click lands a fraction of a point from where it pressed on a trackpad; that is not a mark.
             let point = hypot(release.x - gesture.start.x, release.y - gesture.start.y) >= 1 ? release : gesture.start
             let isClick = !gesture.moved && point == gesture.start
@@ -110,6 +122,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
         override func resignFirstResponder() -> Bool {
             cancelMark()
+            if input.marks?.isTrackingStep == true { input.marks?.cancelStep() }
             return super.resignFirstResponder()
         }
 
@@ -123,7 +136,8 @@ struct ShotEditorDragInput: NSViewRepresentable {
                 case .redo:
                     marks.stepHistory(redo: true)
                     return true
-                case .copy where input.annotation?.tool == .text && marks.draft == nil:
+                case .copy where marks.draft == nil &&
+                    (input.annotation?.tool == .text || input.annotation?.tool == .stepNumber):
                     input.onCopy?()
                     return input.onCopy != nil
                 default: break
@@ -134,7 +148,11 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
         override func keyDown(with event: NSEvent) {
             if input.marks?.deleteSelection(with: event) == true { return }
-            if gesture != nil, event.charactersIgnoringModifiers == "\u{1b}" {
+            let command = ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
+                                         flags: event.modifierFlags, repeating: event.isARepeat)
+            if command == .cancel, input.marks?.isTrackingStep == true {
+                input.marks?.cancelStep()
+            } else if gesture != nil, event.charactersIgnoringModifiers == "\u{1b}" {
                 cancelMark()
             } else {
                 super.keyDown(with: event)

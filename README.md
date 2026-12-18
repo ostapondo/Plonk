@@ -151,7 +151,7 @@ and agent routes while keeping its settings for later.
 
 | | |
 | --- | --- |
-| **Screenshots and annotation** | Capture a region, window or full screen at native resolution, then add text, pen strokes, lines, arrows, shapes, highlights or mosaics before saving |
+| **Screenshots and annotation** | Capture a region, window or full screen at native resolution, then add text, numbered steps with descriptions, pen strokes, lines, arrows, shapes, highlights or mosaics before saving |
 | **On-device OCR** | `⌃⌥T` copies words from a screenshot, paused video, dialog or locked PDF without uploading a pixel |
 | **Screen ruler** | `⌃⌥R` reads clearances and dragged distances in both macOS points and physical pixels |
 | **Pinned screenshots** | Pin a region from Quick Actions as a static screenshot or live view. Unpin either into the editor to continue annotating; a live pin freezes its current frame |

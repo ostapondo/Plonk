@@ -1,8 +1,13 @@
 import AppKit
 
 extension QuickShotCanvas {
+    var stepClip: CGRect { (fixed ? markup.frame : regionFrame) ?? .zero }
+
     var selectedCrop: ShotCrop? {
-        selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: marks.history, textDraft: marks.textDraft) }
+        selection.flatMap {
+            ShotCrop(bitmap: bitmap, rect: $0, history: marks.history,
+                     textDraft: marks.textDraft, scrollable: scrollableResult)
+        }
     }
 
     func configureDimensions() {
@@ -30,7 +35,9 @@ extension QuickShotCanvas {
     }
 
     func selectDimension(at point: CGPoint) -> Bool {
-        controls.dimensions.selectField(at: point)
+        controls.dimensions.selectField(at: point) {
+            if marks.draft?.step != nil { marks.finishText() }
+        }
     }
     func handlesStyleClick(at windowPoint: CGPoint) -> Bool {
         controls.handlesStyleClick(at: convert(windowPoint, from: nil))
@@ -43,7 +50,7 @@ extension QuickShotCanvas {
     }
 
     func restoreFocusAfterStyleClick() {
-        if annotation.tool == .text {
+        if annotation.tool == .text || annotation.tool == .stepNumber {
             if !(window?.firstResponder is NSTextView) { marks.input.restoreFocus() }
         } else {
             window?.makeFirstResponder(self)
@@ -51,20 +58,21 @@ extension QuickShotCanvas {
     }
 
     func refresh() {
-        controls.toolbar.update(tool: annotation.tool, canUndo: marks.canUndo, canRedo: marks.canRedo)
+        controls.toolbar.update(tool: annotation.tool, canUndo: marks.canUndo, canRedo: marks.canRedo,
+                                nextStepNumber: marks.history.nextStepNumber)
         if fixed {
             let frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation, marks: marks)
             markup.frame = frame
+            marks.updateViewport(image: frame, clip: frame)
             markup.show(marks, clippedTo: markup.bounds, pixelSelection: selection)
-            marks.input.setViewport(image: frame, clip: frame)
             return
         }
 
         let draft = drawingRegion
         let frame = regionFrame
+        marks.updateViewport(image: markup.frame, clip: frame ?? .zero)
         markup.show(marks, clippedTo: draft == nil ? frame : nil, pixelSelection: selection,
                     backdrop: QuickShotBackdrop(selection: frame))
-        marks.input.setViewport(image: markup.frame, clip: frame ?? .zero)
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }
         controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)

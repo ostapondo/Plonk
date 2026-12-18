@@ -8,6 +8,23 @@ struct QuickShotLayoutTests {
     private let dimensions = CGSize(width: 107, height: 29)
     private let toolbar = CGSize(width: 460, height: 42)
 
+    @Test func tooltipPrefersBelowTheToolbarAndCentersOnTheButton() {
+        let toolbar = CGRect(x: 200, y: 140, width: 260, height: 42)
+        let tip = QuickShotLayout.tooltip(size: CGSize(width: 92, height: 26), anchorX: 220,
+                                          toolbar: toolbar, area: area)
+        #expect(tip.midX == 220)
+        #expect(tip.maxY == toolbar.minY - 6)
+    }
+
+    @Test func tooltipMovesAboveTheToolbarNearTheBottomRightCorner() {
+        let toolbar = CGRect(x: area.maxX - 200, y: area.minY + 4, width: 196, height: 44)
+        let tip = QuickShotLayout.tooltip(size: CGSize(width: 92, height: 26), anchorX: toolbar.maxX - 16,
+                                          toolbar: toolbar, area: area)
+        #expect(area.contains(tip))
+        #expect(tip.maxX == area.maxX - 4)
+        #expect(tip.minY == toolbar.maxY + 6)
+    }
+
     @Test func controlsFollowTheSelectionWhenThereIsRoomBelow() {
         let selection = CGRect(x: 224, y: 85, width: 260, height: 110)
         let placement = QuickShotLayout.place(dimensions: dimensions, toolbar: toolbar,
@@ -110,7 +127,7 @@ struct QuickShotLayoutTests {
         #expect(area.contains(placement.panel))
         #expect(area.contains(placement.help))
         #expect(placement.panel.minY > bar.maxY)
-        #expect((anchor.minX...anchor.maxX).contains(placement.anchorX))
+        #expect((placement.panel.minX...placement.panel.maxX).contains(anchor.midX))
     }
 
     @Test func stylePanelFlipsAboveTheToolbarNearTheBottom() {
@@ -158,6 +175,13 @@ struct QuickShotLayoutTests {
 
     @Test func textUsesTheSameStylePanelSizeAsRectangle() {
         #expect(QuickShotStyleControls.size(for: .text) == QuickShotStyleControls.size(for: .rectangle))
+    }
+
+    @Test func stylePanelFitsTheDesignWithAndWithoutThePalette() {
+        let full = CGSize(width: 160, height: 46)
+        #expect(QuickShotStyleControls.size(for: .rectangle) == full)
+        #expect(QuickShotStyleControls.size(for: .stepNumber) == full)
+        #expect(QuickShotStyleControls.size(for: .mosaic) == CGSize(width: 60, height: 46))
     }
 
     @Test func fixedLayoutLeavesRoomForTheStylePanelUnderTheImage() {

@@ -6,6 +6,24 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Number the steps in a screenshot.** Pick the Step tool in Quick Actions
+  or the editor and click to place a numbered badge; each new badge takes the
+  next number. Type a note right after placing one, or double-click a badge to
+  edit its note, and copied or saved images list the notes beside the
+  screenshot. Drag a badge to move it. Drag the size dot in Quick Actions or
+  use the size slider in the editor to resize the selected badge and new
+  badges on that screenshot. Set the default color and size in Screenshot
+  settings.
+- **Capture scrolling pages and documents.** Select a region in Quick Actions
+  and press `S` or click **Scrolling Capture**. Scroll inside the fixed
+  selection or switch to smooth automatic scrolling with `Space` or the
+  toolbar. Choose the starting mode in Screenshot settings. Plonk stitches at
+  the original resolution, shows a live preview, and keeps one copy of
+  detected fixed headers and footers. At a confirmed page bottom, the image
+  limit, or an interruption, the captured portion stays available. Hover
+  over the scrolling button to see the next mode. Press `Enter` to copy the
+  image, or use the toolbar to save a PNG, open the editor, or copy text
+  recognized on this Mac. Press `Esc` to cancel.
 - **Pin a region screenshot from Quick Actions.** Click the pin or press `T`
   after selecting an area; this needs "After capture" set to Quick Actions in
   Screenshot settings. The button moves to the left when it cannot fit on
@@ -118,6 +136,9 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Changed
 
+- Screenshot toolbars and default styles use hand-drawn icons. The screenshot
+  editor has a redesigned toolbar and footer, and Quick Actions no longer show a
+  Move button: click the active tool again to move the selection.
 - **The settings window is Liquid Glass on macOS 26.** The ground is the
   desktop, blurred; the sidebar and the cards are glass over it, the selected
   page is a glass pill that slides between rows, and buttons, shortcut keys
