@@ -6,9 +6,14 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
-- **Resize numbered step badges.** Drag the size dot in Quick Actions or use
-  the size slider in the screenshot editor. The size applies to the selected
-  badge and new badges on that screenshot.
+- **Number the steps in a screenshot.** Pick the Step tool in Quick Actions
+  or the editor and click to place a numbered badge; each new badge takes the
+  next number. Type a note right after placing one, or double-click a badge to
+  edit its note, and copied or saved images list the notes beside the
+  screenshot. Drag a badge to move it. Drag the size dot in Quick Actions or
+  use the size slider in the editor to resize the selected badge and new
+  badges on that screenshot. Set the default color and size in Screenshot
+  settings.
 - **Pin a region screenshot from Quick Actions.** Click the pin or press `T`
   after selecting an area; this needs "After capture" set to Quick Actions in
   Screenshot settings. The button moves to the left when it cannot fit on
@@ -146,8 +151,6 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Fixed
 
-- Static pins include the step notes column when sizing the window, preserving
-  the screenshot's proportions.
 - Command-Z and Shift-Command-Z undo and redo in the screenshot editor.
 - Press Command-W to close the screenshot editor, Settings or any other Plonk
   window, on any keyboard layout.
