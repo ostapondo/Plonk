@@ -4,6 +4,8 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ## Unreleased
 
+## 0.4.4 — 2026-12-18
+
 ### Added
 
 - **Manage saved workspaces, custom zone sets, and updates from the command line.**
