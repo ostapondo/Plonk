@@ -110,9 +110,9 @@ struct ShotTextAnnotationTests {
         #expect(history.text(at: .zero, in: frame, clippedTo: frame) == nil)
     }
 
-    @Test func textToolSymbolsAreAvailableForBothToolbars() {
+    @Test func textToolHasAnSVGAndSystemSymbolFallback() {
         #expect(NSImage(systemSymbolName: Annotation.Kind.text.symbol, accessibilityDescription: nil) != nil)
-        #expect(String(localized: .annotationTextGlyph) == "A")
+        #expect(ShotIcons.annotations[.text]?.size == CGSize(width: 24, height: 24))
         #expect(!Annotation.Kind.text.acceptsAPIPoints)
     }
 

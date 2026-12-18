@@ -16,11 +16,16 @@ struct AnnotationSizeSlider: View {
         // A stepped Slider adds tick marks on macOS. Quantize in the binding to keep the shared track.
         let slider = Slider(value: position, in: lower...upper, label: { Text(size.sliderTitle) },
                             onEditingChanged: onEditingChanged)
-        .frame(width: 110)
+        .labelsHidden()
+        .controlSize(.small)
+        .frame(width: 100)
         .accessibilityValue(Text(valueLabel))
         .help(String(localized: valueLabel))
 
-        HStack(spacing: 6) {
+        HStack(spacing: 12) {
+            Text(size.sliderTitle)
+                .fixedSize()
+                .accessibilityHidden(true)
             if size.usesLinearSlider {
                 linearKeyboardSteps(slider).accessibilityAdjustableAction { direction in
                     switch direction {
@@ -39,6 +44,7 @@ struct AnnotationSizeSlider: View {
                     .accessibilityHidden(true)
             }
         }
+        .font(.system(size: 12, weight: .medium))
     }
 
     @ViewBuilder
