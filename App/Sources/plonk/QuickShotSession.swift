@@ -184,7 +184,7 @@ final class QuickShotSession: NSObject {
         guard windows.contains(where: { $0 === window }), !windows.contains(where: \.canvas.hasMarks) else { return }
         window.canvas.select()
         guard onClose != nil else { return }
-        if window.isVisible { focus(window) }
+        if window.isVisible { window.focusCanvas() }
         windows.filter { $0 !== window }.forEach(dismiss)
         windows = [window]
     }
@@ -205,7 +205,7 @@ final class QuickShotSession: NSObject {
             )
             window.show()
         }
-        if let target = windowUnderPointer ?? windows.first { focus(target) }
+        (windowUnderPointer ?? windows.first)?.focusCanvas()
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             self?.handleShortcut(event) == true ? nil : event
         }
@@ -215,11 +215,6 @@ final class QuickShotSession: NSObject {
     var windowUnderPointer: QuickShotWindow? {
         let pointer = NSEvent.mouseLocation
         return windows.first { NSMouseInRect(pointer, $0.frame, false) }
-    }
-
-    func focus(_ window: QuickShotWindow) {
-        window.makeKey()
-        window.makeFirstResponder(window.canvas)
     }
 
     @objc private func windowResignedKey() {
@@ -270,6 +265,7 @@ final class QuickShotSession: NSObject {
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
         keyMonitor = nil
         magnifier.stop()
+        if restoreFocus, windows.contains(where: \.isVisible) { NSCursor.arrow.set() }
         windows.forEach(dismiss)
         windows.removeAll()
         onClose()

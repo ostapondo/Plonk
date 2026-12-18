@@ -20,11 +20,15 @@ struct ScrollShotIntegrationTests {
         #expect(canvas.regionFrame == CGRect(x: 70, y: 80, width: 180, height: 100))
         let dimensions = try #require(canvas.subviews.compactMap { $0 as? QuickShotDimensions }.first)
         #expect(starts == 1)
+        let scrollKey = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                      windowNumber: window.windowNumber, context: nil, characters: "s",
+                                                      charactersIgnoringModifiers: "s", isARepeat: false,
+                                                      keyCode: UInt16(kVK_ANSI_S)))
         #expect(window.makeFirstResponder(canvas))
-        #expect(window.acceptsCanvasShortcuts)
+        #expect(window.shortcut(for: scrollKey) == .scroll)
         #expect(canvas.selectDimension(at: dimensions.convert(CGPoint(x: 27, y: 14), to: nil)))
         #expect(window.firstResponder is NSTextView)
-        #expect(!window.acceptsCanvasShortcuts)
+        #expect(window.shortcut(for: scrollKey) == nil)
     }
 
     @Test func secondaryToolbarOrdersActionsAndWaitsForAnImage() throws {

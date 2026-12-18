@@ -245,9 +245,7 @@ final class QuickShotCanvas: NSView {
     }
 
     override func keyDown(with event: NSEvent) {
-        let command = ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
-                                     flags: event.modifierFlags, repeating: event.isARepeat)
-        if command == .cancel {
+        if ShotKeyCommand(event: event) == .cancel {
             handle(.cancel)
         } else if !marks.deleteSelection(with: event) {
             super.keyDown(with: event)
