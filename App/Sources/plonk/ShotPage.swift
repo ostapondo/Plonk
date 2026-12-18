@@ -57,6 +57,8 @@ struct ShotPage: View {
                 }
                 let textStyle = model.binding(\.shotAnnotationStyles.text)
                 AnnotationStyleSettingRow(kind: .text, width: textStyle.width, color: textStyle.color)
+                let stepStyle = model.binding(\.shotAnnotationStyles.stepNumber)
+                AnnotationStyleSettingRow(kind: .stepNumber, width: stepStyle.width, color: stepStyle.color)
                 AnnotationStyleSettingRow(kind: .mosaic, width: model.binding(\.shotAnnotationStyles.mosaicBlockSize))
             }
             SettingsCard(title: .commonShortcuts) {

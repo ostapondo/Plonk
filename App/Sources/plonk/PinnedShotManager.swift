@@ -24,7 +24,8 @@ final class PinnedShotManager {
                     stream.stop()
                     return false
                 }
-                show(source: source, restoring: initial, on: screen, document: document, image: image, stream: stream)
+                show(source: source, restoring: initial, on: screen, document: document,
+                     image: image, contentSize: source.rect.size, stream: stream)
                 return true
             } catch {
                 return false
@@ -34,17 +35,20 @@ final class PinnedShotManager {
 
     private func showStill(_ document: PinnedShotDocument, source: PinnedShotSource,
                            restoring placement: PinnedShotGeometry.Placement, on screen: NSScreen) -> Bool {
-        guard let image = document.rendered()?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return false }
-        show(source: source, restoring: placement, on: screen, document: document, image: image, stream: nil)
+        guard let rendered = document.rendered(),
+              let image = rendered.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return false }
+        show(source: source, restoring: placement, on: screen, document: document,
+             image: image, contentSize: rendered.size, stream: nil)
         return true
     }
 
     private func show(source: PinnedShotSource, restoring placement: PinnedShotGeometry.Placement, on screen: NSScreen,
-                      document: PinnedShotDocument?, image: CGImage, stream: PinnedShotStream?) {
-        let geometry = PinnedShotGeometry(originalSize: source.rect.size, workArea: screen.visibleFrame)
+                      document: PinnedShotDocument, image: CGImage, contentSize: CGSize, stream: PinnedShotStream?) {
+        let geometry = PinnedShotGeometry(originalSize: contentSize, workArea: screen.visibleFrame)
         let topLeft = CGPoint(x: placement.frame.minX, y: placement.frame.maxY)
         let fitted = geometry.place(placement.percent, at: topLeft, anchor: .topLeft)
-        let pin = PinnedShot(source: source, placement: fitted, document: document, firstFrame: image, stream: stream,
+        let pin = PinnedShot(source: source, placement: fitted, document: document,
+                             firstFrame: image, contentSize: contentSize, stream: stream,
                              annotationDefaults: annotationDefaults,
                              onUnpin: { [weak self] document, saved in
             guard let self else { return false }

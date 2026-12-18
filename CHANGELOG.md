@@ -6,6 +6,17 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Added
 
+- **Manage saved workspaces, custom zone sets, and updates from the command line.**
+  `plonk workspaces delete|rename`, `plonk zones save|delete`, and
+  `plonk update state|check|install` expose routes that previously had no CLI command.
+- **Number the steps in a screenshot.** Pick the Step tool in Quick Actions
+  or the editor and click to place a numbered badge; each new badge takes the
+  next number. Type a note right after placing one, or double-click a badge to
+  edit its note, and copied or saved images list the notes beside the
+  screenshot. Drag a badge to move it. Drag the size dot in Quick Actions or
+  use the size slider in the editor to resize the selected badge and new
+  badges on that screenshot. Set the default color and size in Screenshot
+  settings.
 - **Capture scrolling pages and documents.** Select a region in Quick Actions
   and press `S` or click **Scrolling Capture**. Scroll inside the fixed
   selection or switch to smooth automatic scrolling with `Space` or the
@@ -128,6 +139,9 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Changed
 
+- Screenshot toolbars and default styles use hand-drawn icons. The screenshot
+  editor has a redesigned toolbar and footer, and Quick Actions no longer show a
+  Move button: click the active tool again to move the selection.
 - **The settings window is Liquid Glass on macOS 26.** The ground is the
   desktop, blurred; the sidebar and the cards are glass over it, the selected
   page is a glass pill that slides between rows, and buttons, shortcut keys
@@ -156,6 +170,8 @@ What changed in each release, from a user's side. The commit log has the rest.
   window, on any keyboard layout.
 - Clicking while a screenshot mark is still being drawn no longer starts a
   second mark.
+- Escape cancel and other region-capture shortcuts still work while a Settings
+  or other window is open over the capture.
 
 ## 0.4.3 — 2026-09-22
 

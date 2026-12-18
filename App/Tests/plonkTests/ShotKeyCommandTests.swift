@@ -86,6 +86,12 @@ struct ShotKeyCommandTests {
         #expect(command(kVK_ANSI_S, "і", .command) == .save)
     }
 
+    @Test func eightHasNoScreenshotCommand() {
+        #expect(command(kVK_ANSI_8, "8", []) == nil)
+        #expect(command(kVK_ANSI_8, nil, []) == nil)
+        #expect(command(kVK_ANSI_Keypad8, "8", .numericPad) == nil)
+    }
+
     @Test func scrollingCaptureFollowsTheTypedLetter() {
         #expect(command(kVK_ANSI_S, "s", []) == .scroll)
         #expect(command(kVK_ANSI_Semicolon, "S", .capsLock) == .scroll)

@@ -86,6 +86,11 @@ final class QuickShotWindow: NSPanel {
         orderFrontRegardless()
     }
 
+    func focusCanvas() {
+        makeKey()
+        makeFirstResponder(canvas)
+    }
+
     func canvasPoint(at screenPoint: CGPoint) -> CGPoint {
         canvas.convert(convertPoint(fromScreen: screenPoint), from: nil)
     }
@@ -123,15 +128,11 @@ final class QuickShotWindow: NSPanel {
         }
     }
 
-    var acceptsCanvasShortcuts: Bool { attachedSheet == nil && firstResponder === canvas }
-
     func shortcut(for event: NSEvent) -> ShotKeyCommand? {
-        guard isKeyWindow, (event.window == nil || event.window === self), attachedSheet == nil else { return nil }
-        let command = ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
-                                     flags: event.modifierFlags, repeating: event.isARepeat)
-        if acceptsCanvasShortcuts { return command }
-        // Native text views and field editors handle their own Escape.
-        return command == .cancel && !(firstResponder is NSTextView) ? command : nil
+        guard attachedSheet == nil, !(firstResponder is NSTextView) else { return nil }
+        let command = ShotKeyCommand(event: event)
+        if !canvas.hasSelection || firstResponder === canvas || firstResponder === self { return command }
+        return command == .cancel ? command : nil
     }
 }
 

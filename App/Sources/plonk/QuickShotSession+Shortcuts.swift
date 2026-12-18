@@ -5,9 +5,13 @@ extension QuickShotSession {
         if let scrolling {
             return scrolling.handleKey(event)
         }
-        guard let window = windows.first(where: \.isKeyWindow), let command = window.shortcut(for: event) else {
-            return false
-        }
+        // Typing in another Plonk window, such as a Settings field or the Save As sheet, stays there.
+        if let typed = event.window, !windows.contains(where: { $0 === typed }), typed.firstResponder is NSTextView { return false }
+        let recipient = event.window.flatMap { target in
+            windows.first { $0 === target || $0.attachedSheet === target }
+        } ?? windows.first(where: { $0.isKeyWindow || $0.attachedSheet?.isKeyWindow == true })
+            ?? windows.first(where: \.canvas.hasSelection) ?? windowUnderPointer ?? windows.first
+        guard let window = recipient, let command = window.shortcut(for: event) else { return false }
         if delivery.isPinPending && command != .cancel { return true }
         if command == .pin && (delivery.pinMode == nil || !window.canvas.hasSelection) { return false }
         switch command {
@@ -23,7 +27,7 @@ extension QuickShotSession {
                   let target = windows.first(where: { $0.restorableRegion != nil }) else { break }
             target.canvas.select(target.restorableRegion)
             guard onClose != nil else { break }
-            focus(target)
+            target.focusCanvas()
             magnifier.update(at: NSEvent.mouseLocation)
         case .copyColor:
             // Copying ends the capture, so it must not throw away marks drawn on a selection.

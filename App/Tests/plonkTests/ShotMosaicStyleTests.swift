@@ -37,14 +37,16 @@ struct ShotMosaicStyleTests {
     }
 
     @MainActor
-    @Test(arguments: [false, true])
-    func quickActionsOffersOnlyEditorCopyAndSaveOutputs(fixed: Bool) {
+    @Test
+    func quickActionsOffersOnlyEditorCopyAndSaveOutputs() {
         _ = NSApplication.shared
         var outputs: [QuickShotOutput] = []
-        let toolbar = QuickShotToolbar(fixed: fixed) { action in
+        let toolbar = QuickShotToolbar(fixed: false) { action in
             if case .output(let output) = action { outputs.append(output) }
         }
         for case let button as QuickShotButton in toolbar.subviews {
+            #expect(button.image?.size == CGSize(width: 24, height: 24))
+            #expect(button.image?.isTemplate == true)
             button.performClick(nil)
         }
         #expect(outputs == [.editor, .save, .saveAs, .copy])

@@ -38,6 +38,11 @@ enum ShotKeyCommand: Equatable {
         self.init(keyCode: Int(hotkey.keyCode), characters: nil, flags: flags, repeating: false)
     }
 
+    init?(event: NSEvent) {
+        self.init(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
+                  flags: event.modifierFlags, repeating: event.isARepeat)
+    }
+
     /// `characters` is the event's `charactersIgnoringModifiers`. On a Latin layout the
     /// typed letter decides, as macOS menus do. Other layouts use the US key position
     /// for letter shortcuts.

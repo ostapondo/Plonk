@@ -48,7 +48,7 @@ extension QuickShotSession {
             scroll.close()
             scrolling = nil
             windows.forEach { $0.restoreCanvas() }
-            focus(window)
+            window.focusCanvas()
             magnifier.start()
         }
         scroll.onFinish = { [weak self, weak scroll, weak window] image, output in
@@ -74,7 +74,7 @@ extension QuickShotSession {
         let bitmap = ShotBitmap(image: image, displaySize: CGSize(width: CGFloat(image.width) * scale,
                                                                  height: CGFloat(image.height) * scale))
         window.showScrollResult(bitmap, region: scroll.region, model: model, annotation: annotation)
-        focus(window)
+        window.focusCanvas()
         if let crop = window.canvas.selectedCrop {
             delivery.perform(output, crop: crop, in: window)
         }
