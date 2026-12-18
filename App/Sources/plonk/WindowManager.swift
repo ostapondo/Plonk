@@ -27,6 +27,10 @@ final class WindowManager {
         WindowAccess.focusedWindow(of: app)
     }
 
+    static func scrollableContentIsAtBottom(at point: CGPoint, pid: pid_t) -> Bool {
+        WindowAccess.scrollableContentIsAtBottom(at: point, pid: pid)
+    }
+
     /// Placement during a live drag. Announces nothing: the change bus would
     /// otherwise fire on every mouse event, and the drop announces once.
     func setFrame(_ rect: CGRect, ofWindow win: AXUIElement) {

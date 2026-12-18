@@ -2,7 +2,10 @@ import AppKit
 
 extension QuickShotCanvas {
     var selectedCrop: ShotCrop? {
-        selection.flatMap { ShotCrop(bitmap: bitmap, rect: $0, history: marks.history, textDraft: marks.textDraft) }
+        selection.flatMap {
+            ShotCrop(bitmap: bitmap, rect: $0, history: marks.history,
+                     textDraft: marks.textDraft, scrollable: scrollableResult)
+        }
     }
 
     func configureDimensions() {
