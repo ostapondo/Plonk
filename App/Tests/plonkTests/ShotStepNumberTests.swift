@@ -28,6 +28,19 @@ struct ShotStepNumberTests {
         #expect(badge.bounds.height == 144)
     }
 
+    @Test func aStepLandsOnTopOfAnotherMark() {
+        let state = ShotAnnotationState(defaults: .init())
+        state.tool = .stepNumber
+        let marks = ShotMarkup()
+        marks.history.begin(.highlight, at: CGPoint(x: 0, y: 0.5), color: 0, width: 0.1)
+        marks.history.end(at: CGPoint(x: 1, y: 0.5))
+        let center = CGPoint(x: image.midX, y: image.midY)
+        #expect(marks.history.frontMark(at: center, in: image, clippedTo: image)?.kind == .highlight)
+        #expect(marks.beginStep(at: center, count: 1, image: image, clip: image, captureWidth: 200, session: state))
+        marks.endStep(at: center, image: image, clip: image)
+        #expect(marks.history.annotations.map(\.kind) == [.highlight, .stepNumber])
+    }
+
     @Test func numberingUsesTheMaximumAcrossTheWholeHistoryState() throws {
         var history = AnnotationHistory()
         #expect(history.nextStepNumber == 1)

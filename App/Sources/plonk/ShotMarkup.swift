@@ -197,20 +197,16 @@ final class ShotMarkup: ObservableObject {
         let hit = history.frontMark(at: point, in: image, clippedTo: clip, pixelViewport: pixelViewport)
         guard hit?.step != nil || (session.tool == .stepNumber && !badgeOnly) else { return false }
         finishText()
-        if let hit {
-            if hit.step != nil {
-                session.tool = .stepNumber
-                if count >= 2 {
-                    beginText(hit, caretAt: nil)
-                } else {
-                    textEditing = .selected(hit.id)
-                    stepGesture = .move(hit, from: point)
-                }
-            } else if hit.kind == .text {
-                clickText(at: point, count: count, image: image, clip: clip, captureWidth: captureWidth, session: session)
+        if let hit, hit.step != nil {
+            session.tool = .stepNumber
+            if count >= 2 {
+                beginText(hit, caretAt: nil)
             } else {
-                deselect()
+                textEditing = .selected(hit.id)
+                stepGesture = .move(hit, from: point)
             }
+        } else if let hit, hit.kind == .text {
+            clickText(at: point, count: count, image: image, clip: clip, captureWidth: captureWidth, session: session)
         } else {
             deselect()
             stepGesture = .place(ImageFit.unitPoint(point, in: image), color: session.stepColor,
