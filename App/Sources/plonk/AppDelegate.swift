@@ -30,7 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// it out; see AppDelegate+NewWindows.
     var placing: (pid: pid_t, frame: CGRect)?
     let mouse = MouseTools()
-    let crops = CropAndLock()
+    @MainActor lazy var pins = makePinnedShotManager()
     let screenTags = ScreenTags()
     var guidePanel: ShortcutGuidePanel?
     var guideLoading = false

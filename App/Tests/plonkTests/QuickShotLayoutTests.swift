@@ -8,6 +8,23 @@ struct QuickShotLayoutTests {
     private let dimensions = CGSize(width: 107, height: 29)
     private let toolbar = CGSize(width: 460, height: 42)
 
+    @Test func tooltipPrefersBelowTheToolbarAndCentersOnTheButton() {
+        let toolbar = CGRect(x: 200, y: 140, width: 260, height: 42)
+        let tip = QuickShotLayout.tooltip(size: CGSize(width: 92, height: 26), anchorX: 220,
+                                          toolbar: toolbar, area: area)
+        #expect(tip.midX == 220)
+        #expect(tip.maxY == toolbar.minY - 6)
+    }
+
+    @Test func tooltipMovesAboveTheToolbarNearTheBottomRightCorner() {
+        let toolbar = CGRect(x: area.maxX - 200, y: area.minY + 4, width: 196, height: 44)
+        let tip = QuickShotLayout.tooltip(size: CGSize(width: 92, height: 26), anchorX: toolbar.maxX - 16,
+                                          toolbar: toolbar, area: area)
+        #expect(area.contains(tip))
+        #expect(tip.maxX == area.maxX - 4)
+        #expect(tip.minY == toolbar.maxY + 6)
+    }
+
     @Test func controlsFollowTheSelectionWhenThereIsRoomBelow() {
         let selection = CGRect(x: 224, y: 85, width: 260, height: 110)
         let placement = QuickShotLayout.place(dimensions: dimensions, toolbar: toolbar,
@@ -16,6 +33,21 @@ struct QuickShotLayoutTests {
         #expect(placement.dimensions.maxY == selection.minY - 10)
         #expect(placement.toolbar.midX == selection.midX)
         #expect(placement.toolbar.minY - selection.maxY == QuickShotLayout.selectionToolbarGap)
+    }
+
+    @Test func pinButtonSitsOutsideTheTopRightSelectionHandle() {
+        let selection = CGRect(x: 100, y: 80, width: 200, height: 160)
+        let pin = QuickShotLayout.pinButton(beside: selection, on: area, area: area, avoiding: [])
+        #expect(pin == CGRect(x: 312, y: 76, width: 32, height: 32))
+    }
+
+    @Test func fullDisplayPinIsEightPointsFromTheTopAndRightEdges() {
+        let safeArea = area.insetBy(dx: 22, dy: 28)
+        let controls = QuickShotLayout.place(dimensions: dimensions, toolbar: toolbar, selection: area, area: safeArea)
+        let pin = QuickShotLayout.pinButton(beside: area, on: area, area: safeArea,
+                                           avoiding: [controls.dimensions, controls.toolbar])
+        #expect(pin == CGRect(x: 674, y: 32, width: 32, height: 32))
+        #expect(!pin.intersects(controls.dimensions) && !pin.intersects(controls.toolbar))
     }
 
     @Test(arguments: [false, true])
@@ -139,6 +171,10 @@ struct QuickShotLayoutTests {
         #expect(area.contains(placement.panel))
         #expect(placement.above)
         #expect(selection.intersection(placement.panel).height < placement.panel.height)
+    }
+
+    @Test func textUsesTheSameStylePanelSizeAsRectangle() {
+        #expect(QuickShotStyleControls.size(for: .text) == QuickShotStyleControls.size(for: .rectangle))
     }
 
     @Test func fixedLayoutLeavesRoomForTheStylePanelUnderTheImage() {

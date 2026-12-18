@@ -15,14 +15,6 @@ extension LocalizedStringResource {
     static let commonMilliseconds = Self.key("common.milliseconds")
     static let commonSeparator = Self.key("common.separator")
 
-    static func pointsNotWhole(_ field: String) -> LocalizedStringResource {
-        Self.key("points.notWhole \(field)")
-    }
-
-    static func pointsOutOfRange(_ field: String, _ low: Int, _ high: Int) -> LocalizedStringResource {
-        Self.key("points.outOfRange \(field) \(low) \(high)")
-    }
-
     static let directionLeft = Self.key("direction.left")
     static let directionRight = Self.key("direction.right")
     static let directionUp = Self.key("direction.up")

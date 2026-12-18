@@ -26,7 +26,6 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
     case cycleZone, cycleZoneBack
     case focusLeft, focusRight, focusUp, focusDown
     case findCursor, jumpCursor
-    case cropLive, cropStill
     case ruler
     case shortcutGuide
     case commandPalette
@@ -84,8 +83,6 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .focusDown: return .shortcutFocusDown
         case .findCursor: return .shortcutFindPointer
         case .jumpCursor: return .shortcutJumpPointer
-        case .cropLive: return .shortcutCropLive
-        case .cropStill: return .shortcutCropStill
         case .ruler: return .shortcutRuler
         case .shortcutGuide: return .shortcutGuide
         case .commandPalette: return .shortcutCommandPalette
@@ -116,8 +113,6 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .focusDown: return "arrow.down"
         case .findCursor: return "scope"
         case .jumpCursor: return "arrow.left.arrow.right"
-        case .cropLive: return "pip"
-        case .cropStill: return "photo"
         case .ruler: return "ruler"
         case .shortcutGuide: return "keyboard"
         case .commandPalette: return "command"
@@ -139,7 +134,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
     enum Group: String, CaseIterable {
         case halves, quarters, wholeScreen, numberedZones, zoneSets
         case displays, size
-        case focus, pointer, guide, crop, ruler, other
+        case focus, pointer, guide, ruler, other
 
         var title: LocalizedStringResource {
             switch self {
@@ -153,7 +148,6 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
             case .focus: return .shortcutGroupFocus
             case .pointer: return .shortcutGroupPointer
             case .guide: return .shortcutGroupGuide
-            case .crop: return .shortcutGroupCrop
             case .ruler: return .shortcutGroupRuler
             case .other: return .shortcutGroupOther
             }
@@ -171,7 +165,6 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .cycleZone, .cycleZoneBack, .focusLeft, .focusRight, .focusUp, .focusDown: return .focus
         case .findCursor, .jumpCursor: return .pointer
         case .shortcutGuide, .commandPalette: return .guide
-        case .cropLive, .cropStill: return .crop
         case .ruler: return .ruler
         case .zoneSetPalette: return .zoneSets
         default:
@@ -184,7 +177,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
     /// The settings page that owns this shortcut, matching SettingsPage ids.
     var page: String {
         switch self {
-        case .captureRegion, .captureText, .cropLive, .cropStill: return "shot"
+        case .captureRegion, .captureText: return "shot"
         case .findCursor, .jumpCursor: return "mouse"
         case .ruler: return "ruler"
         case .voice: return "voice"

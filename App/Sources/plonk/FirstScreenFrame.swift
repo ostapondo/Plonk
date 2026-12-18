@@ -41,19 +41,9 @@ final class FirstScreenFrame: NSObject, SCStreamOutput, SCStreamDelegate {
         return image
     }
 
-    static func hasImage(_ status: SCFrameStatus?) -> Bool {
-        status == .started || status == .complete
-    }
-
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
-        guard !delivered, type == .screen, sampleBuffer.isValid,
-              let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false)
-                  as? [[SCStreamFrameInfo: Any]],
-              let status = attachments.first?[.status] as? Int,
-              Self.hasImage(SCFrameStatus(rawValue: status)),
-              let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        let frame = CIImage(cvImageBuffer: pixels)
-        guard let image = context.createCGImage(frame, from: frame.extent) else { return }
+        guard !delivered, type == .screen,
+              let image = ScreenStreamImage.make(from: sampleBuffer, using: context) else { return }
         delivered = true
         continuation.yield(image)
         continuation.finish()

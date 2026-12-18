@@ -32,8 +32,8 @@ palette and one automation surface. Use all of it, or switch off every module
 you do not need.
 
 **Capture and understand the screen.** Take a region, window or full-screen
-screenshot, annotate it, pin a live crop, copy otherwise unselectable text with
-on-device OCR, or measure an interface in points and pixels.
+screenshot, annotate it, pin a static screenshot or live region, copy otherwise
+unselectable text with on-device OCR, or measure an interface in points and pixels.
 
 **Keep the Mac and your workflow moving.** Hold sleep off until a timer, time of
 day or process exit; find the pointer, add crosshairs or click rings; inspect the
@@ -151,10 +151,10 @@ and agent routes while keeping its settings for later.
 
 | | |
 | --- | --- |
-| **Screenshots and annotation** | Capture a region, window or full screen at native resolution, then add pen strokes, lines, arrows, shapes or highlights before saving |
+| **Screenshots and annotation** | Capture a region, window or full screen at native resolution, then add text, pen strokes, lines, arrows, shapes, highlights or mosaics before saving |
 | **On-device OCR** | `⌃⌥T` copies words from a screenshot, paused video, dialog or locked PDF without uploading a pixel |
 | **Screen ruler** | `⌃⌥R` reads clearances and dragged distances in both macOS points and physical pixels |
-| **Live crops** | Pin a changing part of the screen above everything else. It streams live and is never written to disk |
+| **Pinned screenshots** | Pin a region from Quick Actions as a static screenshot or live view. Unpin either into the editor to continue annotating; a live pin freezes its current frame |
 | **Pulse** | Keep the Mac awake by timer, schedule, open app, charging state or process lifetime. It uses real power assertions and hands sleep back when the session ends |
 | **Pointer tools** | Find the cursor, add configurable crosshairs or click rings, and jump the pointer to the next display |
 | **Shortcut guide** | Read every shortcut the front app actually exposes through its menus instead of relying on a stale cheat sheet |

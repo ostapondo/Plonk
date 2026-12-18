@@ -22,6 +22,8 @@ struct AnnotationPalette: View {
 
     @Binding var selection: AnnotationColor
     var layout: Layout = .singleRow
+    var compact = false
+    var onSelect: (() -> Void)?
 
     private static let diameter: CGFloat = 17
     private static let columnGap: CGFloat = 5
@@ -39,11 +41,12 @@ struct AnnotationPalette: View {
     }
 
     private func row(_ colors: ArraySlice<AnnotationColor>) -> some View {
-        HStack(spacing: Self.columnGap) {
+        HStack(spacing: compact ? 4 : Self.columnGap) {
             ForEach(colors, id: \.self) { color in
                 let selected = color == selection
                 Button {
                     if !selected { selection = color }
+                    onSelect?()
                 } label: {
                     swatch(color, selected: selected)
                 }
@@ -64,6 +67,8 @@ struct AnnotationPalette: View {
         }
         return AnnotationCircle(fill: color.paint, fillInset: inset, strokes: strokes)
             .frame(width: Self.diameter, height: Self.diameter)
+            .scaleEffect(compact ? 16 / Self.diameter : 1)
+            .frame(width: compact ? 16 : Self.diameter, height: compact ? 16 : Self.diameter)
             .contentShape(Circle())
     }
 }

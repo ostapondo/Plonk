@@ -41,15 +41,11 @@ cp App/.build/release/plonk "$APP/Contents/MacOS/plonk"
 [ -f App/Resources/AppIcon.icns ] || swift scripts/make-icon.swift
 cp App/Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
-# The text of the app. swiftpm leaves the compiled catalog in a resource bundle
-# of its own; macOS looks for an app's languages in Contents/Resources, and only
-# what it finds there is offered to the language picker in System Settings. A
-# bundle without them draws its own keys on screen, so this is checked rather
-# than assumed. Newer swiftpm builds that bundle as a proper one, with the
-# catalogs under Contents/Resources; older ones left them at its top level.
+# SwiftPM puts resources in Contents/Resources or at the bundle root, depending
+# on the toolchain. macOS looks in the app's own Resources for its languages.
 RES=App/.build/release/plonk_plonk.bundle
 [ -d "$RES/Contents/Resources" ] && RES="$RES/Contents/Resources"
-cp -R "$RES"/*.lproj "$APP/Contents/Resources/"
+rsync -a --exclude='/Info.plist' "$RES/" "$APP/Contents/Resources/"
 if [ ! -f "$APP/Contents/Resources/en.lproj/Localizable.strings" ]; then
 	echo "error: the string catalog did not make it into the bundle" >&2
 	exit 1

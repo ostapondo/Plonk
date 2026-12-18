@@ -50,20 +50,24 @@ extension AppDelegate {
     func captureText() {
         startQuickShot(.region) { [weak self] image in
             guard let self, let image else { return }
-            TextExtractor.recognize(in: image, languages: store.config.textLanguages) { result in
-                switch result {
-                case .failure(let error):
-                    HUD.shared.show(error.localizedDescription)
-                case .success(let lines):
-                    let text = TextExtractor.joined(lines)
-                    guard !text.isEmpty else {
-                        HUD.shared.show(.hudNoTextFound)
-                        return
-                    }
-                    NSPasteboard.general.replaceContents(with: text)
-                    HUD.shared.show(String(localized: .hudCopied(text.prefix(80)
-                                                  + (text.count > 80 ? "…" : ""))))
+            recognizeShotText(image)
+        }
+    }
+
+    private func recognizeShotText(_ image: NSImage) {
+        TextExtractor.recognize(in: image, languages: store.config.textLanguages) { result in
+            switch result {
+            case .failure(let error):
+                HUD.shared.show(error.localizedDescription)
+            case .success(let lines):
+                let text = TextExtractor.joined(lines)
+                guard !text.isEmpty else {
+                    HUD.shared.show(.hudNoTextFound)
+                    return
                 }
+                NSPasteboard.general.replaceContents(with: text)
+                HUD.shared.show(String(localized: .hudCopied(text.prefix(80)
+                                              + (text.count > 80 ? "…" : ""))))
             }
         }
     }
@@ -117,10 +121,17 @@ extension AppDelegate {
             refreshHotkeyModel()
         }, onEditor: { [weak self] crop, annotation in
             self?.presenter.showShotEditor(image: crop.image, history: crop.history, annotation: annotation,
-                                          mosaicSource: crop.mosaicSource)
+                                          mosaicSource: crop.mosaicSource, textDraft: crop.textDraft,
+                                          scrollable: crop.scrollable)
+        }, onRecognize: { [weak self] image in
+            self?.recognizeShotText(image)
         }, onFinish: { [weak self] copied, path in
             self?.finishShot(copied: copied, path: path)
-        }, onImage: onImage)
+        }, onImage: onImage, pinMode: mode == .region ? model.config.shotPinMode : nil,
+           onPin: { [weak self] mode, source, document in
+            guard let self else { return false }
+            return await pins.pin(mode, source: source, document: document)
+        })
         quickShot = session
         session.begin(mode, screen: screen)
     }
@@ -141,7 +152,7 @@ extension AppDelegate {
     /// crop, which are floating over exactly the area being photographed.
     func hideOwnWindows() -> [NSWindow] {
         suspendCaptureOverlays()
-        let hidden = (presenter.visible + crops.visibleWindows + [guidePanel].compactMap { $0 })
+        let hidden = (presenter.visible + pinnedWindows + [guidePanel].compactMap { $0 })
             .filter { $0.isVisible }
         hidden.forEach { $0.orderOut(nil) }
         return hidden
@@ -153,7 +164,6 @@ extension AppDelegate {
     }
 
     private func suspendCaptureOverlays() {
-        // A capture can start while a pinned crop is still choosing its region.
         captureDepth += 1
         mouse.suspend()
     }

@@ -2,10 +2,18 @@ import AppKit
 
 @MainActor
 final class QuickShotDelivery {
+    typealias Pin = @MainActor (ShotPinMode, PinnedShotSource, PinnedShotDocument) async -> Bool
+
+    let pinMode: ShotPinMode?
+    private let onPin: Pin?
+    private var pinTask: Task<Void, Never>?
+    var isPinPending: Bool { pinTask != nil }
+
     private let folder: () -> String
     private let annotation: ShotAnnotationState
     private let rememberRegion: (ShotRegionRecord) -> Void
     private let onEditor: (ShotCrop, ShotAnnotationState) -> Void
+    private let onRecognize: (NSImage) -> Void
     private let onFinish: (Bool, String?) -> Void
     private let afterCapture: ShotAfterCapture
     private var onImage: ((NSImage?) -> Void)?
@@ -19,15 +27,20 @@ final class QuickShotDelivery {
     init(folder: @escaping () -> String, annotation: ShotAnnotationState,
          rememberRegion: @escaping (ShotRegionRecord) -> Void,
          onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
+         onRecognize: @escaping (NSImage) -> Void,
          onFinish: @escaping (Bool, String?) -> Void,
-         afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?) {
+         afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?,
+         pinMode: ShotPinMode?, onPin: Pin?) {
         self.folder = folder
         self.annotation = annotation
         self.rememberRegion = rememberRegion
         self.onEditor = onEditor
+        self.onRecognize = onRecognize
         self.onFinish = onFinish
         self.afterCapture = afterCapture
         self.onImage = onImage
+        self.pinMode = afterCapture == .quickActions && onImage == nil && onPin != nil ? pinMode : nil
+        self.onPin = onPin
     }
 
     func completeSelection(in window: QuickShotWindow) -> Bool {
@@ -48,13 +61,23 @@ final class QuickShotDelivery {
     }
 
     func cancelPendingCapture() {
+        pinTask?.cancel()
+        pinTask = nil
         let completion = onImage
         onImage = nil
         completion?(nil)
     }
 
     func perform(_ action: QuickShotOutput, crop: ShotCrop, in window: QuickShotWindow) {
+        guard !isPinPending else { return }
         switch action {
+        case .recognize:
+            guard let image = render(crop) else { return }
+            remember(crop, in: window)
+            close(true)
+            onRecognize(image)
+        case .pin:
+            pin(crop, in: window)
         case .editor:
             remember(crop, in: window)
             close(false)
@@ -84,6 +107,23 @@ final class QuickShotDelivery {
         }
     }
 
+    private func pin(_ crop: ShotCrop, in window: QuickShotWindow) {
+        guard let pinMode, let onPin, let source = window.pinSource(for: crop) else { return }
+        let document = PinnedShotDocument(crop: crop, annotation: annotation)
+        pinTask = Task { [weak self, weak window] in
+            guard !Task.isCancelled else { return }
+            let shown = await onPin(pinMode, source, document)
+            guard let self, let window, isOpen(), !Task.isCancelled else { return }
+            pinTask = nil
+            if shown {
+                remember(crop, in: window)
+                close(true)
+            } else {
+                HUD.shared.show(.shotCaptureFailed)
+            }
+        }
+    }
+
     private func render(_ crop: ShotCrop) -> NSImage? {
         let image = crop.rendered()
         if image == nil { HUD.shared.show(.shotEditorRenderFailed) }
@@ -103,6 +143,6 @@ final class QuickShotDelivery {
 
     private func remember(_ crop: ShotCrop, in window: QuickShotWindow) {
         guard remembersRegion, let display = window.regionDisplay else { return }
-        rememberRegion(ShotRegionRecord(display: display, rect: crop.rect))
+        rememberRegion(ShotRegionRecord(display: display, rect: window.scrollRegion ?? crop.rect))
     }
 }

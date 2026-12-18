@@ -11,7 +11,9 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
 
     private let widthField = QuickShotDimensionField(title: .shotSelectionWidth)
     private let heightField = QuickShotDimensionField(title: .shotSelectionHeight)
-    private let pixels = NSTextField(labelWithString: String(localized: .shotSelectionPixels))
+    private let unit: NSTextField
+    private let fixedSize: CGSize?
+    private let multiply = NSImageView()
     private lazy var lock = QuickShotAspectLock { [weak self] in
         guard let self else { return }
         window?.makeFirstResponder(canvas)
@@ -20,38 +22,56 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
     private var size = CGSize.zero
     private var endingExplicitly = false
 
-    init() {
+    init(fixedSize: CGSize? = nil) {
+        self.fixedSize = fixedSize
+        unit = NSTextField(labelWithString: String(localized: fixedSize == nil ? .shotSelectionPixels : .shotSelectionPoints))
         super.init(frame: .zero)
         wantsLayer = true
-        layer?.backgroundColor = QuickShotBackdrop.accent.cgColor
-        layer?.cornerRadius = 5
-        pixels.font = .systemFont(ofSize: 16)
-        pixels.textColor = NSColor.white.withAlphaComponent(0.9)
-        widthField.delegate = self
-        heightField.delegate = self
-        for view in [widthField, lock, heightField, pixels] { addSubview(view) }
+        layer?.backgroundColor = NSColor(srgbRed: 0, green: 107 / 255, blue: 1, alpha: 1).cgColor
+        layer?.cornerRadius = 3
+        unit.font = QuickShotDimensionField.badgeFont
+        unit.textColor = .white
+        for field in [widthField, heightField] {
+            field.isEditable = fixedSize == nil
+            field.isSelectable = fixedSize == nil
+            if fixedSize == nil {
+                field.delegate = self
+            } else {
+                field.toolTip = nil
+            }
+        }
+        if fixedSize != nil {
+            multiply.image = QuickShotIcon.image("Close", side: 12)
+            multiply.contentTintColor = .white
+            multiply.imageScaling = .scaleNone
+            multiply.setAccessibilityElement(false)
+        }
+        let separator: NSView = fixedSize == nil ? lock : multiply
+        for view in [widthField, separator, heightField, unit] { addSubview(view) }
+        for field in [widthField, heightField] { restore(field) }
         layoutFields()
     }
 
     private func layoutFields() {
-        // Measure gaps from the visible glyphs inside each control's hit area.
-        let gap: CGFloat = 12
-        let digitInset: CGFloat = 5
-        let lockLeadingInset: CGFloat = 7
-        let lockTrailingInset: CGFloat = 6
-        let unitInset: CGFloat = 3
-        widthField.frame = CGRect(x: gap - digitInset, y: 3,
-                                  width: widthField.fittedWidth(maximumLength: Self.maximumInputLength), height: 23)
-        lock.frame = CGRect(x: widthField.frame.maxX + gap - digitInset - lockLeadingInset, y: 3, width: 22, height: 23)
-        heightField.frame = CGRect(x: lock.frame.maxX + gap - lockTrailingInset - digitInset, y: 3,
-                                   width: heightField.fittedWidth(maximumLength: Self.maximumInputLength), height: 23)
-        let label = pixels.intrinsicContentSize
-        let baseline = widthField.frame.minY + widthField.textBaselineFromTop
-        // The label's intrinsic width leaves no room for the cell's horizontal text inset.
-        pixels.frame = CGRect(x: heightField.frame.maxX + gap / 2 - digitInset - unitInset,
-                              y: baseline - pixels.firstBaselineOffsetFromTop,
-                              width: label.width.rounded(.up) + 4, height: label.height)
-        let size = CGSize(width: pixels.frame.maxX + gap - unitInset, height: 29)
+        let padding: CGFloat = 11
+        let gap: CGFloat = 9
+        let digitInset: CGFloat = 4
+        let height: CGFloat = 25
+        widthField.frame = CGRect(x: padding - digitInset, y: 0,
+                                  width: widthField.fittedWidth(maximumLength: Self.maximumInputLength), height: height)
+        let separatorX = widthField.frame.maxX - digitInset + gap
+        if fixedSize == nil {
+            lock.frame = CGRect(x: separatorX - 5, y: 0, width: 18, height: height)
+        } else {
+            multiply.frame = CGRect(x: separatorX - 2, y: (height - 12) / 2, width: 12, height: 12)
+        }
+        heightField.frame = CGRect(x: separatorX + 8 + gap - digitInset, y: 0,
+                                   width: heightField.fittedWidth(maximumLength: Self.maximumInputLength), height: height)
+        let label = unit.intrinsicContentSize
+        unit.frame = CGRect(x: heightField.frame.maxX - digitInset + gap - 2,
+                            y: widthField.textBaselineFromTop - unit.firstBaselineOffsetFromTop,
+                            width: label.width.rounded(.up) + 4, height: label.height)
+        let size = CGSize(width: unit.frame.maxX + padding - 2, height: height)
         guard size != frame.size else { return }
         setFrameSize(size)
         onSizeChange?()
@@ -61,6 +81,7 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
     override var isFlipped: Bool { true }
 
     func update(size: CGSize, locked: Bool) {
+        guard fixedSize == nil else { return }
         self.size = size
         for field in [widthField, heightField] where field.currentEditor() == nil {
             restore(field)
@@ -70,7 +91,7 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
     }
 
     func selectField(at windowPoint: CGPoint) -> Bool {
-        guard !isHidden else { return false }
+        guard fixedSize == nil, !isHidden else { return false }
         let point = convert(windowPoint, from: nil)
         guard let field = [widthField, heightField].first(where: { $0.frame.contains(point) }),
               field.currentEditor() == nil else { return false }
@@ -94,7 +115,14 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
     }
 
     private func restore(_ field: NSTextField) {
-        field.stringValue = String(committedValue(for: field))
+        if let fixedSize {
+            let points = field === widthField ? fixedSize.width : fixedSize.height
+            let style = FloatingPointFormatStyle<CGFloat>(locale: Localization.locale)
+                .grouping(.never).precision(.fractionLength(0...2))
+            field.stringValue = points.formatted(style)
+        } else {
+            field.stringValue = String(committedValue(for: field))
+        }
     }
 
     func controlTextDidChange(_ notification: Notification) {

@@ -26,22 +26,6 @@ struct ShotMosaicStyleTests {
         #expect(reopened.config.shotAnnotationStyles.mosaicBlockSize == 64)
     }
 
-    @Test(arguments: ["", "4.5", "3", "65", "10000"])
-    func invalidDraftIsRejected(_ draft: String) {
-        #expect(AnnotationStyle.parseWidth(draft, in: range) == nil)
-    }
-
-    @Test func integerDraftsAndStepsRespectBounds() {
-        #expect(AnnotationStyle.parseWidth("4", in: range) == 4)
-        #expect(AnnotationStyle.parseWidth(" ６４ ", in: range) == 64)
-        #expect(AnnotationStyle.steppedWidth(from: 20, by: 1, in: range) == 21)
-        #expect(AnnotationStyle.steppedWidth(from: 20, by: -1, in: range) == 19)
-        #expect(AnnotationStyle.steppedWidth(from: 20, by: 10, in: range) == 30)
-        #expect(AnnotationStyle.steppedWidth(from: 20, by: -10, in: range) == 10)
-        #expect(AnnotationStyle.steppedWidth(from: 5, by: -10, in: range) == 4)
-        #expect(AnnotationStyle.steppedWidth(from: 63, by: 10, in: range) == 64)
-    }
-
     @Test(arguments: [
         DragCase(8, 0, 18), DragCase(0, 8, 18), DragCase(-8, 0, 14), DragCase(0, -8, 14),
         DragCase(2, 2, 17), DragCase(8, -8, 16), DragCase(-3, 0, 16),
@@ -53,14 +37,16 @@ struct ShotMosaicStyleTests {
     }
 
     @MainActor
-    @Test(arguments: [false, true])
-    func quickActionsOffersOnlyEditorCopyAndSaveOutputs(fixed: Bool) {
+    @Test
+    func quickActionsOffersOnlyEditorCopyAndSaveOutputs() {
         _ = NSApplication.shared
         var outputs: [QuickShotOutput] = []
-        let toolbar = QuickShotToolbar(fixed: fixed) { action in
+        let toolbar = QuickShotToolbar(fixed: false) { action in
             if case .output(let output) = action { outputs.append(output) }
         }
         for case let button as QuickShotButton in toolbar.subviews {
+            #expect(button.image?.size == CGSize(width: 24, height: 24))
+            #expect(button.image?.isTemplate == true)
             button.performClick(nil)
         }
         #expect(outputs == [.editor, .save, .saveAs, .copy])

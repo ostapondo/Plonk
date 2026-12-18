@@ -124,8 +124,6 @@ extension HotkeyAction {
         case .focusDown: return "focus-down"
         case .findCursor: return "find-cursor"
         case .jumpCursor: return "jump-cursor"
-        case .cropLive: return "crop-live"
-        case .cropStill: return "crop-still"
         case .ruler: return "ruler"
         case .shortcutGuide: return "shortcut-guide"
         case .commandPalette: return "command-palette"

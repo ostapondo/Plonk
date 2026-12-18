@@ -9,7 +9,7 @@ let package = Package(
         .executableTarget(
             name: "plonk",
             path: "Sources/plonk",
-            resources: [.process("Resources")],
+            resources: [.copy("Resources/icon")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(

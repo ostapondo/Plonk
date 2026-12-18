@@ -1,17 +1,16 @@
 import AppKit
-import Carbon.HIToolbox
 import SwiftUI
 
 // Owns every window the app can put on screen. AppDelegate asks for them by
 // name and never touches NSWindow itself.
 
 final class WindowPresenter: NSObject {
-    private let model: AppModel
+    let model: AppModel
 
     private var main: NSWindow?
     private var zonePicker: NSWindow?
     private var fullscreenEditor: NSWindow?
-    private var shotEditor: NSWindow?
+    var shotEditor: NSWindow?
     private var workspaceLaunch: NSPanel?
     private var palette: EditorWindow?
     private var zoneSetPalette: EditorWindow?
@@ -199,30 +198,6 @@ final class WindowPresenter: NSObject {
         workspaceLaunch?.orderOut(nil)
     }
 
-    func showShotEditor(image: NSImage, history: AnnotationHistory = .init(), annotation: ShotAnnotationState? = nil,
-                        mosaicSource: ShotMosaicSource? = nil) {
-        shotEditor?.close()
-        let window = NSWindow(
-            contentRect: .zero,
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
-            backing: .buffered, defer: false
-        )
-        window.title = String(localized: .windowScreenshot)
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        window.contentViewController = NSHostingController(
-            rootView: ShotEditorView(model: model, image: image, history: history, annotation: annotation,
-                                     mosaicSource: mosaicSource, defaultFolder: shotFolder()) { [weak self] copied, path in
-                self?.shotEditor?.close()
-                self?.onShotFinished?(copied, path)
-            }
-        )
-        window.setContentSize(NSSize(width: image.size.width.clamped(to: 700...1400),
-                                     height: (image.size.height + 110).clamped(to: 520...900)))
-        shotEditor = window
-        present(window)
-    }
-
     /// `unified` runs the content up under the title bar, so the sidebar and
     /// the page's own bar reach the top edge and the window has one header
     /// instead of a system one sitting on top of ours. The traffic lights stay
@@ -254,7 +229,7 @@ final class WindowPresenter: NSObject {
         return window
     }
 
-    private func present(_ window: NSWindow?) {
+    func present(_ window: NSWindow?) {
         guard let window else { return }
         if !window.isVisible { window.center() }
         bringForward(window)
@@ -279,19 +254,5 @@ extension WindowPresenter: NSWindowDelegate {
         let window = notification.object as? NSWindow
         if window === palette { closeCommandPalette() }
         if window === zoneSetPalette { closeZoneSetPalette() }
-    }
-}
-
-// Borderless windows refuse key status by default; the fullscreen editor needs
-// it for Esc and buttons.
-final class EditorWindow: NSWindow {
-    var onEscape: (() -> Void)?
-    override var canBecomeKey: Bool { true }
-    override func keyDown(with event: NSEvent) {
-        if event.keyCode == kVK_Escape {
-            onEscape?()
-        } else {
-            super.keyDown(with: event)
-        }
     }
 }

@@ -18,10 +18,8 @@ struct FullscreenZoneEditorView: View {
     @State private var name = ""
     @State private var error: String?
     @State private var selected: Int?
-    /// The set's own gap, edited as digits and kept only while `ownGap` is on;
-    /// off means the default gap in Zones › Overlay.
     @State private var ownGap = false
-    @State private var gapText = ""
+    @State private var gapEdit = ZoneGapEdit(saved: 0)
     /// Which zone's name field has the cursor, by index. Dropped when zones
     /// come or go, since the index would then point at another zone's name.
     @FocusState private var editingName: Int?
@@ -30,7 +28,7 @@ struct FullscreenZoneEditorView: View {
         ZStack(alignment: .bottom) {
             Color.black.opacity(0.35).ignoresSafeArea()
             ZoneCanvas(zones: draft, editable: true, fullscreen: true, selected: selected,
-                       gap: gap ?? model.config.zoneGap) { draft = $0 }
+                       gap: ownGap ? gapEdit.preview : model.config.zoneGap) { draft = $0 }
                 .ignoresSafeArea()
                 .onChange(of: draft.count) { _ in editingName = nil }
             // Sits behind the panel and takes nothing but keys, so the mouse
@@ -44,10 +42,9 @@ struct FullscreenZoneEditorView: View {
             name = setName
             let existing = seed ?? model.zoneSets[setName] ?? []
             draft = existing.isEmpty ? [ZoneRect(0, 0, 1, 1)] : existing
-            if seed == nil, let own = model.config.zoneSetGaps[setName] {
-                ownGap = true
-                gapText = String(Int(own))
-            }
+            let saved = seed == nil ? model.config.zoneSetGaps[setName] : nil
+            ownGap = saved != nil
+            gapEdit = ZoneGapEdit(saved: saved ?? 0)
         }
     }
 
@@ -88,8 +85,8 @@ struct FullscreenZoneEditorView: View {
     /// Zones › Overlay, or a number of its own. A layout of wide zones can
     /// afford air that a six-zone one cannot.
     private var gapRow: some View {
-        HStack(spacing: 10) {
-            Text(.zoneEditorGap)
+        HStack(alignment: .top, spacing: 10) {
+            Text(.zoneEditorGap).frame(height: 22)
             Picker("", selection: $ownGap) {
                 Text(.zoneEditorGapDefault(Int(model.config.zoneGap))).tag(false)
                 Text(.zoneEditorGapOwn).tag(true)
@@ -98,17 +95,14 @@ struct FullscreenZoneEditorView: View {
             .labelsHidden()
             .fixedSize()
             if ownGap {
-                TextField(text: $gapText, prompt: Text("0")) { EmptyView() }
-                    .labelsHidden()
-                    .textFieldStyle(.roundedBorder)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
-                    .frame(width: 56)
-                    .onChange(of: gapText) { typed in
-                        let digits = typed.filter(\.isNumber)
-                        if digits != typed { gapText = digits }
+                NumberInput(title: .zoneEditorGap, draft: $gapEdit.field, unit: .commonPoints) { event in
+                    switch event {
+                    case .changed: gapEdit.updatePreview()
+                    case .confirmed: gapEdit.updatePreview(.confirmation)
+                    case .cancelled: gapEdit.restorePreview()
+                    default: break
                     }
-                Text(.commonPoints).foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -153,13 +147,6 @@ struct FullscreenZoneEditorView: View {
         )
     }
 
-    /// What `gapRow` says, as a value: nil for the default. Anything above
-    /// the limit is held to it, the way `Config.clamp` would on load.
-    private var gap: Double? {
-        guard ownGap else { return nil }
-        return Double(Int(gapText) ?? 0).clamped(to: 0...Config.gapLimit)
-    }
-
     /// Editing without a mouse. Every edit goes through the same geometry the
     /// drag does, so a keyboard cannot produce a layout a mouse could not.
     private func handle(_ key: ZoneKeyCatcher.Key) {
@@ -195,6 +182,8 @@ struct FullscreenZoneEditorView: View {
 
     private func save() {
         guard let actions = model.actions else { return }
+        let gap = ownGap ? gapEdit.valueToSave() : nil
+        if ownGap, gap == nil { return }
         // The zones first, before anything is written: a rename that has
         // gone through cannot be taken back when the names turn out wrong.
         if let refused = draft.compactMap(\.name).first(where: ZoneRect.isRefusedName) {

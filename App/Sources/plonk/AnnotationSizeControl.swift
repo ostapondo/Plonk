@@ -6,7 +6,9 @@ struct AnnotationSizeControl: View {
     @Binding var value: Int
     let kind: Annotation.Kind
     @Binding var hovering: Bool
+    var onEditingChanged: (Bool) -> Void = { _ in }
     @Environment(\.displayScale) private var displayScale
+    @GestureState private var isDragging = false
     @State private var dragValues: (start: Int, last: Int)?
 
     private let diameter: CGFloat = 25
@@ -14,15 +16,9 @@ struct AnnotationSizeControl: View {
     private let surface = Color(white: 0.23)
     private let ink = Color(white: 0.94)
 
-    private var label: LocalizedStringResource {
-        kind == .mosaic ? .mosaicBlockSize : .shotEditorWidth
-    }
-
-    private var valueLabel: LocalizedStringResource {
-        kind == .mosaic ? .mosaicBlockSizeValue(value) : .annotationWidthValue(value)
-    }
-
     var body: some View {
+        let size = kind.sizeControl
+        let valueLabel = size.valueLabel(value)
         ZStack(alignment: .topLeading) {
             dial
                 .frame(width: diameter, height: diameter)
@@ -36,13 +32,13 @@ struct AnnotationSizeControl: View {
                 }
                 .gesture(drag)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(label))
+                .accessibilityLabel(Text(size.title))
                 .accessibilityValue(Text(valueLabel))
                 .accessibilityHint(Text(.annotationSizeDragHelp))
                 .accessibilityAdjustableAction { direction in
                     switch direction {
-                    case .increment: value = min(value + 1, kind.widthRange.upperBound)
-                    case .decrement: value = max(value - 1, kind.widthRange.lowerBound)
+                    case .increment: value = min(value + 1, size.range.upperBound)
+                    case .decrement: value = max(value - 1, size.range.lowerBound)
                     @unknown default: break
                     }
                 }
@@ -54,7 +50,7 @@ struct AnnotationSizeControl: View {
         }
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
         .overlay(alignment: .topLeading) {
-            if hovering {
+            if hovering || dragValues != nil {
                 Text(valueLabel)
                     .font(.system(size: 9, weight: .semibold).monospacedDigit())
                     .foregroundStyle(ink)
@@ -65,6 +61,7 @@ struct AnnotationSizeControl: View {
                     .accessibilityHidden(true)
             }
         }
+        .onChange(of: isDragging) { if !$0 { finishDrag() } }
     }
 
     private var dial: some View {
@@ -94,10 +91,12 @@ struct AnnotationSizeControl: View {
 
     private var drag: some Gesture {
         DragGesture(minimumDistance: 0)
+            .updating($isDragging) { _, active, _ in active = true }
             .onChanged(updateDrag)
             .onEnded { value in
+                guard dragValues != nil else { return }
                 updateDrag(value)
-                dragValues = nil
+                finishDrag()
             }
     }
 
@@ -105,9 +104,17 @@ struct AnnotationSizeControl: View {
         let previous = dragValues ?? (start: value, last: value)
         let next = AnnotationStyle.draggedWidth(from: previous.start, horizontal: drag.translation.width,
                                                vertical: drag.translation.height, in: kind.widthRange)
+        let started = dragValues == nil
         dragValues = (start: previous.start, last: next)
+        if started { onEditingChanged(true) }
         if next != previous.last { value = next }
         updateHover(at: drag.location)
+    }
+
+    private func finishDrag() {
+        guard dragValues != nil else { return }
+        dragValues = nil
+        onEditingChanged(false)
     }
 
     private func updateHover(at location: CGPoint) {
