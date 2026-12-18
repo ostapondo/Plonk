@@ -123,6 +123,10 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Changed
 
+- Capture Window, from Settings, a voice command or `mode=window` in the API
+  and MCP, uses Plonk's own window picker instead of macOS's. It needs Screen
+  Recording like any other capture, and returns the window with its shadow on
+  an opaque white background.
 - **The settings window is Liquid Glass on macOS 26.** The ground is the
   desktop, blurred; the sidebar and the cards are glass over it, the selected
   page is a glass pill that slides between rows, and buttons, shortcut keys
