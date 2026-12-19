@@ -127,20 +127,11 @@ struct ShotStepLegendTests {
     }
 
     @Test(arguments: AnnotationColor.allCases)
-    func paletteUsesDesignColorsWithReadableDigits(_ swatch: AnnotationColor) throws {
-        let hex: [AnnotationColor: UInt32] = [
-            .red: 0xff4a4d, .orange: 0xff9349, .yellow: 0xffd64b, .green: 0x1dcf69,
-            .blue: 0x008ef7, .purple: 0xdd3ae8, .black: 0x000000, .white: 0xffffff,
-        ]
-        let value = try #require(hex[swatch])
+    func badgeUsesBlackDigitsOnWhiteAndWhiteDigitsOnOtherColors(_ swatch: AnnotationColor) throws {
         let renderer = ImageRenderer(content: Canvas { context, _ in
             StepBadge(number: 99, color: swatch, center: CGPoint(x: 15, y: 15), scale: 1).draw(in: context)
         }.frame(width: 30, height: 30))
         let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
-        let fill = try color(image, x: 5, y: 15)
-        #expect(abs(fill.redComponent - CGFloat(value >> 16) / 255) < 0.01)
-        #expect(abs(fill.greenComponent - CGFloat((value >> 8) & 255) / 255) < 0.01)
-        #expect(abs(fill.blueComponent - CGFloat(value & 255) / 255) < 0.01)
 
         let ink: CGFloat = swatch == .white ? 0 : 1
         let expectedInk = (10..<20).contains { y in

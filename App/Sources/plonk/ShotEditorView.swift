@@ -118,7 +118,7 @@ struct ShotEditorView: View {
                     if !editing { marks.input.restoreFocus() }
                 }
             } else if annotation.tool == .stepNumber {
-                AnnotationPalette(selection: marks.stepColor(annotation), compact: true, paint: StepBadge.paint) {
+                AnnotationPalette(selection: marks.stepColor(annotation), compact: true) {
                     marks.finishText()
                     marks.input.restoreFocus()
                 }
