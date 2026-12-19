@@ -44,7 +44,7 @@ extension AppDelegate {
             update(\.awakeTimeoutMinutes, to: minutes ?? 0)
             setAwake(true)
         case .awakeOff: setAwake(false)
-        case .capture(let mode): runCapture(mode, openEditor: false)
+        case .capture(let mode): capture(mode)
         case .launchWorkspace(let name): launchWorkspace(named: name, onScreen: nil)
         }
     }
