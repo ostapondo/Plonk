@@ -92,6 +92,7 @@
 "shot.scrollTooSmall" = "请选择至少 32 × 32 像素的区域。";
 "shot.scrollFailed" = "无法开始滚动截图。";
 "shot.scrollCaptureInterrupted" = "取帧已中断，可以输出已捕获的长图。";
+"shot.scrollStalled" = "画面未变化，已切换为手动滚动。";
 "shot.scrollRecoveryNeeded" = "拼接已暂停，请向上滚回上次成功位置。";
 "shot.scrollHasMarks" = "滚动截图只能从没有标注的选区开始。请先撤销标注。";
 "shot.selectionWidth" = "选区宽度";

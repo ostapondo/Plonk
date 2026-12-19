@@ -4,6 +4,13 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ## Unreleased
 
+### Fixed
+
+- **Scrolling capture stops sending wheel events when scrolling stalls.**
+  If neither the image nor the reported scroll position changes for three
+  seconds, Plonk switches to manual scrolling and keeps the preview. Press
+  Space to resume automatic scrolling.
+
 ## 0.4.4 — 2026-12-18
 
 ### Added
