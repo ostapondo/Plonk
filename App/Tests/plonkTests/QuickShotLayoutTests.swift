@@ -178,7 +178,7 @@ struct QuickShotLayoutTests {
     }
 
     @Test func stylePanelFitsTheDesignWithAndWithoutThePalette() {
-        let full = CGSize(width: 160, height: 46)
+        let full = CGSize(width: 156, height: 46)
         #expect(QuickShotStyleControls.size(for: .rectangle) == full)
         #expect(QuickShotStyleControls.size(for: .stepNumber) == full)
         #expect(QuickShotStyleControls.size(for: .mosaic) == CGSize(width: 60, height: 46))

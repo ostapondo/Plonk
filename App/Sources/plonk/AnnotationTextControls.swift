@@ -7,7 +7,7 @@ struct AnnotationTextControls: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AnnotationPalette(selection: $style.color, compact: true, onSelect: onSelectColor)
+            AnnotationPalette(selection: $style.color, layout: .compactRow, onSelect: onSelectColor)
             AnnotationSizeSlider(value: $style.width, kind: .text, onEditingChanged: onSizeEditingChanged)
         }
         .fixedSize()
