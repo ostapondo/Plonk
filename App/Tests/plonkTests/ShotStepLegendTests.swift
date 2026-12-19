@@ -87,16 +87,14 @@ struct ShotStepLegendTests {
 
         for row in legend.rows {
             let x = 110 + Int(row.badge.bounds.minX) + 6
-            let sample = try color(output, x: x, y: Int(row.badge.center.y))
-            if row.badge.color == .red {
-                #expect(abs(sample.redComponent - 1) < 0.04)
-                #expect(abs(sample.greenComponent - 74.0 / 255) < 0.04)
-                #expect(abs(sample.blueComponent - 77.0 / 255) < 0.04)
-            } else {
-                #expect(abs(sample.redComponent) < 0.04)
-                #expect(abs(sample.greenComponent - 142.0 / 255) < 0.04)
-                #expect(abs(sample.blueComponent - 247.0 / 255) < 0.04)
-            }
+            let sample = try #require(output.colorAt(x: x, y: Int(row.badge.center.y))?.usingColorSpace(.sRGB))
+            let renderer = ImageRenderer(content: row.badge.color.paint.frame(width: 1, height: 1))
+            let swatch = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+            let expected = try #require(swatch.colorAt(x: 0, y: 0)?.usingColorSpace(.sRGB))
+            #expect(abs(sample.redComponent - expected.redComponent) < 0.01)
+            #expect(abs(sample.greenComponent - expected.greenComponent) < 0.01)
+            #expect(abs(sample.blueComponent - expected.blueComponent) < 0.01)
+
             let textArea = max(0, Int(row.textOrigin.y))..<min(output.pixelsHigh, Int(row.textOrigin.y) + 45)
             let textInk = textArea.contains { y in
                 ((110 + Int(row.textOrigin.x))..<output.pixelsWide).contains { x in
