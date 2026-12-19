@@ -38,6 +38,6 @@ final class QuickShotAspectLock: NSButton {
 
     @objc private func activate() { invoke() }
 
-    private static let openLock = QuickShotIcon.image("AspectRatioUnlock", side: 12)
-    private static let closedLock = QuickShotIcon.image("AspectRatioLock", side: 12)
+    private static let openLock = ShotIcons.load("AspectRatioUnlock", templateSide: 12)
+    private static let closedLock = ShotIcons.load("AspectRatioLock", templateSide: 12)
 }
