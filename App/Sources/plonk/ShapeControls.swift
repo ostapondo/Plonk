@@ -50,7 +50,7 @@ struct ShapeControls {
                     return (.resize(direction), center)
                 }
             }
-        case .text:
+        case .text, .stepNumber:
             outline = nil
             handles = []
         }
@@ -82,6 +82,8 @@ struct ShapeControls {
             return mark.mosaic.map { covers($0.frame(in: size, viewport: viewport)) } == true
         case .text:
             return mark.textBounds(in: CGRect(origin: .zero, size: size)).contains(point)
+        case .stepNumber:
+            return mark.stepBadge(in: CGRect(origin: .zero, size: size))?.path.contains(point) == true
         case .regionHighlight where covers(mark.boundingRect(in: size)):
             return true
         default:

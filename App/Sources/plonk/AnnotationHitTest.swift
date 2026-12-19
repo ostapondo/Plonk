@@ -25,13 +25,20 @@ struct AnnotationHitTest {
              drawing: Bool = false) -> Hit? {
         let controls = selected.map { ShapeControls($0, size: size, viewport: viewport) }
         if let selected, let handle = controls?.handle(at: point) { return .handle(selected, handle) }
+        if let mark = frontMark(at: point, size: size, viewport: viewport, drawing: drawing) {
+            return mark.kind == .text && !allowsText ? nil : .body(mark)
+        }
+        if let selected, controls?.containsOutline(point) == true { return .outline(selected) }
+        return nil
+    }
+
+    func frontMark(at point: CGPoint, size: CGSize, viewport: CGRect, drawing: Bool = false) -> Annotation? {
         for layer in [Annotation.RenderLayer.drawing, .mosaic] {
             if let mark = annotations.last(where: {
                 $0.kind.renderLayer == layer
                     && ShapeControls.contains(point, in: $0, size: size, viewport: viewport, interior: !drawing)
-            }) { return mark.kind == .text && !allowsText ? nil : .body(mark) }
+            }) { return mark }
         }
-        if let selected, controls?.containsOutline(point) == true { return .outline(selected) }
         return nil
     }
 

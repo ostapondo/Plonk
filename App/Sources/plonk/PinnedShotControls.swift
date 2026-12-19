@@ -19,9 +19,9 @@ final class PinnedShotControls: PinnedShotHoverView {
         super.init(frame: .zero)
         closeButton.focusRingType = .none
         unpinButton.focusRingType = .none
-        closeButton.setTemplateImage(PinnedShotIcons.close, side: Self.iconSide,
+        closeButton.setTemplateImage(ShotIcons.close, side: Self.iconSide,
                                      tint: NSColor(srgbRed: 1, green: 74 / 255, blue: 77 / 255, alpha: 1))
-        unpinButton.setTemplateImage(PinnedShotIcons.pin, side: Self.iconSide,
+        unpinButton.setTemplateImage(ShotIcons.pin, side: Self.iconSide,
                                      tint: NSColor(srgbRed: 0, green: 142 / 255, blue: 247 / 255, alpha: 1))
         Self.style(closeButton, white: 44, radius: Self.buttonSide / 2, border: 1, borderOpacity: 0.74,
                    shadowOffset: 1, shadowRadius: 1.5, shadowOpacity: 0.3)

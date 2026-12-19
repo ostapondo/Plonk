@@ -224,7 +224,7 @@ struct AnnotationStyleTests {
         case .highlight: \.highlight
         case .pen: \.pen
         case .regionHighlight: \.regionHighlight
-        case .mosaic, .text: nil
+        case .mosaic, .text, .stepNumber: nil
         }
     }
 

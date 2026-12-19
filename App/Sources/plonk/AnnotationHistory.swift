@@ -10,6 +10,18 @@ struct AnnotationHistory {
     var canUndo: Bool { !undoStack.isEmpty }
     var canRedo: Bool { !redoStack.isEmpty }
 
+    var nextStepNumber: Int { (annotations.compactMap { $0.step?.number }.max() ?? 0) + 1 }
+
+    @discardableResult
+    mutating func placeStep(at point: CGPoint, color: AnnotationColor, captureWidth: CGFloat,
+                            diameter: Int = AnnotationStep.defaultDiameter) -> Annotation {
+        let step = AnnotationStep(number: nextStepNumber, pointFraction: captureWidth > 0 ? 1 / captureWidth : 1,
+                                  diameter: diameter)
+        let mark = Annotation(kind: .stepNumber, points: [point], colorIndex: color.index, width: 0, step: step)
+        append(mark)
+        return mark
+    }
+
     func annotation(id: UUID) -> Annotation? {
         annotations.first { $0.id == id }
     }
@@ -27,6 +39,18 @@ struct AnnotationHistory {
     mutating func remove(id: UUID) {
         guard let index = annotations.firstIndex(where: { $0.id == id }) else { return }
         record(Change(index: index, before: annotations[index], after: nil))
+    }
+
+    @discardableResult
+    mutating func commitText(_ mark: Annotation) -> UUID? {
+        guard mark.draftContent != nil else { return nil }
+        guard let updated = mark.committedDraft else {
+            remove(id: mark.id)
+            return nil
+        }
+        if annotation(id: mark.id) == nil { append(updated) }
+        else { replace(updated) }
+        return updated.id
     }
 
     mutating func finishAmending() {

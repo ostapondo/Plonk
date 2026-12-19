@@ -44,7 +44,6 @@ final class QuickShotStylePanel: NSView {
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
-        // The arrow, hover help and shadow can extend beyond the controls.
         guard contains(point) else { return nil }
         return super.hitTest(point) ?? self
     }
@@ -87,27 +86,12 @@ final class QuickShotStylePanel: NSView {
                 QuickShotStyleControls(kind: kind, annotation: annotation, marks: marks, viewWidth: viewWidth,
                                        sizeHovered: $sizeHovered)
                     .position(x: position.panel.midX - origin.x, y: position.panel.midY - origin.y)
-                if !position.beside { pointer }
                 if sizeHovered {
                     QuickShotStyleControls.sizeHelp
                         .frame(maxWidth: position.help.width)
                         .position(x: position.help.midX - origin.x, y: position.help.midY - origin.y)
                 }
             }
-        }
-
-        private var pointer: some View {
-            let x = position.anchorX - origin.x
-            let y = (position.above ? position.panel.maxY : position.panel.minY) - origin.y
-            let tip = y + (position.above ? 5 : -5)
-            return Path { path in
-                path.move(to: CGPoint(x: x - 5, y: y))
-                path.addLine(to: CGPoint(x: x, y: tip))
-                path.addLine(to: CGPoint(x: x + 5, y: y))
-            }
-            .fill(QuickShotStyleControls.surface)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
         }
     }
 }

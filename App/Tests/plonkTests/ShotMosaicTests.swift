@@ -155,8 +155,12 @@ struct ShotMosaicTests {
 
         let crop = try #require(ShotCrop(bitmap: bitmap, rect: full, history: interaction.history))
         let output = try png(crop.rendered())
-        #expect(try matches(output, at: (10, 24), NSColor(AnnotationColor.red.paint)))
-        #expect(try matches(output, at: (18, 24), NSColor(AnnotationColor.red.paint)))
+        // The stroke where no mosaic reaches it, not `Color.red` itself: what SwiftUI resolves
+        // that to depends on the SDK, and the rendered pixel does not move with it.
+        let red = try #require(output.colorAt(x: 4, y: 24)?.usingColorSpace(.sRGB))
+        #expect(red.redComponent > 0.9 && red.greenComponent < 0.4 && red.blueComponent < 0.4)
+        #expect(try matches(output, at: (10, 24), red))
+        #expect(try matches(output, at: (18, 24), red))
         #expect(try matches(output, at: (24, 24), NSColor(AnnotationColor.blue.paint)))
         #expect(try matches(output, at: (63, 48), .orange))
         #expect(try matches(output, at: (31, 39), .green))

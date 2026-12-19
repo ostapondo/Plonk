@@ -6,8 +6,12 @@ struct AnnotationText: Equatable {
     /// One typographic point as a fraction of the captured image's width.
     var pointFraction: CGFloat
 
-    var hasVisibleContent: Bool {
-        content.unicodeScalars.contains { scalar in
+    var hasVisibleContent: Bool { content.hasVisibleAnnotationContent }
+}
+
+extension String {
+    var hasVisibleAnnotationContent: Bool {
+        unicodeScalars.contains { scalar in
             !scalar.properties.isWhitespace && !scalar.properties.isDefaultIgnorableCodePoint &&
                 !CharacterSet.controlCharacters.contains(scalar)
         }
@@ -53,15 +57,6 @@ extension Annotation {
         guard let text, let textStyle,
               let placement = textPlacement(in: CGRect(origin: .zero, size: size)) else { return }
         let layout = ShotTextLayout(text.content, style: textStyle)
-        context.withCGContext { cg in
-            cg.saveGState()
-            cg.translateBy(x: placement.origin.x, y: placement.origin.y)
-            cg.scaleBy(x: placement.scale, y: placement.scale)
-            NSGraphicsContext.saveGraphicsState()
-            NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: true)
-            layout.draw()
-            NSGraphicsContext.restoreGraphicsState()
-            cg.restoreGState()
-        }
+        layout.draw(in: context, at: placement.origin, scale: placement.scale)
     }
 }

@@ -6,7 +6,7 @@ import SwiftUI
 // Stroke width follows the same rule: a fraction of the canvas width.
 
 struct Annotation: Identifiable, Equatable {
-    enum RenderLayer {
+    enum RenderLayer: CaseIterable {
         case mosaic
         case drawing
     }
@@ -21,6 +21,7 @@ struct Annotation: Identifiable, Equatable {
         case mosaic
         case regionHighlight
         case text
+        case stepNumber
 
         var id: String { rawValue }
 
@@ -35,6 +36,7 @@ struct Annotation: Identifiable, Equatable {
             case .mosaic: return "square.grid.3x3"
             case .regionHighlight: return "rectangle.dashed"
             case .text: return "a"
+            case .stepNumber: return "number.circle"
             }
         }
 
@@ -51,6 +53,7 @@ struct Annotation: Identifiable, Equatable {
             case .mosaic: return .toolMosaic
             case .regionHighlight: return .toolRegionHighlight
             case .text: return .toolText
+            case .stepNumber: return .toolStepNumber
             }
         }
 
@@ -59,22 +62,22 @@ struct Annotation: Identifiable, Equatable {
         var hasShapeHandles: Bool {
             switch self {
             case .line, .arrow, .rectangle, .ellipse, .regionHighlight, .mosaic: return true
-            case .pen, .highlight, .text: return false
+            case .pen, .highlight, .text, .stepNumber: return false
             }
         }
         var shiftConstraint: AnnotationConstraint? {
             switch self {
             case .line, .arrow: return .lineAngle
             case .rectangle, .ellipse, .regionHighlight: return .square
-            case .pen, .highlight, .mosaic, .text: return nil
+            case .pen, .highlight, .mosaic, .text, .stepNumber: return nil
             }
         }
-        var acceptsAPIPoints: Bool { self != .mosaic && self != .regionHighlight && self != .text }
+        var acceptsAPIPoints: Bool { self != .mosaic && self != .regionHighlight && self != .text && self != .stepNumber }
 
         var renderLayer: RenderLayer {
             switch self {
             case .mosaic: return .mosaic
-            case .rectangle, .ellipse, .line, .arrow, .highlight, .pen, .regionHighlight, .text: return .drawing
+            case .rectangle, .ellipse, .line, .arrow, .highlight, .pen, .regionHighlight, .text, .stepNumber: return .drawing
             }
         }
     }
@@ -89,6 +92,7 @@ struct Annotation: Identifiable, Equatable {
     var mosaicBlockSize: Int?
     var mosaic: ShotMosaic?
     var text: AnnotationText?
+    var step: AnnotationStep?
 
     static let palette = AnnotationColor.allCases.map(\.paint)
 
@@ -110,6 +114,7 @@ struct Annotation: Identifiable, Equatable {
         mark.width /= crop.width
         mark.arrowHeadWidth /= crop.width
         mark.text?.pointFraction /= crop.width
+        mark.step?.pointFraction /= crop.width
         return mark
     }
 
@@ -184,6 +189,8 @@ enum AnnotationRenderer {
                                style: stroke.style)
             case .text:
                 annotation.drawText(in: context, size: size)
+            case .stepNumber:
+                annotation.drawStep(in: context, size: size)
             case .mosaic:
                 guard let mosaic = annotation.mosaic, let pixelViewport else { continue }
                 mosaic.draw(in: context, size: size, viewport: pixelViewport)
@@ -207,7 +214,7 @@ enum AnnotationRenderer {
             return (Path(ellipseIn: mark.boundingRect(in: size)), StrokeStyle(lineWidth: width))
         case .line, .arrow:
             return (linePath(for: mark, in: size), round)
-        case .text, .mosaic:
+        case .text, .mosaic, .stepNumber:
             return (Path(), round)
         }
     }
@@ -242,38 +249,35 @@ extension NSImage {
     func annotated(with annotations: [Annotation], pixelViewport: CGRect? = nil) -> NSImage? {
         guard !annotations.isEmpty else { return self }
         let renderSize = pixelViewport?.size ?? size
-        let renderer = ImageRenderer(content:
-            AnnotatedImage(image: self, annotations: annotations, pixelViewport: pixelViewport)
-                .frame(width: renderSize.width, height: renderSize.height)
-        )
+        let scale = size.width > 0 ? renderSize.width / size.width : 1
+        let legend = ShotStepLegend(annotations: annotations, scale: scale)
+        let outputSize = CGSize(width: renderSize.width + legend.size.width,
+                                height: max(renderSize.height, legend.size.height))
+        let canvas = AnnotatedImage(image: self, annotations: annotations, pixelViewport: pixelViewport)
+            .frame(width: renderSize.width, height: renderSize.height)
+        let renderer = ImageRenderer(content: HStack(alignment: .top, spacing: 0) {
+            VStack(spacing: 0) {
+                canvas
+                if outputSize.height > renderSize.height {
+                    Color.white.frame(width: renderSize.width, height: outputSize.height - renderSize.height)
+                }
+            }
+            if !legend.rows.isEmpty {
+                legend
+                    .frame(height: outputSize.height, alignment: .top)
+                    .background(Color.white)
+            }
+        }
+        .frame(width: outputSize.width, height: outputSize.height, alignment: .topLeading))
         renderer.scale = pixelViewport == nil ? ScreenshotManager.nativeScale(of: self) : 1
         if pixelViewport == nil { return renderer.nsImage }
         guard let pixels = renderer.cgImage else { return nil }
+        let outputPoints = legend.rows.isEmpty ? size
+            : CGSize(width: outputSize.width / scale, height: outputSize.height / scale)
         let rep = NSBitmapImageRep(cgImage: pixels)
-        rep.size = size
-        let result = NSImage(size: size)
+        rep.size = outputPoints
+        let result = NSImage(size: outputPoints)
         result.addRepresentation(rep)
         return result
-    }
-}
-
-/// The image with its annotations, rendered on screen and exported as-is.
-struct AnnotatedImage: View {
-    let image: NSImage
-    let annotations: [Annotation]
-    var live: Annotation?
-    var selectedText: UUID?
-    var selection: ShapeControls.Selection?
-    var pixelViewport: CGRect?
-    var mosaicSource: ShotMosaicSource?
-
-    var body: some View {
-        let size = pixelViewport?.size ?? image.size
-        let aspectRatio = size.width > 0 && size.height > 0 ? size.width / size.height : nil
-        AnnotationLayer(image: Image(nsImage: image), annotations: annotations, live: live,
-                        selectedText: selectedText, selection: selection,
-                        pixelViewport: pixelViewport, mosaicSource: mosaicSource)
-            .aspectRatio(aspectRatio, contentMode: .fit)
-            .clipped()
     }
 }

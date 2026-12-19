@@ -137,7 +137,7 @@ struct PinnedShotTests {
         context.fill(pixels)
         let firstFrame = mode == .live ? try #require(context.makeImage()) : image
         let placement = PinnedShotGeometry.Placement(frame: CGRect(x: 80, y: 90, width: 120, height: 105), percent: 150)
-        return PinnedShot(source: source, placement: placement, document: document, firstFrame: firstFrame,
+        return PinnedShot(source: source, placement: placement, document: document, firstFrame: firstFrame, contentSize: size,
                           stream: mode == .live ? PinnedShotStream() : nil, annotationDefaults: { .init() },
                           onUnpin: onUnpin, onClose: onClose)
     }

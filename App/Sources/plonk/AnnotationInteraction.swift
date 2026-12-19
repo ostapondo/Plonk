@@ -53,8 +53,12 @@ struct AnnotationInteraction {
     mutating func beginEdit(at point: CGPoint, size: CGSize, viewport: CGRect, allowsText: Bool = false,
                             drawing: Bool = false) -> Bool {
         finishSizeEditing()
-        guard let hit = hitTest.hit(at: point, size: size, viewport: viewport, allowsText: allowsText,
-                                    drawing: drawing) else {
+        let hit = hitTest.hit(at: point, size: size, viewport: viewport, allowsText: allowsText, drawing: drawing)
+        return beginEdit(hit, at: point, size: size, viewport: viewport)
+    }
+
+    mutating func beginEdit(_ hit: AnnotationHitTest.Hit?, at point: CGPoint, size: CGSize, viewport: CGRect) -> Bool {
+        guard let hit else {
             selectedID = nil
             finishHighlightStyleEditing()
             return false
@@ -167,15 +171,15 @@ struct AnnotationInteraction {
     }
 
     @discardableResult
+    mutating func placeStep(at point: CGPoint, color: AnnotationColor, captureWidth: CGFloat, diameter: Int) -> Annotation {
+        history.placeStep(at: point, color: color, captureWidth: captureWidth, diameter: diameter)
+    }
+
+    @discardableResult
     mutating func commitText(_ mark: Annotation) -> UUID? {
-        guard let text = mark.text else { return nil }
-        guard text.hasVisibleContent else {
-            remove(id: mark.id)
-            return nil
-        }
-        if history.annotation(id: mark.id) == nil { history.append(mark) }
-        else { history.replace(mark) }
-        return mark.id
+        let id = history.commitText(mark)
+        validateSelection()
+        return id
     }
 
     mutating func remove(id: UUID) {

@@ -14,8 +14,8 @@ struct AnnotationSizeSliderTests {
         }
     }
 
-    @Test(arguments: [Annotation.Kind.mosaic, .text])
-    func mosaicStrengthAndFontSizeUseLinearSteps(kind: Annotation.Kind) {
+    @Test(arguments: [Annotation.Kind.mosaic, .text, .stepNumber])
+    func linearSlidersRoundAndClampSize(kind: Annotation.Kind) {
         let range = kind.widthRange
         for size in range {
             let position = AnnotationSizeSlider.position(for: size, kind: kind)
