@@ -24,8 +24,8 @@ struct PinnedShotControlsTests {
         #expect(unpin.image?.isTemplate == true)
         #expect(close.contentTintColor == NSColor(srgbRed: 1, green: 74 / 255, blue: 77 / 255, alpha: 1))
         #expect(unpin.contentTintColor == NSColor(srgbRed: 0, green: 142 / 255, blue: 247 / 255, alpha: 1))
-        #expect(PinnedShotIcons.close?.size == CGSize(width: 24, height: 24))
-        #expect(PinnedShotIcons.pin?.size == CGSize(width: 24, height: 24))
+        #expect(ShotIcons.close?.size == CGSize(width: 24, height: 24))
+        #expect(ShotIcons.pin?.size == CGSize(width: 24, height: 24))
         #expect(!unpin.isHidden)
 
         let badge = try #require(controls.subviews.last)

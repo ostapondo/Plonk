@@ -2,7 +2,7 @@ import AppKit
 
 extension QuickShotSession {
     var isWaitingForSelection: Bool {
-        onClose != nil && windowCapture == nil && windows.allSatisfy { $0.canvas.isWaitingForSelection }
+        onClose != nil && scrolling == nil && windowCapture == nil && windows.allSatisfy { $0.canvas.isWaitingForSelection }
     }
 
     var canSample: Bool { isWaitingForSelection && !extending }
@@ -44,6 +44,7 @@ extension QuickShotSession {
     }
 
     func updatePointer(at pointer: CGPoint) {
+        guard scrolling == nil else { return }
         magnifier.update(at: pointer)
         guard selectionMode.allowsWindows, windows.first?.canvas.fixed == false else { return }
         let waiting = isWaitingForSelection

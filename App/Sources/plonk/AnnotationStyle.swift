@@ -36,13 +36,14 @@ extension AnnotationStyle {
 
 extension Annotation.Kind {
     static let styleOrder: [Self] = [.rectangle, .ellipse, .line, .arrow, .highlight, .pen, .regionHighlight]
-    static let quickShotOrder: [Self] = [
-        .rectangle, .ellipse, .line, .arrow, .pen, .highlight, .mosaic, .regionHighlight, .text,
+    static let toolbarOrder: [Self] = [
+        .rectangle, .ellipse, .line, .arrow, .pen, .highlight, .mosaic, .regionHighlight, .text, .stepNumber,
     ]
 
     var sizeControl: AnnotationSize {
         switch self {
         case .text: .font
+        case .stepNumber: .stepDiameter
         case .mosaic: .mosaicBlock
         case .regionHighlight: .regionBorder
         case .highlight: .stroke(5...9999)

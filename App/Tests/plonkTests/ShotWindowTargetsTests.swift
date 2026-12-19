@@ -82,7 +82,8 @@ struct ShotWindowTargetsTests {
                                         onScreen: true, ownerName: "", title: "")
         let back = WindowServer.Window(id: 2, pid: 1, level: 0, bounds: backBounds,
                                        onScreen: true, ownerName: "", title: "")
-        let targets = ShotWindowTargets(windows: [front, back])
+        let windows = [front, back].compactMap { WindowServer.screenshotWindow($0, displays: [(display, display)]) }
+        let targets = ShotWindowTargets(windows: windows)
         for x in [40, 80] {
             let point = CGPoint(x: x, y: 50)
             #expect(targets.target(at: point, from: display) == .blocked)
@@ -110,6 +111,28 @@ struct ShotWindowTargetsTests {
         }
         let hidden = CGRect(x: 0, y: 20, width: 240, height: 160)
         #expect(WindowServer.screenshotWindow(dock, displays: [(display, hidden)]) == nil)
+    }
+
+    @Test(arguments: [NSWindow.Level.floating.rawValue, NSWindow.Level.screenSaver.rawValue])
+    func fullDisplayOverlaysDoNotBlockWindows(_ level: Int) {
+        let overlay = WindowServer.Window(id: 1, pid: 1, level: level, bounds: display,
+                                          onScreen: true, ownerName: "", title: "")
+        let app = WindowServer.Window(id: 2, pid: 2, level: 0, bounds: backBounds,
+                                      onScreen: true, ownerName: "", title: "")
+        let windows = [overlay, app].compactMap { WindowServer.screenshotWindow($0, displays: [(display, display)]) }
+        let targets = ShotWindowTargets(windows: windows)
+        #expect(targets.target(at: CGPoint(x: 100, y: 80), from: display) == .window(2))
+        #expect(targets.target(at: CGPoint(x: 30, y: 80), from: display) == .desktop)
+    }
+
+    @Test(arguments: [NSWindow.Level.normal.rawValue, NSWindow.Level.modalPanel.rawValue])
+    func fullDisplayOrdinaryAndModalWindowsRemainTargets(_ level: Int) {
+        let window = WindowServer.Window(id: 1, pid: 1, level: level, bounds: display,
+                                         onScreen: true, ownerName: "", title: "")
+        let windows = [window].compactMap { WindowServer.screenshotWindow($0, displays: [(display, display)]) }
+        let targets = ShotWindowTargets(windows: windows)
+        let expected: ShotWindowTargets.Target = level == NSWindow.Level.normal.rawValue ? .window(1) : .blocked
+        #expect(targets.target(at: CGPoint(x: 100, y: 80), from: display) == expected)
     }
 
     private func stackedWindows(frontIsSelectable: Bool = true) -> ShotWindowTargets {

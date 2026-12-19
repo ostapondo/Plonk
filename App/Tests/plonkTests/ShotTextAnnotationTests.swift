@@ -55,7 +55,7 @@ struct ShotTextAnnotationTests {
         revised.text?.fontSize = 36
         revised.colorIndex = AnnotationColor.green.index
         history.commitText(revised)
-        history.deleteText(id: first.id)
+        history.deleteMark(id: first.id)
         #expect(history.annotations.map(\.kind) == [.rectangle, .text])
         history.undo()
         #expect(history.annotations.map(\.id) == originalOrder)
@@ -110,9 +110,9 @@ struct ShotTextAnnotationTests {
         #expect(history.text(at: .zero, in: frame, clippedTo: frame) == nil)
     }
 
-    @Test func textToolSymbolsAreAvailableForBothToolbars() {
+    @Test func textToolHasAnSVGAndSystemSymbolFallback() {
         #expect(NSImage(systemSymbolName: Annotation.Kind.text.symbol, accessibilityDescription: nil) != nil)
-        #expect(String(localized: .annotationTextGlyph) == "A")
+        #expect(ShotIcons.annotations[.text]?.size == CGSize(width: 24, height: 24))
         #expect(!Annotation.Kind.text.acceptsAPIPoints)
     }
 

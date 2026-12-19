@@ -8,11 +8,12 @@ struct QuickShotControls {
     private let stylePanel = QuickShotStylePanel()
     private let safeArea: CGRect
 
-    init(fixed: Bool, safeArea: CGRect, pinMode: ShotPinMode?, perform: @escaping (QuickShotToolbar.Action) -> Void) {
-        toolbar = QuickShotToolbar(fixed: fixed, perform: perform)
+    init(fixed: Bool, safeArea: CGRect, pinMode: ShotPinMode?, allowsScrolling: Bool,
+         perform: @escaping (QuickShotToolbar.Action) -> Void) {
+        toolbar = QuickShotToolbar(fixed: fixed, allowsScrolling: allowsScrolling, perform: perform)
         pinButton = fixed ? nil : pinMode.map { mode in
             let button = QuickShotButton(symbol: "pin.fill", title: mode.actionTitle) { perform(.output(.pin)) }
-            button.setTemplateImage(PinnedShotIcons.pin, side: 24,
+            button.setTemplateImage(ShotIcons.pin, side: 24,
                                     tint: NSColor(srgbRed: 228 / 255, green: 232 / 255, blue: 238 / 255, alpha: 1))
             button.wantsLayer = true
             button.layer?.backgroundColor = NSColor(srgbRed: 59 / 255, green: 59 / 255, blue: 59 / 255, alpha: 1).cgColor
@@ -68,6 +69,14 @@ struct QuickShotControls {
     func placeAroundWindow(_ frame: CGRect, annotation: ShotAnnotationState, marks: ShotMarkup) {
         toolbar.frame = QuickShotLayout.windowToolbar(fittedToolbarSize(), outside: frame, in: safeArea)
         placeStylePanel(annotation, marks: marks, avoiding: frame)
+    }
+
+    func placeFixed(imageSize: CGSize, annotation: ShotAnnotationState, marks: ShotMarkup) -> CGRect {
+        let position = QuickShotLayout.fixed(image: imageSize, toolbar: fittedToolbarSize(),
+                                             reserve: QuickShotStyleControls.size.height, area: safeArea)
+        toolbar.frame = position.toolbar
+        placeStylePanel(annotation, marks: marks, avoiding: position.image)
+        return position.image
     }
 
     private func fittedToolbarSize() -> CGSize {

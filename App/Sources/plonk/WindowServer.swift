@@ -58,9 +58,11 @@ enum WindowServer {
     }
 
     static func screenshotWindow(_ window: Window, displays: [(frame: CGRect, visible: CGRect)]) -> Window? {
-        guard window.level == Int(CGWindowLevelForKey(.dockWindow)),
+        guard window.level > NSWindow.Level.normal.rawValue,
               let (frame, visible) = displays.first(where: { sameFrame($0.frame, window.bounds) })
         else { return window }
+        if window.level == NSWindow.Level.modalPanel.rawValue { return window }
+        guard window.level == Int(CGWindowLevelForKey(.dockWindow)) else { return nil }
         let edge: CGRect
         if visible.minX > frame.minX {
             edge = frame.divided(atDistance: visible.minX - frame.minX, from: .minXEdge).slice

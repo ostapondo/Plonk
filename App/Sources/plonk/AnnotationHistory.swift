@@ -12,6 +12,24 @@ struct AnnotationHistory {
     var canUndo: Bool { !undoStack.isEmpty }
     var canRedo: Bool { !redoStack.isEmpty }
 
+    var nextStepNumber: Int { (annotations.compactMap { $0.step?.number }.max() ?? 0) + 1 }
+
+    @discardableResult
+    mutating func placeStep(at point: CGPoint, color: AnnotationColor, captureWidth: CGFloat,
+                            diameter: Int = AnnotationStep.defaultDiameter) -> Annotation {
+        let step = AnnotationStep(number: nextStepNumber, pointFraction: captureWidth > 0 ? 1 / captureWidth : 1,
+                                  diameter: diameter)
+        let mark = Annotation(kind: .stepNumber, points: [point], colorIndex: color.index, width: 0, step: step)
+        commitMark(mark)
+        return mark
+    }
+
+    mutating func commitMark(_ mark: Annotation) {
+        let index = annotations.firstIndex { $0.id == mark.id } ?? annotations.count
+        let previous = index < annotations.count ? annotations[index] : nil
+        record(Change(index: index, before: previous, after: mark))
+    }
+
     /// The reference width uses the same unit as the style, whether view points or source pixels.
     mutating func begin(_ kind: Annotation.Kind, at point: CGPoint, style: AnnotationStyle, referenceWidth: CGFloat) {
         begin(kind, at: point, color: style.color.index, width: Double(style.width) / max(referenceWidth, 1))
@@ -76,16 +94,17 @@ struct AnnotationHistory {
 
     @discardableResult
     mutating func commitText(_ mark: Annotation) -> UUID? {
-        guard let text = mark.text else { return nil }
-        let index = annotations.firstIndex { $0.id == mark.id } ?? annotations.count
-        let previous = index < annotations.count ? annotations[index] : nil
-        let updated = text.hasVisibleContent ? mark : nil
-        record(Change(index: index, before: previous, after: updated))
-        return updated?.id
+        guard mark.draftContent != nil else { return nil }
+        guard let updated = mark.committedDraft else {
+            deleteMark(id: mark.id)
+            return nil
+        }
+        commitMark(updated)
+        return updated.id
     }
 
-    mutating func deleteText(id: UUID) {
-        guard let index = annotations.firstIndex(where: { $0.id == id && $0.kind == .text }) else { return }
+    mutating func deleteMark(id: UUID) {
+        guard let index = annotations.firstIndex(where: { $0.id == id }) else { return }
         record(Change(index: index, before: annotations[index], after: nil))
     }
 

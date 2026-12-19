@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Testing
 @testable import plonk
 
@@ -81,6 +82,62 @@ struct ShotAfterCaptureTests {
         } else {
             let rep = try #require(images.first.flatMap { $0 }?.representations.first)
             #expect(rep.pixelsWide == 100 && rep.pixelsHigh == 80)
+        }
+    }
+
+    @MainActor
+    @Test(arguments: [false, true], [false, true])
+    func captureShortcutsWorkWithoutKeyWindow(fromSettings: Bool, selected: Bool) throws {
+        var closeCount = 0
+        let session = QuickShotSession(previousApp: nil, model: AppModel(), lastRegion: nil,
+                                       rememberRegion: { _ in Issue.record("Cancel must not remember a region") },
+                                       folder: { "/tmp" }, onClose: { closeCount += 1 },
+                                       onEditor: { _, _ in Issue.record("Cancel must not open the editor") },
+                                       onFinish: { _, _ in Issue.record("Cancel must not copy or save") })
+        let window = try makeRegionWindow(in: session)
+        let settings = NSWindow(contentRect: window.frame, styleMask: .titled,
+                                backing: .buffered, defer: false)
+        settings.isReleasedWhenClosed = false
+        defer { settings.close() }
+        let recipient: NSWindow = fromSettings ? settings : window
+        func key(_ character: String, code: Int) throws -> NSEvent {
+            try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                         timestamp: 0, windowNumber: recipient.windowNumber,
+                                         context: nil, characters: character, charactersIgnoringModifiers: character,
+                                         isARepeat: false, keyCode: UInt16(code)))
+        }
+
+        if selected { window.canvas.select(CGRect(x: 20, y: 30, width: 100, height: 80)) }
+        window.makeFirstResponder(window.canvas)
+        #expect(!window.isKeyWindow)
+        let zoom = try key("=", code: kVK_ANSI_Equal)
+        #expect(session.handleShortcut(zoom))
+        #expect(closeCount == 0)
+        let escape = try key("\u{1b}", code: kVK_Escape)
+        #expect(session.handleShortcut(escape))
+        #expect(!session.handleShortcut(escape))
+        #expect(closeCount == 1)
+    }
+
+    @MainActor
+    @Test func typingInAnotherPlonkWindowIsNotTakenAsACaptureShortcut() throws {
+        let session = QuickShotSession(previousApp: nil, model: AppModel(), lastRegion: nil, rememberRegion: { _ in },
+                                       folder: { "/tmp" }, onClose: { Issue.record("Typing must not end the capture") },
+                                       onEditor: { _, _ in }, onFinish: { _, _ in })
+        let window = try makeRegionWindow(in: session)
+        window.canvas.select(CGRect(x: 20, y: 30, width: 100, height: 80))
+        let settings = NSWindow(contentRect: window.frame, styleMask: .titled, backing: .buffered, defer: false)
+        settings.isReleasedWhenClosed = false
+        defer { settings.close() }
+        let field = NSTextView(frame: CGRect(x: 0, y: 0, width: 100, height: 20))
+        settings.contentView?.addSubview(field)
+        #expect(settings.makeFirstResponder(field))
+        for (character, code) in [("c", kVK_ANSI_C), ("\r", kVK_Return), ("\u{1b}", kVK_Escape)] {
+            let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                      windowNumber: settings.windowNumber, context: nil,
+                                                      characters: character, charactersIgnoringModifiers: character,
+                                                      isARepeat: false, keyCode: UInt16(code)))
+            #expect(!session.handleShortcut(event))
         }
     }
 

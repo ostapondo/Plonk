@@ -4,6 +4,19 @@ import Testing
 
 @MainActor
 struct QuickShotFixedTests {
+    @Test func scaledImageAndToolbarBothFitInTheVisibleArea() {
+        let area = CGRect(x: 0, y: 24, width: 400, height: 276)
+        let original = CGSize(width: 602, height: 402)
+        let layout = QuickShotLayout.fixed(image: original, toolbar: CGSize(width: 260, height: 42),
+                                           reserve: QuickShotStyleControls.size.height, area: area)
+
+        #expect(area.contains(layout.image))
+        #expect(area.contains(layout.toolbar))
+        #expect(!layout.image.intersects(layout.toolbar))
+        #expect(layout.image.width < original.width)
+        #expect(abs(layout.image.width / layout.image.height - original.width / original.height) < 0.0001)
+    }
+
     @Test func partlyOffscreenWindowKeepsItsOriginalPositionAndSize() throws {
         let canvas = try makeCanvas(partlyOffscreen: true)
         #expect(canvas.markup.frame == CGRect(x: 130, y: -20, width: 602, height: 402))
@@ -17,9 +30,8 @@ struct QuickShotFixedTests {
 
         #expect(controls.isHidden)
         #expect(!toolbar.isHidden)
-        #expect(!toolbar.subviews.compactMap { $0 as? QuickShotButton }.contains {
-            $0.accessibilityLabel() == String(localized: .shotSelectionMove)
-        })
+        let first = try #require(toolbar.subviews.compactMap { $0 as? QuickShotButton }.first)
+        #expect(first.accessibilityLabel() == String(localized: .toolRectangle))
     }
 
     @Test func markedOutputKeepsAllPixelsWhenThePreviewExtendsPastTheDisplay() throws {

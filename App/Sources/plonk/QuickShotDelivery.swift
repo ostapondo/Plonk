@@ -13,6 +13,7 @@ final class QuickShotDelivery {
     private let annotation: ShotAnnotationState
     private let rememberRegion: (ShotRegionRecord) -> Void
     private let onEditor: (ShotCrop, ShotAnnotationState) -> Void
+    private let onRecognize: (NSImage) -> Void
     private let onFinish: (Bool, String?) -> Void
     private let afterCapture: ShotAfterCapture
     private var onImage: ((NSImage?) -> Void)?
@@ -25,6 +26,7 @@ final class QuickShotDelivery {
     init(folder: @escaping () -> String, annotation: ShotAnnotationState,
          rememberRegion: @escaping (ShotRegionRecord) -> Void,
          onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
+         onRecognize: @escaping (NSImage) -> Void,
          onFinish: @escaping (Bool, String?) -> Void,
          afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?,
          pinMode: ShotPinMode?, onPin: Pin?) {
@@ -32,6 +34,7 @@ final class QuickShotDelivery {
         self.annotation = annotation
         self.rememberRegion = rememberRegion
         self.onEditor = onEditor
+        self.onRecognize = onRecognize
         self.onFinish = onFinish
         self.afterCapture = afterCapture
         self.onImage = onImage
@@ -65,17 +68,22 @@ final class QuickShotDelivery {
     func perform(_ action: QuickShotOutput, crop: ShotCrop, in window: QuickShotWindow) {
         guard !isPinPending else { return }
         switch action {
+        case .recognize:
+            guard let image = render(crop) else { return }
+            remember(crop, in: window)
+            close(true)
+            onRecognize(image)
         case .pin:
             pin(crop, in: window)
         case .editor:
-            openEditor(crop, on: window.regionDisplay)
+            openEditor(crop, on: window.regionDisplay, region: window.scrollRegion)
         case .copy:
             guard let image = render(crop) else { return }
             guard ScreenshotManager.copyToClipboard(image) else {
                 HUD.shared.show(.shotCopyFailed)
                 return
             }
-            remember(crop, on: window.regionDisplay)
+            remember(crop, in: window)
             close(true)
             onFinish(true, nil)
         case .save:
@@ -103,7 +111,7 @@ final class QuickShotDelivery {
             guard let self, let window, isOpen(), !Task.isCancelled else { return }
             pinTask = nil
             if shown {
-                remember(crop, on: window.regionDisplay)
+                remember(crop, in: window)
                 close(true)
             } else {
                 HUD.shared.show(.shotCaptureFailed)
@@ -123,19 +131,23 @@ final class QuickShotDelivery {
             HUD.shared.show(.shotEditorWriteFailed)
             return
         }
-        remember(crop, on: window.regionDisplay)
+        remember(crop, in: window)
         close(true)
         onFinish(false, path)
     }
 
-    private func openEditor(_ crop: ShotCrop, on display: ShotRegionRecord.Display?) {
-        remember(crop, on: display)
+    private func openEditor(_ crop: ShotCrop, on display: ShotRegionRecord.Display?, region: CGRect? = nil) {
+        remember(crop, on: display, region: region)
         close(false)
         onEditor(crop, annotation)
     }
 
-    private func remember(_ crop: ShotCrop, on display: ShotRegionRecord.Display?) {
+    private func remember(_ crop: ShotCrop, in window: QuickShotWindow) {
+        remember(crop, on: window.regionDisplay, region: window.scrollRegion)
+    }
+
+    private func remember(_ crop: ShotCrop, on display: ShotRegionRecord.Display?, region: CGRect? = nil) {
         guard let display else { return }
-        rememberRegion(ShotRegionRecord(display: display, rect: crop.rect))
+        rememberRegion(ShotRegionRecord(display: display, rect: region ?? crop.rect))
     }
 }

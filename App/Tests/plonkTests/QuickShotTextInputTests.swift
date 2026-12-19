@@ -19,7 +19,8 @@ struct QuickShotTextInputTests {
         canvas.onCancel = { cancellations += 1 }
 
         button.performClick(nil)
-        #expect(button.title == "A")
+        #expect(button.image?.size == CGSize(width: 24, height: 24))
+        #expect(button.image?.isTemplate == true)
         #expect(state.tool == .text)
         window.sendEvent(escape)
         #expect(cancellations == 1)
@@ -37,7 +38,10 @@ struct QuickShotTextInputTests {
         let editor = try #require(window.firstResponder as? NSTextView)
         let draftPoint = CGPoint(x: point.x + 2, y: point.y + 2)
         #expect(canvas.hitTest(canvas.convert(draftPoint, to: canvas.superview)) === editor)
-        window.sendEvent(try key("c", code: kVK_ANSI_C, window: window))
+        #expect(window.shortcut(for: escape) == nil)
+        let copyColor = try key("c", code: kVK_ANSI_C, window: window)
+        #expect(window.shortcut(for: copyColor) == nil)
+        window.sendEvent(copyColor)
         #expect(editor.string == "c")
         #expect(canvas.marks.canUndo)
         let refresh = canvas.marks.onTextChange

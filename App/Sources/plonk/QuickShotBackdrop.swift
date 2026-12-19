@@ -6,6 +6,7 @@ struct QuickShotBackdrop: Equatable {
     var hover: CGRect?
     var selected: [CGRect] = []
     var extending = false
+    var handles = true
 
     func draw(in context: GraphicsContext, bounds: CGRect) {
         if let selection {
@@ -27,6 +28,7 @@ struct QuickShotBackdrop: Equatable {
         let accent = GraphicsContext.Shading.color(Color(nsColor: Self.accent))
         context.stroke(Path(frame), with: accent, lineWidth: 1)
 
+        guard handles else { return }
         let dx = min(ShotSelection.handleLength, frame.width / 2)
         let dy = min(ShotSelection.handleLength, frame.height / 2)
         let corners = Path { path in

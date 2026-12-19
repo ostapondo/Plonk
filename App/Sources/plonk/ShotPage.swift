@@ -40,6 +40,13 @@ struct ShotPage: View {
                     .labelsHidden()
                     .fixedSize()
                 }
+                SettingRow(title: .shotScrollTitle) {
+                    Picker("", selection: model.binding(\.shotScrollMode)) {
+                        ForEach(ShotScrollMode.allCases, id: \.self) { mode in Text(mode.title).tag(mode) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
             }
             SettingsCard(title: .annotationDefaultStyles) {
                 ForEach(Annotation.Kind.styleOrder) { kind in
@@ -50,6 +57,8 @@ struct ShotPage: View {
                 }
                 let textStyle = model.binding(\.shotAnnotationStyles.text)
                 AnnotationStyleSettingRow(kind: .text, width: textStyle.width, color: textStyle.color)
+                let stepStyle = model.binding(\.shotAnnotationStyles.stepNumber)
+                AnnotationStyleSettingRow(kind: .stepNumber, width: stepStyle.width, color: stepStyle.color)
                 AnnotationStyleSettingRow(kind: .mosaic, width: model.binding(\.shotAnnotationStyles.mosaicBlockSize))
             }
             SettingsCard(title: .commonShortcuts) {

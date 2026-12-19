@@ -14,6 +14,13 @@ struct ShotKeyCommandTests {
         #expect(command(kVK_Escape, "\u{1B}", []) == .cancel)
     }
 
+    @Test func spaceOnlyTogglesScrollingOnItsFirstUnmodifiedPress() {
+        #expect(command(kVK_Space, " ", []) == .toggleScrolling)
+        #expect(command(kVK_Space, " ", [], repeating: true) == nil)
+        #expect(command(kVK_Space, " ", .command) == nil)
+        #expect(ShotKeyCommand.toggleScrolling.toolbarAction == nil)
+    }
+
     @Test(arguments: [kVK_Return, kVK_ANSI_KeypadEnter]) func returnCopies(_ code: Int) {
         #expect(command(code, "\r", .numericPad) == .copy)
     }
@@ -80,8 +87,20 @@ struct ShotKeyCommandTests {
         #expect(command(kVK_ANSI_S, "і", .command) == .save)
     }
 
-    @Test func ordinaryTypingIsLeftToAppKit() {
-        #expect(command(kVK_ANSI_S, "s", []) == nil)
+    @Test func eightHasNoScreenshotCommand() {
+        #expect(command(kVK_ANSI_8, "8", []) == nil)
+        #expect(command(kVK_ANSI_8, nil, []) == nil)
+        #expect(command(kVK_ANSI_Keypad8, "8", .numericPad) == nil)
+    }
+
+    @Test func scrollingCaptureFollowsTheTypedLetter() {
+        #expect(command(kVK_ANSI_S, "s", []) == .scroll)
+        #expect(command(kVK_ANSI_Semicolon, "S", .capsLock) == .scroll)
+        #expect(command(kVK_ANSI_S, "ы", []) == .scroll)
+        #expect(command(kVK_ANSI_S, "o", []) == nil)
+        #expect(command(kVK_ANSI_S, "S", .shift) == nil)
+        #expect(command(kVK_ANSI_S, "s", [], repeating: true) == nil)
+        #expect(ShotKeyCommand.scroll.toolbarAction == .scroll)
     }
 
     @Test func restoreRegionFollowsTheTypedLetter() {
