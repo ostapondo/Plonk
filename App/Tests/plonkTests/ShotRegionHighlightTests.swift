@@ -28,36 +28,36 @@ struct ShotRegionHighlightTests {
     @Test(arguments: [Annotation.Kind.rectangle, .regionHighlight])
     func usesRectangleConstraintAndIgnoresEmptyGestures(_ kind: Annotation.Kind) {
         let size = CGSize(width: 200, height: 100)
-        var history = AnnotationHistory()
+        var interaction = AnnotationInteraction()
         let start = CGPoint(x: 0.75, y: 0.75)
         let end = CGPoint(x: 0.5, y: 0.625)
-        history.begin(kind, at: start, color: 0, width: 0)
-        history.drag(to: end)
-        #expect(history.live?.boundingRect(in: size) == CGRect(x: 100, y: 62.5, width: 50, height: 12.5))
-        let changed = history.updateShiftConstraint(in: size)
+        interaction.begin(kind, at: start, color: 0, width: 0)
+        interaction.drag(to: end)
+        #expect(interaction.live?.boundingRect(in: size) == CGRect(x: 100, y: 62.5, width: 50, height: 12.5))
+        let changed = interaction.updateShiftConstraint(in: size)
         #expect(changed)
-        #expect(history.live?.boundingRect(in: size) == CGRect(x: 100, y: 25, width: 50, height: 50))
-        history.end(at: end, constrainedIn: size)
-        history.begin(kind, at: start, color: 0, width: 0)
-        history.end(at: CGPoint(x: 0.25, y: start.y))
-        #expect(history.annotations.count == 1)
-        #expect(history.live == nil)
+        #expect(interaction.live?.boundingRect(in: size) == CGRect(x: 100, y: 25, width: 50, height: 50))
+        interaction.end(at: end, constrainedIn: size)
+        interaction.begin(kind, at: start, color: 0, width: 0)
+        interaction.end(at: CGPoint(x: 0.25, y: start.y))
+        #expect(interaction.annotations.count == 1)
+        #expect(interaction.live == nil)
     }
 
     @Test func styleEditsFollowTheLatestMarkAndRetainNativePixelWidthAfterCropping() throws {
         let state = ShotAnnotationState(defaults: .init())
-        var history = AnnotationHistory()
+        var interaction = AnnotationInteraction()
         state.tool = .regionHighlight
         for (offset, style) in [(0.0, AnnotationStyle(width: 4, color: .red)),
                                 (0.25, AnnotationStyle(width: 8, color: .blue))] {
-            state.beginMark(in: &history, at: CGPoint(x: offset, y: 0), viewWidth: 200, pixelWidth: 400)
-            history.end(at: CGPoint(x: offset + 0.25, y: 0.5))
-            history.applyRegionHighlightStyle(style, pixelWidth: 400)
+            state.beginMark(in: &interaction, at: CGPoint(x: offset, y: 0), viewWidth: 200, pixelWidth: 400)
+            interaction.end(at: CGPoint(x: offset + 0.25, y: 0.5))
+            interaction.applyRegionHighlightStyle(style, pixelWidth: 400)
         }
-        #expect(history.annotations.map { $0.width * 400 } == [4, 8])
-        #expect(history.annotations.map(\.colorIndex) == [AnnotationColor.red.index, AnnotationColor.blue.index])
+        #expect(interaction.annotations.map { $0.width * 400 } == [4, 8])
+        #expect(interaction.annotations.map(\.colorIndex) == [AnnotationColor.red.index, AnnotationColor.blue.index])
 
-        var cropped = history.rebased(to: CGRect(x: 0.125, y: 0, width: 0.5, height: 1))
+        var cropped = AnnotationInteraction(history: interaction.history.rebased(to: CGRect(x: 0.125, y: 0, width: 0.5, height: 1)))
         cropped.applyRegionHighlightStyle(.init(width: 0, color: .green), pixelWidth: 200)
         #expect(cropped.annotations.map { $0.width * 200 } == [4, 0])
         cropped.undo()
@@ -68,18 +68,18 @@ struct ShotRegionHighlightTests {
     }
 
     @Test func undoingLaterTextLeavesTheHighlightEditableUntilItsOwnUndo() {
-        var history = AnnotationHistory()
-        history.begin(.regionHighlight, at: .zero, color: 0, width: 0)
-        history.end(at: CGPoint(x: 0.5, y: 0.5))
-        history.commitText(.text(at: CGPoint(x: 0.75, y: 0.75), content: "note", style: .init(), captureWidth: 400))
-        history.undo()
-        history.applyRegionHighlightStyle(.init(width: 4, color: .blue), pixelWidth: 400)
-        #expect(history.annotations.map { $0.width * 400 } == [4])
-        history.undo()
-        history.redo()
-        history.applyRegionHighlightStyle(.init(width: 8, color: .green), pixelWidth: 400)
-        #expect(history.annotations.map { $0.width * 400 } == [4])
-        #expect(history.annotations.first?.colorIndex == AnnotationColor.blue.index)
+        var interaction = AnnotationInteraction()
+        interaction.begin(.regionHighlight, at: .zero, color: 0, width: 0)
+        interaction.end(at: CGPoint(x: 0.5, y: 0.5))
+        interaction.commitText(.text(at: CGPoint(x: 0.75, y: 0.75), content: "note", style: .init(), captureWidth: 400))
+        interaction.undo()
+        interaction.applyRegionHighlightStyle(.init(width: 4, color: .blue), pixelWidth: 400)
+        #expect(interaction.annotations.map { $0.width * 400 } == [4])
+        interaction.undo()
+        interaction.redo()
+        interaction.applyRegionHighlightStyle(.init(width: 8, color: .green), pixelWidth: 400)
+        #expect(interaction.annotations.map { $0.width * 400 } == [4])
+        #expect(interaction.annotations.first?.colorIndex == AnnotationColor.blue.index)
     }
 
     @Test func overlappingDraftAndCommittedRegionsStayBrightAndShadeOnlyOnce() throws {

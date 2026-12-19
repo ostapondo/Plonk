@@ -21,7 +21,6 @@ extension QuickShotCanvas {
             marks.stepHistory(redo: action == .redo)
             marks.input.restoreFocus()
         case .tool(let choice):
-            marks.history.finishHighlightStyleEditing()
             marks.selectTool(annotation.tool == choice ? nil : choice, in: annotation)
             if let window {
                 if !window.isKeyWindow { window.makeKey() }
@@ -31,11 +30,12 @@ extension QuickShotCanvas {
             if scrollSelection != nil { onScroll?() }
             return
         case .cancel:
-            guard marks.history.live?.kind == .mosaic else { onCancel?(); return }
-            marks.history.cancel()
+            guard case .mark(let drag) = gesture, marks.interaction.live?.kind == .mosaic else { onCancel?(); return }
+            drag.cancel()
             gesture = nil
         case .output(let action):
             guard hasSelection, !isTrackingPointer, action != .pin || pinMode != nil else { return }
+            marks.interaction.finishSizeEditing()
             if action != .editor {
                 marks.finishText()
                 window?.makeFirstResponder(self)

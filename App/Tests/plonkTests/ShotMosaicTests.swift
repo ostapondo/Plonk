@@ -12,17 +12,17 @@ struct ShotMosaicTests {
         let start = CGPoint(x: 24.4 / CGFloat(scale), y: 32.2 / CGFloat(scale))
         let end = CGPoint(x: -2 / CGFloat(scale), y: 11.2 / CGFloat(scale))
         let fitted = CGRect(origin: .zero, size: CGSize(width: 64 / CGFloat(scale), height: 49 / CGFloat(scale)))
-        var history = AnnotationHistory()
-        history.beginMosaic(at: ImageFit.unitPoint(start, in: fitted), blockSize: 16)
-        let mark = try #require(history.live)
+        var interaction = AnnotationInteraction()
+        interaction.beginMosaic(at: ImageFit.unitPoint(start, in: fitted), blockSize: 16)
+        let mark = try #require(interaction.live)
         #expect(source.render(mark, clippedTo: clip) == nil)
         let unitEnd = ImageFit.unitPoint(end, in: fitted)
-        history.drag(to: unitEnd, constrainedIn: source.viewport.size)
-        #expect(history.live?.points.last == unitEnd)
-        let constraintChanged = history.updateShiftConstraint(in: nil)
+        interaction.drag(to: unitEnd, constrainedIn: source.viewport.size)
+        #expect(interaction.live?.points.last == unitEnd)
+        let constraintChanged = interaction.updateShiftConstraint(in: nil)
         #expect(!constraintChanged)
-        history.end(at: unitEnd, constrainedIn: source.viewport.size, mosaicSource: source, mosaicClip: clip)
-        let patch = try #require(history.annotations.first?.mosaic)
+        interaction.end(at: unitEnd, constrainedIn: source.viewport.size, mosaicSource: source, mosaicClip: clip)
+        let patch = try #require(interaction.annotations.first?.mosaic)
         #expect(patch.rect == CGRect(x: 10, y: 11, width: 15, height: 22))
         #expect(patch.image.width == 15 && patch.image.height == 22)
     }
@@ -30,42 +30,74 @@ struct ShotMosaicTests {
     @Test func subpixelDragCommitsOnePixelAndInvalidGesturesKeepRedo() throws {
         let source = ShotMosaicSource(bitmap: try bitmap())
         let start = unit(20.1, 20.1, in: source.viewport)
-        var history = AnnotationHistory()
-        history.beginMosaic(at: start, blockSize: 16)
-        history.end(at: unit(20.2, 20.2, in: source.viewport), mosaicSource: source)
-        let first = try #require(history.annotations.first)
+        var interaction = AnnotationInteraction()
+        interaction.beginMosaic(at: start, blockSize: 16)
+        interaction.end(at: unit(20.2, 20.2, in: source.viewport), mosaicSource: source)
+        let first = try #require(interaction.annotations.first)
+        #expect(interaction.selectedID == first.id)
         #expect(first.mosaic?.rect == CGRect(x: 20, y: 20, width: 1, height: 1))
-        history.undo()
+        interaction.undo()
+        #expect(interaction.selectedID == nil)
 
         for end in [start, unit(25, 20.1, in: source.viewport), unit(20.1, 25, in: source.viewport)] {
-            history.beginMosaic(at: start, blockSize: 24)
-            history.end(at: end, mosaicSource: source)
-            #expect(history.live == nil)
-            #expect(history.annotations.isEmpty && history.canRedo)
+            interaction.beginMosaic(at: start, blockSize: 24)
+            interaction.end(at: end, mosaicSource: source)
+            #expect(interaction.live == nil)
+            #expect(interaction.selectedID == nil)
+            #expect(interaction.annotations.isEmpty && interaction.canRedo)
         }
-        history.beginMosaic(at: start, blockSize: 24)
-        history.drag(to: unit(25, 25, in: source.viewport))
-        history.cancel()
-        #expect(history.live == nil && history.canRedo)
-        history.redo()
-        #expect(history.annotations.first == first)
-        history.undo()
-        draw(&history, in: source, from: (30, 30), to: (40, 40), blockSize: 24)
-        #expect(!history.canRedo)
+        interaction.beginMosaic(at: start, blockSize: 24)
+        interaction.drag(to: unit(25, 25, in: source.viewport))
+        interaction.cancel()
+        #expect(interaction.live == nil && interaction.canRedo)
+        interaction.redo()
+        #expect(interaction.annotations.first == first)
+        interaction.undo()
+        draw(&interaction, in: source, from: (30, 30), to: (40, 40), blockSize: 24)
+        #expect(!interaction.canRedo)
+    }
+
+    @Test func changingTheSelectedBlockSizeResamplesItsPatchAndUndoesInOneStep() throws {
+        let bitmap = try bitmap()
+        let source = ShotMosaicSource(bitmap: bitmap)
+        let marks = ShotMarkup(mosaicSource: source)
+        draw(&marks.interaction, in: source, from: (10, 10), to: (58, 42))
+        let original = try #require(marks.interaction.selectedMark)
+        let session = ShotAnnotationState(defaults: .init())
+        let size = marks.mosaicSize(in: session)
+
+        marks.sizeEditingChanged(true, kind: .mosaic)
+        size.wrappedValue = 8
+        size.wrappedValue = 4
+        marks.sizeEditingChanged(false, kind: .mosaic)
+        let updated = try #require(marks.interaction.selectedMark)
+        #expect(updated.id == original.id)
+        #expect(updated.mosaicBlockSize == 4)
+        #expect(updated.mosaic?.rect == original.mosaic?.rect)
+        #expect(updated.mosaic?.sampledRect == original.mosaic?.sampledRect)
+        var reference = AnnotationInteraction()
+        draw(&reference, in: source, from: (10, 10), to: (58, 42), blockSize: 4)
+        let actual = try #require(updated.mosaic?.image.dataProvider?.data) as Data
+        let expected = try #require(reference.annotations.first?.mosaic?.image.dataProvider?.data) as Data
+        #expect(actual == expected)
+        marks.stepHistory(redo: false)
+        #expect(marks.interaction.selectedMark == original)
+        marks.stepHistory(redo: true)
+        #expect(marks.interaction.selectedMark == updated)
     }
 
     @Test(arguments: [1, 2])
     func cropAndHandoffKeepTheGridAndBothHistoryStacks(_ scale: Int) throws {
         let bitmap = try bitmap(scale: scale)
         let source = ShotMosaicSource(bitmap: bitmap)
-        var history = AnnotationHistory()
-        draw(&history, in: source, from: (16, 16), to: (59, 33))
-        draw(&history, in: source, from: (2, 2), to: (12, 12), blockSize: 24)
-        history.undo()
+        var interaction = AnnotationInteraction()
+        draw(&interaction, in: source, from: (16, 16), to: (59, 33))
+        draw(&interaction, in: source, from: (2, 2), to: (12, 12), blockSize: 24)
+        interaction.undo()
         let rect = CGRect(x: 21, y: 7, width: 40, height: 42)
-        let crop = try #require(ShotCrop(bitmap: bitmap, rect: rect, history: history))
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: rect, history: interaction.history))
         let output = try png(crop.rendered())
-        let patch = try #require(history.annotations.first?.mosaic)
+        let patch = try #require(interaction.annotations.first?.mosaic)
         let patchPixels = NSBitmapImageRep(cgImage: patch.image)
         let original = NSBitmapImageRep(cgImage: bitmap.image)
         let sourceBlue = try #require(original.colorAt(x: 40, y: 24))
@@ -79,9 +111,9 @@ struct ShotMosaicTests {
         #expect(try matches(output, at: (11, 17), blue))
         #expect(try matches(output, at: (11, 8), .white))
 
-        let expanded = try #require(ShotCrop(bitmap: bitmap, rect: source.viewport, history: history))
+        let expanded = try #require(ShotCrop(bitmap: bitmap, rect: source.viewport, history: interaction.history))
         #expect(try matches(png(expanded.rendered()), at: (16, 24), .green))
-        var handedOff = crop.history
+        var handedOff = AnnotationInteraction(history: crop.history)
         #expect(handedOff.canUndo && handedOff.canRedo)
         handedOff.undo()
         handedOff.redo()
@@ -96,9 +128,9 @@ struct ShotMosaicTests {
 
     @Test func oddBlockSizeKeepsHardPixelBoundaries() throws {
         let source = ShotMosaicSource(bitmap: try bitmap())
-        var history = AnnotationHistory()
-        draw(&history, in: source, from: (21, 21), to: (28, 27), blockSize: 5)
-        let patch = try #require(history.annotations.first?.mosaic)
+        var interaction = AnnotationInteraction()
+        draw(&interaction, in: source, from: (21, 21), to: (28, 27), blockSize: 5)
+        let patch = try #require(interaction.annotations.first?.mosaic)
         let rep = NSBitmapImageRep(cgImage: patch.image)
         #expect(try matches(rep, at: (3, 3), .green))
         #expect(try matches(rep, at: (4, 3), .white))
@@ -109,19 +141,19 @@ struct ShotMosaicTests {
         let bitmap = try bitmap()
         let source = ShotMosaicSource(bitmap: bitmap)
         let full = source.viewport
-        var history = AnnotationHistory()
-        history.begin(.pen, at: unit(2, 24.5, in: full), color: AnnotationColor.red.index, width: 2 / 64.0)
-        history.end(at: unit(62, 24.5, in: full))
-        draw(&history, in: source, from: (12, 16), to: (59, 40))
-        draw(&history, in: source, from: (57, 43), to: (64, 49), blockSize: 24)
-        history.begin(.pen, at: unit(24.5, 20, in: full), color: AnnotationColor.blue.index, width: 2 / 64.0)
-        history.end(at: unit(24.5, 30, in: full))
-        history.beginMosaic(at: unit(15, 16, in: full), blockSize: 32)
-        history.drag(to: unit(51, 40, in: full))
-        let draft = try #require(history.live.flatMap { source.render($0) })
+        var interaction = AnnotationInteraction()
+        interaction.begin(.pen, at: unit(2, 24.5, in: full), color: AnnotationColor.red.index, width: 2 / 64.0)
+        interaction.end(at: unit(62, 24.5, in: full))
+        draw(&interaction, in: source, from: (12, 16), to: (59, 40))
+        draw(&interaction, in: source, from: (57, 43), to: (64, 49), blockSize: 24)
+        interaction.begin(.pen, at: unit(24.5, 20, in: full), color: AnnotationColor.blue.index, width: 2 / 64.0)
+        interaction.end(at: unit(24.5, 30, in: full))
+        interaction.beginMosaic(at: unit(15, 16, in: full), blockSize: 32)
+        interaction.drag(to: unit(51, 40, in: full))
+        let draft = try #require(interaction.live.flatMap { source.render($0) })
         #expect(draft.rect == CGRect(x: 15, y: 16, width: 36, height: 24))
 
-        let crop = try #require(ShotCrop(bitmap: bitmap, rect: full, history: history))
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: full, history: interaction.history))
         let output = try png(crop.rendered())
         // The stroke where no mosaic reaches it, not `Color.red` itself: what SwiftUI resolves
         // that to depends on the SDK, and the rendered pixel does not move with it.
@@ -146,11 +178,11 @@ struct ShotMosaicTests {
         let viewport = source.viewport
         let image = try #require(bitmap.crop(viewport))
 
-        var history = AnnotationHistory()
-        draw(&history, in: source, from: (first.minX, first.minY), to: (first.maxX, first.maxY), blockSize: firstSize)
-        let firstOnly = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+        var interaction = AnnotationInteraction()
+        draw(&interaction, in: source, from: (first.minX, first.minY), to: (first.maxX, first.maxY), blockSize: firstSize)
+        let firstOnly = try png(image.annotated(with: interaction.annotations, pixelViewport: viewport))
 
-        var reference = AnnotationHistory()
+        var reference = AnnotationInteraction()
         draw(&reference, in: source, from: (second.minX, second.minY), to: (second.maxX, second.maxY),
              blockSize: secondSize)
         let secondOnly = try png(image.annotated(with: reference.annotations, pixelViewport: viewport))
@@ -159,28 +191,30 @@ struct ShotMosaicTests {
         let expected: (CGPoint) -> NSBitmapImageRep = { second.contains($0) ? secondOnly : firstOnly }
 
         let end = unit(second.maxX, second.maxY, in: viewport)
-        history.beginMosaic(at: ImageFit.unitPoint(second.origin, in: viewport), blockSize: secondSize)
-        history.drag(to: end)
-        let editorPreview = AnnotatedImage(image: image, annotations: history.annotations, live: history.live,
+        interaction.beginMosaic(at: ImageFit.unitPoint(second.origin, in: viewport), blockSize: secondSize)
+        interaction.drag(to: end)
+        let editorPreview = AnnotatedImage(image: image, annotations: interaction.annotations, live: interaction.live,
                                            pixelViewport: viewport, mosaicSource: source)
         let quickPreview = QuickShotMarkupView(frame: viewport, image: bitmap.image, mosaicSource: source)
-        quickPreview.show(ShotMarkup(history: history), clippedTo: viewport, pixelSelection: viewport)
+        let marks = ShotMarkup()
+        marks.interaction = interaction
+        quickPreview.show(marks, clippedTo: viewport, pixelSelection: viewport)
         let editorPixels = try renderPreview(editorPreview, size: viewport.size)
         let quickPixels = try renderPreview(quickPreview.rootView, size: viewport.size)
         #expect(firstMismatch(in: affected, actual: editorPixels, expected: expected) == nil)
         #expect(firstMismatch(in: affected, actual: quickPixels, expected: expected) == nil)
 
-        let whileDragging = try #require(ShotCrop(bitmap: bitmap, rect: viewport, history: history))
+        let whileDragging = try #require(ShotCrop(bitmap: bitmap, rect: viewport, history: interaction.history))
         #expect(try firstMismatch(in: viewport, actual: png(whileDragging.rendered())) { _ in firstOnly } == nil)
-        history.end(at: end, mosaicSource: source)
-        let crop = try #require(ShotCrop(bitmap: bitmap, rect: viewport, history: history))
+        interaction.end(at: end, mosaicSource: source)
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: viewport, history: interaction.history))
         let committed = try png(crop.rendered())
         #expect(firstMismatch(in: affected, actual: committed, expected: expected) == nil)
-        history.undo()
-        let undone = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+        interaction.undo()
+        let undone = try png(image.annotated(with: interaction.annotations, pixelViewport: viewport))
         #expect(firstMismatch(in: viewport, actual: undone) { _ in firstOnly } == nil)
-        history.redo()
-        let redone = try png(image.annotated(with: history.annotations, pixelViewport: viewport))
+        interaction.redo()
+        let redone = try png(image.annotated(with: interaction.annotations, pixelViewport: viewport))
         #expect(firstMismatch(in: viewport, actual: redone) { _ in committed } == nil)
     }
 
@@ -188,13 +222,13 @@ struct ShotMosaicTests {
     func overlappingMosaicWithEqualSizesMatchesOneContinuousStroke(_ opacity: CGFloat) throws {
         let bitmap = try bitmap(opacity: opacity)
         let source = ShotMosaicSource(bitmap: bitmap)
-        var history = AnnotationHistory()
-        draw(&history, in: source, from: (17, 17), to: (43, 41))
-        draw(&history, in: source, from: (29, 17), to: (56, 41))
-        var reference = AnnotationHistory()
+        var interaction = AnnotationInteraction()
+        draw(&interaction, in: source, from: (17, 17), to: (43, 41))
+        draw(&interaction, in: source, from: (29, 17), to: (56, 41))
+        var reference = AnnotationInteraction()
         draw(&reference, in: source, from: (17, 17), to: (56, 41))
         let image = try #require(bitmap.crop(source.viewport))
-        let actual = try png(image.annotated(with: history.annotations, pixelViewport: source.viewport))
+        let actual = try png(image.annotated(with: interaction.annotations, pixelViewport: source.viewport))
         let expected = try png(image.annotated(with: reference.annotations, pixelViewport: source.viewport))
         #expect(firstMismatch(in: source.viewport, actual: actual) { _ in expected } == nil)
     }
@@ -217,10 +251,10 @@ struct ShotMosaicTests {
         return nil
     }
 
-    private func draw(_ history: inout AnnotationHistory, in source: ShotMosaicSource,
+    private func draw(_ interaction: inout AnnotationInteraction, in source: ShotMosaicSource,
                       from: (CGFloat, CGFloat), to: (CGFloat, CGFloat), blockSize: Int = 16) {
-        history.beginMosaic(at: unit(from.0, from.1, in: source.viewport), blockSize: blockSize)
-        history.end(at: unit(to.0, to.1, in: source.viewport), mosaicSource: source)
+        interaction.beginMosaic(at: unit(from.0, from.1, in: source.viewport), blockSize: blockSize)
+        interaction.end(at: unit(to.0, to.1, in: source.viewport), mosaicSource: source)
     }
 
     private func unit(_ x: CGFloat, _ y: CGFloat, in rect: CGRect) -> CGPoint {

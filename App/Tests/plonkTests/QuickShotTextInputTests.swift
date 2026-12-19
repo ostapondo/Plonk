@@ -24,14 +24,11 @@ struct QuickShotTextInputTests {
         #expect(state.tool == .text)
         window.sendEvent(escape)
         #expect(cancellations == 1)
-
         let image = try #require(fixed ? canvas.markup.frame : canvas.regionFrame)
         let point = CGPoint(x: image.midX, y: image.midY)
         #expect(canvas.hitTest(canvas.convert(point, to: canvas.superview)) === canvas)
         for type: NSEvent.EventType in [.leftMouseDown, .leftMouseUp] {
-            let click = try #require(NSEvent.mouseEvent(with: type, location: canvas.convert(point, to: nil),
-                                                      modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
-                                                      context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+            let click = try mouse(type, at: point, in: canvas, window: window)
             if type == .leftMouseDown { canvas.mouseDown(with: click) }
             else { canvas.mouseUp(with: click) }
         }
@@ -44,9 +41,9 @@ struct QuickShotTextInputTests {
         window.sendEvent(copyColor)
         #expect(editor.string == "c")
         #expect(canvas.marks.canUndo)
-        let refresh = canvas.marks.onTextChange
+        let refresh = canvas.marks.onChange
         var canvasRefreshes = 0
-        canvas.marks.onTextChange = {
+        canvas.marks.onChange = {
             canvasRefreshes += 1
             refresh?()
         }
@@ -80,6 +77,19 @@ struct QuickShotTextInputTests {
         #expect(committed.text?.content == "c\nw")
         #expect(canvas.marks.selectedText == committed.id)
 
+        let destination = CGPoint(x: draftPoint.x + 48, y: draftPoint.y + 24)
+        canvas.mouseDown(with: try mouse(.leftMouseDown, at: draftPoint, in: canvas, window: window))
+        canvas.mouseDragged(with: try mouse(.leftMouseDragged, at: destination, in: canvas, window: window))
+        #expect(canvas.marks.interaction.live?.id == committed.id)
+        #expect(canvas.marks.history.annotations == [committed])
+        canvas.mouseUp(with: try mouse(.leftMouseUp, at: destination, in: canvas, window: window))
+        let moved = try #require(canvas.marks.history.annotations.first)
+        let after = moved.textBounds(in: canvas.markup.frame).origin
+        let before = committed.textBounds(in: canvas.markup.frame).origin
+        #expect(abs(after.x - before.x - 48) < 0.001 && abs(after.y - before.y - 24) < 0.001)
+        #expect(canvas.marks.selectedText == moved.id)
+        canvas.handle(.undo)
+        #expect(canvas.marks.history.annotations == [committed])
         window.sendEvent(escape)
         #expect(cancellations == 2)
 
@@ -172,7 +182,7 @@ struct QuickShotTextInputTests {
         editor.insertText("Original text", replacementRange: NSRange(location: NSNotFound, length: 0))
         arrow.performClick(nil)
         let original = try #require(marks.history.annotations.first)
-        marks.history.commitText(.text(at: .zero, content: "Later", style: state.styles.text, captureWidth: 900))
+        marks.interaction.commitText(.text(at: .zero, content: "Later", style: state.styles.text, captureWidth: 900))
         marks.stepHistory(redo: false)
 
         #expect(canvas.handleTextClick(at: anchor, count: 2))
@@ -274,6 +284,12 @@ struct QuickShotTextInputTests {
         window.makeFirstResponder(window.canvas)
         if !fixed { window.canvas.select(CGRect(x: 200, y: 120, width: 380, height: 250)) }
         return window
+    }
+
+    private func mouse(_ type: NSEvent.EventType, at point: CGPoint, in canvas: NSView, window: NSWindow) throws -> NSEvent {
+        try #require(NSEvent.mouseEvent(with: type, location: canvas.convert(point, to: nil), modifierFlags: [],
+                                      timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                      eventNumber: 0, clickCount: 1, pressure: 1))
     }
 
     private func key(_ characters: String, code: Int, window: NSWindow, flags: NSEvent.ModifierFlags = []) throws -> NSEvent {

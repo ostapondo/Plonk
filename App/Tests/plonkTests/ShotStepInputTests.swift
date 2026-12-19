@@ -5,6 +5,43 @@ import Testing
 
 @MainActor
 struct ShotStepInputTests {
+    @Test func stepToolResizesASelectedHandleBeforeItHitsTheBadgeUnderneath() throws {
+        let image = CGRect(x: 0, y: 0, width: 400, height: 300)
+        let viewport = AnnotationViewport(image: image, pixels: image)
+        let state = ShotAnnotationState(defaults: .init())
+        state.tool = .stepNumber
+        let marks = ShotMarkup()
+        marks.interaction.begin(.rectangle, at: CGPoint(x: 0.25, y: 0.25), color: 0, width: 0.01)
+        marks.interaction.end(at: CGPoint(x: 0.5, y: 0.5))
+        let shape = try #require(marks.interaction.selectedMark)
+        let badge = marks.interaction.placeStep(at: CGPoint(x: 0.5, y: 0.5), color: .red,
+                                                captureWidth: image.width, diameter: 23)
+
+        let corner = CGPoint(x: 200, y: 150)
+        let gesture = try #require(marks.beginGesture(at: corner, clicks: 1, in: viewport, session: state,
+                                                      captureWidth: image.width))
+        #expect(!marks.isTrackingStep)
+        gesture.end(at: CGPoint(x: 300, y: 225), shift: false, clicks: 1)
+        #expect(marks.history.annotation(id: shape.id)?.points.last == CGPoint(x: 0.75, y: 0.75))
+        #expect(marks.history.annotation(id: badge.id) == badge)
+    }
+
+    @Test func stepToolCanPlaceABadgeInsideARegionHighlight() {
+        let image = CGRect(x: 0, y: 0, width: 400, height: 300)
+        let viewport = AnnotationViewport(image: image, pixels: image)
+        let state = ShotAnnotationState(defaults: .init())
+        state.tool = .stepNumber
+        let marks = ShotMarkup()
+        marks.interaction.begin(.regionHighlight, at: CGPoint(x: 0.1, y: 0.1), color: 0, width: 0)
+        marks.interaction.end(at: CGPoint(x: 0.9, y: 0.9))
+
+        let point = CGPoint(x: image.midX, y: image.midY)
+        #expect(marks.beginGesture(at: point, clicks: 1, in: viewport, session: state, captureWidth: image.width) == nil)
+        marks.endStep(at: point, image: image, clip: image)
+        #expect(marks.history.annotations.map(\.kind) == [.regionHighlight, .stepNumber])
+        #expect(marks.draft?.step?.number == 1)
+    }
+
     @Test(arguments: [false, true])
     func canvasAndNoteHandleTheirOwnKeys(editor: Bool) throws {
         _ = NSApplication.shared
@@ -77,9 +114,8 @@ struct ShotStepInputTests {
         if editor {
             let marks = ShotMarkup()
             let canvas = ShotEditorDragInput.InputView(.init(
-                imageFrame: region, minimumDragDistance: 1, marks: marks, annotation: state,
-                captureWidth: region.width, onBegin: { _ in false }, onDrag: { _, _ in }, onEnd: { _, _ in },
-                onShiftChange: { _ in }, onCancel: {}
+                viewport: AnnotationViewport(image: region, pixels: CGRect(origin: .zero, size: region.size)), marks: marks, annotation: state,
+                captureWidth: region.width
             ))
             let window = NSWindow(contentRect: area, styleMask: .borderless, backing: .buffered, defer: false)
             window.contentView = canvas

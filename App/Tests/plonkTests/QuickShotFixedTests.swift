@@ -94,6 +94,7 @@ struct QuickShotFixedTests {
         #expect(canvas.marks.history.annotations.count == 1)
 
         canvas.mouseDown(with: try mouse(.leftMouseDown, at: insertionPoint, in: canvas, window: window, clicks: 2))
+        canvas.mouseUp(with: try mouse(.leftMouseUp, at: insertionPoint, in: canvas, window: window, clicks: 2))
         let reopened = try #require(canvas.marks.input.subviews.first as? NSTextView)
         #expect(reopened.string == "Draft\ncontent")
         #expect(reopened.frame == originalFrame)
@@ -140,12 +141,13 @@ struct QuickShotFixedTests {
         #expect(highlight == mosaic + 1)
         buttons[highlight].performClick(nil)
         try drawMark(in: canvas, imageFrame: markup.frame)
-        annotation.styles.regionHighlight = .init(width: 4, color: .blue)
-        try drawMark(in: canvas, imageFrame: markup.frame)
-        annotation.styles.regionHighlight = .init(width: 8, color: .green)
+        let style = try #require(canvas.marks.strokeStyle(.regionHighlight, in: annotation, viewWidth: markup.frame.width))
+        style.wrappedValue = .init(width: 4, color: .blue)
+        try drawMark(in: canvas, imageFrame: markup.frame.offsetBy(dx: 0, dy: -35))
+        style.wrappedValue = .init(width: 8, color: .green)
         rectangle.performClick(nil)
         buttons[highlight].performClick(nil)
-        annotation.styles.regionHighlight = .init(width: 6, color: .purple)
+        style.wrappedValue = .init(width: 6, color: .purple)
 
         var output: ShotCrop?
         canvas.onOutput = { action, crop in
@@ -157,9 +159,9 @@ struct QuickShotFixedTests {
         #expect(crop.history.annotations.map { $0.width * crop.rect.width } == [4, 8])
         #expect(crop.history.annotations.map(\.colorIndex) == [AnnotationColor.blue.index, AnnotationColor.green.index])
         annotation.enterEditor()
-        var history = crop.history
-        annotation.beginMark(in: &history, at: .zero, viewWidth: 300, pixelWidth: crop.rect.width)
-        let next = try #require(history.live)
+        var interaction = AnnotationInteraction(history: crop.history)
+        annotation.beginMark(in: &interaction, at: .zero, viewWidth: 300, pixelWidth: crop.rect.width)
+        let next = try #require(interaction.live)
         #expect(next.width * crop.rect.width == 6)
         #expect(next.colorIndex == AnnotationColor.purple.index)
         #expect(ShotAnnotationState(defaults: .init()).styles.regionHighlight == .init(width: 0, color: .red))

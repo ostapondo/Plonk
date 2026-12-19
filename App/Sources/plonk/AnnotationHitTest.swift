@@ -1,45 +1,49 @@
-import SwiftUI
+import Foundation
 
-extension AnnotationHistory {
-    func frontMark(at point: CGPoint, in image: CGRect, clippedTo clip: CGRect,
-                   pixelViewport: CGRect? = nil) -> Annotation? {
-        guard clip.contains(point) else { return nil }
-        let local = CGPoint(x: point.x - image.minX, y: point.y - image.minY)
-        for layer in Annotation.RenderLayer.allCases.reversed() {
-            if let hit = annotations.reversed().first(where: {
-                $0.kind.renderLayer == layer && $0.contains(local, in: image.size, pixelViewport: pixelViewport)
-            }) { return hit }
+struct AnnotationHitTest {
+    enum Hit {
+        case handle(Annotation, ShapeControls.Target)
+        case body(Annotation)
+        case outline(Annotation)
+
+        var mark: Annotation {
+            switch self {
+            case .handle(let mark, _), .body(let mark), .outline(let mark): mark
+            }
+        }
+
+        var target: ShapeControls.Target {
+            if case .handle(_, let target) = self { return target }
+            return .move
+        }
+    }
+
+    let annotations: [Annotation]
+    let selected: Annotation?
+
+    func hit(at point: CGPoint, size: CGSize, viewport: CGRect, allowsText: Bool = false,
+             drawing: Bool = false) -> Hit? {
+        let controls = selected.map { ShapeControls($0, size: size, viewport: viewport) }
+        if let selected, let handle = controls?.handle(at: point) { return .handle(selected, handle) }
+        if let mark = frontMark(at: point, size: size, viewport: viewport, drawing: drawing) {
+            return mark.kind == .text && !allowsText ? nil : .body(mark)
+        }
+        if let selected, controls?.containsOutline(point) == true { return .outline(selected) }
+        return nil
+    }
+
+    func frontMark(at point: CGPoint, size: CGSize, viewport: CGRect, drawing: Bool = false) -> Annotation? {
+        for layer in [Annotation.RenderLayer.drawing, .mosaic] {
+            if let mark = annotations.last(where: {
+                $0.kind.renderLayer == layer
+                    && ShapeControls.contains(point, in: $0, size: size, viewport: viewport, interior: !drawing)
+            }) { return mark }
         }
         return nil
     }
-}
 
-extension Annotation {
-    fileprivate func contains(_ point: CGPoint, in size: CGSize, pixelViewport: CGRect?) -> Bool {
-        let image = CGRect(origin: .zero, size: size)
-        let path: Path
-        switch kind {
-        case .stepNumber:
-            return stepBadge(in: image)?.path.contains(point) == true
-        case .text:
-            return textBounds(in: image).contains(point)
-        case .mosaic:
-            guard let pixelViewport, let mosaic else { return false }
-            let unit = ImageFit.unitPoint(point, in: image)
-            return mosaic.rect.contains(CGPoint(x: pixelViewport.minX + unit.x * pixelViewport.width,
-                                                y: pixelViewport.minY + unit.y * pixelViewport.height))
-        case .line, .arrow:
-            path = AnnotationRenderer.linePath(for: self, in: size)
-        case .rectangle, .regionHighlight:
-            path = Path(boundingRect(in: size))
-        case .ellipse:
-            path = Path(ellipseIn: boundingRect(in: size))
-        case .pen, .highlight:
-            path = Path { path in
-                path.addLines(points.map { CGPoint(x: $0.x * size.width, y: $0.y * size.height) })
-            }
-        }
-        let stroke = StrokeStyle(lineWidth: width * size.width, lineCap: .round, lineJoin: .round)
-        return path.strokedPath(stroke).contains(point)
+    func text(at point: CGPoint, in image: CGRect, clippedTo clip: CGRect) -> Annotation? {
+        guard clip.contains(point) else { return nil }
+        return annotations.last { $0.kind == .text && $0.textBounds(in: image).contains(point) }
     }
 }

@@ -3,7 +3,7 @@ import CoreGraphics
 enum QuickShotGesture {
     case create(ShotRegionGesture)
     case adjust(from: CGPoint, original: CGRect, handle: CGPoint)
-    case mark(from: CGPoint, dragged: Bool)
+    case mark(AnnotationGesture)
 
     var isDraggingRegionBoundary: Bool {
         switch self {
