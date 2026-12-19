@@ -171,7 +171,8 @@ struct AnnotationInteraction {
     }
 
     @discardableResult
-    mutating func placeStep(at point: CGPoint, color: AnnotationColor, captureWidth: CGFloat, diameter: Int) -> Annotation {
+    mutating func placeStep(at point: CGPoint, color: AnnotationColor, captureWidth: CGFloat,
+                            diameter: Int = AnnotationStep.defaultDiameter) -> Annotation {
         history.placeStep(at: point, color: color, captureWidth: captureWidth, diameter: diameter)
     }
 
