@@ -5,7 +5,6 @@ import AppKit
 final class QuickShotMagnifierTracker {
     private weak var current: QuickShotWindow?
     private var zoom: ShotMagnifierZoom = .standard
-    private var monitor: Any?
     private let windows: () -> [QuickShotWindow]
     /// True while no display holds or is drawing a selection.
     private let isWaiting: () -> Bool
@@ -18,25 +17,7 @@ final class QuickShotMagnifierTracker {
     /// The sampled color, while the magnifier is on screen.
     var hex: String? { current?.magnifier?.hex }
 
-    func track(_ window: QuickShotWindow) {
-        window.onRegionPointerChange = { [weak self] in self?.update(at: $0) }
-    }
-
-    func start() {
-        monitor = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .mouseEntered, .mouseExited]) { [weak self] in
-            if $0.type == .mouseMoved, let window = $0.window {
-                self?.update(at: window.convertPoint(toScreen: $0.locationInWindow))
-            } else {
-                self?.update(at: NSEvent.mouseLocation)
-            }
-            return $0
-        }
-        update(at: NSEvent.mouseLocation)
-    }
-
     func stop() {
-        if let monitor { NSEvent.removeMonitor(monitor) }
-        monitor = nil
         current?.magnifier?.hide()
         current = nil
     }

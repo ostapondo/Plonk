@@ -12,8 +12,8 @@ extension QuickShotSession {
         } ?? windows.first(where: { $0.isKeyWindow || $0.attachedSheet?.isKeyWindow == true })
             ?? windows.first(where: \.canvas.hasSelection) ?? windowUnderPointer ?? windows.first
         guard let window = recipient, let command = window.shortcut(for: event) else { return false }
-        if delivery.isPinPending && command != .cancel { return true }
-        if command == .pin && (delivery.pinMode == nil || !window.canvas.hasSelection) { return false }
+        if (delivery.isPinPending || windowCapture != nil || extending) && command != .cancel { return true }
+        if command == .pin && (window.canvas.pinMode == nil || !window.canvas.hasSelection) { return false }
         switch command {
         case .toggleScrolling: return false
         case .selectDisplay:
@@ -23,7 +23,7 @@ extension QuickShotSession {
             }
         case .restoreRegion:
             // Only from an empty start, as the hint offers it: never over a selection.
-            guard isWaitingForSelection, NSEvent.pressedMouseButtons & 1 == 0,
+            guard selectionMode.keepsRegion, isWaitingForSelection, NSEvent.pressedMouseButtons & 1 == 0,
                   let target = windows.first(where: { $0.restorableRegion != nil }) else { break }
             target.canvas.select(target.restorableRegion)
             guard onClose != nil else { break }

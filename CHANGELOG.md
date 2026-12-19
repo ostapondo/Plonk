@@ -4,6 +4,20 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ## Unreleased
 
+### Added
+
+- **Select windows in a region screenshot.** With Quick Actions enabled, click
+  a highlighted window or hold Shift to choose several on one display. Release
+  Shift to annotate, copy or save them together. Window captures keep their
+  native shadows on an opaque white background. Drag to select an area as before.
+
+### Changed
+
+- Capture Window, from Settings, a voice command or `mode=window` in the API
+  and MCP, uses Plonk's own window picker instead of macOS's. It needs Screen
+  Recording like any other capture, and returns the window with its shadow on
+  an opaque white background.
+
 ## 0.4.4 — 2026-12-18
 
 ### Added

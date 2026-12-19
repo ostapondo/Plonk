@@ -90,7 +90,7 @@ struct ShotStepInputTests {
                                              space: CGColorSpace(name: CGColorSpace.sRGB)!,
                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: area.size)
-        let window = QuickShotWindow(frame: area, visibleFrame: area, bitmap: bitmap, fixed: false,
+        let window = QuickShotWindow(frame: area, visibleFrame: area, bitmap: bitmap,
                                      model: AppModel(), annotation: state)
         window.canvas.select(region)
         return (window, window.canvas, region, window.canvas.marks)
