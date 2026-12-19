@@ -226,7 +226,7 @@ struct ScrollShotIntegrationTests {
         _ = NSApplication.shared
         let bitmap = try makeBitmap(width: 1_200, height: 800)
         let frame = CGRect(origin: .zero, size: bitmap.displaySize)
-        return QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap, fixed: false, model: AppModel(),
+        return QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap, model: AppModel(),
                                annotation: ShotAnnotationState(defaults: .init()), allowsScrolling: true)
     }
 

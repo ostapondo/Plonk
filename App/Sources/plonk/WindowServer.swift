@@ -10,6 +10,7 @@ enum WindowServer {
     struct Window {
         let id: CGWindowID
         let pid: pid_t
+        let level: Int
         /// AX space: the window server puts the origin at the top-left of the
         /// primary display too, so nothing is flipped.
         let bounds: CGRect
@@ -28,19 +29,20 @@ enum WindowServer {
     /// whole list and is what "empty" means when a zone is being filled.
     static func windows(onScreenOnly: Bool,
                         excluding own: pid_t = ProcessInfo.processInfo.processIdentifier,
-                        levels: Set<Int> = [NSWindow.Level.normal.rawValue],
+                        levels: Set<Int>? = [NSWindow.Level.normal.rawValue],
                         minimumSide: CGFloat = WindowServer.minimumSide) -> [Window] {
         let options: CGWindowListOption = onScreenOnly ? [.optionOnScreenOnly, .excludeDesktopElements] : .optionAll
         let info = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
         return info.compactMap { entry in
             guard let id = entry[kCGWindowNumber as String] as? CGWindowID,
                   let pid = entry[kCGWindowOwnerPID as String] as? pid_t, pid != own,
-                  let level = entry[kCGWindowLayer as String] as? Int, levels.contains(level),
+                  let level = entry[kCGWindowLayer as String] as? Int,
+                  levels?.contains(level) ?? (level >= NSWindow.Level.normal.rawValue),
                   (entry[kCGWindowAlpha as String] as? Double ?? 1) > 0,
                   let boundsDict = entry[kCGWindowBounds as String] as? [String: Any],
                   let bounds = CGRect(dictionaryRepresentation: boundsDict as CFDictionary),
                   bounds.width >= minimumSide, bounds.height >= minimumSide else { return nil }
-            return Window(id: id, pid: pid, bounds: bounds,
+            return Window(id: id, pid: pid, level: level, bounds: bounds,
                           // The key is only present when it is true.
                           onScreen: entry[kCGWindowIsOnscreen as String] as? Bool ?? false,
                           ownerName: entry[kCGWindowOwnerName as String] as? String ?? "?",
@@ -49,9 +51,36 @@ enum WindowServer {
     }
 
     static func screenshotWindows() -> [Window] {
-        let levels = [NSWindow.Level.normal.rawValue, NSWindow.Level.floating.rawValue,
-                      NSWindow.Level.modalPanel.rawValue, Int(CGWindowLevelForKey(.utilityWindow))]
-        return windows(onScreenOnly: true, levels: Set(levels), minimumSide: 1)
+        let displays = NSScreen.screens.map { (CGSpace.flip($0.frame), CGSpace.flip($0.visibleFrame)) }
+        return windows(onScreenOnly: true, levels: nil, minimumSide: 1).compactMap {
+            screenshotWindow($0, displays: displays)
+        }
+    }
+
+    static func screenshotWindow(_ window: Window, displays: [(frame: CGRect, visible: CGRect)]) -> Window? {
+        guard window.level > NSWindow.Level.normal.rawValue,
+              let (frame, visible) = displays.first(where: { sameFrame($0.frame, window.bounds) })
+        else { return window }
+        if window.level == NSWindow.Level.modalPanel.rawValue { return window }
+        guard window.level == Int(CGWindowLevelForKey(.dockWindow)) else { return nil }
+        let edge: CGRect
+        if visible.minX > frame.minX {
+            edge = frame.divided(atDistance: visible.minX - frame.minX, from: .minXEdge).slice
+        } else if visible.maxX < frame.maxX {
+            edge = frame.divided(atDistance: frame.maxX - visible.maxX, from: .maxXEdge).slice
+        } else if visible.maxY < frame.maxY {
+            edge = frame.divided(atDistance: frame.maxY - visible.maxY, from: .maxYEdge).slice
+        } else {
+            return nil
+        }
+        return Window(id: window.id, pid: window.pid, level: window.level, bounds: edge,
+                      onScreen: window.onScreen, ownerName: window.ownerName, title: window.title)
+    }
+
+    static func closedWindows(in ids: Set<CGWindowID>) -> Set<CGWindowID> {
+        guard let info = CGWindowListCopyWindowInfo(.optionAll, kCGNullWindowID) as? [[String: Any]]
+        else { return [] }
+        return ids.subtracting(info.compactMap { $0[kCGWindowNumber as String] as? CGWindowID })
     }
 
     /// The same window seen through the window server and through

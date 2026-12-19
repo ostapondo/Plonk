@@ -7,7 +7,7 @@ enum QuickShotGesture {
 
     var isDraggingRegionBoundary: Bool {
         switch self {
-        case .create: return true
+        case .create(let region): return !region.extending
         case .adjust(_, _, let handle): return handle != .zero
         case .mark: return false
         }
