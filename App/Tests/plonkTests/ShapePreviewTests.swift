@@ -20,7 +20,7 @@ struct ShapePreviewTests {
     private func preview(_ interaction: AnnotationInteraction, source: ShotMosaicSource,
                          selection: ShapeControls.Selection? = nil) throws -> NSBitmapImageRep {
         let image = try #require(bitmap().crop(source.viewport))
-        let layer = AnnotatedImage(image: image, annotations: interaction.annotations, live: interaction.live,
+        let layer = AnnotatedImage(image: image, preview: .init(annotations: interaction.annotations, live: interaction.live),
                                    selection: selection, pixelViewport: source.viewport, mosaicSource: source)
         let renderer = ImageRenderer(content: layer.frame(width: source.viewport.width, height: source.viewport.height))
         return NSBitmapImageRep(cgImage: try #require(renderer.cgImage))

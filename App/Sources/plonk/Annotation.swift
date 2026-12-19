@@ -253,7 +253,7 @@ extension NSImage {
         let legend = ShotStepLegend(annotations: annotations, scale: scale)
         let outputSize = CGSize(width: renderSize.width + legend.size.width,
                                 height: max(renderSize.height, legend.size.height))
-        let canvas = AnnotatedImage(image: self, annotations: annotations, pixelViewport: pixelViewport)
+        let canvas = AnnotatedImage(image: self, preview: .init(annotations: annotations), pixelViewport: pixelViewport)
             .frame(width: renderSize.width, height: renderSize.height)
         let renderer = ImageRenderer(content: HStack(alignment: .top, spacing: 0) {
             VStack(spacing: 0) {

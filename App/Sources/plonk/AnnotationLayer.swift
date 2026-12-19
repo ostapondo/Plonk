@@ -2,8 +2,7 @@ import SwiftUI
 
 struct AnnotationLayer: View {
     let image: Image?
-    let annotations: [Annotation]
-    var live: Annotation?
+    let preview: AnnotationPreview
     var selectedMark: UUID?
     var selection: ShapeControls.Selection?
     var clip: CGRect?
@@ -19,7 +18,7 @@ struct AnnotationLayer: View {
             let drawingArea = clip ?? bounds
             var drawing = context
             drawing.clip(to: Path(drawingArea))
-            let marks = previewAnnotations
+            let marks = preview.resolved(source: mosaicSource, clip: mosaicClip)
             AnnotationRenderer.draw(marks, on: .mosaic, in: drawing, size: size, pixelViewport: pixelViewport)
             ShotHighlightMask.drawRegions(from: marks, in: drawing, canvasSize: size, clippedTo: drawingArea)
             selectionOverlay?(context, bounds)
@@ -38,18 +37,5 @@ struct AnnotationLayer: View {
                 }
             }
         }
-    }
-
-    private var previewAnnotations: [Annotation] {
-        guard var draft = live else { return annotations }
-        if draft.kind == .mosaic, !draft.points.isEmpty {
-            draft.mosaic = mosaicSource?.render(draft, clippedTo: mosaicClip)
-        }
-        if let index = annotations.firstIndex(where: { $0.id == draft.id }) {
-            var marks = annotations
-            marks[index] = draft
-            return marks
-        }
-        return annotations + [draft]
     }
 }

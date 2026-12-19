@@ -143,15 +143,15 @@ struct QuickShotTextInputTests {
             undo.performClick(nil)
         }
         #expect(marks.draft == nil)
-        #expect(marks.visibleMarks == [firstMark])
+        #expect(marks.preview.resolved() == [firstMark])
         #expect(window.firstResponder === canvas)
 
         undo.performClick(nil)
-        #expect(marks.visibleMarks.isEmpty)
+        #expect(marks.preview.resolved().isEmpty)
         #expect(!undo.isEnabled)
         #expect(redo.isEnabled)
         redo.performClick(nil)
-        #expect(marks.visibleMarks == [firstMark])
+        #expect(marks.preview.resolved() == [firstMark])
         let emptyEditor = try typeChunks([" "], at: secondPoint)
         #expect(redo.isEnabled)
         if useShortcut {
@@ -161,7 +161,7 @@ struct QuickShotTextInputTests {
             redo.performClick(nil)
         }
         #expect(marks.draft == nil)
-        #expect(marks.visibleMarks.compactMap { $0.text?.content } == ["111222333", "4455"])
+        #expect(marks.preview.resolved().compactMap { $0.text?.content } == ["111222333", "4455"])
     }
 
     @Test(arguments: ["", " \n"])
@@ -201,12 +201,12 @@ struct QuickShotTextInputTests {
 
         #expect(marks.draft == nil)
         #expect(marks.selectedText == nil)
-        #expect(marks.visibleMarks.isEmpty)
+        #expect(marks.preview.resolved().isEmpty)
         #expect(window.firstResponder === canvas)
         marks.stepHistory(redo: false)
-        #expect(marks.visibleMarks == [original])
+        #expect(marks.preview.resolved() == [original])
         marks.stepHistory(redo: true)
-        #expect(marks.visibleMarks.isEmpty)
+        #expect(marks.preview.resolved().isEmpty)
         #expect(!marks.canRedo)
     }
 

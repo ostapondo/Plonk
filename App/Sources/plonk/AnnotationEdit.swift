@@ -4,6 +4,7 @@ struct AnnotationEdit {
     let target: ShapeControls.Target
     let start: CGPoint
     let viewport: CGRect
+    let movementBounds: CGRect?
 
     func preview(_ original: Annotation, to point: CGPoint, shift: Bool) -> Annotation {
         var delta = CGPoint(x: point.x - start.x, y: point.y - start.y)
@@ -18,7 +19,11 @@ struct AnnotationEdit {
         guard delta != .zero else { return original }
         switch target {
         case .move:
-            mark.points = mark.points.map { CGPoint(x: $0.x + delta.x, y: $0.y + delta.y) }
+            mark.points = mark.points.map { point in
+                let x = point.x + delta.x, y = point.y + delta.y
+                guard let bounds = movementBounds else { return CGPoint(x: x, y: y) }
+                return CGPoint(x: x.clamped(to: bounds.minX...bounds.maxX), y: y.clamped(to: bounds.minY...bounds.maxY))
+            }
         case .endpoint(let index):
             var endpoint = CGPoint(x: mark.points[index].x + delta.x, y: mark.points[index].y + delta.y)
             if shift, let constraint = mark.kind.shiftConstraint {

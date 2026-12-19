@@ -44,42 +44,83 @@ struct ShotRegionHighlightTests {
         #expect(interaction.live == nil)
     }
 
-    @Test func styleEditsFollowTheLatestMarkAndRetainNativePixelWidthAfterCropping() throws {
+    @Test func highlightStyleAfterHandoffIsAnIndependentUndoStep() throws {
         let state = ShotAnnotationState(defaults: .init())
-        var interaction = AnnotationInteraction()
         state.tool = .regionHighlight
-        for (offset, style) in [(0.0, AnnotationStyle(width: 4, color: .red)),
-                                (0.25, AnnotationStyle(width: 8, color: .blue))] {
-            state.beginMark(in: &interaction, at: CGPoint(x: offset, y: 0), viewWidth: 200, pixelWidth: 400)
-            interaction.end(at: CGPoint(x: offset + 0.25, y: 0.5))
-            interaction.applyRegionHighlightStyle(style, pixelWidth: 400)
-        }
-        #expect(interaction.annotations.map { $0.width * 400 } == [4, 8])
-        #expect(interaction.annotations.map(\.colorIndex) == [AnnotationColor.red.index, AnnotationColor.blue.index])
-
-        var cropped = AnnotationInteraction(history: interaction.history.rebased(to: CGRect(x: 0.125, y: 0, width: 0.5, height: 1)))
-        cropped.applyRegionHighlightStyle(.init(width: 0, color: .green), pixelWidth: 200)
-        #expect(cropped.annotations.map { $0.width * 200 } == [4, 0])
-        cropped.undo()
-        cropped.redo()
-        cropped.applyRegionHighlightStyle(.init(width: 6, color: .purple), pixelWidth: 200)
-        #expect(cropped.annotations.map { $0.width * 200 } == [4, 0])
-        #expect(cropped.annotations.last?.colorIndex == AnnotationColor.green.index)
+        let quick = ShotMarkup()
+        state.beginMark(in: &quick.interaction, at: .zero, viewWidth: 200, pixelWidth: 400)
+        quick.interaction.end(at: CGPoint(x: 0.25, y: 0.5))
+        let context = try #require(CGContext(data: nil, width: 400, height: 200, bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: CGColorSpaceCreateDeviceRGB(),
+                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 200, height: 100))
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: CGRect(x: 0, y: 0, width: 200, height: 200),
+                                         history: quick.history, selectedID: quick.selectedMark))
+        let editor = ShotMarkup(history: crop.history, selectedID: crop.selectedHighlightID)
+        let style = try #require(editor.strokeStyle(.regionHighlight, in: state, viewWidth: 100, pixelWidth: 200))
+        style.wrappedValue.color = .green
+        let recolored = try #require(editor.history.annotations.first)
+        #expect(recolored.colorIndex == AnnotationColor.green.index)
+        editor.sizeEditingChanged(true, kind: .regionHighlight)
+        style.wrappedValue.width = 4
+        style.wrappedValue.width = 8
+        editor.sizeEditingChanged(false, kind: .regionHighlight)
+        let resized = try #require(editor.history.annotations.first)
+        #expect(resized.width == 8.0 / 200)
+        editor.stepHistory(redo: false)
+        #expect(editor.history.annotations == [recolored])
+        editor.stepHistory(redo: false)
+        #expect(editor.history.annotations == crop.history.annotations)
+        editor.stepHistory(redo: true)
+        editor.stepHistory(redo: true)
+        #expect(editor.history.annotations == [resized])
     }
 
-    @Test func undoingLaterTextLeavesTheHighlightEditableUntilItsOwnUndo() {
-        var interaction = AnnotationInteraction()
-        interaction.begin(.regionHighlight, at: .zero, color: 0, width: 0)
-        interaction.end(at: CGPoint(x: 0.5, y: 0.5))
-        interaction.commitText(.text(at: CGPoint(x: 0.75, y: 0.75), content: "note", style: .init(), captureWidth: 400))
-        interaction.undo()
-        interaction.applyRegionHighlightStyle(.init(width: 4, color: .blue), pixelWidth: 400)
-        #expect(interaction.annotations.map { $0.width * 400 } == [4])
-        interaction.undo()
-        interaction.redo()
-        interaction.applyRegionHighlightStyle(.init(width: 8, color: .green), pixelWidth: 400)
-        #expect(interaction.annotations.map { $0.width * 400 } == [4])
-        #expect(interaction.annotations.first?.colorIndex == AnnotationColor.blue.index)
+    @Test func styleEditsFollowTheLatestMarkAndRetainNativePixelWidthAfterCropping() throws {
+        let state = ShotAnnotationState(defaults: .init())
+        let marks = ShotMarkup()
+        state.tool = .regionHighlight
+        let binding = try #require(marks.strokeStyle(.regionHighlight, in: state, viewWidth: 200, pixelWidth: 400))
+        for (offset, style) in [(0.0, AnnotationStyle(width: 4, color: .red)),
+                                (0.25, AnnotationStyle(width: 8, color: .blue))] {
+            state.beginMark(in: &marks.interaction, at: CGPoint(x: offset, y: 0), viewWidth: 200, pixelWidth: 400)
+            marks.interaction.end(at: CGPoint(x: offset + 0.25, y: 0.5))
+            binding.wrappedValue = style
+        }
+        #expect(marks.history.annotations.map { $0.width * 400 } == [4, 8])
+        #expect(marks.history.annotations.map(\.colorIndex) == [AnnotationColor.red.index, AnnotationColor.blue.index])
+
+        let cropped = marks.history.rebased(to: CGRect(x: 0.125, y: 0, width: 0.5, height: 1))
+        let editor = ShotMarkup(history: cropped, selectedID: marks.selectedMark)
+        let style = try #require(editor.strokeStyle(.regionHighlight, in: state, viewWidth: 100, pixelWidth: 200))
+        style.wrappedValue = .init(width: 0, color: .green)
+        #expect(editor.history.annotations.map { $0.width * 200 } == [4, 0])
+        editor.selectTool(.rectangle, in: state)
+        editor.selectTool(.regionHighlight, in: state)
+        style.wrappedValue = .init(width: 6, color: .purple)
+        #expect(editor.history.annotations.map { $0.width * 200 } == [4, 0])
+        #expect(editor.history.annotations.last?.colorIndex == AnnotationColor.green.index)
+    }
+
+    @Test func undoingLaterTextLeavesTheHighlightEditableUntilItsOwnUndo() throws {
+        let marks = ShotMarkup()
+        let state = ShotAnnotationState(defaults: .init())
+        state.tool = .regionHighlight
+        marks.interaction.begin(.regionHighlight, at: .zero, color: 0, width: 0)
+        marks.interaction.end(at: CGPoint(x: 0.5, y: 0.5))
+        marks.interaction.commitText(.text(at: CGPoint(x: 0.75, y: 0.75), content: "note", style: .init(), captureWidth: 400))
+        marks.stepHistory(redo: false)
+        let style = try #require(marks.strokeStyle(.regionHighlight, in: state, viewWidth: 200, pixelWidth: 400))
+        style.wrappedValue = .init(width: 4, color: .blue)
+        #expect(marks.history.annotations.map { $0.width * 400 } == [4])
+        marks.stepHistory(redo: false)
+        marks.stepHistory(redo: false)
+        #expect(marks.history.annotations.isEmpty)
+        marks.stepHistory(redo: true)
+        marks.stepHistory(redo: true)
+        style.wrappedValue = .init(width: 8, color: .green)
+        #expect(marks.history.annotations.map { $0.width * 400 } == [4])
+        #expect(marks.history.annotations.first?.colorIndex == AnnotationColor.blue.index)
     }
 
     @Test func overlappingDraftAndCommittedRegionsStayBrightAndShadeOnlyOnce() throws {
@@ -91,11 +132,11 @@ struct ShotRegionHighlightTests {
         let outline = mark(from: CGPoint(x: 20, y: 4), to: CGPoint(x: 56, y: 44), in: bounds,
                            kind: .rectangle, width: 4)
 
-        let preview = AnnotatedImage(image: image, annotations: [first], live: second, pixelViewport: bounds)
+        let preview = AnnotatedImage(image: image, preview: .init(annotations: [first], live: second), pixelViewport: bounds)
         let draft = try render(preview, size: size)
         let output = try #require(image.annotated(with: [first, second], pixelViewport: bounds))
         let png = try #require(output.representations.first as? NSBitmapImageRep)
-        let singleOverlay = try render(AnnotatedImage(image: image, annotations: [], pixelViewport: bounds)
+        let singleOverlay = try render(AnnotatedImage(image: image, preview: .init(annotations: []), pixelViewport: bounds)
             .overlay(Color.black.opacity(0.6)), size: size)
         let outside = CGPoint(x: 4, y: 4)
         let expectedShade = try pixel(singleOverlay, at: outside).redComponent
@@ -136,8 +177,8 @@ struct ShotRegionHighlightTests {
         var second = mark(from: CGPoint(x: 24, y: 20), to: CGPoint(x: 48, y: 36), in: bounds, width: 4)
         second.colorIndex = AnnotationColor.blue.index
         let backdrop = QuickShotBackdrop(selection: selection)
-        let preview = AnnotationLayer(image: Image(nsImage: image), annotations: [first, second], clip: selection,
-                                      selectionOverlay: backdrop.draw(in:bounds:))
+        let preview = AnnotationLayer(image: Image(nsImage: image), preview: .init(annotations: [first, second]),
+                                      clip: selection, selectionOverlay: backdrop.draw(in:bounds:))
         let bitmap = try render(preview, size: size)
         let firstInsideSecond = try pixel(bitmap, at: CGPoint(x: 32, y: 26))
         #expect(firstInsideSecond.redComponent > 0.8 && firstInsideSecond.greenComponent < 0.4)

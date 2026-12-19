@@ -68,9 +68,13 @@ struct AnnotationHitTest {
         let stroke = AnnotationRenderer.stroke(for: mark, in: size)
         let path = stroke.path.cgPath
         let style = stroke.style
+        let bounds = path.boundingBox
         func containsStroke(width: CGFloat) -> Bool {
-            width > 0 && path.copy(strokingWithWidth: width, lineCap: style.lineCap, lineJoin: style.lineJoin,
-                                 miterLimit: style.miterLimit).contains(point)
+            let reach = width / 2
+            guard width > 0, point.x >= bounds.minX - reach, point.x <= bounds.maxX + reach,
+                  point.y >= bounds.minY - reach, point.y <= bounds.maxY + reach else { return false }
+            return path.copy(strokingWithWidth: width, lineCap: style.lineCap, lineJoin: style.lineJoin,
+                             miterLimit: style.miterLimit).contains(point)
         }
 
         let width = style.lineWidth

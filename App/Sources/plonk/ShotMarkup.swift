@@ -7,9 +7,8 @@ import SwiftUI
 final class ShotMarkup: ObservableObject {
     @Published var interaction: AnnotationInteraction
     @Published private(set) var draft: Annotation?
-    @Published private var stepPreview: Annotation?
-    private var stepGesture: ShotStepGesture?
-    var isTrackingStep: Bool { stepGesture != nil }
+    var gesture: AnnotationGesture?
+    var isTrackingGesture: Bool { gesture != nil }
     var history: AnnotationHistory { interaction.history }
     var selectedMark: UUID? { interaction.selectedID }
     var activeStep: Annotation? {
@@ -33,12 +32,15 @@ final class ShotMarkup: ObservableObject {
         return input
     }()
 
-    init(history: AnnotationHistory = .init(), textDraft: ShotTextDraft? = nil, mosaicSource: ShotMosaicSource? = nil) {
+    init(history: AnnotationHistory = .init(), selectedID: UUID? = nil,
+         textDraft: ShotTextDraft? = nil, mosaicSource: ShotMosaicSource? = nil) {
         interaction = AnnotationInteraction(history: history)
         self.mosaicSource = mosaicSource
         if let textDraft {
             draft = textDraft.mark
             input.begin(textDraft.mark, caretAt: nil, selection: textDraft.selection)
+        } else if let selectedID, history.annotation(id: selectedID) != nil {
+            interaction.select(selectedID)
         }
     }
 
@@ -47,12 +49,12 @@ final class ShotMarkup: ObservableObject {
         return mark.id
     }
 
-    var visibleMarks: [Annotation] {
-        if let draft, draft.kind == .text { return history.annotations.filter { $0.id != draft.id } }
-        if let preview = draft ?? stepPreview ?? interaction.sizeTransaction?.preview {
-            return history.annotations.map { $0.id == preview.id ? preview : $0 }
+    var preview: AnnotationPreview {
+        if let draft, draft.kind == .text {
+            return AnnotationPreview(annotations: history.annotations.filter { $0.id != draft.id })
         }
-        return history.annotations
+        let live = draft ?? interaction.sizeTransaction?.preview ?? interaction.live
+        return AnnotationPreview(annotations: history.annotations, live: live)
     }
 
     var canUndo: Bool { !input.hasMarkedText && (history.canUndo || hasPendingTextChange) }
@@ -122,7 +124,7 @@ final class ShotMarkup: ObservableObject {
         return true
     }
 
-    private func beginText(_ mark: Annotation, caretAt point: CGPoint?) {
+    func beginText(_ mark: Annotation, caretAt point: CGPoint?) {
         interaction.select(nil)
         draft = mark
         input.begin(mark, caretAt: point)
@@ -138,54 +140,10 @@ final class ShotMarkup: ObservableObject {
         markupChanged()
     }
 
-    func deselectText() {
-        guard selectedText != nil || activeStep != nil else { return }
-        deselect()
-    }
-
     func deselect() {
         guard selectedMark != nil else { return }
         interaction.select(nil)
         markupChanged()
-    }
-
-    func beginStep(at point: CGPoint, count: Int, image: CGRect, captureWidth: CGFloat,
-                   session: ShotAnnotationState, existing mark: Annotation? = nil) {
-        if let mark {
-            if session.tool != .stepNumber { session.tool = .stepNumber }
-            if count >= 2 {
-                beginText(mark, caretAt: nil)
-            } else {
-                interaction.select(mark.id)
-                stepGesture = .move(mark, from: point)
-            }
-        } else {
-            interaction.select(nil)
-            stepGesture = .place(ImageFit.unitPoint(point, in: image), color: session.stepColor,
-                                 diameter: session.stepDiameter, captureWidth: captureWidth)
-        }
-        markupChanged()
-    }
-
-    func dragStep(to point: CGPoint, image: CGRect, clip: CGRect) {
-        stepPreview = stepGesture?.movedMark(to: point, image: image, clip: clip)
-    }
-
-    func endStep(at point: CGPoint, image: CGRect, clip: CGRect) {
-        guard let gesture = stepGesture else { return }
-        cancelStep()
-        switch gesture {
-        case .place(let start, let color, let diameter, let width):
-            beginText(interaction.placeStep(at: start, color: color, captureWidth: width, diameter: diameter), caretAt: nil)
-        case .move:
-            if let mark = gesture.movedMark(to: point, image: image, clip: clip) { interaction.updateSelected(mark) }
-        }
-        markupChanged()
-    }
-
-    func cancelStep() {
-        stepGesture = nil
-        stepPreview = nil
     }
 
     func updateViewport(image: CGRect, clip: CGRect) {
@@ -196,16 +154,15 @@ final class ShotMarkup: ObservableObject {
     }
 
     func selectTool(_ tool: Annotation.Kind?, in session: ShotAnnotationState) {
-        cancelStep()
+        cancelGesture()
         finishText()
         interaction.select(nil)
-        interaction.finishHighlightStyleEditing()
         session.tool = tool
     }
 
     func stepHistory(redo: Bool) {
         guard redo ? canRedo : canUndo else { return }
-        cancelStep()
+        cancelGesture()
         finishText()
         if redo { interaction.redo() } else { interaction.undo() }
         markupChanged()
@@ -216,7 +173,7 @@ final class ShotMarkup: ObservableObject {
         guard modifiers.isEmpty, [kVK_Delete, kVK_ForwardDelete].contains(Int(event.keyCode)),
               draft == nil, let selectedMark else { return false }
         interaction.finishSizeEditing()
-        cancelStep()
+        cancelGesture()
         interaction.remove(id: selectedMark)
         markupChanged()
         return true

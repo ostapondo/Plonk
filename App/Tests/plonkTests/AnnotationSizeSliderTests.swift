@@ -43,16 +43,16 @@ struct AnnotationSizeSliderTests {
         marks.sizeEditingChanged(true, kind: .text)
         for size in [8, 36, 144] {
             style.wrappedValue.width = size
-            #expect(marks.visibleMarks.first?.text?.fontSize == size)
+            #expect(marks.preview.resolved().first?.text?.fontSize == size)
             #expect(marks.history.annotations == [original])
         }
         marks.sizeEditingChanged(false, kind: .text)
 
         #expect(marks.history.annotations.first?.text?.fontSize == 144)
         marks.stepHistory(redo: false)
-        #expect(marks.visibleMarks == [original])
+        #expect(marks.preview.resolved() == [original])
         marks.stepHistory(redo: true)
-        #expect(marks.visibleMarks.first?.text?.fontSize == 144)
+        #expect(marks.preview.resolved().first?.text?.fontSize == 144)
     }
 
     @Test(arguments: [36, 24])
@@ -73,7 +73,7 @@ struct AnnotationSizeSliderTests {
 
         dial.onEditingChanged(true)
         dial.value = 30
-        #expect(marks.visibleMarks.first?.text?.fontSize == 30)
+        #expect(marks.preview.resolved().first?.text?.fontSize == 30)
         #expect(marks.history.annotations == [original])
         dial.value = finalSize
         dial.onEditingChanged(false)
@@ -85,7 +85,7 @@ struct AnnotationSizeSliderTests {
             #expect(marks.history.annotations.map { $0.text?.content } == ["Text", "Later"])
         } else {
             marks.stepHistory(redo: false)
-            #expect(marks.visibleMarks == [original])
+            #expect(marks.preview.resolved() == [original])
         }
     }
 }

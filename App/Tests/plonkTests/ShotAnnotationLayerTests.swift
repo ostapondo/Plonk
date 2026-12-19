@@ -24,7 +24,7 @@ struct ShotAnnotationLayerTests {
         interaction.drag(to: end)
         let sample = try #require(interaction.live.flatMap { source.render($0) })
         #expect(NSBitmapImageRep(cgImage: sample.image).colorAt(x: 12, y: 6)?.alphaComponent == 0)
-        let view = AnnotatedImage(image: image, annotations: interaction.annotations, live: interaction.live,
+        let view = AnnotatedImage(image: image, preview: .init(annotations: interaction.annotations, live: interaction.live),
                                   pixelViewport: viewport, mosaicSource: source)
         let quick = QuickShotMarkupView(frame: viewport, image: bitmap.image, mosaicSource: source)
         let marks = ShotMarkup()

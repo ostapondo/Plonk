@@ -76,7 +76,7 @@ final class QuickShotCanvas: NSView {
 
     var hasSelection: Bool { selection != nil }
     var scrollSelection: CGRect? { allowsScrolling && !isTrackingPointer ? selection : nil }
-    var isTrackingPointer: Bool { gesture != nil || marks.isTrackingStep }
+    var isTrackingPointer: Bool { gesture != nil || marks.isTrackingGesture }
     var isWaitingForSelection: Bool { !fixed && !hasSelection && drawingRegion == nil }
     var hint: QuickShotTips? { controls.hint }
 
@@ -100,7 +100,9 @@ final class QuickShotCanvas: NSView {
     override func mouseMoved(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         guard !controls.contains(point) else { return }
-        if let cursor = marks.editCursor(at: point, in: annotationViewport, tool: annotation.tool) {
+        let action = fixed ? QuickShotPress.mark : press(at: point)
+        if let cursor = marks.editCursor(at: point, in: annotationViewport, tool: annotation.tool,
+                                         allowsDrawing: action == .mark) {
             return cursor.set()
         }
         let markCursor: NSCursor = annotation.tool == .text ? .iBeam : .crosshair
@@ -108,7 +110,7 @@ final class QuickShotCanvas: NSView {
             let cursor = markup.frame.contains(point) && annotation.tool != nil ? markCursor : .arrow
             return cursor.set()
         }
-        switch press(at: point) {
+        switch action {
         case .mark: markCursor.set()
         case .adjust(let handle) where handle != .zero: QuickShotResizeCursor.forHandle(handle).set()
         case .adjust: NSCursor.openHand.set()
@@ -131,15 +133,11 @@ final class QuickShotCanvas: NSView {
         if window?.isKeyWindow == false { window?.makeKey() }
         window?.makeFirstResponder(self)
         let action = fixed ? QuickShotPress.mark : press(at: point)
-        if let drag = marks.beginGesture(at: point, clicks: event.clickCount, in: annotationViewport,
+        let handled = marks.beginGesture(at: point, clicks: event.clickCount, in: annotationViewport,
                                          session: annotation, captureWidth: bitmap.displaySize.width,
-                                         allowsDrawing: action == .mark) {
-            gesture = .mark(drag)
-            refresh()
-            return
-        }
+                                         allowsDrawing: action == .mark)
         refresh()
-        guard marks.draft == nil, !marks.isTrackingStep else { return }
+        guard !handled else { return }
         switch action {
         case .mark: break
         case .adjust(let handle):
@@ -155,8 +153,8 @@ final class QuickShotCanvas: NSView {
 
     override func mouseDragged(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
-        if marks.isTrackingStep {
-            marks.dragStep(to: point, image: annotationViewport.imageFrame, clip: annotationViewport.clip)
+        if marks.isTrackingGesture {
+            marks.dragGesture(to: point, shift: event.modifierFlags.contains(.shift))
             refresh()
             return
         }
@@ -172,9 +170,6 @@ final class QuickShotCanvas: NSView {
             let delta = CGPoint(x: current.x - start.x, y: current.y - start.y)
             selection = handle == .zero ? geometry.move(original, by: delta)
                 : geometry.resize(original, handle: handle, by: delta, ratio: aspectRatio)
-        case .mark(var mark):
-            mark.drag(to: point, shift: event.modifierFlags.contains(.shift))
-            gesture = .mark(mark)
         case nil: return
         }
         refresh()
@@ -182,8 +177,10 @@ final class QuickShotCanvas: NSView {
 
     override func mouseUp(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
-        if marks.isTrackingStep {
-            marks.endStep(at: point, image: annotationViewport.imageFrame, clip: annotationViewport.clip)
+        if marks.isTrackingGesture {
+            marks.endGesture(at: point, shift: event.modifierFlags.contains(.shift), clicks: event.clickCount,
+                             mosaicClip: selection)
+            refresh()
             if window?.isVisible == true { mouseMoved(with: event) }
             return
         }
@@ -201,9 +198,6 @@ final class QuickShotCanvas: NSView {
                 // Only a click on exposed desktop selects the display; one on a window does nothing.
                 onSelectDisplay?(true)
             }
-        case .mark(let drag):
-            drag.end(at: point, shift: event.modifierFlags.contains(.shift), clicks: event.clickCount,
-                     mosaicClip: selection)
         case .adjust(let start, let original, let handle):
             if handle == .zero, selection == original, geometry.pixelPoint(point) == start,
                handleTextClick(at: point, count: 1) { break }
@@ -216,7 +210,7 @@ final class QuickShotCanvas: NSView {
     }
 
     override func flagsChanged(with event: NSEvent) {
-        if case .mark(let drag) = gesture, drag.updateShift(event.modifierFlags.contains(.shift)) { refresh() }
+        if marks.updateShift(event.modifierFlags.contains(.shift)) { refresh() }
         super.flagsChanged(with: event)
     }
 

@@ -5,7 +5,6 @@ struct AnnotationHistory {
     private(set) var annotations: [Annotation] = []
     private var undoStack: [Change] = []
     private var redoStack: [Change] = []
-    private(set) var amendableID: UUID?
 
     var canUndo: Bool { !undoStack.isEmpty }
     var canRedo: Bool { !redoStack.isEmpty }
@@ -26,9 +25,8 @@ struct AnnotationHistory {
         annotations.first { $0.id == id }
     }
 
-    mutating func append(_ mark: Annotation, amendable: Bool = false) {
+    mutating func append(_ mark: Annotation) {
         record(Change(index: annotations.count, before: nil, after: mark))
-        if amendable { amendableID = mark.id }
     }
 
     mutating func replace(_ mark: Annotation) {
@@ -53,15 +51,6 @@ struct AnnotationHistory {
         return updated.id
     }
 
-    mutating func finishAmending() {
-        amendableID = nil
-    }
-
-    mutating func amend(_ mark: Annotation) {
-        guard amendableID == mark.id, let index = annotations.firstIndex(where: { $0.id == mark.id }) else { return }
-        annotations[index] = mark
-    }
-
     private mutating func record(_ change: Change) {
         guard change.before != change.after else { return }
         apply(change.after, replacing: change.before, at: change.index)
@@ -70,11 +59,7 @@ struct AnnotationHistory {
     }
 
     mutating func undo() {
-        guard var change = undoStack.popLast() else { return }
-        if change.after != nil {
-            change.after = annotations[change.index]
-            if change.after?.id == amendableID { finishAmending() }
-        }
+        guard let change = undoStack.popLast() else { return }
         apply(change.before, replacing: change.after, at: change.index)
         redoStack.append(change)
     }
@@ -86,7 +71,6 @@ struct AnnotationHistory {
     }
 
     private mutating func apply(_ mark: Annotation?, replacing previous: Annotation?, at index: Int) {
-        if mark == nil, previous?.id == amendableID { finishAmending() }
         switch (previous, mark) {
         case (.some, .some(let mark)): annotations[index] = mark
         case (.some, nil): annotations.remove(at: index)
@@ -102,14 +86,13 @@ struct AnnotationHistory {
     private func mapping(_ transform: (Annotation) -> Annotation) -> Self {
         Self(annotations: annotations.map(transform),
              undoStack: undoStack.map { $0.mapping(transform) },
-             redoStack: redoStack.map { $0.mapping(transform) },
-             amendableID: amendableID)
+             redoStack: redoStack.map { $0.mapping(transform) })
     }
 
     private struct Change {
         let index: Int
         let before: Annotation?
-        var after: Annotation?
+        let after: Annotation?
 
         func mapping(_ transform: (Annotation) -> Annotation) -> Self {
             Self(index: index, before: before.map(transform), after: after.map(transform))

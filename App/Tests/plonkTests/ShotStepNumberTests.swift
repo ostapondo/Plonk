@@ -21,7 +21,7 @@ struct ShotStepNumberTests {
         let marks = ShotMarkup()
         let center = CGPoint(x: image.midX, y: image.midY)
         #expect(pressStep(in: marks, at: center, count: 1, session: state))
-        marks.endStep(at: center, image: image, clip: image)
+        marks.endGesture(at: center, shift: false, clicks: 1)
         let badge = try #require(marks.history.annotations.first?.stepBadge(in: image))
         #expect(badge.color == .blue)
         #expect(badge.bounds.height == 144)
@@ -35,9 +35,8 @@ struct ShotStepNumberTests {
         marks.interaction.end(at: CGPoint(x: 1, y: 0.5))
         let center = CGPoint(x: image.midX, y: image.midY)
         let viewport = AnnotationViewport(image: image, pixels: CGRect(origin: .zero, size: image.size))
-        let gesture = try #require(marks.beginGesture(at: center, clicks: 1, in: viewport, session: state,
-                                                      captureWidth: image.width))
-        gesture.end(at: center, shift: false, clicks: 1)
+        try #require(marks.beginGesture(at: center, clicks: 1, in: viewport, session: state, captureWidth: image.width))
+        marks.endGesture(at: center, shift: false, clicks: 1)
         #expect(marks.history.annotations.map(\.kind) == [.highlight, .stepNumber])
     }
 
@@ -92,7 +91,7 @@ struct ShotStepNumberTests {
         let croppedImage = CGRect(x: 60, y: 40, width: 100, height: 60)
         marks.interaction.placeStep(at: CGPoint(x: 0.5, y: 0.5), color: .red, captureWidth: image.width)
         #expect(pressStep(in: marks, at: center, count: 1, session: state))
-        marks.endStep(at: moved, image: image, clip: image)
+        marks.endGesture(at: moved, shift: false, clicks: 1)
         marks.stepColor(state).wrappedValue = .blue
         marks.interaction.begin(.rectangle, at: .zero, color: 0, width: 0.01)
         marks.interaction.end(at: CGPoint(x: 0.15, y: 0.3))
@@ -151,20 +150,21 @@ struct ShotStepNumberTests {
         let edge = CGPoint(x: 116, y: 70)
         let clip = CGRect(x: 50, y: 40, width: 120, height: 60)
         #expect(pressStep(in: marks, at: down, count: 1, clip: clip, session: state))
-        marks.endStep(at: CGPoint(x: 160, y: 90), image: image, clip: clip)
+        marks.endGesture(at: CGPoint(x: 160, y: 90), shift: false, clicks: 1)
         let first = try #require(marks.history.annotations.first)
         #expect(first.points == [CGPoint(x: 0.5, y: 0.5)])
         #expect(marks.draft?.id == first.id)
         #expect(pressStep(in: marks, at: edge, count: 1, clip: clip, session: state))
-        marks.dragStep(to: CGPoint(x: 126, y: 70), image: image, clip: clip)
-        #expect(marks.visibleMarks.first?.points.first?.x == 0.55)
-        marks.endStep(at: CGPoint(x: 240, y: 70), image: image, clip: clip)
+        marks.dragGesture(to: CGPoint(x: 126, y: 70), shift: false)
+        let preview = try #require(marks.preview.resolved().first?.points.first)
+        #expect(abs(preview.x - 0.55) <= CGFloat.ulpOfOne)
+        marks.endGesture(at: CGPoint(x: 240, y: 70), shift: false, clicks: 1)
         #expect(marks.history.annotations.first?.points.first?.x == 0.8)
         #expect(marks.history.annotations.first?.id == first.id)
         marks.stepHistory(redo: false)
         #expect(marks.history.annotations.first == first)
         #expect(pressStep(in: marks, at: edge, count: 1, clip: clip, session: state))
-        marks.endStep(at: CGPoint(x: edge.x + 0.4, y: edge.y), image: image, clip: clip)
+        marks.endGesture(at: CGPoint(x: edge.x + 0.4, y: edge.y), shift: false, clicks: 1)
         #expect(marks.canRedo)
     }
 
@@ -177,14 +177,14 @@ struct ShotStepNumberTests {
         let right = CGPoint(x: 160, y: 70)
         for point in [left, right] {
             #expect(pressStep(in: marks, at: point, count: 1, session: state))
-            marks.endStep(at: point, image: image, clip: image)
+            marks.endGesture(at: point, shift: false, clicks: 1)
         }
         marks.selectTool(.rectangle, in: state)
         marks.selectTool(.stepNumber, in: state)
         marks.stepColor(state).wrappedValue = .blue
         #expect(marks.history.annotations.map(\.colorIndex) == [0, 0])
         #expect(pressStep(in: marks, at: left, count: 1, session: state))
-        marks.endStep(at: left, image: image, clip: image)
+        marks.endGesture(at: left, shift: false, clicks: 1)
         #expect(marks.stepColor(state).wrappedValue == .red)
         marks.stepColor(state).wrappedValue = .white
         #expect(marks.history.annotations.map(\.colorIndex) == [AnnotationColor.white.index, 0])
@@ -207,14 +207,14 @@ struct ShotStepNumberTests {
         let center = CGPoint(x: 110, y: 70)
         let original = marks.interaction.placeStep(at: CGPoint(x: 0.5, y: 0.5), color: .red, captureWidth: image.width)
         #expect(pressStep(in: marks, at: center, count: 1, session: state))
-        marks.endStep(at: center, image: image, clip: image)
+        marks.endGesture(at: center, shift: false, clicks: 1)
         let dial = QuickShotStyleControls(kind: .stepNumber, annotation: state, marks: marks,
                                          viewWidth: image.width, sizeHovered: .constant(false)).sizeDial
         #expect(dial.value == 23)
 
         dial.onEditingChanged(true)
         dial.value = 31
-        #expect(marks.visibleMarks.first?.step?.diameter == 31)
+        #expect(marks.preview.resolved().first?.step?.diameter == 31)
         #expect(marks.history.annotations == [original])
         dial.value = 42
         dial.onEditingChanged(false)
@@ -230,7 +230,7 @@ struct ShotStepNumberTests {
         marks.deselect()
         let next = CGPoint(x: 170, y: 70)
         #expect(pressStep(in: marks, at: next, count: 1, session: state))
-        marks.endStep(at: next, image: image, clip: image)
+        marks.endGesture(at: next, shift: false, clicks: 1)
         #expect(marks.draft?.step?.diameter == 42)
         #expect(ShotAnnotationState(defaults: .init()).stepDiameter == 23)
     }
@@ -251,7 +251,7 @@ struct ShotStepNumberTests {
             editor.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0), replacementRange: selection)
             #expect(marks.input.hasMarkedText)
         }
-        #expect(marks.visibleMarks.count == 1)
+        #expect(marks.preview.resolved().count == 1)
         let draft = try #require(marks.textDraft)
         let handoff = ShotMarkup(history: marks.history, textDraft: draft)
         #expect(handoff.input.committedContent == "Draft")
@@ -269,9 +269,9 @@ struct ShotStepNumberTests {
                            session: ShotAnnotationState) -> Bool {
         marks.finishText()
         let viewport = AnnotationViewport(image: image, clip: clip, pixels: CGRect(origin: .zero, size: image.size))
-        let gesture = marks.beginGesture(at: point, clicks: count, in: viewport, session: session,
+        let handled = marks.beginGesture(at: point, clicks: count, in: viewport, session: session,
                                          captureWidth: image.width)
-        return gesture == nil && (marks.isTrackingStep || marks.draft?.step != nil)
+        return handled && (marks.isTrackingGesture || marks.draft?.step != nil)
     }
 
     @Test func bubblePrefersTheRightFlipsAtTheEdgeAndStaysInsideTheCanvas() {

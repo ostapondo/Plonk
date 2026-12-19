@@ -3,7 +3,7 @@ import AppKit
 extension QuickShotCanvas {
     var selectedCrop: ShotCrop? {
         selection.flatMap {
-            ShotCrop(bitmap: bitmap, rect: $0, history: marks.history,
+            ShotCrop(bitmap: bitmap, rect: $0, history: marks.history, selectedID: marks.selectedMark,
                      textDraft: marks.textDraft, scrollable: scrollableResult)
         }
     }

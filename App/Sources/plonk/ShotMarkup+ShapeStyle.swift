@@ -38,9 +38,6 @@ extension ShotMarkup {
         } else {
             guard current != style else { return }
             next = style
-            if kind == .regionHighlight {
-                interaction.applyRegionHighlightStyle(style, pixelWidth: referenceWidth)
-            }
         }
         if next != current { session.styles[keyPath: path] = next }
         markupChanged()

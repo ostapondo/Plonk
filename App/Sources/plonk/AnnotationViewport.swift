@@ -20,6 +20,10 @@ struct AnnotationViewport {
         ImageFit.unitPoint(point, in: imageFrame)
     }
 
+    var unitClip: CGRect {
+        CGRect(spanning: unitPoint(clip.origin), unitPoint(CGPoint(x: clip.maxX, y: clip.maxY)))
+    }
+
     func viewRect(for pixels: CGRect) -> CGRect {
         let origin = ImageFit.unitPoint(pixels.origin, in: pixelViewport)
         return CGRect(x: imageFrame.minX + origin.x * imageFrame.width,

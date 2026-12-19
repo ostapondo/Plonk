@@ -29,8 +29,8 @@ struct ShotEditorView: View {
     }
 
     init(model: AppModel, image: NSImage, history: AnnotationHistory, annotation: ShotAnnotationState?,
-         mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil, scrollable: Bool = false,
-         defaultFolder: String,
+         selectedID: UUID? = nil, mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil,
+         scrollable: Bool = false, defaultFolder: String,
          onRepin: ((AnnotationHistory) -> Bool)? = nil, onFinish: @escaping (Bool, String?) -> Void) {
         self.model = model
         self.image = image
@@ -43,7 +43,8 @@ struct ShotEditorView: View {
         let annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         annotation.enterEditor()
         self.annotation = annotation
-        _marks = StateObject(wrappedValue: ShotMarkup(history: history, textDraft: textDraft, mosaicSource: mosaicSource))
+        _marks = StateObject(wrappedValue: ShotMarkup(history: history, selectedID: selectedID,
+                                                     textDraft: textDraft, mosaicSource: mosaicSource))
     }
 
     var body: some View {
@@ -208,7 +209,7 @@ struct ShotEditorView: View {
         let viewport = mosaicSource?.viewport
         let imageSize = imagePixelSize
         let fitted = ImageFit.rect(for: imageSize, in: size)
-        return AnnotatedImage(image: image, annotations: marks.visibleMarks, live: marks.interaction.live,
+        return AnnotatedImage(image: image, preview: marks.preview,
                               selectedMark: marks.selectedMark, selection: annotation.selection(for: marks.interaction),
                               pixelViewport: viewport, mosaicSource: mosaicSource)
             .frame(width: size.width, height: size.height)

@@ -16,7 +16,6 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
     final class InputView: NSView {
         var input: ShotEditorDragInput
-        private var gesture: AnnotationGesture?
         private var pointerArea: NSTrackingArea?
 
         init(_ input: ShotEditorDragInput) {
@@ -55,7 +54,7 @@ struct ShotEditorDragInput: NSViewRepresentable {
         override func cursorUpdate(with event: NSEvent) { mouseMoved(with: event) }
 
         override func mouseMoved(with event: NSEvent) {
-            guard gesture == nil, !input.marks.isTrackingStep else { return }
+            guard !input.marks.isTrackingGesture else { return }
             let image = input.viewport.imageFrame
             let point = convert(event.locationInWindow, from: nil)
             let toolCursor: NSCursor = input.annotation.tool == .text && image.contains(point) ? .iBeam : .arrow
@@ -64,42 +63,33 @@ struct ShotEditorDragInput: NSViewRepresentable {
         }
 
         override func mouseDown(with event: NSEvent) {
-            guard gesture == nil, !input.marks.isTrackingStep else { return }
+            guard !input.marks.isTrackingGesture else { return }
             input.marks.finishText()
             window?.makeFirstResponder(self)
             let point = convert(event.locationInWindow, from: nil)
-            gesture = input.marks.beginGesture(at: point, clicks: event.clickCount, in: input.viewport,
-                                               session: input.annotation, captureWidth: input.captureWidth)
+            input.marks.beginGesture(at: point, clicks: event.clickCount, in: input.viewport,
+                                     session: input.annotation, captureWidth: input.captureWidth)
         }
 
         override func mouseDragged(with event: NSEvent) {
             let point = convert(event.locationInWindow, from: nil)
-            if input.marks.isTrackingStep {
-                input.marks.dragStep(to: point, image: input.viewport.imageFrame, clip: input.viewport.clip)
-                return
-            }
-            gesture?.drag(to: point, shift: event.modifierFlags.contains(.shift))
+            input.marks.dragGesture(to: point, shift: event.modifierFlags.contains(.shift))
         }
 
         override func mouseUp(with event: NSEvent) {
+            guard input.marks.isTrackingGesture else { return }
             let point = convert(event.locationInWindow, from: nil)
-            if input.marks.isTrackingStep {
-                input.marks.endStep(at: point, image: input.viewport.imageFrame, clip: input.viewport.clip)
-                return
-            }
-            guard let gesture else { return }
-            self.gesture = nil
-            gesture.end(at: point, shift: event.modifierFlags.contains(.shift), clicks: event.clickCount)
+            input.marks.endGesture(at: point, shift: event.modifierFlags.contains(.shift), clicks: event.clickCount)
             mouseMoved(with: event)
         }
 
         override func flagsChanged(with event: NSEvent) {
-            gesture?.updateShift(event.modifierFlags.contains(.shift))
+            input.marks.updateShift(event.modifierFlags.contains(.shift))
             super.flagsChanged(with: event)
         }
 
         override func resignFirstResponder() -> Bool {
-            cancelMark()
+            input.marks.cancelGesture()
             return super.resignFirstResponder()
         }
 
@@ -125,17 +115,8 @@ struct ShotEditorDragInput: NSViewRepresentable {
 
         override func keyDown(with event: NSEvent) {
             if input.marks.deleteSelection(with: event) { return }
-            if (gesture != nil || input.marks.isTrackingStep), event.charactersIgnoringModifiers == "\u{1b}" {
-                cancelMark()
-            } else {
-                super.keyDown(with: event)
-            }
-        }
-
-        private func cancelMark() {
-            input.marks.cancelStep()
-            gesture?.cancel()
-            gesture = nil
+            if event.charactersIgnoringModifiers == "\u{1b}", input.marks.cancelGesture() { return }
+            super.keyDown(with: event)
         }
     }
 }

@@ -99,7 +99,7 @@ struct QuickShotFixedTests {
         #expect(reopened.string == "Draft\ncontent")
         #expect(reopened.frame == originalFrame)
         #expect(reopened.selectedRange() == NSRange(location: 7, length: 0))
-        #expect(canvas.marks.visibleMarks.isEmpty)
+        #expect(canvas.marks.preview.resolved().isEmpty)
         canvas.marks.finishText()
         canvas.marks.stepHistory(redo: false)
         #expect(canvas.marks.history.annotations.isEmpty)
@@ -179,22 +179,22 @@ struct QuickShotFixedTests {
         let end = CGPoint(x: start.x + 60, y: start.y + 20)
         canvas.mouseDown(with: try mouse(.leftMouseDown, at: start, in: canvas, window: window))
         canvas.mouseDragged(with: try mouse(.leftMouseDragged, at: end, in: canvas, window: window))
-        let free = try #require(markup.rootView.live)
+        let free = try #require(markup.rootView.preview.live)
         #expect(abs(free.boundingRect(in: markup.frame.size).height - 20) < 0.0001)
 
         canvas.flagsChanged(with: try shiftEvent(down: true))
-        let constrained = try #require(markup.rootView.live)
+        let constrained = try #require(markup.rootView.preview.live)
         let expectedHeight = kind == .line ? hypot(60.0, 20.0) * sin(Double.pi / 12) : 60
         #expect(abs(constrained.boundingRect(in: markup.frame.size).height - expectedHeight) < 0.0001)
         if !shiftAtRelease { canvas.flagsChanged(with: try shiftEvent(down: false)) }
-        let preview = try #require(markup.rootView.live)
+        let preview = try #require(markup.rootView.preview.live)
         #expect(preview == (shiftAtRelease ? constrained : free))
 
         canvas.mouseUp(with: try mouse(.leftMouseUp, at: end, in: canvas, window: window,
                                        flags: shiftAtRelease ? .shift : []))
         canvas.flagsChanged(with: try shiftEvent(down: false))
-        #expect(markup.rootView.live == nil)
-        #expect(markup.rootView.annotations == [preview])
+        #expect(markup.rootView.preview.live == nil)
+        #expect(markup.rootView.preview.annotations == [preview])
     }
 
     private func makeCanvas(annotation: ShotAnnotationState? = nil) throws -> QuickShotCanvas {

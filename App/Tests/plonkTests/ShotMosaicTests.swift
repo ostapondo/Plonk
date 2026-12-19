@@ -193,7 +193,8 @@ struct ShotMosaicTests {
         let end = unit(second.maxX, second.maxY, in: viewport)
         interaction.beginMosaic(at: ImageFit.unitPoint(second.origin, in: viewport), blockSize: secondSize)
         interaction.drag(to: end)
-        let editorPreview = AnnotatedImage(image: image, annotations: interaction.annotations, live: interaction.live,
+        let editorPreview = AnnotatedImage(image: image,
+                                           preview: .init(annotations: interaction.annotations, live: interaction.live),
                                            pixelViewport: viewport, mosaicSource: source)
         let quickPreview = QuickShotMarkupView(frame: viewport, image: bitmap.image, mosaicSource: source)
         let marks = ShotMarkup()

@@ -120,18 +120,18 @@ struct ShotShapeInputTests {
         #expect(marks.editCursor(at: outside, in: viewport, tool: session.tool) == nil)
         #expect(marks.editCursor(at: start, in: viewport, tool: session.tool) == NSCursor.openHand)
 
-        let click = try #require(marks.beginGesture(at: start, clicks: 1, in: viewport, session: session,
-                                                    captureWidth: image.width))
-        click.end(at: start, shift: false, clicks: 1)
+        try #require(marks.beginGesture(at: start, clicks: 1, in: viewport, session: session,
+                                        captureWidth: image.width))
+        marks.endGesture(at: start, shift: false, clicks: 1)
         #expect(marks.selectedMark == back.id)
         #expect(marks.history.annotations == [back, front])
         #expect(marks.draft == nil)
 
-        var drag = try #require(marks.beginGesture(at: start, clicks: 1, in: viewport, session: session,
-                                                   captureWidth: image.width))
-        drag.drag(to: end, shift: false)
+        try #require(marks.beginGesture(at: start, clicks: 1, in: viewport, session: session,
+                                        captureWidth: image.width))
+        marks.dragGesture(to: end, shift: false)
         #expect(marks.interaction.live?.id == back.id)
-        drag.end(at: end, shift: false, clicks: 1)
+        marks.endGesture(at: end, shift: false, clicks: 1)
         #expect(marks.history.annotations.first?.points == [CGPoint(x: 0.5, y: 0.71875), CGPoint(x: 1, y: 0.71875)])
         #expect(marks.history.annotations.last == front)
         #expect(marks.selectedMark == back.id)
