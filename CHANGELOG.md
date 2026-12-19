@@ -4,6 +4,12 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ## Unreleased
 
+### Changed
+
+- Thin screenshot annotations are easier to select and move in Quick Actions
+  and the editor. Strokes have an 8-point minimum pick width, and clicking
+  a visible stroke takes priority over a nearby annotation's tolerance.
+
 ## 0.4.4 — 2026-12-18
 
 ### Added

@@ -48,9 +48,9 @@ struct ShotShapeInputTests {
         #expect(canvas.marks.canRedo)
 
         state.tool = .arrow
-        let edge = CGPoint(x: 250, y: 200)
-        #expect(canvas.marks.editCursor(at: edge, in: canvas.annotationViewport) == NSCursor.openHand)
-        try drag(edge, CGPoint(x: 300, y: 250))
+        let edge = CGPoint(x: 250, y: 197)
+        #expect(canvas.marks.editCursor(at: edge, in: canvas.annotationViewport, tool: state.tool) == NSCursor.openHand)
+        try drag(edge, CGPoint(x: 300, y: 247))
         let moved = canvas.marks.history.annotations
         #expect(moved.map(\.id) == original.map(\.id))
         let rect = try #require(moved.first?.boundingRect(in: frame.size))
@@ -99,6 +99,45 @@ struct ShotShapeInputTests {
         try drag(blank, CGPoint(x: 500, y: 400))
         #expect(canvas.marks.history.annotations.map(\.kind) == [.rectangle, .arrow])
         #expect(canvas.marks.history.annotations.first == beforeDrawing.first)
+    }
+
+    @Test func aDragStartingInToleranceKeepsItsTargetAcrossAnotherStroke() throws {
+        let image = CGRect(x: 20, y: 40, width: 256, height: 128)
+        let viewport = AnnotationViewport(image: image, pixels: CGRect(x: 0, y: 0, width: 512, height: 256))
+        let session = ShotAnnotationState(defaults: .init())
+        session.tool = .arrow
+        let back = Annotation(kind: .line, points: [CGPoint(x: 0.25, y: 0.25), CGPoint(x: 0.75, y: 0.25)],
+                              colorIndex: 0, width: 1.0 / 256)
+        let front = Annotation(kind: .line, points: [CGPoint(x: 0.25, y: 0.75), CGPoint(x: 0.75, y: 0.75)],
+                               colorIndex: 0, width: 1.0 / 256)
+        var history = AnnotationHistory()
+        history.append(back)
+        history.append(front)
+        let marks = ShotMarkup(history: history)
+        let start = CGPoint(x: 148, y: 76)
+        let outside = CGPoint(x: 148, y: 76.125)
+        let end = CGPoint(x: 212, y: 136)
+        #expect(marks.editCursor(at: outside, in: viewport, tool: session.tool) == nil)
+        #expect(marks.editCursor(at: start, in: viewport, tool: session.tool) == NSCursor.openHand)
+
+        let click = try #require(marks.beginGesture(at: start, clicks: 1, in: viewport, session: session,
+                                                    captureWidth: image.width))
+        click.end(at: start, shift: false, clicks: 1)
+        #expect(marks.selectedMark == back.id)
+        #expect(marks.history.annotations == [back, front])
+        #expect(marks.draft == nil)
+
+        var drag = try #require(marks.beginGesture(at: start, clicks: 1, in: viewport, session: session,
+                                                   captureWidth: image.width))
+        drag.drag(to: end, shift: false)
+        #expect(marks.interaction.live?.id == back.id)
+        drag.end(at: end, shift: false, clicks: 1)
+        #expect(marks.history.annotations.first?.points == [CGPoint(x: 0.5, y: 0.71875), CGPoint(x: 1, y: 0.71875)])
+        #expect(marks.history.annotations.last == front)
+        #expect(marks.selectedMark == back.id)
+        #expect(session.tool == .arrow)
+        marks.stepHistory(redo: false)
+        #expect(marks.history.annotations == [back, front])
     }
 
     @Test func editorUsesTheFittedOriginAndReplaysShiftWithoutPointerMovement() throws {

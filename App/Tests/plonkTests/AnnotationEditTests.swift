@@ -201,7 +201,7 @@ struct AnnotationEditTests {
         let edgePoints = (80...92).map { CGPoint(x: $0, y: 32) }
         let edge = try #require(edgePoints.first(where: controls.containsOutline))
         let gap = try #require(edgePoints.first { !controls.containsOutline($0) })
-        #expect(!ShapeControls.contains(edge, in: original, size: view, viewport: pixels))
+        #expect(interaction.hitTest.frontMark(at: edge, size: view, viewport: pixels) == nil)
         #expect(interaction.hitTest.hit(at: gap, size: view, viewport: pixels) == nil)
         #expect(interaction.hitTest.hit(at: CGPoint(x: 128, y: 64), size: view, viewport: pixels) == nil)
         #expect(interaction.beginEdit(at: edge, size: view, viewport: pixels) == true)
