@@ -203,6 +203,20 @@ struct ZoneSetEditingTests {
         assertZone(grown![0], 0, 0, 0.55, 1)
     }
 
+    @Test func theMiddleThirdCanShrinkAndMoveDownBetweenItsNeighbours() throws {
+        let shorter = try #require(ZoneGeometry.adjust(thirds, at: 1, dx: 0, dy: -0.05, resizing: true))
+        let moved = try #require(ZoneGeometry.adjust(shorter, at: 1, dx: 0, dy: 0.05, resizing: false))
+        assertZone(moved[1], 1.0 / 3, 0.05, 1.0 / 3, 0.95)
+    }
+
+    @Test func horizontalEditsKeepOffGridVerticalEdges() throws {
+        let zones = [ZoneRect(0.12, 0.17, 0.32, 0.43)]
+        let moved = try #require(ZoneGeometry.adjust(zones, at: 0, dx: 0.05, dy: 0, resizing: false))
+        let wider = try #require(ZoneGeometry.adjust(zones, at: 0, dx: 0.05, dy: 0, resizing: true))
+        assertZone(moved[0], 0.15, 0.17, 0.32, 0.43)
+        assertZone(wider[0], 0.12, 0.17, 0.35, 0.43)
+    }
+
     @Test func anEditThatWouldOverlapIsRefused() {
         let zones = [ZoneRect(0, 0, 0.5, 1), ZoneRect(0.5, 0, 0.5, 1)]
         #expect(ZoneGeometry.adjust(zones, at: 0, dx: ZoneGeometry.grid, dy: 0, resizing: true) == nil)

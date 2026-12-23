@@ -243,14 +243,14 @@ enum ZoneGeometry {
         var result = zones
         var moved = z
         if resizing {
-            let w = snapValue(z.w + dx)
-            let h = snapValue(z.h + dy)
+            let w = dx == 0 ? z.w : snapValue(z.w + dx)
+            let h = dy == 0 ? z.h : snapValue(z.h + dy)
             guard w >= minSide, h >= minSide, z.x + w <= 1.0001, z.y + h <= 1.0001 else { return nil }
             moved.w = w
             moved.h = h
         } else {
-            let x = snapValue(z.x + dx)
-            let y = snapValue(z.y + dy)
+            let x = dx == 0 ? z.x : snapValue(z.x + dx)
+            let y = dy == 0 ? z.y : snapValue(z.y + dy)
             guard x >= -0.0001, y >= -0.0001, x + z.w <= 1.0001, y + z.h <= 1.0001 else { return nil }
             moved.x = max(x, 0)
             moved.y = max(y, 0)
