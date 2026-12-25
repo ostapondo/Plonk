@@ -1,34 +1,37 @@
 import SwiftUI
 
 struct AnnotationPalette: View {
-    enum Layout: Int, CaseIterable {
-        case singleRow = 8
-        case doubleRow = 4
+    enum Layout: CaseIterable {
+        case singleRow
+        case compactRow
+        case doubleRow
+
+        private var columns: Int { self == .doubleRow ? 4 : 8 }
+        var columnGap: CGFloat { self == .compactRow ? 4 : 5 }
 
         var rows: [ArraySlice<AnnotationColor>] {
             let colors = AnnotationColor.allCases
-            return stride(from: 0, to: colors.count, by: rawValue).map { start in
-                colors[start..<min(start + rawValue, colors.count)]
+            return stride(from: 0, to: colors.count, by: columns).map { start in
+                colors[start..<min(start + columns, colors.count)]
             }
         }
 
         var size: CGSize {
-            let columns = CGFloat(rawValue)
+            let columns = CGFloat(self.columns)
             let rowCount = CGFloat(rows.count)
-            return CGSize(width: columns * AnnotationPalette.diameter + (columns - 1) * AnnotationPalette.columnGap,
+            return CGSize(width: columns * AnnotationPalette.diameter + (columns - 1) * columnGap,
                           height: rowCount * AnnotationPalette.diameter + (rowCount - 1) * AnnotationPalette.rowGap)
         }
     }
 
     @Binding var selection: AnnotationColor
     var layout: Layout = .singleRow
-    var compact = false
     var paint: (AnnotationColor) -> Color = { $0.paint }
     var darkSurface = false
     var onSelect: (() -> Void)?
 
-    private static let diameter: CGFloat = 17
-    private static let columnGap: CGFloat = 5
+    private static let diameter: CGFloat = 16
+    private static let selectedFillDiameter: CGFloat = 12
     private static let rowGap: CGFloat = 3
 
     var body: some View {
@@ -43,7 +46,7 @@ struct AnnotationPalette: View {
     }
 
     private func row(_ colors: ArraySlice<AnnotationColor>) -> some View {
-        HStack(spacing: compact ? 4 : Self.columnGap) {
+        HStack(spacing: layout.columnGap) {
             ForEach(colors, id: \.self) { color in
                 let selected = color == selection
                 Button {
@@ -61,7 +64,7 @@ struct AnnotationPalette: View {
     }
 
     private func swatch(_ color: AnnotationColor, selected: Bool) -> some View {
-        let inset: CGFloat = selected ? 2.5 : 0
+        let inset = selected ? (Self.diameter - Self.selectedFillDiameter) / 2 : 0
         let edge: Color = darkSurface ? .white : .primary
         var strokes = [AnnotationCircle.Stroke(color: edge.opacity(0.24), width: 0.5, inset: inset)]
         if selected {
@@ -70,8 +73,6 @@ struct AnnotationPalette: View {
         }
         return AnnotationCircle(fill: paint(color), fillInset: inset, strokes: strokes)
             .frame(width: Self.diameter, height: Self.diameter)
-            .scaleEffect(compact ? 16 / Self.diameter : 1)
-            .frame(width: compact ? 16 : Self.diameter, height: compact ? 16 : Self.diameter)
             .contentShape(Circle())
     }
 }

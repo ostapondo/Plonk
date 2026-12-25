@@ -118,7 +118,7 @@ struct ShotEditorView: View {
                     if !editing { marks.input.restoreFocus() }
                 }
             } else if annotation.tool == .stepNumber {
-                AnnotationPalette(selection: marks.stepColor(annotation), compact: true, paint: StepBadge.paint) {
+                AnnotationPalette(selection: marks.stepColor(annotation), layout: .compactRow, paint: StepBadge.paint) {
                     marks.finishText()
                     marks.input.restoreFocus()
                 }
@@ -135,7 +135,7 @@ struct ShotEditorView: View {
                         marks.history.applyRegionHighlightStyle(value, pixelWidth: imagePixelSize.width)
                     }
                 })
-                AnnotationPalette(selection: style.color, compact: true)
+                AnnotationPalette(selection: style.color, layout: .compactRow)
                 AnnotationSizeSlider(value: style.width, kind: kind)
             }
 
