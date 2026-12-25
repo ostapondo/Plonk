@@ -28,6 +28,9 @@ What changed in each release, from a user's side. The commit log has the rest.
   and MCP, uses Plonk's own window picker instead of macOS's. It needs Screen
   Recording like any other capture, and returns the window with its shadow on
   an opaque white background.
+- Step badges use the same colors as the other annotation tools, so the
+  swatch you pick in Quick Actions, the editor or Settings matches the badge
+  it draws.
 
 ### Fixed
 

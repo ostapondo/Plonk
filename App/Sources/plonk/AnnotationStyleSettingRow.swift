@@ -26,7 +26,7 @@ struct AnnotationStyleSettingRow: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
                 if let color {
-                    AnnotationPalette(selection: color, paint: kind == .stepNumber ? StepBadge.paint : { $0.paint })
+                    AnnotationPalette(selection: color)
                 }
                 SettingsNumberInput(title: title, edit: edit, value: Decimal(width), unit: kind.sizeControl.unit,
                                     allowsStepping: true) { width = NSDecimalNumber(decimal: $0).intValue }

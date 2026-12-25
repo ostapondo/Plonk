@@ -23,7 +23,6 @@ struct AnnotationPalette: View {
     @Binding var selection: AnnotationColor
     var layout: Layout = .singleRow
     var compact = false
-    var paint: (AnnotationColor) -> Color = { $0.paint }
     var darkSurface = false
     var onSelect: (() -> Void)?
 
@@ -68,7 +67,7 @@ struct AnnotationPalette: View {
             strokes.append(.init(color: .white.opacity(0.9), width: 1.5))
             if !darkSurface { strokes.append(.init(color: .black.opacity(0.45), width: 0.5)) }
         }
-        return AnnotationCircle(fill: paint(color), fillInset: inset, strokes: strokes)
+        return AnnotationCircle(fill: color.paint, fillInset: inset, strokes: strokes)
             .frame(width: Self.diameter, height: Self.diameter)
             .scaleEffect(compact ? 16 / Self.diameter : 1)
             .frame(width: compact ? 16 : Self.diameter, height: compact ? 16 : Self.diameter)

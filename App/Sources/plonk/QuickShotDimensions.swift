@@ -41,7 +41,7 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
             }
         }
         if fixedSize != nil {
-            multiply.image = QuickShotIcon.image("Close", side: 12)
+            multiply.image = ShotIcons.load("Close", templateSide: 12)
             multiply.contentTintColor = .white
             multiply.imageScaling = .scaleNone
             multiply.setAccessibilityElement(false)
