@@ -33,26 +33,26 @@ struct AnnotationSizeSliderTests {
         let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
         let anchor = CGPoint(x: 0.25, y: 0.25)
         let original = Annotation.text(at: anchor, content: "Text", style: session.styles.text, captureWidth: frame.width)
-        var history = AnnotationHistory()
-        history.commitText(original)
-        let marks = ShotMarkup(history: history)
+        var interaction = AnnotationInteraction()
+        interaction.commitText(original)
+        let marks = ShotMarkup(history: interaction.history)
         #expect(marks.clickText(at: CGPoint(x: 102, y: 77), count: 1, image: frame, clip: frame,
                                 captureWidth: frame.width, session: session))
         let style = marks.textStyle(session)
 
-        marks.sizeEditingChanged(true)
+        marks.sizeEditingChanged(true, kind: .text)
         for size in [8, 36, 144] {
             style.wrappedValue.width = size
-            #expect(marks.visibleMarks.first?.text?.fontSize == size)
+            #expect(marks.preview.resolved().first?.text?.fontSize == size)
             #expect(marks.history.annotations == [original])
         }
-        marks.sizeEditingChanged(false)
+        marks.sizeEditingChanged(false, kind: .text)
 
         #expect(marks.history.annotations.first?.text?.fontSize == 144)
         marks.stepHistory(redo: false)
-        #expect(marks.visibleMarks == [original])
+        #expect(marks.preview.resolved() == [original])
         marks.stepHistory(redo: true)
-        #expect(marks.visibleMarks.first?.text?.fontSize == 144)
+        #expect(marks.preview.resolved().first?.text?.fontSize == 144)
     }
 
     @Test(arguments: [36, 24])
@@ -60,20 +60,20 @@ struct AnnotationSizeSliderTests {
         let session = ShotAnnotationState(defaults: .init())
         let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
         let original = Annotation.text(at: .zero, content: "Text", style: session.styles.text, captureWidth: frame.width)
-        var history = AnnotationHistory()
-        history.commitText(original)
-        history.commitText(.text(at: CGPoint(x: 0.5, y: 0.5), content: "Later",
+        var interaction = AnnotationInteraction()
+        interaction.commitText(original)
+        interaction.commitText(.text(at: CGPoint(x: 0.5, y: 0.5), content: "Later",
                                  style: session.styles.text, captureWidth: frame.width))
-        history.undo()
-        let marks = ShotMarkup(history: history)
+        interaction.undo()
+        let marks = ShotMarkup(history: interaction.history)
         #expect(marks.clickText(at: CGPoint(x: 2, y: 2), count: 1, image: frame, clip: frame,
                                 captureWidth: frame.width, session: session))
-        let dial = QuickShotStyleControls(kind: .text, annotation: session, marks: marks,
+        let dial = QuickShotStyleControls(kind: .text, annotation: session, marks: marks, viewWidth: frame.width,
                                          sizeHovered: .constant(false)).sizeDial
 
         dial.onEditingChanged(true)
         dial.value = 30
-        #expect(marks.visibleMarks.first?.text?.fontSize == 30)
+        #expect(marks.preview.resolved().first?.text?.fontSize == 30)
         #expect(marks.history.annotations == [original])
         dial.value = finalSize
         dial.onEditingChanged(false)
@@ -85,7 +85,7 @@ struct AnnotationSizeSliderTests {
             #expect(marks.history.annotations.map { $0.text?.content } == ["Text", "Later"])
         } else {
             marks.stepHistory(redo: false)
-            #expect(marks.visibleMarks == [original])
+            #expect(marks.preview.resolved() == [original])
         }
     }
 }

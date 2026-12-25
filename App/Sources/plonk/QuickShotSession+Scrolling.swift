@@ -49,7 +49,7 @@ extension QuickShotSession {
             scrolling = nil
             windows.forEach { $0.restoreCanvas() }
             window.focusCanvas()
-            magnifier.start()
+            updatePointer(at: NSEvent.mouseLocation)
         }
         scroll.onFinish = { [weak self, weak scroll, weak window] image, output in
             guard let self, let scroll, let window, scrolling === scroll else { return }

@@ -1,5 +1,6 @@
 import AppKit
 
+@MainActor
 struct QuickShotControls {
     let dimensions = QuickShotDimensions()
     let toolbar: QuickShotToolbar
@@ -28,7 +29,7 @@ struct QuickShotControls {
         }
         self.safeArea = safeArea
         dimensions.isHidden = fixed
-        hint = fixed ? nil : QuickShotTips([.shotSelectDisplayHint, .shotCopyColorHint])
+        hint = fixed ? nil : QuickShotTips([])
         if let hint {
             let margin = QuickShotLayout.controlInset
             // The flipped canvas puts its bottom edge at maxY.
@@ -56,21 +57,27 @@ struct QuickShotControls {
         if !visible { stylePanel.dismiss() }
     }
 
-    func place(over selection: CGRect, on display: CGRect, annotation: ShotAnnotationState, marks: ShotMarkup) {
+    func place(over selection: CGRect, on display: CGRect, annotation: ShotAnnotationState, marks: ShotMarkup,
+               viewWidth: CGFloat) {
         let position = QuickShotLayout.place(dimensions: dimensions.frame.size, toolbar: fittedToolbarSize(),
                                             selection: selection, area: safeArea)
         dimensions.frame = position.dimensions
         toolbar.frame = position.toolbar
         pinButton?.frame = QuickShotLayout.pinButton(beside: selection, on: display, area: safeArea,
                                                     avoiding: [position.dimensions, position.toolbar])
-        placeStylePanel(annotation, marks: marks, avoiding: selection)
+        placeStylePanel(annotation, marks: marks, avoiding: selection, viewWidth: viewWidth)
+    }
+
+    func placeAroundWindow(_ frame: CGRect, annotation: ShotAnnotationState, marks: ShotMarkup) {
+        toolbar.frame = QuickShotLayout.windowToolbar(fittedToolbarSize(), outside: frame, in: safeArea)
+        placeStylePanel(annotation, marks: marks, avoiding: frame, viewWidth: frame.width)
     }
 
     func placeFixed(imageSize: CGSize, annotation: ShotAnnotationState, marks: ShotMarkup) -> CGRect {
         let position = QuickShotLayout.fixed(image: imageSize, toolbar: fittedToolbarSize(),
                                              reserve: QuickShotStyleControls.size.height, area: safeArea)
         toolbar.frame = position.toolbar
-        placeStylePanel(annotation, marks: marks, avoiding: position.image)
+        placeStylePanel(annotation, marks: marks, avoiding: position.image, viewWidth: position.image.width)
         return position.image
     }
 
@@ -78,14 +85,15 @@ struct QuickShotControls {
         toolbar.fittedSize(availableWidth: safeArea.width - 2 * QuickShotLayout.controlInset)
     }
 
-    private func placeStylePanel(_ annotation: ShotAnnotationState, marks: ShotMarkup, avoiding content: CGRect) {
-        guard !toolbar.isHidden, let tool = annotation.tool, let anchor = toolbar.anchor(for: tool) else {
+    private func placeStylePanel(_ annotation: ShotAnnotationState, marks: ShotMarkup, avoiding content: CGRect,
+                                 viewWidth: CGFloat) {
+        guard !toolbar.isHidden, let kind = annotation.styleKind(for: marks.interaction), let anchor = toolbar.anchor(for: kind) else {
             return stylePanel.dismiss()
         }
         var obstacles = [content]
         if !dimensions.isHidden { obstacles.append(dimensions.frame) }
         if let pinButton, !pinButton.isHidden { obstacles.append(pinButton.frame) }
-        stylePanel.show(tool, annotation: annotation, marks: marks, anchor: anchor, toolbar: toolbar.frame,
+        stylePanel.show(kind, annotation: annotation, marks: marks, viewWidth: viewWidth, anchor: anchor, toolbar: toolbar.frame,
                         avoiding: obstacles, area: safeArea)
     }
 }
