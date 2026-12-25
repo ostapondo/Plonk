@@ -4,6 +4,27 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ## Unreleased
 
+### Changed
+
+- **Edit screenshot annotations after drawing them.** Drag a shape, line,
+  arrow, highlight or mosaic to move it, or pull its handles to resize it;
+  each drag is one undo step. While a drawing tool is selected, highlights and
+  mosaics move only by their edge, so you can still draw inside them. Change
+  the color, line width or mosaic block size of the selected mark in Quick
+  Actions or the screenshot editor. New shapes stay selected with their
+  handles showing, so the next color or width you pick applies to them. The
+  pointer shows each handle's drag direction.
+- Thin screenshot annotations are easier to select and move in Quick Actions
+  and the editor. Strokes have an 8-point minimum pick width, and clicking
+  a visible stroke takes priority over a nearby annotation's tolerance.
+
+### Fixed
+
+- Pressing Escape while drawing or adjusting an annotation in Quick Actions
+  cancels just that gesture and keeps the screenshot open.
+- After opening a screenshot in the editor, you can undo changes to the
+  selected region highlight's color or border width without removing it.
+
 ## 0.4.4 — 2026-12-18
 
 ### Added

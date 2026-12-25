@@ -121,7 +121,8 @@ extension AppDelegate {
             refreshHotkeyModel()
         }, onEditor: { [weak self] crop, annotation in
             self?.presenter.showShotEditor(image: crop.image, history: crop.history, annotation: annotation,
-                                          mosaicSource: crop.mosaicSource, textDraft: crop.textDraft,
+                                          selectedID: crop.selectedHighlightID, mosaicSource: crop.mosaicSource,
+                                          textDraft: crop.textDraft,
                                           scrollable: crop.scrollable)
         }, onRecognize: { [weak self] image in
             self?.recognizeShotText(image)

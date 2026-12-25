@@ -80,28 +80,28 @@ struct AnnotationStyleTests {
 
     @Test(arguments: Annotation.Kind.styleOrder)
     func redoKeepsEachMarksOriginalWidthAndColor(_ kind: Annotation.Kind) {
-        var history = AnnotationHistory()
+        var interaction = AnnotationInteraction()
         for (index, style) in [AnnotationStyle(width: 8, color: .red),
                                AnnotationStyle(width: 16, color: .red),
                                AnnotationStyle(width: 16, color: .green)].enumerated() {
             let y = CGFloat(index + 1) / 8
-            history.begin(kind, at: CGPoint(x: 0.125, y: y), style: style, referenceWidth: 1024)
-            history.end(at: CGPoint(x: 0.5, y: y + 0.0625))
+            interaction.begin(kind, at: CGPoint(x: 0.125, y: y), style: style, referenceWidth: 1024)
+            interaction.end(at: CGPoint(x: 0.5, y: y + 0.0625))
         }
 
-        history.undo()
-        history.redo()
-        #expect(history.annotations.map { $0.width * 1024 } == [8, 16, 16])
-        #expect(history.annotations.map(\.colorIndex) == [0, 0, 3])
-        #expect(history.annotations.compactMap { $0.points.first?.y } == [0.125, 0.25, 0.375])
+        interaction.undo()
+        interaction.redo()
+        #expect(interaction.annotations.map { $0.width * 1024 } == [8, 16, 16])
+        #expect(interaction.annotations.map(\.colorIndex) == [0, 0, 3])
+        #expect(interaction.annotations.compactMap { $0.points.first?.y } == [0.125, 0.25, 0.375])
     }
 
     @MainActor
     @Test(arguments: Annotation.Kind.styleOrder)
     func pngRendersLargeWidthsAtSourceResolution(_ kind: Annotation.Kind) throws {
-        var history = AnnotationHistory()
-        draw(kind, y: 260, style: AnnotationStyle(width: 102, color: .green), into: &history, shapeHeight: 280)
-        let rep = try renderCrop(history)
+        var interaction = AnnotationInteraction()
+        draw(kind, y: 260, style: AnnotationStyle(width: 102, color: .green), into: &interaction, shapeHeight: 280)
+        let rep = try renderCrop(interaction)
         #expect(rep.pixelsWide == 1000)
         #expect(rep.pixelsHigh == 600)
 
@@ -117,15 +117,15 @@ struct AnnotationStyleTests {
     @MainActor
     @Test(arguments: Annotation.Kind.styleOrder)
     func cropRendersEachMarksOriginalStyleAtItsPosition(_ kind: Annotation.Kind) throws {
-        var history = AnnotationHistory()
+        var interaction = AnnotationInteraction()
         let marks = [(185, AnnotationStyle(width: 8, color: .red)),
                      (350, AnnotationStyle(width: 16, color: .red)),
                      (515, AnnotationStyle(width: 16, color: .green))]
         for (y, style) in marks {
-            draw(kind, y: CGFloat(y), style: style, into: &history, shapeHeight: 80)
+            draw(kind, y: CGFloat(y), style: style, into: &interaction, shapeHeight: 80)
         }
 
-        let rep = try renderCrop(history)
+        let rep = try renderCrop(interaction)
         for (y, style) in marks {
             let center = y - 100
             let band = try ((center - 25)...(center + 25)).filter { pixel in
@@ -140,16 +140,16 @@ struct AnnotationStyleTests {
     private let sourceImage = CGRect(x: 0, y: 0, width: 1200, height: 800)
 
     private func draw(_ kind: Annotation.Kind, y: CGFloat, style: AnnotationStyle,
-                      into history: inout AnnotationHistory, shapeHeight: CGFloat) {
+                      into interaction: inout AnnotationInteraction, shapeHeight: CGFloat) {
         let isShape = kind == .rectangle || kind == .ellipse || kind == .regionHighlight
         let bottom = isShape ? y + shapeHeight : y
-        history.begin(kind, at: ImageFit.unitPoint(CGPoint(x: 240, y: y), in: sourceImage),
+        interaction.begin(kind, at: ImageFit.unitPoint(CGPoint(x: 240, y: y), in: sourceImage),
                       style: style, referenceWidth: sourceImage.width)
-        history.end(at: ImageFit.unitPoint(CGPoint(x: 1060, y: bottom), in: sourceImage))
+        interaction.end(at: ImageFit.unitPoint(CGPoint(x: 1060, y: bottom), in: sourceImage))
     }
 
     @MainActor
-    private func renderCrop(_ history: AnnotationHistory) throws -> NSBitmapImageRep {
+    private func renderCrop(_ interaction: AnnotationInteraction) throws -> NSBitmapImageRep {
         let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
         let context = try #require(CGContext(
             data: nil, width: Int(sourceImage.width), height: Int(sourceImage.height), bitsPerComponent: 8,
@@ -159,7 +159,7 @@ struct AnnotationStyleTests {
         let image = try #require(context.makeImage())
         let bitmap = ShotBitmap(image: image, displaySize: CGSize(width: 600, height: 400))
         let selection = CGRect(x: 100, y: 100, width: 1000, height: 600)
-        let crop = try #require(ShotCrop(bitmap: bitmap, rect: selection, history: history))
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: selection, history: interaction.history))
         let rendered = try #require(crop.rendered())
         let png = try #require(ScreenshotManager.pngData(from: rendered))
         return try #require(NSBitmapImageRep(data: png))
