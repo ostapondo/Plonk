@@ -3,7 +3,7 @@ import SwiftUI
 final class QuickShotMarkupView: NSHostingView<AnnotationLayer> {
     init(frame: CGRect, image: CGImage, mosaicSource: ShotMosaicSource) {
         super.init(rootView: AnnotationLayer(image: Image(decorative: image, scale: 1),
-                                             annotations: [], pixelViewport: mosaicSource.viewport,
+                                             preview: .init(annotations: []), pixelViewport: mosaicSource.viewport,
                                              mosaicSource: mosaicSource))
         self.frame = frame
         sizingOptions = []
@@ -15,10 +15,10 @@ final class QuickShotMarkupView: NSHostingView<AnnotationLayer> {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     func show(_ markup: ShotMarkup, clippedTo frame: CGRect?, pixelSelection: CGRect?,
-              backdrop: QuickShotBackdrop? = nil) {
+              selection: ShapeControls.Selection? = nil, backdrop: QuickShotBackdrop? = nil) {
         let current = rootView
-        rootView = AnnotationLayer(image: current.image, annotations: frame == nil ? [] : markup.visibleMarks,
-                                   live: frame == nil ? nil : markup.history.live, selectedMark: markup.selectedMark, clip: frame,
+        rootView = AnnotationLayer(image: current.image, preview: frame == nil ? .init(annotations: []) : markup.preview,
+                                   selectedMark: markup.selectedMark, selection: selection, clip: frame,
                                    pixelViewport: current.pixelViewport, mosaicSource: current.mosaicSource,
                                    mosaicClip: pixelSelection, selectionOverlay: backdrop.map { $0.draw(in:bounds:) })
     }

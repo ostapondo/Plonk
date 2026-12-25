@@ -33,10 +33,10 @@ struct ShotCropTests {
     @Test func pngClipsTheSquareWithoutShrinkingItToFitTheCrop() throws {
         let bitmap = try makeBitmap(scale: 2)
         let rect = CGRect(x: 80, y: 40, width: 160, height: 120)
-        var history = AnnotationHistory()
-        history.begin(.rectangle, at: CGPoint(x: 0.5, y: 0.25), color: 0, width: 0.02)
-        history.end(at: CGPoint(x: 0.55, y: 0.5), constrainedIn: bitmap.size)
-        let crop = try #require(ShotCrop(bitmap: bitmap, rect: rect, history: history))
+        var interaction = AnnotationInteraction()
+        interaction.begin(.rectangle, at: CGPoint(x: 0.5, y: 0.25), color: 0, width: 0.02)
+        interaction.end(at: CGPoint(x: 0.55, y: 0.5), constrainedIn: bitmap.size)
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: rect, history: interaction.history))
         let rep = try bitmapRep(try #require(crop.rendered()))
 
         #expect(rep.pixelsWide == 160 && rep.pixelsHigh == 120)
@@ -50,11 +50,11 @@ struct ShotCropTests {
     @Test func aSnappedLineKeepsIts45DegreeDirectionAcrossCropAndRendering() throws {
         let bitmap = try makeBitmap(scale: 2)
         let rect = CGRect(x: 80, y: 40, width: 160, height: 120)
-        var history = AnnotationHistory()
-        history.begin(.line, at: CGPoint(x: 180.0 / 400, y: 80.0 / 240), color: 0, width: 0.01)
-        history.end(at: CGPoint(x: 280.0 / 400, y: 160.0 / 240), constrainedIn: bitmap.size)
-        history.undo()
-        let crop = try #require(ShotCrop(bitmap: bitmap, rect: rect, history: history))
+        var interaction = AnnotationInteraction()
+        interaction.begin(.line, at: CGPoint(x: 180.0 / 400, y: 80.0 / 240), color: 0, width: 0.01)
+        interaction.end(at: CGPoint(x: 280.0 / 400, y: 160.0 / 240), constrainedIn: bitmap.size)
+        interaction.undo()
+        let crop = try #require(ShotCrop(bitmap: bitmap, rect: rect, history: interaction.history))
         var editorHistory = crop.history
         #expect(editorHistory.annotations.isEmpty)
         editorHistory.redo()
@@ -77,10 +77,10 @@ struct ShotCropTests {
     private func annotatedCrop(scale: Int) throws -> ShotCrop {
         let bitmap = try makeBitmap(scale: scale)
         let rect = CGRect(x: 40 * scale, y: 20 * scale, width: 80 * scale, height: 60 * scale)
-        var history = AnnotationHistory()
-        history.begin(.pen, at: CGPoint(x: 0.1, y: 1.0 / 3), color: 0, width: 0.02)
-        history.end(at: CGPoint(x: 0.7, y: 1.0 / 3))
-        return try #require(ShotCrop(bitmap: bitmap, rect: rect, history: history))
+        var interaction = AnnotationInteraction()
+        interaction.begin(.pen, at: CGPoint(x: 0.1, y: 1.0 / 3), color: 0, width: 0.02)
+        interaction.end(at: CGPoint(x: 0.7, y: 1.0 / 3))
+        return try #require(ShotCrop(bitmap: bitmap, rect: rect, history: interaction.history))
     }
 
     private func makeBitmap(scale: Int) throws -> ShotBitmap {

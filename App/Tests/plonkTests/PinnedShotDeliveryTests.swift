@@ -97,6 +97,6 @@ struct PinnedShotDeliveryTests {
                                              space: CGColorSpaceCreateDeviceRGB(),
                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: screen.frame.size)
-        return session.addWindow(for: screen, bitmap: bitmap, fixed: false)
+        return session.addWindow(for: screen, bitmap: bitmap)
     }
 }

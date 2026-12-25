@@ -137,8 +137,15 @@ enum QuickShotLayout {
         return (CGSize(width: right + inset, height: y + buttonHeight + padding), frames)
     }
 
-    /// `reserve` is kept free under the toolbar for the style panel, so picking a tool never
-    /// puts the panel over the image.
+    static func windowToolbar(_ size: CGSize, outside frame: CGRect, in area: CGRect) -> CGRect {
+        let area = area.insetBy(dx: controlInset, dy: controlInset)
+        let bar = regionToolbar(size, outside: frame, in: area, trailing: false)
+        guard bar.intersects(frame) else { return bar }
+        let above = CGRect(x: bar.minX, y: frame.minY - selectionToolbarGap - size.height,
+                           width: size.width, height: size.height)
+        return area.contains(above) ? above : bar
+    }
+
     static func fixed(image: CGSize, toolbar: CGSize, reserve: CGFloat = 0,
                       area: CGRect) -> (image: CGRect, toolbar: CGRect) {
         let area = area.insetBy(dx: controlInset, dy: controlInset)
