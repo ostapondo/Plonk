@@ -4,6 +4,13 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ## Unreleased
 
+### Added
+
+- **Select windows in a region screenshot.** With Quick Actions enabled, click
+  a highlighted window or hold Shift to choose several on one display. Release
+  Shift to annotate, copy or save them together. Window captures keep their
+  native shadows on an opaque white background. Drag to select an area as before.
+
 ### Changed
 
 - **Edit screenshot annotations after drawing them.** Drag a shape, line,
@@ -17,6 +24,10 @@ What changed in each release, from a user's side. The commit log has the rest.
 - Thin screenshot annotations are easier to select and move in Quick Actions
   and the editor. Strokes have an 8-point minimum pick width, and clicking
   a visible stroke takes priority over a nearby annotation's tolerance.
+- Capture Window, from Settings, a voice command or `mode=window` in the API
+  and MCP, uses Plonk's own window picker instead of macOS's. It needs Screen
+  Recording like any other capture, and returns the window with its shadow on
+  an opaque white background.
 
 ### Fixed
 

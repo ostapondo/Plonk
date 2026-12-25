@@ -279,8 +279,8 @@ struct QuickShotTextInputTests {
                                              space: CGColorSpaceCreateDeviceRGB(),
                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
-        let window = QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap, fixed: fixed,
-                                     model: AppModel(), annotation: annotation)
+        let window = QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap,
+                                     previewFrame: fixed ? frame : nil, model: AppModel(), annotation: annotation)
         window.makeFirstResponder(window.canvas)
         if !fixed { window.canvas.select(CGRect(x: 200, y: 120, width: 380, height: 250)) }
         return window

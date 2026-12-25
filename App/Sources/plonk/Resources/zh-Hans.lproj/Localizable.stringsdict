@@ -3,6 +3,20 @@
 <plist version="1.0">
 <!-- Simplified Chinese uses the other category for every count. -->
 <dict>
+	<key>shot.selectedWindows %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@windows@</string>
+		<key>windows</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>已选 %lld 个窗口 · 松开 Shift 确认</string>
+		</dict>
+	</dict>
 	<key>zoneSet.zoneCount %lld</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
