@@ -42,6 +42,11 @@ What changed in each release, from a user's side. The commit log has the rest.
   cancels just that gesture and keeps the screenshot open.
 - After opening a screenshot in the editor, you can undo changes to the
   selected region highlight's color or border width without removing it.
+- **The arrow keys edit Thirds and other off-grid zones in the zone editor.**
+  Moving a zone with an arrow key, or resizing it with `Shift` and an arrow,
+  changes only that direction and no longer rounds the other one to the grid.
+  The middle third can now shrink or move without overlapping its neighbours
+  and being refused.
 
 ## 0.4.4 — 2026-12-18
 
