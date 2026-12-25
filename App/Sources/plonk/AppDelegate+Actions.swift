@@ -36,10 +36,6 @@ extension AppDelegate: AppActions {
         update(\.hotkeys, to: [:])
     }
 
-    func capture(_ mode: CaptureMode) {
-        captureManually(mode)
-    }
-
     func flashZones() {
         dragSnap.previewZones()
     }

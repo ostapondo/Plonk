@@ -35,7 +35,7 @@ struct PinnedShotDocument {
         guard !history.annotations.isEmpty else { return nil }
         let viewport = mosaicSource.viewport
         let renderer = ImageRenderer(content:
-            AnnotationLayer(image: nil, annotations: history.annotations, pixelViewport: viewport)
+            AnnotationLayer(image: nil, preview: .init(annotations: history.annotations), pixelViewport: viewport)
                 .frame(width: viewport.width, height: viewport.height)
         )
         return renderer.cgImage

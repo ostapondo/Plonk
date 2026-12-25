@@ -4,6 +4,7 @@ struct QuickShotStyleControls: View {
     let kind: Annotation.Kind
     @ObservedObject var annotation: ShotAnnotationState
     @ObservedObject var marks: ShotMarkup
+    let viewWidth: CGFloat
     @Binding var sizeHovered: Bool
 
     private static let paletteLayout = AnnotationPalette.Layout.doubleRow
@@ -25,7 +26,7 @@ struct QuickShotStyleControls: View {
 
     private var style: Binding<AnnotationStyle>? {
         if kind == .text { return marks.textStyle(annotation) }
-        return AnnotationStyles.path(for: kind).map { $annotation.styles[dynamicMember: $0] }
+        return marks.strokeStyle(kind, in: annotation, viewWidth: viewWidth)
     }
 
     private var onColorSelected: (() -> Void)? {
@@ -33,9 +34,11 @@ struct QuickShotStyleControls: View {
     }
 
     var sizeDial: AnnotationSizeControl {
-        let value = kind == .stepNumber ? marks.stepDiameter(annotation) : style?.width ?? $annotation.styles.mosaicBlockSize
-        return AnnotationSizeControl(value: value, kind: kind, hovering: $sizeHovered) { editing in
-            if kind == .text || kind == .stepNumber { marks.sizeEditingChanged(editing) }
+        let value = kind == .stepNumber ? marks.stepDiameter(annotation) : style?.width ?? marks.mosaicSize(in: annotation)
+        return AnnotationSizeControl(value: value,
+                              kind: kind, hovering: $sizeHovered) { editing in
+            marks.sizeEditingChanged(editing, kind: kind)
+            if !editing, kind == .stepNumber { marks.input.restoreFocus() }
         }
     }
 

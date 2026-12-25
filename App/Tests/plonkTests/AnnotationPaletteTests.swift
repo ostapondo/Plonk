@@ -35,7 +35,7 @@ struct AnnotationPaletteTests {
 
         func renderPanel(_ kind: Annotation.Kind) throws -> NSBitmapImageRep {
             let controls = QuickShotStyleControls(kind: kind, annotation: state, marks: ShotMarkup(),
-                                                 sizeHovered: .constant(false))
+                                                 viewWidth: 200, sizeHovered: .constant(false))
             return NSBitmapImageRep(cgImage: try #require(ImageRenderer(content: controls).cgImage))
         }
         let panel = try renderPanel(.stepNumber)

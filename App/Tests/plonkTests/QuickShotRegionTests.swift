@@ -14,7 +14,8 @@ struct QuickShotRegionTests {
         let frame = CGRect(x: 0, y: 0, width: 320, height: 240)
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
         let model = AppModel()
-        let window = QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap, fixed: fixed, model: model,
+        let window = QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap,
+                                     previewFrame: fixed ? frame : nil, model: model,
                                      annotation: ShotAnnotationState(defaults: model.config.shotAnnotationStyles))
 
         #expect(window.styleMask.contains(.nonactivatingPanel))
@@ -34,7 +35,7 @@ struct QuickShotRegionTests {
         let size = CGSize(width: 400, height: 400)
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: size)
         let frame = CGRect(origin: .zero, size: size)
-        let canvas = QuickShotCanvas(bitmap: bitmap, size: size, safeArea: frame, fixed: false)
+        let canvas = QuickShotCanvas(bitmap: bitmap, size: size, safeArea: frame)
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = canvas
         let markup = try #require(canvas.subviews.compactMap { $0 as? QuickShotMarkupView }.first)
@@ -91,7 +92,7 @@ struct QuickShotRegionTests {
         context.fill(CGRect(x: 0, y: 0, width: 1600, height: 1000))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 800, height: 500))
         let frame = CGRect(origin: .zero, size: bitmap.displaySize)
-        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, fixed: false)
+        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame)
         let rect = CGRect(x: 140, y: 200, width: 360, height: 280)
 
         canvas.select(rect)
@@ -119,7 +120,7 @@ struct QuickShotRegionTests {
             data: nil, width: 800, height: 500, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
-        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, fixed: false, pinMode: mode)
+        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, pinMode: mode)
         let pin = try #require(canvas.subviews.compactMap { $0 as? QuickShotButton }.first)
         let toolbar = try #require(canvas.subviews.compactMap { $0 as? QuickShotToolbar }.first)
         let selection = CGRect(x: 100, y: 80, width: 200, height: 160)
@@ -163,7 +164,7 @@ struct QuickShotRegionTests {
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 800, height: 500))
         let frame = CGRect(origin: .zero, size: bitmap.displaySize)
-        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, fixed: false)
+        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame)
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = canvas
         let start = try mouse(.leftMouseDown, at: CGPoint(x: 100, y: 100), in: canvas, window: window)
@@ -197,7 +198,7 @@ struct QuickShotRegionTests {
         context.fill(frame)
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
         let annotation = ShotAnnotationState(defaults: .init(line: .init(width: 8, color: .red)))
-        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, fixed: false,
+        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame,
                                      annotation: annotation)
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = canvas

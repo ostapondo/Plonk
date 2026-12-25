@@ -23,10 +23,10 @@ struct ShotAnnotationStateTests {
         capture.styles.ellipse = .init(width: 8, color: .blue)
         capture.tool = .rectangle
 
-        var history = AnnotationHistory()
-        capture.beginMark(in: &history, at: .zero, viewWidth: 1000)
+        var interaction = AnnotationInteraction()
+        capture.beginMark(in: &interaction, at: .zero, viewWidth: 1000)
 
-        let mark = try #require(history.live)
+        let mark = try #require(interaction.live)
         #expect(mark.colorIndex == AnnotationColor.green.index)
         #expect(mark.width == 0.005)
     }
@@ -40,21 +40,21 @@ struct ShotAnnotationStateTests {
         capture.enterEditor()
         #expect(capture.tool == .line)
 
-        var history = AnnotationHistory()
+        var interaction = AnnotationInteraction()
         for kind in [Annotation.Kind.line, .arrow, .line] {
             capture.tool = kind
-            capture.beginMark(in: &history, at: .zero, viewWidth: 500)
-            history.end(at: CGPoint(x: 0.5, y: 0.5))
+            capture.beginMark(in: &interaction, at: .zero, viewWidth: 500)
+            interaction.end(at: CGPoint(x: 0.5, y: 0.5))
         }
-        #expect(history.annotations.map(\.colorIndex) == [AnnotationColor.green.index, AnnotationColor.purple.index,
+        #expect(interaction.annotations.map(\.colorIndex) == [AnnotationColor.green.index, AnnotationColor.purple.index,
                                                         AnnotationColor.green.index])
-        #expect(history.annotations.map { $0.width * 500 } == [5, 12, 5])
+        #expect(interaction.annotations.map { $0.width * 500 } == [5, 12, 5])
 
         let next = ShotAnnotationState(defaults: defaults)
         next.enterEditor()
         next.tool = .line
-        next.beginMark(in: &history, at: .zero, viewWidth: 500)
-        let mark = try #require(history.live)
+        next.beginMark(in: &interaction, at: .zero, viewWidth: 500)
+        let mark = try #require(interaction.live)
         #expect(mark.colorIndex == AnnotationColor.blue.index)
         #expect(mark.width * 500 == 8)
     }
@@ -82,10 +82,10 @@ struct ShotAnnotationStateTests {
         capture.styles.rectangle = .init(width: 5, color: .green)
 
         capture.enterEditor()
-        var history = AnnotationHistory()
-        capture.beginMark(in: &history, at: .zero, viewWidth: 500)
+        var interaction = AnnotationInteraction()
+        capture.beginMark(in: &interaction, at: .zero, viewWidth: 500)
 
-        let mark = try #require(history.live)
+        let mark = try #require(interaction.live)
         #expect(mark.colorIndex == AnnotationColor.green.index)
         #expect(mark.width * 500 == 5)
     }

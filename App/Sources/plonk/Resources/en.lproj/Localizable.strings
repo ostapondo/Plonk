@@ -85,6 +85,9 @@
 "shot.afterEditor" = "Open Editor";
 "shot.captureFailed" = "Could not capture the display. Check Screen Recording permission in System Settings.";
 "shot.selectDisplayHint" = "Press F to select the full screen";
+"shot.selectMultipleWindowsHint" = "Hold Shift to capture multiple windows";
+"shot.addWindowHint" = "Click a window to add it";
+"shot.windowCaptureFailed" = "Could not capture the selected windows. Try again.";
 "shot.copyColorHint" = "Press C to copy the color";
 "shot.restoreRegionHint" = "Press R to restore the last selection";
 "shot.copyFailed" = "Could not copy the screenshot.";

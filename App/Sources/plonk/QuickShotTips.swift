@@ -7,6 +7,8 @@ final class QuickShotTips: NSView {
         .font: NSFont(name: "Inter-Regular", size: 16) ?? NSFont.systemFont(ofSize: 16),
         .foregroundColor: NSColor(srgbRed: 245 / 255, green: 245 / 255, blue: 245 / 255, alpha: 1),
     ]
+    private var normalTips: [LocalizedStringResource] = []
+    private var selectedCount: Int?
     private var lines: [NSAttributedString] = []
 
     init(_ tips: [LocalizedStringResource]) {
@@ -24,6 +26,18 @@ final class QuickShotTips: NSView {
     /// Replaces the lines and keeps the bottom edge in place, since the canvas
     /// this sits on is flipped and anchors it there.
     func setTips(_ tips: [LocalizedStringResource]) {
+        normalTips = tips
+        drawTips(tips)
+    }
+
+    func showWindowSelection(count: Int?) {
+        guard selectedCount != count else { return }
+        selectedCount = count
+        guard let count else { return drawTips(normalTips) }
+        drawTips([count == 0 ? .shotAddWindowHint : .shotSelectedWindows(count)])
+    }
+
+    private func drawTips(_ tips: [LocalizedStringResource]) {
         let bottom = frame.maxY
         let titles = tips.map { String(localized: $0) }
         lines = titles.map { NSAttributedString(string: $0, attributes: Self.textStyle) }

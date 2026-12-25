@@ -17,26 +17,36 @@ final class QuickShotWindow: NSPanel {
     var isPinPending: () -> Bool = { false }
 
     /// `regionDisplay` is nil for a window capture, which never offers or keeps a region.
-    init(frame: CGRect, visibleFrame visible: CGRect, bitmap: ShotBitmap, fixed: Bool, model: AppModel,
-         annotation: ShotAnnotationState, regionDisplay: ShotRegionRecord.Display? = nil,
-         lastRegion: ShotRegionRecord? = nil, allowsColorCopy: Bool = true, pinMode: ShotPinMode? = nil,
+    init(frame: CGRect, visibleFrame visible: CGRect, bitmap: ShotBitmap, previewFrame: CGRect? = nil,
+         model: AppModel, annotation: ShotAnnotationState, regionDisplay: ShotRegionRecord.Display? = nil,
+         lastRegion: ShotRegionRecord? = nil, selectionMode: QuickShotSelectionMode = .region,
+         allowsColorCopy: Bool = true, pinMode: ShotPinMode? = nil,
          pinDisplayID: CGDirectDisplayID? = nil, allowsScrolling: Bool = false) {
         safeArea = CGRect(x: visible.minX - frame.minX, y: frame.maxY - visible.maxY,
-                          width: visible.width, height: visible.height)
-        canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: safeArea, fixed: fixed,
-                                 model: model, annotation: annotation, pinMode: pinMode, allowsScrolling: allowsScrolling)
+                              width: visible.width, height: visible.height)
+        let fixed = previewFrame != nil
+        canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: safeArea, previewFrame: previewFrame,
+                                 allowsRegion: selectionMode.allowsRegion, model: model,
+                                 annotation: annotation, pinMode: pinMode, allowsScrolling: allowsScrolling)
         self.pinDisplayID = pinDisplayID
         magnifier = fixed ? nil : QuickShotMagnifier(image: bitmap.image)
-        self.regionDisplay = fixed ? nil : regionDisplay
+        self.regionDisplay = fixed || !selectionMode.keepsRegion ? nil : regionDisplay
         restorableRegion = lastRegion?.rect(on: self.regionDisplay)
-        if restorableRegion != nil || !allowsColorCopy {
-            var tips: [LocalizedStringResource] = [.shotSelectDisplayHint]
+        if let hint = canvas.hint {
+            var tips: [LocalizedStringResource] = []
+            if selectionMode.allowsRegion { tips.append(.shotSelectDisplayHint) }
+            if selectionMode.allowsWindows { tips.append(.shotSelectMultipleWindowsHint) }
             if restorableRegion != nil { tips.append(.shotRestoreRegionHint) }
             if allowsColorCopy { tips.append(.shotCopyColorHint) }
-            canvas.hint?.setTips(tips)
+            hint.setTips(tips)
         }
         super.init(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         setFrame(frame, display: false)
+        if fixed {
+            isOpaque = false
+            backgroundColor = .clear
+            hasShadow = false
+        }
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
         animationBehavior = .none
@@ -72,7 +82,7 @@ final class QuickShotWindow: NSPanel {
 
     func showScrollResult(_ bitmap: ShotBitmap, region: CGRect, model: AppModel, annotation: ShotAnnotationState) {
         scrollRegion = region
-        let result = QuickShotCanvas(bitmap: bitmap, size: canvas.bounds.size, safeArea: safeArea, fixed: true,
+        let result = QuickShotCanvas(bitmap: bitmap, size: canvas.bounds.size, safeArea: safeArea,
                                      model: model, annotation: annotation, scrollableResult: true)
         result.onCancel = canvas.onCancel
         result.onOutput = canvas.onOutput
