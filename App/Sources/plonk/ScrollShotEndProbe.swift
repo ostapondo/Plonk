@@ -7,7 +7,7 @@ final class ScrollShotEndProbe {
     private var invalidatedAt: UInt64 = 0
     private var lastRequest: UInt64 = 0
     private var checking = false
-    private var bottom: (window: CGWindowID, time: UInt64, confirmed: Bool)?
+    private var state = ScrollShotEndState()
 
     func track(_ point: CGPoint?) {
         self.point = point
@@ -22,41 +22,52 @@ final class ScrollShotEndProbe {
         }
     }
 
-    func reachedBottom(after update: ScrollShotStitcher.Update, displayTime: UInt64) -> Bool {
-        guard let point else { return false }
+    func evaluate(_ update: ScrollShotStitcher.Update, observation: ScrollShotAutoCycle.Observation?,
+                  displayTime: UInt64) -> ScrollShotEndState.Decision {
+        guard let point else { return .pending }
         guard update == .unchanged else {
             invalidate()
-            return false
+            return .pending
         }
 
-        // Require the pixels to remain unchanged after the second scrollbar reading.
-        let interval = ScrollShotAutoCycle.retryInterval
-        if let bottom, bottom.confirmed, displayTime > bottom.time + interval {
-            if WindowServer.screenshotWindows().first(where: { $0.bounds.contains(point) })?.id == bottom.window {
-                return true
+        let decision = state.observe(observation, at: displayTime)
+        switch decision {
+        case .bottom:
+            guard WindowServer.screenshotWindows().first(where: { $0.bounds.contains(point) })?.id == state.bottomWindow else {
+                invalidate()
+                return .pending
             }
-            invalidate()
+        case .stalled:
+            track(nil)
+        case .pending:
+            if !checking, displayTime > max(invalidatedAt, lastRequest) + ScrollShotAutoCycle.retryInterval {
+                requestPosition(at: point)
+            }
         }
-        guard !checking, displayTime > max(invalidatedAt, lastRequest) + interval else { return false }
+        return decision
+    }
+
+    private func requestPosition(at point: CGPoint) {
         checking = true
         let revision = invalidatedAt
         Task { [weak self] in
-            let window = await Task.detached(priority: .userInitiated) { () -> CGWindowID? in
-                guard let window = WindowServer.screenshotWindows().first(where: { $0.bounds.contains(point) }),
-                      WindowManager.scrollableContentIsAtBottom(at: point, pid: window.pid) else { return nil }
-                return window.id
+            let reading = await Task.detached(priority: .userInitiated) {
+                () -> (window: CGWindowID, position: VerticalScrollPosition?)? in
+                guard let window = WindowServer.screenshotWindows().first(where: { $0.bounds.contains(point) }) else {
+                    return nil
+                }
+                return (window.id, WindowManager.verticalScrollPosition(at: point, pid: window.pid))
             }.value
             guard let self else { return }
             checking = false
             guard invalidatedAt == revision else { return }
             lastRequest = mach_absolute_time()
-            bottom = window.map { ($0, self.lastRequest, self.bottom?.window == $0) }
+            state.record(reading?.position, window: reading?.window, at: lastRequest)
         }
-        return false
     }
 
     func invalidate() {
         invalidatedAt = mach_absolute_time()
-        bottom = nil
+        state = ScrollShotEndState()
     }
 }

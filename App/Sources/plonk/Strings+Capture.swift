@@ -31,6 +31,7 @@ extension LocalizedStringResource {
     static let shotScrollTooSmall = Self.key("shot.scrollTooSmall")
     static let shotScrollFailed = Self.key("shot.scrollFailed")
     static let shotScrollCaptureInterrupted = Self.key("shot.scrollCaptureInterrupted")
+    static let shotScrollStalled = Self.key("shot.scrollStalled")
     static let shotScrollRecoveryNeeded = Self.key("shot.scrollRecoveryNeeded")
     static let shotScrollHasMarks = Self.key("shot.scrollHasMarks")
     static let shotCopyFailed = Self.key("shot.copyFailed")

@@ -33,7 +33,7 @@ struct StepBadge {
     }
 
     func draw(in context: GraphicsContext) {
-        context.fill(path, with: .color(Self.paint(color)))
+        context.fill(path, with: .color(color.paint))
         drawNumber(in: context, ink: color == .white ? .black : .white)
     }
 
@@ -71,18 +71,6 @@ struct StepBadge {
             cg.textPosition = .zero
             CTLineDraw(line, cg)
             cg.restoreGState()
-        }
-    }
-
-    static func paint(_ color: AnnotationColor) -> Color {
-        switch color {
-        case .red: Color(red: 255 / 255, green: 74 / 255, blue: 77 / 255)
-        case .orange: Color(red: 255 / 255, green: 147 / 255, blue: 73 / 255)
-        case .yellow: Color(red: 255 / 255, green: 214 / 255, blue: 75 / 255)
-        case .green: Color(red: 29 / 255, green: 207 / 255, blue: 105 / 255)
-        case .blue: Color(red: 0, green: 142 / 255, blue: 247 / 255)
-        case .purple: Color(red: 221 / 255, green: 58 / 255, blue: 232 / 255)
-        case .black, .white: color.paint
         }
     }
 }

@@ -113,26 +113,26 @@ enum WindowAccess {
         return nil
     }
 
-    static func scrollableContentIsAtBottom(at point: CGPoint, pid: pid_t) -> Bool {
+    static func verticalScrollPosition(at point: CGPoint, pid: pid_t) -> VerticalScrollPosition? {
         var hit: AXUIElement?
         var owner: pid_t = 0
         guard AXUIElementCopyElementAtPosition(application(pid), Float(point.x), Float(point.y), &hit) == .success,
-              var element = hit, AXUIElementGetPid(element, &owner) == .success, owner == pid else { return false }
+              var element = hit, AXUIElementGetPid(element, &owner) == .success, owner == pid else { return nil }
         for _ in 0..<24 {
             AXUIElementSetMessagingTimeout(element, timeout)
             if let scrollbar = elementAttribute(element, kAXVerticalScrollBarAttribute) {
                 AXUIElementSetMessagingTimeout(scrollbar, timeout)
                 guard let maximum = attribute(scrollbar, kAXMaxValueAttribute) as? Double,
                       let position = attribute(scrollbar, kAXValueAttribute) as? Double,
-                      maximum.isFinite, position.isFinite else { return false }
-                return position == maximum
+                      maximum.isFinite, position.isFinite else { return nil }
+                return VerticalScrollPosition(value: position, maximum: maximum)
             }
             let role = attribute(element, kAXRoleAttribute) as? String
             guard role != kAXScrollAreaRole, role != kAXWindowRole,
-                  let parent = elementAttribute(element, kAXParentAttribute) else { return false }
+                  let parent = elementAttribute(element, kAXParentAttribute) else { return nil }
             element = parent
         }
-        return false
+        return nil
     }
 
     static func app(ofWindow win: AXUIElement) -> NSRunningApplication? {
