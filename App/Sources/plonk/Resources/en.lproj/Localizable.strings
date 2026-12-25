@@ -102,6 +102,7 @@
 "shot.scrollTooSmall" = "Select an area of at least 32 × 32 pixels.";
 "shot.scrollFailed" = "Could not start Scrolling Capture.";
 "shot.scrollCaptureInterrupted" = "Scrolling capture was interrupted. You can keep the captured image.";
+"shot.scrollStalled" = "The image hasn’t changed. Switched to manual scrolling; press Space to scroll automatically again.";
 "shot.scrollRecoveryNeeded" = "Could not join the new frames. Scroll back to the last matched position.";
 "shot.scrollHasMarks" = "Scrolling Capture starts from a selection without marks. Undo the marks first.";
 "shot.selectionWidth" = "Selection width";

@@ -34,6 +34,10 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Fixed
 
+- **Scrolling capture stops sending wheel events when scrolling stalls.**
+  If neither the image nor the reported scroll position changes for three
+  seconds, Plonk switches to manual scrolling and keeps the preview. Press
+  Space to resume automatic scrolling.
 - Pressing Escape while drawing or adjusting an annotation in Quick Actions
   cancels just that gesture and keeps the screenshot open.
 - After opening a screenshot in the editor, you can undo changes to the

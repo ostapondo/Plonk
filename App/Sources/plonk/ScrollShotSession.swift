@@ -130,8 +130,9 @@ final class ScrollShotSession {
             automaticTargetLeft()
             return .discard
         }
-        let stop = progress.receive(update, observation: check.automatic)
-        if stop != nil { HUD.shared.show(.shotScrollRecoveryNeeded) }
+        let end = endProbe.evaluate(update, observation: check.automatic, displayTime: frameTime)
+        let stop = progress.receive(update, observation: check.automatic, end: end)
+        if let stop { HUD.shared.show(stop == .stalled ? .shotScrollStalled : .shotScrollRecoveryNeeded) }
         if let observation = check.automatic {
             Self.log.debug("frame=\(frameTime) points=\(observation.points) result=\(String(describing: update), privacy: .public)")
             if let stop {
@@ -151,7 +152,6 @@ final class ScrollShotSession {
                 view.updatePreview(preview, size: CGSize(width: snapshot.width, height: snapshot.height))
             }
         }
-        if progress.isCapturing, endProbe.reachedBottom(after: update, displayTime: frameTime) { progress.reachBottom() }
         updateControls()
         return progress.isCapturing ? .keep : .stop
     }

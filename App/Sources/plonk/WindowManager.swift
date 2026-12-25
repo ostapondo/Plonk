@@ -27,8 +27,8 @@ final class WindowManager {
         WindowAccess.focusedWindow(of: app)
     }
 
-    static func scrollableContentIsAtBottom(at point: CGPoint, pid: pid_t) -> Bool {
-        WindowAccess.scrollableContentIsAtBottom(at: point, pid: pid)
+    static func verticalScrollPosition(at point: CGPoint, pid: pid_t) -> VerticalScrollPosition? {
+        WindowAccess.verticalScrollPosition(at: point, pid: pid)
     }
 
     /// Placement during a live drag. Announces nothing: the change bus would
