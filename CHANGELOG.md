@@ -4,6 +4,12 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ## Unreleased
 
+### Changed
+
+- Step badges use the same colors as the other annotation tools, so the
+  swatch you pick in Quick Actions, the editor or Settings matches the badge
+  it draws.
+
 ## 0.4.4 — 2026-12-18
 
 ### Added
