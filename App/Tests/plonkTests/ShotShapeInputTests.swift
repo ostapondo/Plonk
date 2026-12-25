@@ -13,7 +13,7 @@ struct ShotShapeInputTests {
                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
         let state = ShotAnnotationState(defaults: .init())
-        let window = QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap, fixed: false,
+        let window = QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap,
                                      model: AppModel(), annotation: state)
         let canvas = window.canvas
         canvas.select(CGRect(x: 100, y: 100, width: 700, height: 400))

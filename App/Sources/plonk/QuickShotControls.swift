@@ -70,7 +70,7 @@ struct QuickShotControls {
 
     func placeAroundWindow(_ frame: CGRect, annotation: ShotAnnotationState, marks: ShotMarkup) {
         toolbar.frame = QuickShotLayout.windowToolbar(fittedToolbarSize(), outside: frame, in: safeArea)
-        placeStylePanel(annotation, marks: marks, avoiding: frame)
+        placeStylePanel(annotation, marks: marks, avoiding: frame, viewWidth: frame.width)
     }
 
     func placeFixed(imageSize: CGSize, annotation: ShotAnnotationState, marks: ShotMarkup) -> CGRect {
