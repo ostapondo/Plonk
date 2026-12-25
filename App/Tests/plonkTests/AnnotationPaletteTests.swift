@@ -27,23 +27,39 @@ struct AnnotationPaletteTests {
         #expect(selected != ordinary)
     }
 
-    @Test(arguments: [AnnotationColor.red, .blue])
-    func stepStylePanelUsesTheSameSizeDotAndPaletteAsRectangle(_ color: AnnotationColor) throws {
+    @Test(arguments: AnnotationColor.allCases)
+    func quickActionsStepSwatchAndBadgeMatchRectangleSwatch(_ color: AnnotationColor) throws {
         let state = ShotAnnotationState(defaults: .init())
         state.stepColor = color
         state.styles.rectangle.color = color
 
-        func panel(_ kind: Annotation.Kind) throws -> NSBitmapImageRep {
-            let view = QuickShotStyleControls(kind: kind, annotation: state, marks: ShotMarkup(),
-                                              viewWidth: 200, sizeHovered: .constant(false))
-            return NSBitmapImageRep(cgImage: try #require(ImageRenderer(content: view).cgImage))
+        func renderPanel(_ kind: Annotation.Kind) throws -> NSBitmapImageRep {
+            let controls = QuickShotStyleControls(kind: kind, annotation: state, marks: ShotMarkup(),
+                                                 viewWidth: 200, sizeHovered: .constant(false))
+            return NSBitmapImageRep(cgImage: try #require(ImageRenderer(content: controls).cgImage))
         }
-
-        let step = try panel(.stepNumber)
-        let rectangle = try panel(.rectangle)
-        #expect(step.pixelsWide == 160 && step.pixelsHigh == 46)
-        let stepImage = try #require(step.representation(using: .png, properties: [:]))
+        let panel = try renderPanel(.stepNumber)
+        let rectangle = try renderPanel(.rectangle)
+        #expect(panel.pixelsWide == 160 && panel.pixelsHigh == 46)
+        let stepImage = try #require(panel.representation(using: .png, properties: [:]))
         #expect(stepImage == rectangle.representation(using: .png, properties: [:]))
+
+        let layout = AnnotationPalette.Layout.doubleRow
+        let paletteX = panel.pixelsWide - 13 - Int(layout.size.width)
+        let paletteY = (panel.pixelsHigh - Int(layout.size.height)) / 2
+        let swatchX = paletteX + color.index % layout.rawValue * 22 + 8
+        let swatchY = paletteY + color.index / layout.rawValue * 20 + 8
+        let swatch = try #require(panel.colorAt(x: swatchX, y: swatchY)?.usingColorSpace(.sRGB))
+
+        let badge = Canvas { context, _ in
+            StepBadge(number: 99, color: color, center: CGPoint(x: 15, y: 15), scale: 1).draw(in: context)
+        }.frame(width: 30, height: 30)
+        let badgeBitmap = NSBitmapImageRep(cgImage: try #require(ImageRenderer(content: badge).cgImage))
+        let fill = try #require(badgeBitmap.colorAt(x: 5, y: 15)?.usingColorSpace(.sRGB))
+
+        #expect(abs(swatch.redComponent - fill.redComponent) < 0.01)
+        #expect(abs(swatch.greenComponent - fill.greenComponent) < 0.01)
+        #expect(abs(swatch.blueComponent - fill.blueComponent) < 0.01)
     }
 
     private func swatch(_ color: AnnotationColor, selected: AnnotationColor? = nil,
