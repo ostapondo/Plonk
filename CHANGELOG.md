@@ -48,7 +48,6 @@ What changed in each release, from a user's side. The commit log has the rest.
   The middle third can now shrink or move without overlapping its neighbours
   and being refused.
 
-
 ## 0.4.4 — 2026-12-18
 
 ### Added
