@@ -209,8 +209,6 @@ extension VoiceCommand {
     private static func capture(_ text: String) -> VoiceCommand? {
         guard text.contains("screenshot") || text.contains("capture the screen")
             || text.contains("grab the screen") else { return nil }
-        // A region shot needs a selection, which nobody can make while holding
-        // a push-to-talk key, so only the two that finish on their own qualify.
         if text.contains("window") { return .capture(.window) }
         if text.contains("screen") || text == "screenshot" || text.contains("take a screenshot") {
             return .capture(.screen)

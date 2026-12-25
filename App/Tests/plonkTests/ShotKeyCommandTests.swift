@@ -10,6 +10,7 @@ struct ShotKeyCommandTests {
     }
 
     @Test func escapeCancels() {
+        #expect(command(kVK_Escape, nil, .shift) == .cancel)
         #expect(command(kVK_Escape, "\u{1B}", []) == .cancel)
     }
 

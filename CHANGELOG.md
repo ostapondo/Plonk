@@ -4,12 +4,41 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ## Unreleased
 
+### Added
+
+- **Select windows in a region screenshot.** With Quick Actions enabled, click
+  a highlighted window or hold Shift to choose several on one display. Release
+  Shift to annotate, copy or save them together. Window captures keep their
+  native shadows on an opaque white background. Drag to select an area as before.
+
+### Changed
+
+- **Edit screenshot annotations after drawing them.** Drag a shape, line,
+  arrow, highlight or mosaic to move it, or pull its handles to resize it;
+  each drag is one undo step. While a drawing tool is selected, highlights and
+  mosaics move only by their edge, so you can still draw inside them. Change
+  the color, line width or mosaic block size of the selected mark in Quick
+  Actions or the screenshot editor. New shapes stay selected with their
+  handles showing, so the next color or width you pick applies to them. The
+  pointer shows each handle's drag direction.
+- Thin screenshot annotations are easier to select and move in Quick Actions
+  and the editor. Strokes have an 8-point minimum pick width, and clicking
+  a visible stroke takes priority over a nearby annotation's tolerance.
+- Capture Window, from Settings, a voice command or `mode=window` in the API
+  and MCP, uses Plonk's own window picker instead of macOS's. It needs Screen
+  Recording like any other capture, and returns the window with its shadow on
+  an opaque white background.
+
 ### Fixed
 
 - **Scrolling capture stops sending wheel events when scrolling stalls.**
   If neither the image nor the reported scroll position changes for three
   seconds, Plonk switches to manual scrolling and keeps the preview. Press
   Space to resume automatic scrolling.
+- Pressing Escape while drawing or adjusting an annotation in Quick Actions
+  cancels just that gesture and keeps the screenshot open.
+- After opening a screenshot in the editor, you can undo changes to the
+  selected region highlight's color or border width without removing it.
 
 ## 0.4.4 — 2026-12-18
 

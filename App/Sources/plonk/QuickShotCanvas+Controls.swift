@@ -1,11 +1,19 @@
 import AppKit
 
 extension QuickShotCanvas {
-    var stepClip: CGRect { (fixed ? markup.frame : regionFrame) ?? .zero }
+    var markCursor: NSCursor { annotation.tool == .text ? .iBeam : .crosshair }
+
+    func press(at point: CGPoint) -> QuickShotPress {
+        let inside = selection.map { geometry.viewRect($0).contains(point) } ?? false
+        if inside, annotation.tool == .mosaic { return .mark }
+        let handle = selection.map { geometry.handle(at: point, of: $0) } ?? .zero
+        return QuickShotPress(handle: handle, insideSelection: inside, coversDisplay: selection == mosaicSource.viewport,
+                              drawing: annotation.tool != nil, marksExist: marksAnywhere?() ?? hasMarks)
+    }
 
     var selectedCrop: ShotCrop? {
         selection.flatMap {
-            ShotCrop(bitmap: bitmap, rect: $0, history: marks.history,
+            ShotCrop(bitmap: bitmap, rect: $0, history: marks.history, selectedID: marks.selectedMark,
                      textDraft: marks.textDraft, scrollable: scrollableResult)
         }
     }
@@ -30,7 +38,8 @@ extension QuickShotCanvas {
         }
         dimensions.onSizeChange = { [weak self] in
             guard let self, let selection, !controls.dimensions.isHidden else { return }
-            controls.place(over: geometry.viewRect(selection), on: bounds, annotation: self.annotation, marks: marks)
+            controls.place(over: geometry.viewRect(selection), on: bounds, annotation: self.annotation, marks: marks,
+                           viewWidth: markup.frame.width)
         }
     }
 
@@ -57,14 +66,25 @@ extension QuickShotCanvas {
         }
     }
 
+    var annotationViewport: AnnotationViewport {
+        AnnotationViewport(image: markup.frame, clip: fixed ? markup.frame : regionFrame ?? .zero, pixels: mosaicSource.viewport)
+    }
+
     func refresh() {
         controls.toolbar.update(tool: annotation.tool, canUndo: marks.canUndo, canRedo: marks.canRedo,
                                 nextStepNumber: marks.history.nextStepNumber)
         if fixed {
-            let frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation, marks: marks)
+            let frame: CGRect
+            if let previewFrame {
+                frame = previewFrame
+                controls.placeAroundWindow(frame, annotation: annotation, marks: marks)
+            } else {
+                frame = controls.placeFixed(imageSize: bitmap.displaySize, annotation: annotation, marks: marks)
+            }
             markup.frame = frame
             marks.updateViewport(image: frame, clip: frame)
-            markup.show(marks, clippedTo: markup.bounds, pixelSelection: selection)
+            markup.show(marks, clippedTo: markup.bounds, pixelSelection: selection,
+                        selection: annotation.selection(for: marks.interaction))
             return
         }
 
@@ -72,10 +92,11 @@ extension QuickShotCanvas {
         let frame = regionFrame
         marks.updateViewport(image: markup.frame, clip: frame ?? .zero)
         markup.show(marks, clippedTo: draft == nil ? frame : nil, pixelSelection: selection,
-                    backdrop: QuickShotBackdrop(selection: frame))
+                    selection: annotation.selection(for: marks.interaction),
+                    backdrop: frame == nil ? windowOutlines : QuickShotBackdrop(selection: frame))
         controls.showRegion(selection != nil && draft == nil)
         guard draft == nil, let selection, let frame else { return }
         controls.dimensions.update(size: selection.size, locked: aspectRatio != nil)
-        controls.place(over: frame, on: bounds, annotation: annotation, marks: marks)
+        controls.place(over: frame, on: bounds, annotation: annotation, marks: marks, viewWidth: markup.frame.width)
     }
 }

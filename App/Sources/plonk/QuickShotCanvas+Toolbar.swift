@@ -3,11 +3,6 @@ import AppKit
 extension QuickShotCanvas {
     func handle(_ command: ShotKeyCommand) {
         if command == .selectDisplay { onSelectDisplay?(false); return }
-        if command == .cancel, marks.isTrackingStep {
-            marks.cancelStep()
-            refresh()
-            return
-        }
         if command == .cancel, marks.draft != nil {
             if !marks.input.hasMarkedText { marks.finishText() }
             return
@@ -21,7 +16,6 @@ extension QuickShotCanvas {
             marks.stepHistory(redo: action == .redo)
             marks.input.restoreFocus()
         case .tool(let choice):
-            marks.history.finishHighlightStyleEditing()
             marks.selectTool(annotation.tool == choice ? nil : choice, in: annotation)
             if let window {
                 if !window.isKeyWindow { window.makeKey() }
@@ -31,11 +25,10 @@ extension QuickShotCanvas {
             if scrollSelection != nil { onScroll?() }
             return
         case .cancel:
-            guard marks.history.live?.kind == .mosaic else { onCancel?(); return }
-            marks.history.cancel()
-            gesture = nil
+            guard marks.cancelGesture() else { onCancel?(); return }
         case .output(let action):
             guard hasSelection, !isTrackingPointer, action != .pin || pinMode != nil else { return }
+            marks.interaction.finishSizeEditing()
             if action != .editor {
                 marks.finishText()
                 window?.makeFirstResponder(self)

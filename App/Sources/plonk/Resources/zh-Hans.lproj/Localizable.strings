@@ -78,6 +78,9 @@
 "shot.afterEditor" = "打开编辑器";
 "shot.captureFailed" = "无法截取屏幕。请在系统设置中检查屏幕录制权限。";
 "shot.selectDisplayHint" = "按 F 选择全屏";
+"shot.selectMultipleWindowsHint" = "按住 Shift 截取多个窗口";
+"shot.addWindowHint" = "单击窗口加入选择";
+"shot.windowCaptureFailed" = "无法截取所选窗口，请重试。";
 "shot.copyColorHint" = "按 C 复制颜色";
 "shot.restoreRegionHint" = "按 R 恢复上次选区";
 "shot.copyFailed" = "无法复制截图。";

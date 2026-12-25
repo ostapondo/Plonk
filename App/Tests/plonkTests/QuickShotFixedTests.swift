@@ -17,6 +17,12 @@ struct QuickShotFixedTests {
         #expect(abs(layout.image.width / layout.image.height - original.width / original.height) < 0.0001)
     }
 
+    @Test func partlyOffscreenWindowKeepsItsOriginalPositionAndSize() throws {
+        let canvas = try makeCanvas(partlyOffscreen: true)
+        #expect(canvas.markup.frame == CGRect(x: 130, y: -20, width: 602, height: 402))
+        #expect(canvas.bounds.contains(canvas.controls.toolbar.frame))
+    }
+
     @Test func fixedCanvasHidesTheCropControls() throws {
         let canvas = try makeCanvas()
         let controls = try #require(canvas.subviews.compactMap { $0 as? QuickShotDimensions }.first)
@@ -28,8 +34,8 @@ struct QuickShotFixedTests {
         #expect(first.accessibilityLabel() == String(localized: .toolRectangle))
     }
 
-    @Test func markedOutputKeepsTheCapturePixelsAfterScalingThePreview() throws {
-        let canvas = try makeCanvas()
+    @Test func markedOutputKeepsAllPixelsWhenThePreviewExtendsPastTheDisplay() throws {
+        let canvas = try makeCanvas(partlyOffscreen: true)
         let toolbar = try #require(canvas.subviews.compactMap { $0 as? QuickShotToolbar }.first)
         let pen = try #require(toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
             $0.accessibilityLabel() == String(localized: Annotation.Kind.pen.title)
@@ -94,11 +100,12 @@ struct QuickShotFixedTests {
         #expect(canvas.marks.history.annotations.count == 1)
 
         canvas.mouseDown(with: try mouse(.leftMouseDown, at: insertionPoint, in: canvas, window: window, clicks: 2))
+        canvas.mouseUp(with: try mouse(.leftMouseUp, at: insertionPoint, in: canvas, window: window, clicks: 2))
         let reopened = try #require(canvas.marks.input.subviews.first as? NSTextView)
         #expect(reopened.string == "Draft\ncontent")
         #expect(reopened.frame == originalFrame)
         #expect(reopened.selectedRange() == NSRange(location: 7, length: 0))
-        #expect(canvas.marks.visibleMarks.isEmpty)
+        #expect(canvas.marks.preview.resolved().isEmpty)
         canvas.marks.finishText()
         canvas.marks.stepHistory(redo: false)
         #expect(canvas.marks.history.annotations.isEmpty)
@@ -140,12 +147,13 @@ struct QuickShotFixedTests {
         #expect(highlight == mosaic + 1)
         buttons[highlight].performClick(nil)
         try drawMark(in: canvas, imageFrame: markup.frame)
-        annotation.styles.regionHighlight = .init(width: 4, color: .blue)
-        try drawMark(in: canvas, imageFrame: markup.frame)
-        annotation.styles.regionHighlight = .init(width: 8, color: .green)
+        let style = try #require(canvas.marks.strokeStyle(.regionHighlight, in: annotation, viewWidth: markup.frame.width))
+        style.wrappedValue = .init(width: 4, color: .blue)
+        try drawMark(in: canvas, imageFrame: markup.frame.offsetBy(dx: 0, dy: -35))
+        style.wrappedValue = .init(width: 8, color: .green)
         rectangle.performClick(nil)
         buttons[highlight].performClick(nil)
-        annotation.styles.regionHighlight = .init(width: 6, color: .purple)
+        style.wrappedValue = .init(width: 6, color: .purple)
 
         var output: ShotCrop?
         canvas.onOutput = { action, crop in
@@ -157,9 +165,9 @@ struct QuickShotFixedTests {
         #expect(crop.history.annotations.map { $0.width * crop.rect.width } == [4, 8])
         #expect(crop.history.annotations.map(\.colorIndex) == [AnnotationColor.blue.index, AnnotationColor.green.index])
         annotation.enterEditor()
-        var history = crop.history
-        annotation.beginMark(in: &history, at: .zero, viewWidth: 300, pixelWidth: crop.rect.width)
-        let next = try #require(history.live)
+        var interaction = AnnotationInteraction(history: crop.history)
+        annotation.beginMark(in: &interaction, at: .zero, viewWidth: 300, pixelWidth: crop.rect.width)
+        let next = try #require(interaction.live)
         #expect(next.width * crop.rect.width == 6)
         #expect(next.colorIndex == AnnotationColor.purple.index)
         #expect(ShotAnnotationState(defaults: .init()).styles.regionHighlight == .init(width: 0, color: .red))
@@ -177,32 +185,35 @@ struct QuickShotFixedTests {
         let end = CGPoint(x: start.x + 60, y: start.y + 20)
         canvas.mouseDown(with: try mouse(.leftMouseDown, at: start, in: canvas, window: window))
         canvas.mouseDragged(with: try mouse(.leftMouseDragged, at: end, in: canvas, window: window))
-        let free = try #require(markup.rootView.live)
+        let free = try #require(markup.rootView.preview.live)
         #expect(abs(free.boundingRect(in: markup.frame.size).height - 20) < 0.0001)
 
         canvas.flagsChanged(with: try shiftEvent(down: true))
-        let constrained = try #require(markup.rootView.live)
+        let constrained = try #require(markup.rootView.preview.live)
         let expectedHeight = kind == .line ? hypot(60.0, 20.0) * sin(Double.pi / 12) : 60
         #expect(abs(constrained.boundingRect(in: markup.frame.size).height - expectedHeight) < 0.0001)
         if !shiftAtRelease { canvas.flagsChanged(with: try shiftEvent(down: false)) }
-        let preview = try #require(markup.rootView.live)
+        let preview = try #require(markup.rootView.preview.live)
         #expect(preview == (shiftAtRelease ? constrained : free))
 
         canvas.mouseUp(with: try mouse(.leftMouseUp, at: end, in: canvas, window: window,
                                        flags: shiftAtRelease ? .shift : []))
         canvas.flagsChanged(with: try shiftEvent(down: false))
-        #expect(markup.rootView.live == nil)
-        #expect(markup.rootView.annotations == [preview])
+        #expect(markup.rootView.preview.live == nil)
+        #expect(markup.rootView.preview.annotations == [preview])
     }
 
-    private func makeCanvas(annotation: ShotAnnotationState? = nil) throws -> QuickShotCanvas {
+    private func makeCanvas(annotation: ShotAnnotationState? = nil, partlyOffscreen: Bool = false) throws -> QuickShotCanvas {
         _ = NSApplication.shared
         let context = try #require(CGContext(
             data: nil, width: 1204, height: 804, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 602, height: 402))
-        let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
-        return QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, fixed: true, annotation: annotation)
+        let frame = CGRect(x: 0, y: 0, width: 900, height: 700)
+        let origin = partlyOffscreen ? CGPoint(x: 130, y: -20) : CGPoint(x: 130, y: 80)
+        let preview = CGRect(origin: origin, size: bitmap.displaySize)
+        return QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, previewFrame: preview,
+                               annotation: annotation)
     }
 
     private func drawMark(in canvas: QuickShotCanvas, imageFrame: CGRect) throws {

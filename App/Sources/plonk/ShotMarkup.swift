@@ -5,20 +5,21 @@ import SwiftUI
 /// Per-canvas marks and selection. Tool defaults and temporary styles belong to the capture session.
 @MainActor
 final class ShotMarkup: ObservableObject {
-    private enum TextEditing {
-        case none
-        case selected(UUID)
-        case editing(Annotation)
-        case resizing(Annotation)
+    @Published var interaction: AnnotationInteraction
+    @Published private(set) var draft: Annotation?
+    var gesture: AnnotationGesture?
+    var isTrackingGesture: Bool { gesture != nil }
+    var history: AnnotationHistory { interaction.history }
+    var selectedMark: UUID? { interaction.selectedID }
+    var activeStep: Annotation? {
+        if let draft, draft.step != nil { return draft }
+        guard let mark = interaction.selectedMark, mark.step != nil else { return nil }
+        return mark
     }
-
-    @Published var history: AnnotationHistory
-    @Published private var textEditing: TextEditing = .none
-    @Published private var stepPreview: Annotation?
-    private var stepGesture: ShotStepGesture?
-    var isTrackingStep: Bool { stepGesture != nil }
-    var onTextChange: (() -> Void)?
+    let mosaicSource: ShotMosaicSource?
+    var onChange: (() -> Void)?
     private var lastUndoAvailability = (false, false)
+
     private(set) lazy var input: ShotTextInput = {
         let input = ShotTextInput()
         input.onEscape = { [weak self] in self?.finishText() }
@@ -26,62 +27,48 @@ final class ShotMarkup: ObservableObject {
         input.onChange = { [weak self] in
             guard let self, lastUndoAvailability != (canUndo, canRedo) else { return }
             objectWillChange.send()
-            textChanged()
+            markupChanged()
         }
         return input
     }()
 
-    init(history: AnnotationHistory = .init(), textDraft: ShotTextDraft? = nil) {
-        self.history = history
+    init(history: AnnotationHistory = .init(), selectedID: UUID? = nil,
+         textDraft: ShotTextDraft? = nil, mosaicSource: ShotMosaicSource? = nil) {
+        interaction = AnnotationInteraction(history: history)
+        self.mosaicSource = mosaicSource
         if let textDraft {
-            textEditing = .editing(textDraft.mark)
+            draft = textDraft.mark
             input.begin(textDraft.mark, caretAt: nil, selection: textDraft.selection)
-        }
-    }
-
-    var selectedMark: UUID? {
-        switch textEditing {
-        case .selected(let id): id
-        case .resizing(let mark): mark.id
-        case .none, .editing: nil
+        } else if let selectedID, history.annotation(id: selectedID) != nil {
+            interaction.select(selectedID)
         }
     }
 
     var selectedText: UUID? {
-        selectedMark.flatMap { committedMark($0)?.kind == .text ? $0 : nil }
+        guard let mark = interaction.selectedMark, mark.kind == .text else { return nil }
+        return mark.id
     }
 
-    var draft: Annotation? {
-        if case .editing(let mark) = textEditing { return mark }
-        return nil
-    }
-
-    var visibleMarks: [Annotation] {
-        switch textEditing {
-        case .editing(let mark) where mark.kind == .text: history.annotations.filter { $0.id != mark.id }
-        case .editing(let mark), .resizing(let mark): history.annotations.map { $0.id == mark.id ? mark : $0 }
-        case .selected where stepPreview != nil:
-            history.annotations.map { $0.id == stepPreview?.id ? stepPreview ?? $0 : $0 }
-        case .none, .selected: history.annotations
+    var preview: AnnotationPreview {
+        if let draft, draft.kind == .text {
+            return AnnotationPreview(annotations: history.annotations.filter { $0.id != draft.id })
         }
+        let live = draft ?? interaction.sizeTransaction?.preview ?? interaction.live
+        return AnnotationPreview(annotations: history.annotations, live: live)
     }
 
     var canUndo: Bool { !input.hasMarkedText && (history.canUndo || hasPendingTextChange) }
-    var canRedo: Bool { !input.hasMarkedText && history.canRedo && !hasPendingTextChange }
+    var canRedo: Bool { !input.hasMarkedText && interaction.canRedo && !hasPendingTextChange }
 
     var textDraft: ShotTextDraft? {
         guard let mark = pendingText, let selection = input.committedSelection else { return nil }
         return ShotTextDraft(mark: mark, selection: selection)
     }
 
-    private func committedMark(_ id: UUID) -> Annotation? { history.annotations.first { $0.id == id } }
-
-    var activeMark: Annotation? {
-        switch textEditing {
-        case .editing(let mark), .resizing(let mark): mark
-        case .selected(let id): committedMark(id)
-        case .none: nil
-        }
+    private var activeTextStyle: AnnotationStyle? {
+        if let draft { return draft.textStyle }
+        guard let mark = interaction.selectedMark, mark.kind == .text else { return nil }
+        return mark.textStyle
     }
 
     private var pendingText: Annotation? {
@@ -91,64 +78,30 @@ final class ShotMarkup: ObservableObject {
     }
 
     private var hasPendingTextChange: Bool {
-        if case .resizing(let mark) = textEditing { return mark != committedMark(mark.id) }
         guard let mark = pendingText else { return false }
-        return mark.committedDraft != committedMark(mark.id)
+        return mark.committedDraft != history.annotation(id: mark.id)
     }
 
     func textStyle(_ session: ShotAnnotationState) -> Binding<AnnotationStyle> {
         Binding(
-            get: { self.activeMark?.textStyle ?? session.styles.text },
+            get: { self.activeTextStyle ?? session.styles.text },
             set: { self.updateTextStyle($0, in: session) }
         )
     }
 
     private func updateTextStyle(_ style: AnnotationStyle, in session: ShotAnnotationState) {
-        let previous = activeMark?.textStyle ?? session.styles.text
+        let previous = activeTextStyle ?? session.styles.text
         guard style != previous else { return }
-        var nextTextStyle = session.styles.text
-        if style.color != previous.color { nextTextStyle.color = style.color }
-        if style.width != previous.width { nextTextStyle.width = style.width }
-        if nextTextStyle != session.styles.text { session.styles.text = nextTextStyle }
-        applyStyle { $0.textStyle = style }
-    }
-
-    func applyStyle(_ update: (inout Annotation) -> Void) {
-        guard var mark = activeMark else { return }
-        update(&mark)
-        switch textEditing {
-        case .editing:
-            textEditing = .editing(mark)
+        session.styles.text = session.styles.text.applyingChanges(from: previous, to: style)
+        if var mark = draft {
+            mark.textStyle = style
+            draft = mark
             input.updateStyle(mark)
-        case .resizing:
-            textEditing = .resizing(mark)
-        case .selected:
-            history.commitText(mark)
-        case .none:
-            return
+        } else if var mark = interaction.selectedMark, mark.kind == .text {
+            mark.textStyle = style
+            interaction.updateSelected(mark)
         }
-        textChanged()
-    }
-
-    func sizeEditingChanged(_ editing: Bool) {
-        if editing {
-            if case .selected(let id) = textEditing, let mark = committedMark(id) {
-                textEditing = .resizing(mark)
-            }
-        } else {
-            finishSizeEdit()
-        }
-    }
-
-    private func finishSizeEdit() {
-        guard case .resizing(let mark) = textEditing else { return }
-        if committedMark(mark.id) != nil {
-            history.commitText(mark)
-            textEditing = .selected(mark.id)
-        } else {
-            textEditing = .none
-        }
-        textChanged()
+        markupChanged()
     }
 
     @discardableResult
@@ -156,126 +109,90 @@ final class ShotMarkup: ObservableObject {
                    captureWidth: CGFloat, session: ShotAnnotationState) -> Bool {
         guard clip.contains(point) else { return false }
         finishText()
-        let hit = history.text(at: point, in: image, clippedTo: clip)
+        let hit = interaction.hitTest.text(at: point, in: image, clippedTo: clip)
         guard session.tool == .text || hit != nil else { return false }
         if session.tool != .text { session.tool = .text }
         if let hit {
             if count >= 2 { beginText(hit, caretAt: point) }
-            else { textEditing = .selected(hit.id) }
+            else { interaction.select(hit.id) }
         } else {
             let mark = Annotation.text(at: ImageFit.unitPoint(point, in: image), style: session.styles.text,
                                        captureWidth: captureWidth)
             beginText(mark, caretAt: nil)
         }
-        textChanged()
+        markupChanged()
         return true
     }
 
-    private func beginText(_ mark: Annotation, caretAt point: CGPoint?) {
-        textEditing = .editing(mark)
+    func beginText(_ mark: Annotation, caretAt point: CGPoint?) {
+        interaction.select(nil)
+        draft = mark
         input.begin(mark, caretAt: point)
     }
 
     func finishText() {
-        finishSizeEdit()
+        interaction.finishSizeEditing()
         guard let mark = pendingText else { return }
         input.finish()
-        textEditing = history.commitText(mark).map(TextEditing.selected) ?? .none
-        textChanged()
+        draft = nil
+        let id = interaction.commitText(mark)
+        interaction.select(id)
+        markupChanged()
     }
 
     func deselect() {
         guard selectedMark != nil else { return }
-        finishSizeEdit()
-        textEditing = .none
-        textChanged()
-    }
-
-    func beginStep(at point: CGPoint, count: Int, image: CGRect, clip: CGRect, captureWidth: CGFloat,
-                   session: ShotAnnotationState, pixelViewport: CGRect? = nil, badgeOnly: Bool = false) -> Bool {
-        guard clip.contains(point), session.tool == .stepNumber || count >= 2 else { return false }
-        let hit = history.frontMark(at: point, in: image, clippedTo: clip, pixelViewport: pixelViewport)
-        guard hit?.step != nil || (session.tool == .stepNumber && !badgeOnly) else { return false }
-        finishText()
-        if let hit, hit.step != nil {
-            session.tool = .stepNumber
-            if count >= 2 {
-                beginText(hit, caretAt: nil)
-            } else {
-                textEditing = .selected(hit.id)
-                stepGesture = .move(hit, from: point)
-            }
-        } else if let hit, hit.kind == .text {
-            clickText(at: point, count: count, image: image, clip: clip, captureWidth: captureWidth, session: session)
-        } else {
-            deselect()
-            stepGesture = .place(ImageFit.unitPoint(point, in: image), color: session.stepColor,
-                                 diameter: session.stepDiameter, captureWidth: captureWidth)
-        }
-        textChanged()
-        return true
-    }
-
-    func dragStep(to point: CGPoint, image: CGRect, clip: CGRect) {
-        stepPreview = stepGesture?.movedMark(to: point, image: image, clip: clip)
-    }
-
-    func endStep(at point: CGPoint, image: CGRect, clip: CGRect) {
-        guard let gesture = stepGesture else { return }
-        cancelStep()
-        switch gesture {
-        case .place(let start, let color, let diameter, let width):
-            beginText(history.placeStep(at: start, color: color, captureWidth: width, diameter: diameter), caretAt: nil)
-        case .move:
-            if let mark = gesture.movedMark(to: point, image: image, clip: clip) { history.commitMark(mark) }
-        }
-        textChanged()
-    }
-
-    func cancelStep() {
-        stepGesture = nil
-        stepPreview = nil
+        interaction.select(nil)
+        markupChanged()
     }
 
     func updateViewport(image: CGRect, clip: CGRect) {
         input.setViewport(image: image, clip: clip)
-        clearHiddenSelection()
+        if let mark = interaction.selectedMark, mark.step != nil, !input.isVisible(mark) {
+            interaction.select(nil)
+        }
     }
 
     func selectTool(_ tool: Annotation.Kind?, in session: ShotAnnotationState) {
-        cancelStep()
+        cancelGesture()
         finishText()
-        deselect()
+        interaction.select(nil)
         session.tool = tool
     }
 
     func stepHistory(redo: Bool) {
         guard redo ? canRedo : canUndo else { return }
-        cancelStep()
+        cancelGesture()
         finishText()
-        if redo { history.redo() } else { history.undo() }
-        clearHiddenSelection()
-        textChanged()
+        if redo { interaction.redo() } else { interaction.undo() }
+        markupChanged()
     }
 
     func deleteSelection(with event: NSEvent) -> Bool {
         let modifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
         guard modifiers.isEmpty, [kVK_Delete, kVK_ForwardDelete].contains(Int(event.keyCode)),
-              draft == nil else { return false }
-        finishSizeEdit()
-        guard let selectedMark else { return true }
-        cancelStep()
-        history.deleteMark(id: selectedMark)
-        deselect()
+              draft == nil, let selectedMark else { return false }
+        interaction.finishSizeEditing()
+        cancelGesture()
+        interaction.remove(id: selectedMark)
+        markupChanged()
         return true
     }
 
-    private func clearHiddenSelection() {
-        if let selectedMark, committedMark(selectedMark).map(input.isVisible) != true { textEditing = .none }
+    func updateStepStyle(_ change: (inout Annotation) -> Void) {
+        guard var mark = activeStep else { return }
+        change(&mark)
+        if draft?.id == mark.id {
+            draft = mark
+            input.updateStyle(mark)
+        } else {
+            interaction.updateSelected(mark)
+        }
+        markupChanged()
     }
 
-    private func textChanged() {
+    func markupChanged() {
         lastUndoAvailability = (canUndo, canRedo)
-        onTextChange?()
+        onChange?()
     }
 }

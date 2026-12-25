@@ -13,12 +13,6 @@ struct ShotDisplayCaptureTests {
         #expect(!configuration.showsCursor)
     }
 
-    @Test func onlyNativeWindowPickerNeedsPlonkWindowsHidden() {
-        #expect(!CaptureMode.region.quickShotNeedsHiddenWindows)
-        #expect(CaptureMode.window.quickShotNeedsHiddenWindows)
-        #expect(!CaptureMode.screen.quickShotNeedsHiddenWindows)
-    }
-
     @Test(arguments: [1, 2])
     func requestsBackingPixelsWithoutThePointer(_ scale: Int) {
         let configuration = ShotDisplayCapture.configuration(

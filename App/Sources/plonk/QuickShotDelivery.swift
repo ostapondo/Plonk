@@ -20,7 +20,6 @@ final class QuickShotDelivery {
     /// Ends the session; the argument says whether focus goes back to the previous app.
     var close: (Bool) -> Void = { _ in }
     var isOpen: () -> Bool = { false }
-    var remembersRegion = true
     var allowsColorCopy: Bool { onImage == nil }
     var completesOnSelect: Bool { onImage != nil || afterCapture == .editor }
 
@@ -43,21 +42,19 @@ final class QuickShotDelivery {
         self.onPin = onPin
     }
 
-    func completeSelection(in window: QuickShotWindow) -> Bool {
-        guard completesOnSelect else { return false }
-        guard let crop = window.canvas.selectedCrop else {
+    func completeSelection(_ crop: ShotCrop?, on display: ShotRegionRecord.Display?) {
+        guard let crop else {
             close(true)
             HUD.shared.show(.shotCaptureFailed)
-            return true
+            return
         }
         if let onImage {
             self.onImage = nil
             close(true)
             onImage(crop.image)
         } else {
-            perform(.editor, crop: crop, in: window)
+            openEditor(crop, on: display)
         }
-        return true
     }
 
     func cancelPendingCapture() {
@@ -79,9 +76,7 @@ final class QuickShotDelivery {
         case .pin:
             pin(crop, in: window)
         case .editor:
-            remember(crop, in: window)
-            close(false)
-            onEditor(crop, annotation)
+            openEditor(crop, on: window.regionDisplay, region: window.scrollRegion)
         case .copy:
             guard let image = render(crop) else { return }
             guard ScreenshotManager.copyToClipboard(image) else {
@@ -141,8 +136,18 @@ final class QuickShotDelivery {
         onFinish(false, path)
     }
 
+    private func openEditor(_ crop: ShotCrop, on display: ShotRegionRecord.Display?, region: CGRect? = nil) {
+        remember(crop, on: display, region: region)
+        close(false)
+        onEditor(crop, annotation)
+    }
+
     private func remember(_ crop: ShotCrop, in window: QuickShotWindow) {
-        guard remembersRegion, let display = window.regionDisplay else { return }
-        rememberRegion(ShotRegionRecord(display: display, rect: window.scrollRegion ?? crop.rect))
+        remember(crop, on: window.regionDisplay, region: window.scrollRegion)
+    }
+
+    private func remember(_ crop: ShotCrop, on display: ShotRegionRecord.Display?, region: CGRect? = nil) {
+        guard let display else { return }
+        rememberRegion(ShotRegionRecord(display: display, rect: region ?? crop.rect))
     }
 }

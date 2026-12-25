@@ -34,7 +34,8 @@ struct AnnotationPaletteTests {
         state.styles.rectangle.color = color
 
         func panel(_ kind: Annotation.Kind) throws -> NSBitmapImageRep {
-            let view = QuickShotStyleControls(kind: kind, annotation: state, marks: ShotMarkup(), sizeHovered: .constant(false))
+            let view = QuickShotStyleControls(kind: kind, annotation: state, marks: ShotMarkup(),
+                                              viewWidth: 200, sizeHovered: .constant(false))
             return NSBitmapImageRep(cgImage: try #require(ImageRenderer(content: view).cgImage))
         }
 
