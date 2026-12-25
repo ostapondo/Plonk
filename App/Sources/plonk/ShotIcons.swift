@@ -18,8 +18,13 @@ enum ShotIcons {
         .stepNumber: load("Number"),
     ].compactMapValues { $0 }
 
-    static func load(_ name: String) -> NSImage? {
-        Localization.bundle.url(forResource: name, withExtension: "svg", subdirectory: "icon")
-            .flatMap(NSImage.init(contentsOf:))
+    static func load(_ name: String, templateSide: CGFloat? = nil) -> NSImage? {
+        guard let url = Localization.bundle.url(forResource: name, withExtension: "svg", subdirectory: "icon"),
+              let image = NSImage(contentsOf: url) else { return nil }
+        if let templateSide {
+            image.isTemplate = true
+            image.size = CGSize(width: templateSide, height: templateSide)
+        }
+        return image
     }
 }

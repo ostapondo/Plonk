@@ -45,7 +45,7 @@ struct ScrollShotIntegrationTests {
         #expect(scroll.accessibilityLabel() == String(localized: .shotScrollTitle))
         #expect(String(localized: scroll.tooltipTitle) == String(localized: .shotScrollStartAutomatic))
         #expect(toolbar.fittedSize(availableWidth: 600) == CGSize(width: 232, height: 44))
-        #expect(QuickShotIcon.image("RecognizeText") != nil)
+        #expect(ShotIcons.load("RecognizeText") != nil)
         for button in buttons { #expect(button.image?.size == CGSize(width: 24, height: 24)) }
 
         toolbar.setOutputEnabled(true)
@@ -158,8 +158,12 @@ struct ScrollShotIntegrationTests {
         canvas.select(selection)
         let originalDimensions = try #require(canvas.subviews.compactMap { $0 as? QuickShotDimensions }.first)
         let lock = try #require(originalDimensions.subviews.compactMap { $0 as? QuickShotAspectLock }.first)
+        #expect(lock.image?.size == CGSize(width: 12, height: 12))
+        #expect(lock.image?.isTemplate == true)
         lock.performClick(nil)
         #expect(lock.isLocked)
+        #expect(lock.image?.size == CGSize(width: 12, height: 12))
+        #expect(lock.image?.isTemplate == true)
         canvas.annotation.tool = .pen
         let start = CGPoint(x: 0.2, y: 0.24)
         let end = CGPoint(x: 0.4, y: 0.32)
@@ -179,6 +183,9 @@ struct ScrollShotIntegrationTests {
         #expect(fields.map(\.stringValue) == ["180", "100"])
         #expect(fields.allSatisfy { !$0.isEditable && !$0.isSelectable && !$0.acceptsFirstResponder })
         #expect(!dimensions.subviews.contains { $0 is QuickShotAspectLock })
+        let multiply = try #require(dimensions.subviews.compactMap { $0 as? NSImageView }.first)
+        #expect(multiply.image?.size == CGSize(width: 12, height: 12))
+        #expect(multiply.image?.isTemplate == true)
         overlay.updatePreview(try makeBitmap(width: 360, height: 2_400).image,
                               size: CGSize(width: 360, height: 2_400))
         #expect(fields.map(\.stringValue) == ["180", "100"])

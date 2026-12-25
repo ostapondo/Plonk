@@ -103,7 +103,7 @@ final class QuickShotToolbar: NSView {
 
     private func addScroll(selected: Bool, _ perform: @escaping (Action) -> Void) {
         let button = QuickShotButton(symbol: "macwindow.badge.plus", title: .shotScrollTitle) { perform(.scroll) }
-        button.setTemplateImage(QuickShotIcon.image("ScrollingCapture"), side: 24,
+        button.setTemplateImage(ShotIcons.load("ScrollingCapture"), side: 24,
                                 tint: selected ? QuickShotBackdrop.accent : Self.scrollingInk)
         button.tooltipTitle = .shotScroll
         button.isSelectedTool = selected
