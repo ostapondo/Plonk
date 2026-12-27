@@ -64,7 +64,11 @@ final class StatusMenuController: NSObject {
     /// Drawn pressed for as long as the panel is up, the way a menu is.
     func setPressed(_ pressed: Bool) {
         // After the click has been dealt with, which ends by unpressing it.
-        DispatchQueue.main.async { [weak self] in self?.item.button?.highlight(pressed) }
+        DispatchQueue.main.async { [weak self] in
+            // The menu has taken over and keeps the icon pressed itself.
+            guard let self, pressed || item.menu == nil else { return }
+            item.button?.highlight(pressed)
+        }
     }
 
     /// Which button was pressed decides what opens.

@@ -7,6 +7,8 @@ final class FrontApp {
     private var observer: NSObjectProtocol?
 
     init() {
+        // The app already in front when Plonk starts never announces itself.
+        last = NSWorkspace.shared.frontmostApplication.flatMap { Self.isOwn($0) ? nil : $0 }
         observer = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
         ) { [weak self] note in

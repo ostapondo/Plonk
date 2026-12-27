@@ -92,5 +92,7 @@ import Testing
         #expect(StatusPanelPlacement.isOnIcon(CGPoint(x: 1010, y: 900), icon: icon))
         #expect(!StatusPanelPlacement.isOnIcon(CGPoint(x: 1010, y: 700), icon: icon))
         #expect(!StatusPanelPlacement.isOnIcon(CGPoint(x: 1040, y: 890), icon: icon))
+        #expect(StatusPanelPlacement.isBesideIcon(CGPoint(x: icon.maxX + icon.width / 2 - 1, y: icon.midY), icon: icon))
+        #expect(!StatusPanelPlacement.isBesideIcon(CGPoint(x: icon.maxX + icon.width, y: icon.midY), icon: icon))
     }
 }

@@ -113,6 +113,12 @@ enum StatusPanelPlacement {
         icon.insetBy(dx: 0, dy: -8).contains(point)
     }
 
+    /// As far out as the icon can reach when its place was taken from the
+    /// pointer: half its width either way.
+    static func isBesideIcon(_ point: CGPoint, icon: CGRect) -> Bool {
+        isOnIcon(point, icon: icon.insetBy(dx: -icon.width / 2, dy: 0))
+    }
+
     /// The pointer on a screen's top row reports y == maxY, which
     /// `CGRect.contains` leaves out.
     private static func holds(_ rect: CGRect, _ point: CGPoint) -> Bool {
