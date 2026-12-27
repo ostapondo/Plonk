@@ -6,7 +6,7 @@ needed — the server alone does nothing.
 
 ## 1. Install the app
 
-macOS 15 or newer. Ask the user to run:
+macOS 15 or newer, Apple silicon. Ask the user to run:
 
 ```sh
 brew install --cask ostapondo/plonk/plonk
@@ -22,7 +22,8 @@ Security → Open Anyway.
 
 On first launch Plonk asks for Accessibility. macOS only picks the grant up
 after a relaunch, so tell the user: grant it, then quit and reopen Plonk.
-Screen Recording is asked for separately, the first time a screenshot is taken.
+Screen Recording is asked for separately, the first time a screenshot is taken. When a grant is missing, the panel under
+the menu bar icon and the Plonk window both show a Grant button.
 Nothing else is needed.
 
 Two failure modes worth knowing:
@@ -54,9 +55,12 @@ Client-specific one-pagers live in
 `codex mcp add plonk -- npx -y plonk-mcp`.
 
 A client that cannot spawn a process uses HTTP instead: run
-`npx -y plonk-mcp --http` and point it at `http://127.0.0.1:43918/mcp`.
+`npx -y plonk-mcp --http` and point it at `http://127.0.0.1:43918/mcp`. That port
+needs an `X-Plonk-Token` header holding the contents of
+`~/Library/Application Support/Plonk/token`, a file Plonk writes on first launch.
+Over stdio the server reads the file itself.
 
-No API keys, no accounts, no environment variables. Several clients may be
+No accounts, no key to sign up for, no environment variables. Several clients may be
 connected at once.
 
 ## 4. Verify

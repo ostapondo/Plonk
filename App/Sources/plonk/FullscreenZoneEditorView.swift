@@ -3,7 +3,7 @@ import SwiftUI
 // Borderless grid editor shown over the actual screen. Click a zone to split it
 // top and bottom, right-click to split it left and right, drag a divider to
 // resize, ✕ deletes.
-// Edits stay in the draft until Save & Apply, so Cancel and Esc are lossless
+// Edits stay in the draft until Save and apply, so Cancel and Esc are lossless
 // and the saved set never sees a half-finished layout.
 
 struct FullscreenZoneEditorView: View {
@@ -19,6 +19,8 @@ struct FullscreenZoneEditorView: View {
     @State private var error: String?
     @State private var selected: Int?
     @State private var ownGap = false
+    @State private var explainsNames = false
+    @State private var explainsEditing = false
     @State private var gapEdit = ZoneGapEdit(saved: 0)
     /// Which zone's name field has the cursor, by index. Dropped when zones
     /// come or go, since the index would then point at another zone's name.
@@ -28,7 +30,7 @@ struct FullscreenZoneEditorView: View {
         ZStack(alignment: .bottom) {
             Color.black.opacity(0.35).ignoresSafeArea()
             ZoneCanvas(
-                zones: draft, editable: true, fullscreen: true, selected: selected,
+                zones: draft, selected: selected,
                 gap: ownGap ? gapEdit.preview : model.config.zoneGap
             ) { draft = $0 }
             .ignoresSafeArea()
@@ -39,6 +41,8 @@ struct FullscreenZoneEditorView: View {
                 .allowsHitTesting(false)
             panel
         }
+        .foregroundStyle(Ink.text)
+        .glass(from: model)
         .onExitCommand(perform: done)
         .onAppear {
             name = setName
@@ -51,51 +55,37 @@ struct FullscreenZoneEditorView: View {
     }
 
     private var panel: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            TextField(String(localized: .zoneEditorName), text: $name)
-                .textFieldStyle(.roundedBorder)
-                .font(.headline)
+        VStack(alignment: .leading, spacing: 14) {
+            LineField(title: .zoneEditorName, text: $name)
             gapRow
             namesRow
-            VStack(alignment: .leading, spacing: 3) {
-                Text(.zoneEditorSplit)
-                Text(.zoneEditorResize)
-                Text(.zoneEditorDelete)
-                Text(.zoneEditorKeyboard)
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            if let error {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-            }
-            HStack {
-                Spacer()
-                Button(String(localized: .zoneEditorSaveAndApply), action: save)
-                    .keyboardShortcut(.defaultAction)
+            howRow
+            if let error { NoticeText(Notice(text: error, tone: .warning)) }
+            HStack(spacing: 8) {
+                Spacer(minLength: 0)
                 Button(String(localized: .commonCancel), action: done)
+                    .buttonStyle(.chip)
+                Button(String(localized: .zoneEditorSaveAndApply), action: save)
+                    .buttonStyle(.chipProminent)
+                    .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
-        .frame(width: 460)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .font(.system(size: 13))
+        .padding(18)
+        .frame(width: 480)
+        .floatingPanel()
         .padding(.bottom, 60)
     }
 
-    /// The gap this layout keeps around its windows: the default from
-    /// Zones › Overlay, or a number of its own. A layout of wide zones can
-    /// afford air that a six-zone one cannot.
+    /// The gap this layout keeps around its windows: the default from the Zones
+    /// page, or a number of its own. A layout of wide zones can afford air that
+    /// a six-zone one cannot.
     private var gapRow: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text(.zoneEditorGap).frame(height: 22)
-            Picker("", selection: $ownGap) {
-                Text(.zoneEditorGapDefault(Int(model.config.zoneGap))).tag(false)
-                Text(.zoneEditorGapOwn).tag(true)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
+        HStack(alignment: .top, spacing: 12) {
+            Text(.zoneEditorGap).frame(height: 28)
+            SegmentedChoice(
+                title: .zoneEditorGap, selection: $ownGap,
+                options: [(.zoneEditorGapDefault(Int(model.config.zoneGap)), false), (.zoneEditorGapOwn, true)])
             if ownGap {
                 NumberInput(title: .zoneEditorGap, draft: $gapEdit.field, unit: .commonPoints) { event in
                     switch event {
@@ -105,6 +95,7 @@ struct FullscreenZoneEditorView: View {
                     default: break
                     }
                 }
+                .frame(minHeight: 28)
             }
             Spacer(minLength: 0)
         }
@@ -116,26 +107,53 @@ struct FullscreenZoneEditorView: View {
     /// eating it; save cleans it the way every other way in does, and says
     /// so when a name will not be kept.
     private var namesRow: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(.zoneEditorNames)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 6)], alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(.zoneEditorNames)
+                HelpDisclosure(subject: String(localized: .zoneEditorNames), shown: $explainsNames)
+            }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], alignment: .leading, spacing: 8) {
                 ForEach(draft.indices, id: \.self) { index in
-                    HStack(spacing: 5) {
-                        Text("\(index + 1)")
-                            .font(.caption.monospacedDigit().bold())
-                            .foregroundStyle(Ink.zone(index))
-                            .frame(width: 16, alignment: .trailing)
+                    HStack(spacing: 6) {
+                        Text(verbatim: "\(index + 1)")
+                            .font(.system(size: 11, weight: .medium).monospacedDigit())
+                            .foregroundStyle(.white)
+                            .frame(width: 20, height: 20)
+                            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Ink.zone(index)))
+                            .accessibilityHidden(true)
                         TextField(String(localized: .shortcutZone(index + 1)), text: name(of: index))
-                            .textFieldStyle(.roundedBorder)
-                            .font(.caption)
                             .focused($editingName, equals: index)
+                            .lineField(focused: editingName == index, compact: true)
                     }
                 }
             }
-            Text(.zoneEditorNamesHelp)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if explainsNames { explanation([.zoneEditorNamesHelp]) }
         }
+    }
+
+    /// Enough to start with. The rest, the keys among it, is a click away.
+    private var howRow: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(.zoneEditorHint)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Ink.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HelpDisclosure(subject: String(localized: .zoneSetEdit), shown: $explainsEditing)
+            }
+            if explainsEditing {
+                explanation([.zoneEditorSplit, .zoneEditorResize, .zoneEditorDelete, .zoneEditorKeyboard])
+            }
+        }
+    }
+
+    private func explanation(_ lines: [LocalizedStringResource]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { Text($1) }
+        }
+        .font(.system(size: 12))
+        .foregroundStyle(Ink.secondary)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func name(of index: Int) -> Binding<String> {

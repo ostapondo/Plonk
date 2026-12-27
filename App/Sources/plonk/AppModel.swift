@@ -113,6 +113,8 @@ final class AppModel: ObservableObject {
     @Published var screenAssignments: [Int: String] = [:]
     @Published var screenCount = 1
     @Published var screenDescriptions: [String] = []
+    /// What macOS calls each screen.
+    @Published var screenNames: [String] = []
     /// Each screen's visible area in points, for drawing to scale.
     @Published var screenSizes: [CGSize] = []
     @Published var accessibilityGranted = false
@@ -141,25 +143,6 @@ final class AppModel: ObservableObject {
     weak var actions: AppActions?
 }
 
-// One entry per page in the settings sidebar. A new module registers its page
-// in SettingsPages instead of editing the sidebar.
-struct SettingsPage: Identifiable {
-    let id: String
-    let title: LocalizedStringResource
-    let icon: String
-    /// The destination it belongs to, by SettingsGroup id.
-    var parent: String?
-    let make: (AppModel) -> AnyView
-}
-
-/// A sidebar destination. Its pages are the ones naming it as their parent, and
-/// it expands into them only while it is the one being looked at.
-struct SettingsGroup: Identifiable {
-    let id: String
-    let title: LocalizedStringResource
-    let icon: String
-}
-
 extension AppModel {
     // The lists, worked out from `config` when read rather than kept in step
     // with it: a copy would need refreshing after every write, and one write
@@ -183,18 +166,6 @@ extension AppModel {
     /// more than `config.zoneSets` holds: that is only the ones the user made.
     var zoneSets: [String: [ZoneRect]] {
         BuiltinZoneSets.all.merging(config.zoneSets) { _, user in user }
-    }
-
-    /// The pages worth showing: every one whose feature is on, and every one
-    /// that has no feature to be off. What the sidebar draws.
-    var visiblePages: [SettingsPage] {
-        settingsPages.filter { page in Feature.owning(page: page.id).map(isEnabled) ?? true }
-    }
-
-    /// The page on show, or the first one before anything has been picked. A
-    /// page whose feature was just switched off gives way to the first.
-    var currentPage: SettingsPage? {
-        visiblePages.first { $0.id == selectedPage } ?? visiblePages.first
     }
 
     func isEnabled(_ feature: Feature) -> Bool { config.isEnabled(feature) }
@@ -241,6 +212,18 @@ extension AppModel {
     /// The size line for a screen, or nothing for one that has gone away.
     func screenDescription(_ index: Int) -> String {
         screenDescriptions.indices.contains(index) ? screenDescriptions[index] : ""
+    }
+
+    /// The screen's own name, or its number where macOS gives none.
+    func screenName(_ index: Int) -> String {
+        let name = screenNames.indices.contains(index) ? screenNames[index] : ""
+        return name.isEmpty ? String(localized: .zoneSetScreen(index + 1)) : name
+    }
+
+    /// The name and the resolution, for a heading and for a name that is cut.
+    func screenTitle(_ index: Int) -> String {
+        [screenName(index), screenDescription(index)].filter { !$0.isEmpty }
+            .joined(separator: String(localized: .commonSeparator))
     }
 
     func screenSize(_ index: Int) -> CGSize {

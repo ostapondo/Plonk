@@ -21,6 +21,18 @@ final class InputField: NSTextField, NSTextFieldDelegate {
     var onEvent: (Event) -> Void = { _ in }
     var handlesVerticalArrows = false
 
+    static let valueFont = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+    /// What the cell keeps on each side of the text.
+    static let inset: CGFloat = 2
+
+    static func width(of text: String) -> CGFloat {
+        (text as NSString).size(withAttributes: [.font: valueFont]).width
+    }
+
+    /// Between the field and its unit. A percent sign stands against its number.
+    static func gap(before unit: String?) -> CGFloat { unit == String(localized: .commonPercent) ? 0 : 4 }
+
+    /// Without a bezel: `Input` draws what is round it.
     init() {
         super.init(frame: .zero)
         let inputCell = Cell(textCell: "")
@@ -28,11 +40,13 @@ final class InputField: NSTextField, NSTextFieldDelegate {
         cell = inputCell
         isEditable = true
         isSelectable = true
-        isBezeled = true
-        bezelStyle = .roundedBezel
+        isBezeled = false
+        isBordered = false
+        drawsBackground = false
         controlSize = .small
         alignment = .right
-        font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
+        textColor = NSColor(Ink.text)
+        font = Self.valueFont
         delegate = self
     }
 
@@ -53,7 +67,7 @@ final class InputField: NSTextField, NSTextFieldDelegate {
     }
 
     override func accessibilityValue() -> String? {
-        if let unit { return String(localized: .numberInputWithUnit(acceptedText, unit)) }
+        if let unit { return String(localized: .numberInputReading(acceptedText, unit)) }
         return acceptedText
     }
 

@@ -15,14 +15,15 @@ struct ExcludedApps: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        if model.config.excludedApps.isEmpty {
-            Text(.excludedNone)
-                .foregroundStyle(.secondary)
+        SettingRow(
+            title: .zonesExclusions, detail: .zonesExclusionsHelp,
+            notice: model.config.excludedApps.isEmpty ? .info(.excludedNone) : nil
+        ) {
+            AppAdder(title: .excludedAddApp, prompt: .excludedPrompt) { add($0) }
         }
         ForEach(model.config.excludedApps, id: \.self) { pattern in
-            row(for: pattern)
+            SettingBlock { row(for: pattern) }
         }
-        AppAdder(prompt: .excludedPrompt) { add($0) }
     }
 
     private func row(for pattern: String) -> some View {

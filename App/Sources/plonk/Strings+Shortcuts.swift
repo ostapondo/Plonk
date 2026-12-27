@@ -42,11 +42,8 @@ extension LocalizedStringResource {
     static let shortcutGroupHalves = Self.key("shortcut.group.halves")
     static let shortcutGroupQuarters = Self.key("shortcut.group.quarters")
     static let shortcutGroupWholeScreen = Self.key("shortcut.group.wholeScreen")
-    static let shortcutGroupNumberedZones = Self.key("shortcut.group.numberedZones")
-    static let shortcutGroupZoneSets = Self.key("shortcut.group.zoneSets")
     static let shortcutGroupDisplays = Self.key("shortcut.group.displays")
     static let shortcutGroupSize = Self.key("shortcut.group.size")
-    static let shortcutGroupFocus = Self.key("shortcut.group.focus")
     static let shortcutGroupPointer = Self.key("shortcut.group.pointer")
     static let shortcutGroupGuide = Self.key("shortcut.group.guide")
     static let shortcutGroupRuler = Self.key("shortcut.group.ruler")
@@ -64,21 +61,22 @@ extension LocalizedStringResource {
         Self.key("shortcut.zoneSet \(number)")
     }
 
-    static let keysHotkeys = Self.key("keys.hotkeys")
     static let keysHotkeysDetail = Self.key("keys.hotkeysDetail")
-    static let keysGuide = Self.key("keys.guide")
     static let keysGuideHelp = Self.key("keys.guideHelp")
-    static let keysPalette = Self.key("keys.palette")
     static let keysPaletteHelp = Self.key("keys.paletteHelp")
     static let keysRestoreDefaults = Self.key("keys.restoreDefaults")
+    static let keysRestoreTitle = Self.key("keys.restoreTitle")
+    static let keysRestoreDetail = Self.key("keys.restoreDetail")
+    static let keysZoneRun = Self.key("keys.zoneRun")
+    static let keysZoneSetRun = Self.key("keys.zoneSetRun")
+    static let keysFocusRun = Self.key("keys.focusRun")
+    static let keysCustom = Self.key("keys.custom")
+    static let keysCaptureAndPointer = Self.key("keys.captureAndPointer")
     static let keysFromRectangle = Self.key("keys.fromRectangle")
     static let keysImportRectangle = Self.key("keys.importRectangle")
     static let keysImportRectangleButton = Self.key("keys.importRectangleButton")
     static let keysImportRectangleHelp = Self.key("keys.importRectangleHelp")
     static let keysRectangleURLs = Self.key("keys.rectangleURLs")
+    static let keysRectangleURLsShort = Self.key("keys.rectangleURLsShort")
     static let keysRectangleURLsHelp = Self.key("keys.rectangleURLsHelp")
-
-    static func keysSetOnPage(_ page: String) -> LocalizedStringResource {
-        Self.key("keys.setOnPage \(page)")
-    }
 }

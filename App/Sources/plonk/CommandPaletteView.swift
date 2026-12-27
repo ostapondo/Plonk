@@ -14,10 +14,21 @@ struct CommandPaletteView: View {
     let onAsk: (String) -> Void
     let onClose: () -> Void
 
-    @State private var query = ""
+    @State private var query: String
     @State private var selection = 0
     @State private var monitor: Any?
     @FocusState private var focused: Bool
+
+    init(
+        commands: [PlonkCommand], agent: String? = nil, query: String = "",
+        onAsk: @escaping (String) -> Void, onClose: @escaping () -> Void
+    ) {
+        self.commands = commands
+        self.agent = agent
+        self.onAsk = onAsk
+        self.onClose = onClose
+        _query = State(initialValue: query)
+    }
 
     /// The commands in the order they are drawn. Selection indexes this, not the
     /// scored list: the rows are grouped after scoring, so the two orders differ
@@ -27,11 +38,14 @@ struct CommandPaletteView: View {
     var body: some View {
         VStack(spacing: 0) {
             field
-            Divider()
+            Hairline()
             list
-            footer
+            PaletteFooter(hints: [
+                (["↑", "↓"], .paletteHintNavigate), (["↩"], .paletteHintRun), (["esc"], .paletteHintClose),
+            ])
         }
-        .frame(width: 560)
+        .foregroundStyle(Ink.text)
+        .frame(width: 680)
         .floatingPanel()
         .onAppear {
             focused = true
@@ -41,48 +55,53 @@ struct CommandPaletteView: View {
     }
 
     private var field: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass").muted()
-            TextField(String(localized: .palettePrompt), text: $query)
-                .textFieldStyle(.plain)
-                .font(.system(size: 15))
-                .focused($focused)
-                .onSubmit(runSelected)
-                .onChange(of: query) { _ in selection = 0 }
+        HStack(spacing: 14) {
+            Text(verbatim: ">")
+                .font(.system(size: 18, weight: .medium, design: .monospaced))
+                .foregroundStyle(Ink.accent)
+                .accessibilityHidden(true)
+            TextField(
+                "", text: $query, prompt: Text(.palettePrompt).foregroundStyle(Ink.tertiary)
+            )
+            .textFieldStyle(.plain)
+            .font(.system(size: 17, design: .monospaced))
+            .focused($focused)
+            .onSubmit(runSelected)
+            .onChange(of: query) { selection = 0 }
+            .accessibilityLabel(Text(.appRunACommand))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 13)
+        .padding(.horizontal, 20)
+        .frame(height: PaletteMetrics.fieldHeight)
     }
 
     private var list: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(sections, id: \.name) { section in
-                        Section {
-                            ForEach(section.commands) { command in
-                                row(command)
-                            }
-                        } header: {
-                            Eyebrow(verbatim: section.name, size: 9.5, kerning: 0.9)
-                                .padding(.horizontal, 16)
-                                .padding(.top, 11)
-                                .padding(.bottom, 4)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(.ultraThinMaterial)
+                        Text(section.name)
+                            .font(.system(size: 12))
+                            .muted()
+                            .padding(.horizontal, 12)
+                            .padding(.top, 12)
+                            .padding(.bottom, 4)
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(section.commands) { command in
+                            row(command)
                         }
                     }
                     if results.isEmpty {
                         Text(.paletteNoMatch(query))
-                            .font(.system(size: 12.5))
-                            .foregroundStyle(.secondary)
-                            .padding(16)
+                            .font(.system(size: 13))
+                            .foregroundStyle(Ink.secondary)
+                            .padding(12)
                     }
                 }
-                .padding(.bottom, 6)
+                .padding(.horizontal, 8)
+                .padding(.bottom, 8)
             }
-            .frame(height: 320)
-            .onChange(of: selection) { index in
+            .frame(height: 354)
+            .onChange(of: selection) { _, index in
                 guard results.indices.contains(index) else { return }
                 proxy.scrollTo(results[index].id, anchor: .center)
             }
@@ -114,41 +133,37 @@ struct CommandPaletteView: View {
     private func row(_ command: PlonkCommand) -> some View {
         let index = results.firstIndex { $0.id == command.id } ?? -1
         let selected = index == selection
-        return HStack(spacing: 11) {
-            Text(command.title).font(.system(size: 12.5))
-            Spacer(minLength: 12)
-            KeyCaps(parts: command.keys)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                Image(systemName: command.icon)
+                    .font(.system(size: 13))
+                    .foregroundStyle(selected ? Ink.text : Ink.tertiary)
+                    .frame(width: 16)
+                Text(command.title).font(.system(size: 13)).lineLimit(1)
+                Spacer(minLength: 0)
+                KeyCaps(parts: command.keys)
+            }
+            .padding(.horizontal, 12)
+            .frame(height: PaletteMetrics.rowHeight)
+            .rowHighlight(selected)
+            if selected, !command.zones.isEmpty {
+                ZoneShape(zones: command.zones, spacing: 4, radius: 6)
+                    .frame(width: 268, height: 152)
+                    .padding(.leading, 38)
+                    .padding(.vertical, 6)
+            }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .rowHighlight(selected)
-        .padding(.horizontal, 6)
         .contentShape(Rectangle())
-        .onTapGesture {
-            selection = index
-            runSelected()
-        }
+        .onTapGesture { run(index) }
         .id(command.id)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { run(index) }
     }
 
-    private var footer: some View {
-        HStack(spacing: 14) {
-            hint(["↑", "↓"], .paletteHintNavigate)
-            hint(["return"], .paletteHintRun)
-            hint(["⌘", "return"], .paletteAskTheAgent)
-            hint(["esc"], .paletteHintClose)
-            Spacer()
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 9)
-        .overlay(alignment: .top) { Rectangle().fill(Ink.hairline).frame(height: 1) }
-    }
-
-    private func hint(_ keys: [String], _ label: LocalizedStringResource) -> some View {
-        HStack(spacing: 5) {
-            KeyCaps(parts: keys)
-            Text(label).font(.system(size: 10.5)).muted()
-        }
+    private func run(_ index: Int) {
+        selection = index
+        runSelected()
     }
 
     /// Skips the selection entirely: ⌘return means "send what I typed", whatever

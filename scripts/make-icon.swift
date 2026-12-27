@@ -2,14 +2,10 @@
 //   swift scripts/make-icon.swift
 //
 // The mark is the one on the site and in the README: a cube seen from above,
-// white top, rose left face, blue right, black outline, flat fills, on warm
-// white. Coordinates are the design's own 100 x 112 grid — the same numbers as
-// the SVG — flipped in y, because AppKit draws upward and the drawing was
-// written for a screen that draws downward.
-//
-// It replaced a dark tile holding a Rubik's cube, which shared nothing with the
-// rest of the design: three faces of nine stickers each is a different object
-// from one flat cube, and at 16 points the stickers were mush.
+// white top, zones 1 and 3 on its faces, white outline, flat fills, on
+// graphite. Coordinates are the design's own 100 x 112 grid, the same numbers
+// as docs/design/art/logo.html, flipped in y, because AppKit draws upward and
+// the drawing was written for a screen that draws downward.
 import AppKit
 
 let grid = (w: CGFloat(100), h: CGFloat(112))
@@ -33,7 +29,7 @@ func drawIcon(size: CGFloat) {
         roundedRect: NSRect(x: inset, y: inset, width: size - 2 * inset, height: size - 2 * inset),
         xRadius: size * 0.21, yRadius: size * 0.21
     )
-    NSColor(srgbRed: 1, green: 0.992, blue: 0.976, alpha: 1).setFill()
+    NSColor(srgbRed: 0x16 / 255, green: 0x16 / 255, blue: 0x17 / 255, alpha: 1).setFill()
     tile.fill()
 
     // The cube fills about two thirds of the tile, centred.
@@ -47,9 +43,9 @@ func drawIcon(size: CGFloat) {
 
     NSColor(srgbRed: 1, green: 0.992, blue: 0.976, alpha: 1).setFill()
     map([(12, 34), (50, 12), (88, 34), (50, 56)]).fill()
-    NSColor(srgbRed: 1, green: 0x4F / 255, blue: 0x81 / 255, alpha: 1).setFill()
+    NSColor(srgbRed: 0xA6 / 255, green: 0x53 / 255, blue: 0x3F / 255, alpha: 1).setFill()
     map([(12, 34), (50, 56), (50, 100), (12, 78)]).fill()
-    NSColor(srgbRed: 0x3A / 255, green: 0x6B / 255, blue: 1, alpha: 1).setFill()
+    NSColor(srgbRed: 0x39 / 255, green: 0x77 / 255, blue: 0x68 / 255, alpha: 1).setFill()
     map([(88, 34), (50, 56), (50, 100), (88, 78)]).fill()
 
     let outline = map([(12, 34), (50, 12), (88, 34), (88, 78), (50, 100), (12, 78)])
@@ -62,7 +58,7 @@ func drawIcon(size: CGFloat) {
     inner.line(to: point(88, 34))
     inner.move(to: point(50, 56))
     inner.line(to: point(50, 100))
-    NSColor(srgbRed: 0.071, green: 0.063, blue: 0.11, alpha: 1).setStroke()
+    NSColor(srgbRed: 1, green: 0.992, blue: 0.976, alpha: 1).setStroke()
     for path in [outline, inner] {
         path.lineWidth = 2.6 * unit
         path.lineJoinStyle = .round

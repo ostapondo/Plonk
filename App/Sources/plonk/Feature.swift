@@ -1,7 +1,7 @@
 import Foundation
 
-// The modules a user can switch off as a whole, from the menu bar or the
-// Features page. One id per module, matching its settings page, so the same
+// The modules a user can switch off as a whole, in Settings > General.
+// One id per module, matching its settings page, so the same
 // word names the page that disappears, the shortcuts that go quiet and the
 // routes an agent is refused.
 //
@@ -45,9 +45,9 @@ enum Feature: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .zones: return "square.grid.2x2"
-        case .workspaces: return "rectangle.3.group"
-        case .shot: return "camera.viewfinder"
+        case .zones: return "rectangle.split.2x1"
+        case .workspaces: return "rectangle.on.rectangle"
+        case .shot: return "dot.viewfinder"
         case .mouse: return "cursorarrow.rays"
         case .ruler: return "ruler"
         case .voice: return "mic"
@@ -89,6 +89,6 @@ enum Feature: String, CaseIterable, Identifiable {
     /// What an agent reads back when a route it called is switched off.
     var offReason: String {
         "\(rawValue) is switched off in Plonk, so this request was not carried out. "
-            + "The user can switch it back on under Tools in Plonk's menu bar menu or in the app."
+            + "The user can switch it back on under Settings in Plonk."
     }
 }

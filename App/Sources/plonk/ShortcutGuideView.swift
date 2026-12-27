@@ -27,57 +27,57 @@ struct ShortcutGuideView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(appName).font(.headline)
-                Spacer()
-                TextField(String(localized: .guideFilter), text: $query)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 180)
+            HStack(spacing: 12) {
+                Text(appName).font(.system(size: 17, weight: .medium)).lineLimit(1).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                LineField(title: .guideFilter, text: $query).frame(width: 180)
             }
-            .padding(14)
-
-            Divider()
-
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+            Hairline()
             if items.isEmpty {
                 Text(.guideNoShortcuts)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Ink.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(40)
             } else {
                 ScrollView {
                     LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 240), spacing: 22)],
-                        alignment: .leading, spacing: 22
+                        columns: [GridItem(.adaptive(minimum: 260), spacing: 32, alignment: .top)],
+                        alignment: .leading, spacing: 24
                     ) {
-                        ForEach(grouped, id: \.menu) { group in
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text(group.menu)
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(Color.accentColor)
-                                ForEach(group.items) { item in
-                                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                        Text(item.title).lineLimit(1).truncationMode(.middle)
-                                        Spacer(minLength: 10)
-                                        Text(item.keys)
-                                            .font(.system(.callout, design: .monospaced))
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
-                            }
-                        }
+                        ForEach(grouped, id: \.menu) { menu($0.menu, $0.items) }
                     }
-                    .padding(16)
+                    .padding(20)
                 }
             }
-
-            Divider()
+            Hairline()
             Text(.guideReadFromMenus)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 9)
+                .font(.system(size: 12))
+                .muted()
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
         }
+        .font(.system(size: 13))
+        .foregroundStyle(Ink.text)
         .frame(minWidth: 560, minHeight: 380)
+        .background(Ink.page)
+    }
+
+    private func menu(_ name: String, _ items: [ShortcutGuide.Item]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(name).fontWeight(.medium).muted().padding(.bottom, 4).accessibilityAddTraits(.isHeader)
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                if index > 0 { Hairline() }
+                HStack(spacing: 8) {
+                    Text(item.title).lineLimit(1).truncationMode(.middle)
+                    Spacer(minLength: 10)
+                    KeyCaps(parts: item.keys.map(String.init))
+                }
+                .frame(minHeight: 30)
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 }
 

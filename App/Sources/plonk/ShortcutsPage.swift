@@ -1,120 +1,102 @@
 import SwiftUI
 
-// Every binding in one place. Editing happens on the page that owns the
-// shortcut, so there is only ever one editor per action; this reads the same
-// live bindings, which is what keeps the two views in step. A row carries the
-// page it is set on and goes there when clicked.
+// Every binding in one place, changed where it stands. The page that owns an
+// action shows the same live binding, which is what keeps the two in step.
 
 struct ShortcutsPage: View {
     @ObservedObject var model: AppModel
 
-    private var groups: [(name: LocalizedStringResource, actions: [HotkeyAction])] {
-        // The Guide has its own editable section above; listing it again here
-        // would show the same row twice. A feature that is off keeps its
-        // bindings but not its rows: they lead to a page that is not there.
-        HotkeyAction.allCases.filter { $0.page != "shortcuts" }
-            .filter { Feature.owning($0).map(model.isEnabled) ?? true }
-            .groupedPreservingOrder(by: \.group)
-            .map { ($0.key.title, $0.elements) }
-    }
-
-    private func pageTitle(_ id: String) -> String {
-        guard let title = model.settingsPages.first(where: { $0.id == id })?.title else { return id }
-        return String(localized: title)
-    }
+    @State private var restoring = false
 
     var body: some View {
-        PageShell(title: .pageShortcuts, subtitle: .keysHotkeysDetail) {
-            SettingsCard {
-                ToggleRow(
-                    title: .keysHotkeys,
-                    isOn: model.binding(\.hotkeysEnabled))
-            }
-            // Second on the page, not last. Someone who came from Rectangle is
-            // here to move their setup over, and a button under nine groups of
-            // shortcuts is a button they scroll past.
-            fromRectangle
-            Group {
-                // One card in sections, the same shape as the Zones page: the
-                // groups are sections of one subject, and a dozen cards read
-                // as a scatter. The two editable bindings lead; every group
-                // after them navigates to the page that owns it.
-                SettingsCard {
-                    CardSection(title: .shortcutGroupGuide, note: .keysGuideHelp, first: true) {
-                        ShortcutRows(model: model, actions: [.shortcutGuide])
+        PageShell(title: .pageShortcuts) {
+            // Every key of the user's own goes at once, and nothing brings them
+            // back. In the alert Escape cancels, and Return restores nothing.
+            Button(String(localized: .keysRestoreDefaults)) { restoring = true }
+                .buttonStyle(.chip)
+                .disabled(!model.config.hotkeysEnabled)
+                .alert(String(localized: .keysRestoreTitle), isPresented: $restoring) {
+                    Button(String(localized: .keysRestoreDefaults), role: .destructive) {
+                        model.actions?.resetHotkeys()
                     }
-                    CardSection(title: .keysPalette, note: .keysPaletteHelp) {
-                        ShortcutRows(model: model, actions: [.commandPalette])
-                    }
-                    ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
-                        CardSection(title: group.name) {
-                            LazyVGrid(
-                                columns: ShortcutRows.columns,
-                                alignment: .leading, spacing: 7
-                            ) {
-                                ForEach(group.actions) { row($0) }
-                            }
-                        }
-                    }
+                    Button(String(localized: .commonCancel), role: .cancel) {}
+                } message: {
+                    Text(.keysRestoreDetail)
                 }
-                // Last, and only here: it throws away every binding above, so
-                // it belongs after them rather than beside the way in.
-                Button(String(localized: .keysRestoreDefaults)) { model.actions?.resetHotkeys() }
-                    .controlSize(.small)
+        } content: {
+            SettingsSection(title: .tabGeneral, help: .keysHotkeysDetail) {
+                ToggleRow(title: .homeHotkeys, isOn: model.binding(\.hotkeysEnabled))
+                general(.shortcutGuide, help: .keysGuideHelp)
+                general(.commandPalette, help: .keysPaletteHelp)
             }
-            .opacity(model.config.hotkeysEnabled ? 1 : 0.5)
-            .disabled(!model.config.hotkeysEnabled)
+            columns.modifier(dimmed)
+            fromRectangle
         }
     }
 
-    /// The two halves of moving over, in one card.
+    private var dimmed: Dimmed { Dimmed(off: !model.config.hotkeysEnabled) }
+
+    private func general(_ action: HotkeyAction, help: LocalizedStringResource) -> some View {
+        ShortcutRows(model: model, actions: [action])
+            .preference(key: HelpTopicsKey.self, value: [HelpTopic(title: action.title, text: help)])
+            .modifier(dimmed)
+    }
+
+    @ViewBuilder private var columns: some View {
+        let columns = KeyboardGroup.columns(showing: model.isEnabled)
+        if columns.count == 2 {
+            Columns {
+                groups(columns[0])
+            } trailing: {
+                groups(columns[1])
+            }
+        } else if let only = columns.first {
+            VStack(alignment: .leading, spacing: ColumnsLayout.stackSpacing) { groups(only) }
+        }
+    }
+
+    private func groups(_ groups: [KeyboardGroup]) -> some View {
+        ForEach(groups) { group in
+            SettingsSection(title: group.title) {
+                ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in
+                    switch row {
+                    case .action(let action): ShortcutRows(model: model, actions: [action])
+                    case .run(let run): ShortcutRunRows(model: model, run: run)
+                    }
+                }
+            }
+        }
+    }
+
+    /// The two halves of moving over.
     ///
     /// Only the import is dimmed with the keys. A URL runs its action whatever
     /// the keys are doing, so greying the switch would misdescribe the surface
     /// SECURITY.md documents.
     private var fromRectangle: some View {
-        SettingsCard(title: .keysFromRectangle) {
+        SettingsSection(title: .keysFromRectangle) {
             SettingRow(title: .keysImportRectangle, detail: .keysImportRectangleHelp) {
                 Button(String(localized: .keysImportRectangleButton)) {
                     model.actions?.importFromRectangle()
                 }
+                .buttonStyle(.chip)
             }
-            .opacity(model.config.hotkeysEnabled ? 1 : 0.5)
-            .disabled(!model.config.hotkeysEnabled)
+            .modifier(dimmed)
             ToggleRow(
                 title: .keysRectangleURLs,
                 detail: .keysRectangleURLsHelp,
+                notice: .info(.keysRectangleURLsShort),
                 isOn: model.binding(
                     \.holdsRectangleURLs,
                     set: { $0.update(\.handleRectangleURLs, to: $1) }))
         }
     }
+}
 
-    private func row(_ action: HotkeyAction) -> some View {
-        Button {
-            model.selectedPage = action.page
-        } label: {
-            HStack(spacing: 10) {
-                Text(action.title).font(.system(size: 12.5))
-                Spacer(minLength: 12)
-                if model.unavailableHotkeys.contains(action.rawValue) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                        .help(String(localized: .shortcutAlreadyTaken))
-                }
-                KeyCaps(parts: model.hotkeyParts[action.rawValue] ?? [], showsNone: true)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .muted()
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .insetSurface()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(String(localized: .keysSetOnPage(pageTitle(action.page))))
+private struct Dimmed: ViewModifier {
+    let off: Bool
+
+    func body(content: Content) -> some View {
+        content.opacity(off ? 0.5 : 1).disabled(off)
     }
-
 }

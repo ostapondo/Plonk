@@ -5,18 +5,27 @@ import Foundation
 
 extension LocalizedStringResource {
     static let menuOpenPlonk = Self.key("menu.openPlonk")
-    static let menuLaunchWorkspace = Self.key("menu.launchWorkspace")
-    static let menuNoWorkspaces = Self.key("menu.noWorkspaces")
-    static let menuActiveAgent = Self.key("menu.activeAgent")
     static let menuNoAgents = Self.key("menu.noAgents")
-    static let menuAnyAgent = Self.key("menu.anyAgent")
-    static let menuOnlySelectedAgent = Self.key("menu.onlySelectedAgent")
-    static let menuCaptureRegion = Self.key("menu.captureRegion")
-    static let menuKeepAwake = Self.key("menu.keepAwake")
-    static let menuUpdateAvailable = Self.key("menu.updateAvailable")
-    static let menuReportBug = Self.key("menu.reportBug")
     static let menuQuit = Self.key("menu.quit")
-    static let menuTools = Self.key("menu.tools")
+    static let menuShow = Self.key("menu.show")
+    static let menuNoWindow = Self.key("menu.noWindow")
+    static let menuText = Self.key("menu.text")
+    static let menuAwake = Self.key("menu.awake")
+    static let menuOn = Self.key("menu.on")
+    static let menuOff = Self.key("menu.off")
+    static let menuOnHold = Self.key("menu.onHold")
+
+    static func menuSendTo(_ app: String) -> LocalizedStringResource {
+        Self.key("menu.sendTo \(app)")
+    }
+
+    static func menuSendToZone(_ app: String, _ zone: Int) -> LocalizedStringResource {
+        Self.key("menu.sendToZone \(app) \(zone)")
+    }
+
+    static func menuExcluded(_ app: String) -> LocalizedStringResource {
+        Self.key("menu.excluded \(app)")
+    }
 
     static func menuUpdateTo(_ version: String) -> LocalizedStringResource {
         Self.key("menu.updateTo \(version)")
@@ -29,9 +38,13 @@ extension LocalizedStringResource {
     static let updateCheckNow = Self.key("update.checkNow")
     static let updateReleaseNotes = Self.key("update.releaseNotes")
     static let updateInstallHelp = Self.key("update.installHelp")
+    static let updateVersion = Self.key("update.version")
     static let updateAutomatically = Self.key("update.automatically")
     static let updateAutomaticallyDetail = Self.key("update.automaticallyDetail")
+    static let updateChecks = Self.key("update.checks")
     static let updatePrivacy = Self.key("update.privacy")
+    static let updatePrivacyShort = Self.key("update.privacyShort")
+    static let updateOff = Self.key("update.off")
     static let updateChecking = Self.key("update.checking")
     static let updateCheckRunning = Self.key("update.checkRunning")
     static let updateVerifying = Self.key("update.verifying")

@@ -13,6 +13,44 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Changed
 
+- **Plonk has a new look, and the main window a new layout.** The sidebar lists
+  Home, Zones, Workspaces, Capture and Agents, then your saved workspaces, with
+  Settings at the bottom. The other pages are tabs inside Capture, Agents and
+  Settings. Explanations moved behind a "?" beside each heading; warnings, errors
+  and missing permissions stay on the page and in the sidebar. In a narrow window
+  the sidebar shrinks to icons that show their name under the pointer.
+- **Clicking the menu bar icon opens a panel.** Click a zone in it to send the
+  front window there, change the zone set, launch a workspace, capture, copy
+  text, measure, or keep the Mac awake. The arrow keys work in it, and a missing
+  permission shows there with a Grant button.
+- **Right-click the menu bar icon for the menu**, or Control-click it. It is
+  shorter: Open Plonk, Settings, the active agent, an update when there is one,
+  and Quit. The switches for the tools moved to Settings > General, and Report a
+  bug to the bottom of the sidebar.
+- The menu bar icon turns gold while Plonk keeps the Mac awake and faint while
+  that is on hold. A dot beside it means an update is ready or a permission is
+  missing.
+- Liquid Glass shows more of the desktop through the main window, and its
+  buttons, sidebar and command bar have an edge that catches the light.
+- The app icon is the same cube in the new colors, on graphite.
+- **Each zone has its own muted color**, the same in the overlay, the editor, the
+  panel and every picture of a set. The overlay draws the number large at the
+  lower left and outlines the zone that will take the window. Its labels stay
+  readable over a white desktop.
+- The Agents page shows each command before you copy it.
+- A command bar at the bottom of the window replaces the sidebar's search field.
+  Click it or press Command-K to open the command palette.
+- Settings > General shows which permissions Plonk has, with a Grant button for
+  each one missing, and opens Plonk at login.
+- Deleting a workspace or a zone set asks first.
+- Shortcuts are on Settings > Keyboard, with numbered ones such as Zone 1 to 9
+  folded into one row. Restore defaults asks before it clears your changes.
+  Importing from Rectangle is at the bottom of the page.
+- Names are shorter and the same everywhere. "Leave these alone" is now Ignored
+  apps, "Where apps open" is Open in a zone, "Grab windows anywhere" is Grab
+  anywhere, "Overlay" is Look, "Only the active agent controls" is Active agent
+  only, and "layout" is now zone set. No setting or shortcut was removed, and
+  your config is unchanged.
 - **Plonk now needs macOS 15 or newer**, the oldest version it is tested on. It
   no longer opens on macOS 13 or 14. On those, stay on 0.4.4 and turn off the
   automatic update check: 0.4.4 would offer this version and install it.
@@ -37,6 +75,11 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Fixed
 
+- Typing a number that is out of range no longer takes the keyboard away from the
+  field, which could save only the first digit of the correction.
+- The update check no longer sends the languages your Mac is set to. It names the
+  app and its version, and nothing else about you.
+- The color row on Zones shows the colors the overlay really uses.
 - **Scrolling capture stops sending wheel events when scrolling stalls.**
   If neither the image nor the reported scroll position changes for three
   seconds, Plonk switches to manual scrolling and keeps the preview. Press

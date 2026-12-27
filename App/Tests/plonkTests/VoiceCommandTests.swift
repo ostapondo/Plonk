@@ -127,7 +127,7 @@ struct VoiceCommandTests {
     /// nothing but keys on screen.
     @Test func everyCommandSaysWhatItDid() {
         let said = { (command: VoiceCommand) in String(localized: command.announcement) }
-        #expect(said(.preset(.leftHalf)) == "Left Half")
+        #expect(said(.preset(.leftHalf)) == "Left half")
         #expect(said(.zone(3)) == "Zone 3")
         #expect(said(.awake(minutes: 60)) == "Awake for 1h")
         #expect(said(.awake(minutes: 45)) == "Awake for 45m")

@@ -10,68 +10,71 @@ import SwiftUI
 // control macOS has. The sidebar drops to an icon rail on its own when the
 // window gets narrow, and never goes away.
 //
-// No bar over the page: the sidebar already says where you are, and the page
-// opens with its own title. Whether anything is wrong is said in the sidebar,
-// above the footer, and only when something is.
+// The page scrolls beneath the command bar, so the bar is one piece over every
+// page and is not rebuilt with them.
 
 struct MainWindowView: View {
     @ObservedObject var model: AppModel
-    @Environment(\.colorScheme) private var scheme
 
-    static let wide: CGFloat = 228
-    /// Wide enough for the traffic lights, which sit inside the panel now.
+    static let wide: CGFloat = 200
+    /// Wide enough for the traffic lights, which sit inside the panel.
     static let rail: CGFloat = 76
     /// Under this window width the sidebar is the icon rail. The presenter
     /// reads it too, to centre the traffic lights in whichever panel is drawn.
     static let railBelow: CGFloat = 780
-    /// Between the sidebar panel and the page.
-    private static let gutter: CGFloat = 14
 
     var body: some View {
         GeometryReader { geo in
             let rail = geo.size.width < Self.railBelow
-            HStack(spacing: Self.gutter) {
+            HStack(spacing: 0) {
                 MainSidebar(model: model, rail: rail)
                     .frame(width: rail ? Self.rail : Self.wide)
-                    .glassSurface(radius: Ink.panelRadius)
-                Group {
-                    if let current = model.currentPage { current.make(model) }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .glassSurface(radius: Ink.panelRadius, style: .panel)
+                    .railLabels()
+                    .padding([.vertical, .leading], Ink.inset)
+                    // The rail's labels reach out over the page.
+                    .zIndex(1)
+                page
             }
-            .padding(Ink.inset)
-            .background(page)
+            .environment(\.narrowWindow, rail)
+            .background(ground)
         }
         // The window hides its title bar so the sidebar reaches the top edge,
         // but the hosting view still insets the content by its height. Without
         // this everything hangs below an empty strip the width of the window.
         .ignoresSafeArea(.container, edges: .top)
         .frame(minWidth: 620, minHeight: 520)
-        .tint(Ink.controlTint(scheme))
+        .foregroundStyle(Ink.text)
+        .tint(Ink.accent)
         .glass(from: model)
-        .accentColor(Ink.controlTint(scheme))
-        // Window-scoped rather than a global hotkey: ⌘K belongs to whichever
-        // app is in front, and taking it from all of them would be rude.
-        .background(
-            Button("") { model.actions?.openCommandPalette() }
-                .keyboardShortcut("k", modifiers: .command)
-                .opacity(0)
-                .frame(width: 0, height: 0)
-                .accessibilityHidden(true)
-        )
+        .accentColor(Ink.accent)
         .onAppear { if model.selectedPage == nil { model.selectedPage = model.settingsPages.first?.id } }
     }
 
-    /// The desktop, blurred, is the ground in both modes. With glass on the
-    /// wash is thin, so the panels have colour and depth to refract; off, it
-    /// is near-solid, as it always was.
     private var page: some View {
+        Group {
+            if let current = model.currentPage { current.make(model).environment(\.pageTabs, model.currentTabs) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            CommandBar { model.actions?.openCommandPalette() }
+        }
+    }
+
+    /// The desktop, blurred, under a wash of the window's own colour. With
+    /// glass switched off the wash is solid enough to read as a plain window.
+    private var ground: some View {
         let glass = GlassSupport.systemSupports && model.config.appearance.liquidGlass
         return ZStack {
-            VisualEffect(
-                material: glass ? .hudWindow : .underWindowBackground,
-                state: .followsWindowActiveState)
-            Ink.page(scheme).opacity(Ink.groundWash(scheme, glass: glass))
+            if glass {
+                // Glass and not a system material: those turn whatever is
+                // behind the window into one even grey.
+                Color.clear.modifier(GlassSurface(shape: Rectangle(), edged: false))
+                Ink.ground
+            } else {
+                VisualEffect(material: .underWindowBackground, state: .followsWindowActiveState)
+                Ink.page.opacity(0.92)
+            }
         }
         .ignoresSafeArea()
     }
@@ -85,6 +88,11 @@ enum PrivacySettings {
     }
 
     static func openScreenRecording() {
+        // Plonk is only on that list once it has asked. The request may wait
+        // for the user to answer.
+        if !CGPreflightScreenCaptureAccess() {
+            DispatchQueue.global(qos: .userInitiated).async { _ = CGRequestScreenCaptureAccess() }
+        }
         open("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
     }
 

@@ -34,6 +34,7 @@ struct MeasureSlider: NSViewRepresentable {
             super.init(frame: .zero)
             controlSize = .small
             isContinuous = true
+            trackFillColor = NSColor(Ink.accent)
             target = self
             action = #selector(changed)
         }

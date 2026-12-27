@@ -7,109 +7,119 @@ import SwiftUI
 struct ShotPage: View {
     @ObservedObject var model: AppModel
     @State private var folderDraft = ""
+    @Environment(\.narrowWindow) private var narrow
 
     var body: some View {
-        PageShell(title: .pageShot, subtitle: .shotCaptureHelp) {
-            SettingsCard(title: .shotCapture) {
-                SettingBlock {
-                    HStack(spacing: 8) {
-                        // Chips, not system buttons: bordered draws its label in
-                        // the accent on a barely-there fill, so next to one
-                        // prominent button the other two read as a segmented
-                        // control with Region selected, not as three actions.
-                        Button(String(localized: .shotCaptureRegion)) { model.actions?.capture(.region) }
-                            .buttonStyle(.chipProminent)
-                        Button(String(localized: .shotCaptureWindow)) { model.actions?.capture(.window) }
-                            .buttonStyle(.chip)
-                        Button(String(localized: .shotCaptureScreen)) { model.actions?.capture(.screen) }
-                            .buttonStyle(.chip)
-                    }
-                }
-                SettingRow(title: .shotAfterCapture) {
-                    Picker("", selection: model.binding(\.shotAfterCapture)) {
-                        Text(.shotAfterQuickActions).tag(ShotAfterCapture.quickActions)
-                        Text(.shotAfterEditor).tag(ShotAfterCapture.editor)
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-                SettingRow(title: .shotPinMode) {
-                    Picker("", selection: model.binding(\.shotPinMode)) {
-                        ForEach(ShotPinMode.allCases, id: \.self) { mode in Text(mode.title).tag(mode) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-                SettingRow(title: .shotScrollTitle) {
-                    Picker("", selection: model.binding(\.shotScrollMode)) {
-                        ForEach(ShotScrollMode.allCases, id: \.self) { mode in Text(mode.title).tag(mode) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
+        PageShell(title: .pageShot, help: .shotCaptureHelp) {
+            if narrow {
+                MoreMenu { others }
+            } else {
+                others.buttonStyle(.chip)
             }
-            SettingsCard(title: .annotationDefaultStyles) {
-                ForEach(Annotation.Kind.styleOrder) { kind in
-                    if let path = kind.stylePath {
-                        let style = model.binding(path)
-                        AnnotationStyleSettingRow(kind: kind, width: style.width, color: style.color)
-                    }
-                }
-                let textStyle = model.binding(\.shotAnnotationStyles.text)
-                AnnotationStyleSettingRow(kind: .text, width: textStyle.width, color: textStyle.color)
-                let stepStyle = model.binding(\.shotAnnotationStyles.stepNumber)
-                AnnotationStyleSettingRow(kind: .stepNumber, width: stepStyle.width, color: stepStyle.color)
-                AnnotationStyleSettingRow(kind: .mosaic, width: model.binding(\.shotAnnotationStyles.mosaicBlockSize))
-            }
-            SettingsCard(title: .commonShortcuts) {
-                SettingBlock {
+            button(.shotCaptureRegion, .region).buttonStyle(.chipProminent)
+        } content: {
+            if !model.screenRecordingGranted { PermissionNotice.screenRecording }
+            // The folder is a field and a button beside its name, so it needs
+            // more than a column of 780 has.
+            Columns(breakpoint: 600) {
+                capture
+                text
+            } trailing: {
+                output
+                SettingsSection(title: .commonShortcuts) {
                     ShortcutRows(model: model, actions: HotkeyAction.owned(by: "shot"))
                 }
             }
-            SettingsCard(title: .shotText, note: .shotTextHelp) {
-                SettingRow(title: .shotLanguage) {
-                    Picker("", selection: language) {
-                        Text(.shotLanguageAutomatic).tag("")
-                        Divider()
-                        ForEach(model.supportedTextLanguages, id: \.self) { Text($0).tag($0) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                    .disabled(model.supportedTextLanguages.isEmpty)
-                }
-            }
-            SettingsCard(title: .shotOutput) {
-                ToggleRow(
-                    title: .shotCopyOnSave,
-                    isOn: model.binding(\.shotCopyToClipboard))
-                SettingRow(title: .shotSaveFolder) {
-                    HStack(spacing: 7) {
-                        // Committed on Return or when focus leaves, so typing a
-                        // path does not rewrite the config on every keystroke.
-                        TextField(text: $folderDraft) { Text(.shotSaveFolder) }
-                            .textFieldStyle(.roundedBorder)
-                            .labelsHidden()
-                            // Flexible: with a rigid 190 the row keeps its width
-                            // when the card runs out, and it is the button that
-                            // gets crushed to a sliver. The field gives instead.
-                            .frame(minWidth: 120, maxWidth: 190)
-                            .onSubmit(commitFolder)
-                        Button(String(localized: .commonChoose), action: chooseFolder)
-                            .buttonStyle(.chip)
-                            .fixedSize()
-                    }
-                    .controlSize(.small)
-                }
-                if !model.shotStatus.isEmpty {
-                    SettingBlock {
-                        Text(model.shotStatus).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-            }
+            styles
         }
         .onAppear { folderDraft = model.config.shotFolder }
         .onChange(of: model.config.shotFolder) { folderDraft = $0 }
         .onDisappear(perform: commitFolder)
+    }
+
+    // MARK: - Actions
+
+    @ViewBuilder private var others: some View {
+        button(.shotCaptureScreen, .screen)
+        button(.shotCaptureWindow, .window)
+    }
+
+    private func button(_ title: LocalizedStringResource, _ mode: CaptureMode) -> some View {
+        Button(String(localized: title)) { model.actions?.capture(mode) }
+    }
+
+    // MARK: - Sections
+
+    private var capture: some View {
+        SettingsSection(title: .shotCapture) {
+            SelectRow(
+                title: .shotAfterCapture, selection: model.binding(\.shotAfterCapture),
+                options: [
+                    SelectOption(.shotAfterQuickActions, .quickActions), SelectOption(.shotAfterOpenEditor, .editor),
+                ])
+            SelectRow(
+                title: .shotPinMode, selection: model.binding(\.shotPinMode),
+                options: ShotPinMode.allCases.map { SelectOption($0.title, $0) })
+            SelectRow(
+                title: .shotScrollMode, selection: model.binding(\.shotScrollMode),
+                options: ShotScrollMode.allCases.map { SelectOption($0.title, $0) })
+        }
+    }
+
+    private var text: some View {
+        SettingsSection(title: .shotText, help: .shotTextHelp) {
+            SettingRow(title: .shotLanguage) {
+                SelectMenu(
+                    title: .shotLanguage, selection: language,
+                    sections: [
+                        [SelectOption(.shotLanguageAutomatic, "")],
+                        model.supportedTextLanguages.map { SelectOption(verbatim: $0, $0) },
+                    ]
+                )
+                .disabled(model.supportedTextLanguages.isEmpty)
+            }
+        }
+    }
+
+    private var output: some View {
+        SettingsSection(title: .shotOutput) {
+            ToggleRow(title: .shotCopyOnSave, isOn: model.binding(\.shotCopyToClipboard))
+            SettingRow(title: .shotSaveFolder, titleFirst: true) {
+                HStack(spacing: 12) {
+                    // Committed on Return or when focus leaves, so typing a
+                    // path does not rewrite the config on every keystroke.
+                    LineField(
+                        title: .shotSaveFolder, text: $folderDraft, onSubmit: commitFolder, onLeave: commitFolder
+                    )
+                    // The field gives when the row runs out, not the button.
+                    .frame(minWidth: 80, idealWidth: 140, maxWidth: 140)
+                    .help(model.config.shotFolder)
+                    Button(String(localized: .commonChoose), action: chooseFolder)
+                        .buttonStyle(.chip)
+                }
+            }
+            if !model.shotStatus.isEmpty {
+                SettingBlock {
+                    Text(model.shotStatus).font(.system(size: 12)).foregroundStyle(Ink.secondary)
+                }
+            }
+        }
+    }
+
+    private var styles: some View {
+        SettingsSection(title: .annotationDefaultStyles) {
+            ForEach(Annotation.Kind.styleOrder) { kind in
+                if let path = kind.stylePath {
+                    let style = model.binding(path)
+                    AnnotationStyleSettingRow(kind: kind, width: style.width, color: style.color)
+                }
+            }
+            let textStyle = model.binding(\.shotAnnotationStyles.text)
+            AnnotationStyleSettingRow(kind: .text, width: textStyle.width, color: textStyle.color)
+            let stepStyle = model.binding(\.shotAnnotationStyles.stepNumber)
+            AnnotationStyleSettingRow(kind: .stepNumber, width: stepStyle.width, color: stepStyle.color)
+            AnnotationStyleSettingRow(kind: .mosaic, width: model.binding(\.shotAnnotationStyles.mosaicBlockSize))
+        }
     }
 
     /// One language at a time here; the API takes the full list for callers

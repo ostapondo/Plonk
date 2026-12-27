@@ -76,6 +76,16 @@ final class SettingsNumberEdit: ObservableObject {
         if changed { commit(value) }
     }
 
+    /// One press of a minus or plus button.
+    func step(by amount: Int, commit: (Decimal) -> Void) { settle(draft.step(by: amount), commit: commit) }
+
+    /// Takes what a step came to. A step commits at once, so a write still
+    /// waiting on typing is dropped.
+    func settle(_ result: NumberInputDraft.Result, commit: (Decimal) -> Void) {
+        cancelPending()
+        if case .value(let value) = result { accept(value, commit: commit) }
+    }
+
     private func settle(_ check: NumberInputDraft.Check, commit: (Decimal) -> Void) {
         cancelPending()
         guard draft.isEdited, case .value(let value) = draft.validate(check) else { return }

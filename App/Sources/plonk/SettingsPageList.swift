@@ -2,62 +2,58 @@ import SwiftUI
 
 // Which pages exist and where they sit.
 //
-// Five destinations, each holding the pages that belong to it. The flat list of
-// eleven this replaced was ordered by nothing in particular, and its "Gadgets"
-// group was a bucket for everything that fitted nowhere else — Voice, Keep
-// Awake, Screenshot and Pointer have nothing to do with one another. Grouping
-// by what the user is trying to do puts each of them somewhere findable.
-//
-// A group with a single page is drawn as that page: Home has no children to
-// expand into, so it behaves as one entry.
+// The sidebar lists destinations. One holding a single page is that page; one
+// holding several shows them as tabs, in the order they have here. What that
+// comes to with some features off is worked out in PageNavigation.
 
 enum SettingsPages {
     static let groups: [SettingsGroup] = [
-        SettingsGroup(id: "home", title: .groupHome, icon: "house"),
-        SettingsGroup(id: "layout", title: .groupLayout, icon: "square.grid.2x2"),
-        SettingsGroup(id: "capture", title: .groupCapture, icon: "camera.viewfinder"),
-        SettingsGroup(id: "automation", title: .groupAutomation, icon: "gearshape.2"),
-        SettingsGroup(id: "settings", title: .groupSettings, icon: "slider.horizontal.3"),
+        SettingsGroup(id: "home", title: .pageHome, icon: "house"),
+        SettingsGroup(id: "zones", title: .pageZones, icon: "rectangle.split.2x1"),
+        SettingsGroup(id: "workspaces", title: .pageWorkspaces, icon: "rectangle.on.rectangle"),
+        SettingsGroup(id: "capture", title: .groupCapture, icon: "dot.viewfinder"),
+        SettingsGroup(id: "agents", title: .groupAgents, icon: "server.rack"),
+        SettingsGroup(id: "settings", title: .groupSettings, icon: "slider.horizontal.3", atBottom: true),
     ]
 
     static let all: [SettingsPage] = [
-        SettingsPage(id: "home", title: .pageHome, icon: "house", parent: "home") {
+        SettingsPage(id: "home", title: .pageHome, parent: "home") {
             AnyView(HomePage(model: $0))
         },
-        SettingsPage(id: "zones", title: .pageZones, icon: "square.grid.2x2", parent: "layout") {
+        SettingsPage(id: "zones", title: .pageZones, parent: "zones") {
             AnyView(ZonesPage(model: $0))
         },
-        SettingsPage(id: "workspaces", title: .pageWorkspaces, icon: "rectangle.3.group", parent: "layout") {
+        SettingsPage(id: "workspaces", title: .pageWorkspaces, parent: "workspaces") {
             AnyView(WorkspacesPage(model: $0))
         },
-        SettingsPage(id: "shot", title: .pageShot, icon: "camera.viewfinder", parent: "capture") {
+        SettingsPage(id: "shot", title: .pageShot, parent: "capture") {
             AnyView(ShotPage(model: $0))
         },
-        SettingsPage(id: "mouse", title: .pageMouse, icon: "cursorarrow.rays", parent: "capture") {
+        SettingsPage(id: "mouse", title: .pageMouse, parent: "capture") {
             AnyView(MousePage(model: $0))
         },
-        SettingsPage(id: "ruler", title: .pageRuler, icon: "ruler", parent: "capture") {
+        SettingsPage(id: "ruler", title: .pageRuler, parent: "capture") {
             AnyView(RulerPage(model: $0))
         },
-        SettingsPage(id: "ai", title: .pageAI, icon: "server.rack", parent: "automation") {
+        SettingsPage(id: "ai", title: .pageAI, tab: .tabConnect, parent: "agents") {
             AnyView(AIPage(model: $0))
         },
-        SettingsPage(id: "voice", title: .pageVoice, icon: "mic", parent: "automation") {
+        SettingsPage(id: "voice", title: .pageVoice, parent: "agents") {
             AnyView(VoicePage(model: $0))
         },
-        SettingsPage(id: "features", title: .pageFeatures, icon: "switch.2", parent: "settings") {
+        SettingsPage(id: "features", title: .pageFeatures, tab: .tabGeneral, parent: "settings") {
             AnyView(FeaturesPage(model: $0))
         },
-        SettingsPage(id: "appearance", title: .pageAppearance, icon: "paintpalette", parent: "settings") {
+        SettingsPage(id: "appearance", title: .pageAppearance, parent: "settings") {
             AnyView(AppearancePage(model: $0))
         },
-        SettingsPage(id: "shortcuts", title: .pageShortcuts, icon: "keyboard", parent: "settings") {
+        SettingsPage(id: "shortcuts", title: .pageShortcuts, parent: "settings") {
             AnyView(ShortcutsPage(model: $0))
         },
-        SettingsPage(id: "awake", title: .pageAwake, icon: "waveform.path.ecg", parent: "settings") {
+        SettingsPage(id: "awake", title: .pageAwake, parent: "settings") {
             AnyView(AwakePage(model: $0))
         },
-        SettingsPage(id: "update", title: .pageUpdate, icon: "arrow.down.circle", parent: "settings") {
+        SettingsPage(id: "update", title: .pageUpdate, parent: "settings") {
             AnyView(UpdatePage(model: $0))
         },
     ]
