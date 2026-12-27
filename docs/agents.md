@@ -46,6 +46,13 @@ Some clients allow, deny or hook tools by name. For those, start the server with
 claude mcp add plonk -- npx -y plonk-mcp --tools
 ```
 
+The Claude Code plugin starts the server with fixed arguments, so set
+`PLONK_MCP_MODE=tools` in the environment you start Claude Code from. The
+`.mcpb` bundle has no such setting; add the server to Claude Desktop by hand.
+
+A rule that denied a Plonk tool by name matches nothing in code mode, because
+the call goes through `run_code`.
+
 ## The functions
 
 | Function | |

@@ -26,6 +26,8 @@ if (args.includes("--http")) {
   const server = createPlonkServer();
   bindClient(server, processIdentityHolder(), () => process.pid);
   await server.connect(new StdioServerTransport());
+  // The client is gone, so a script it started must not go on moving windows.
+  process.stdin.once("end", () => void server.close());
 }
 
 // stdout carries the stdio protocol, so this goes to stderr. Not fatal: the

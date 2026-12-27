@@ -17,7 +17,7 @@ export function register(server: ToolHost): void {
         .default("region")
         .describe("What to capture; ignored when 'path' is given"),
       path: z.string().optional().describe("Read this image file instead of capturing (.png, .jpg)"),
-      clipboard: z.boolean().optional().describe("Copy the recognized text to the clipboard (default true)"),
+      clipboard: z.boolean().default(true).describe("Copy the recognized text to the clipboard, replacing what is there"),
       languages: z
         .array(z.string())
         .optional()

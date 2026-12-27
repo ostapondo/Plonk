@@ -1,9 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LIMITS, runInSandbox } from "../dist/codemode/sandbox.js";
+import { runInSandbox } from "../dist/codemode/sandbox.js";
 
-const run = (code, functions = {}, limits = {}) =>
-  runInSandbox(code, new Map(Object.entries(functions)), { ...LIMITS, ...limits });
+async function run(code, functions = {}, limits = {}, signal = undefined) {
+  const json = ([name, fn]) => [name, async (args) => JSON.stringify((await fn(args)) ?? null)];
+  const outcome = await runInSandbox(code, new Map(Object.entries(functions).map(json)), { limits, signal });
+  return { ...outcome, value: outcome.json && JSON.parse(outcome.json) };
+}
 
 test("a script calls functions and returns what it picked out", async () => {
   const seen = [];
@@ -17,7 +20,8 @@ test("a script calls functions and returns what it picked out", async () => {
       snap_window: async (args) => void seen.push(args),
     }
   );
-  assert.deepEqual(outcome, { value: 2, logs: ['moved {"app":"B"}'] });
+  assert.equal(outcome.value, 2);
+  assert.deepEqual(outcome.logs, ['moved {"app":"B"}']);
   assert.deepEqual(seen, [{ app: "B", zone: 2 }]);
 });
 
@@ -30,6 +34,9 @@ test("the forms a model sends all return their answer", async () => {
     "async function main() { return 7 }",
     "(async () => { return 7 })();",
     "```js\nreturn 7;\n```",
+    "```js\r\nreturn 7;\r\n```",
+    "Here it is:\n```\nreturn 7\n```",
+    "async (plonk) => { return await plonk.seven() }",
     "return 7 // the answer",
     "function a() { return 3 }\nfunction b() { return 4 }\nreturn a() + b()",
     "const f = () => 7;\nreturn f()",
@@ -99,7 +106,7 @@ test("a run makes a limited number of calls", async () => {
 
 test("an error names the kind and the line of a mistake", async () => {
   assert.match((await run("const a = 1;\nconst b = ;\nreturn a")).error, /SyntaxError.*line 2/);
-  assert.match((await run("nope()")).error, /ReferenceError: .*nope/);
+  assert.match((await run("const a = 1;\nnope()")).error, /ReferenceError: .*nope.* \(line 2\)/);
   assert.match((await run("return await plonk.missing()")).error, /TypeError/);
   assert.match((await run("const a = {}; a.a = a; return a")).error, /circular/i);
 });
@@ -108,4 +115,54 @@ test("two runs at the same time do not mix", async () => {
   const f = (tag) => async () => { await new Promise((r) => setTimeout(r, 5)); return tag; };
   const [a, b] = await Promise.all([run("return await plonk.f()", { f: f("a") }), run("return await plonk.f()", { f: f("b") })]);
   assert.deepEqual([a.value, b.value], ["a", "b"]);
+});
+
+// These loop inside the engine without asking whether to stop, so only ending
+// the thread ends them, and the rest of the server has to go on meanwhile.
+test("a built-in that never yields is ended, and nothing else waits for it", async () => {
+  const stuck = Promise.all(
+    ["[].indexOf.call({length: 2 ** 53 - 1}, 1)", "new Array(4294967295).indexOf(1)"].map((code) =>
+      run(`return ${code}`, {}, { cpuMs: 200 })
+    )
+  );
+  const began = Date.now();
+  assert.equal((await run("return 1")).value, 1);
+  assert.ok(Date.now() - began < 1_000);
+  for (const { error } of await stuck) assert.match(error, /stopped after 0.2s/);
+});
+
+test("cancelling stops the calls", async () => {
+  const cancel = new AbortController();
+  let calls = 0;
+  const f = async () => { if (++calls === 3) cancel.abort(); await new Promise((r) => setTimeout(r, 5)); };
+  const outcome = await run("for (let i = 0; i < 50; i++) await plonk.f()", { f }, {}, cancel.signal);
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal(outcome.error, "cancelled");
+  assert.equal(calls, 3);
+  assert.equal((await run("await plonk.f()", { f }, {}, cancel.signal)).error, "cancelled");
+  assert.equal(calls, 3);
+});
+
+test("a refusal nobody awaited is still told", async () => {
+  const f = async () => { throw new Error("switched off"); };
+  const forgotten = await run("[1, 2].forEach(async () => { await plonk.f() }); return 'done'", { f });
+  assert.deepEqual([forgotten.value, forgotten.refused.length, forgotten.late], ["done", 2, true]);
+  const handled = await run("try { await plonk.f() } catch { return 'handled' }", { f });
+  assert.deepEqual([handled.value, handled.refused.length, handled.late], ["handled", 1, false]);
+});
+
+test("what a script sends out is bounded", async () => {
+  const seen = [];
+  const big = await run("await plonk.f({s: 'x'.repeat(3e5)})", { f: async (args) => void seen.push(args) });
+  assert.match(big.error, /arguments over 256000 characters/);
+  assert.deepEqual(seen, []);
+  assert.ok((await run("for (;;) console.log('')", {}, { cpuMs: 200 })).logs.length < 10_000);
+  assert.ok((await run("throw new Error('x'.repeat(1e6))")).error.length < 2_100);
+  const forged = await runInSandbox("JSON.stringify = () => '['.repeat(5e6); return 1", new Map());
+  assert.ok(forged.json.length < 25_000);
+});
+
+test("logging never ends a script", async () => {
+  const outcome = await run("const a = {}; a.a = a; console.log(a, 1n); console.debug('x'); return 1");
+  assert.equal(outcome.value, 1);
 });

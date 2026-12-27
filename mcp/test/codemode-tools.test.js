@@ -88,7 +88,14 @@ test("a refusal throws, and the reply says what had already happened", async () 
   const reply = await run("await plonk.snap_window({app: 'A'}); await plonk.refuse(); return 1");
   assert.equal(reply.isError, true);
   assert.match(reply.content[0].text, /plonk\.refuse: zones is switched off\nAlready done, not undone: snap_window/);
-  assert.equal((await run("try { await plonk.refuse() } catch { return 'handled' }")).content[0].text, '"handled"');
+  const handled = await run("await plonk.get_state(); try { await plonk.refuse() } catch { return 'handled' }");
+  assert.equal(handled.isError, undefined);
+  assert.equal(handled.content[0].text, '"handled"\nRefused:\nplonk.refuse: zones is switched off');
+  const forgotten = await run("plonk.refuse(); return 'done'");
+  assert.equal(forgotten.isError, true);
+  assert.match(forgotten.content[0].text, /"done"\nRefused after the code returned; await every call:/);
+  const long = await run("await plonk.snap_window({app: 'A'}); await plonk.snap_window({app: 'A'}); throw new Error('x'.repeat(30000))");
+  assert.match(long.content[0].text, /Already done, not undone: snap_window x2/);
 });
 
 test("pictures are attached without passing through the script, up to a limit", async () => {
@@ -103,6 +110,7 @@ test("pictures are attached without passing through the script, up to a limit", 
 test("a script cannot reach what is kept out of it", async () => {
   const { run } = await fake();
   assert.equal((await run("return Object.keys(plonk)")).content[0].text, '["get_state","snap_window","take_screenshot","refuse","who"]');
+  assert.match((await run("await plonk.install_update()")).content[0].text, /plonk\.install_update does not exist in a script/);
 });
 
 // Over HTTP one process serves several clients, and the app decides who may

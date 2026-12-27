@@ -14,9 +14,13 @@ const DIRECT = new Set(["install_update"]);
 /** Older names for the workspace functions; there is no older script to serve. */
 const LEGACY = new Set(["save_layout", "apply_saved_layout", "delete_layout"]);
 
-/** About 6,000 tokens. Past that a script should be returning less. */
-const MAX_RESULT_CHARS = 24_000;
 const MAX_IMAGES = 4;
+
+/** Worth no mention after a failure: running them again changes nothing. */
+const READS = new Set(["get_state", "measure_screen", "extract_text", "check_for_update"]);
+
+/** Words that say nothing about which function is meant. */
+const FILLER = new Set(["how", "the", "and", "for", "what", "with", "this", "that", "from", "plonk"]);
 
 type Content = CallToolResult["content"][number];
 
@@ -48,7 +52,7 @@ export function registerCodeMode(server: McpServer, all: PlonkTool[]): void {
       // One hint for everything it can do, so it has to be the cautious one.
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     },
-    async ({ code }) => runCode(functions, code)
+    async ({ code }, { signal }) => runCode(functions, code, signal)
   );
 
   for (const tool of all.filter((tool) => DIRECT.has(tool.name))) {
@@ -67,7 +71,7 @@ export function registerCodeMode(server: McpServer, all: PlonkTool[]): void {
 function describe(functions: PlonkTool[]): string {
   return `Control the user's Mac through Plonk: arrange windows, snap them into zones, save and launch workspaces, take and mark up screenshots, read text off the screen, measure it, keep the Mac awake. Runs JavaScript in a sandbox that has only the \`plonk\` functions below and console.log; no network, files or imports.
 
-Do the whole task in one script: read the state, act on it, return only what you need, not all of get_state. Every function is async, takes one object and throws when Plonk refuses. apply_layout and launch_workspace report each app in \`results\` instead, so check \`ok\` there. Frames are fractions 0..1 of a screen's visible area, origin top-left. Screenshots are attached to the result as images, so look at one before annotating it. Delete or replace something the user saved only if they asked.
+Do the whole task in one script: read the state, act on it, return only what you need, not all of get_state. Every function is async, takes one object and throws when Plonk refuses. apply_layout and launch_workspace report each app in \`results\` instead, so check \`ok\` there. Frames are fractions 0..1 of a screen's visible area, origin top-left. Screenshots are attached to the result as images, so look at one before annotating it. Modes region and window wait for the user to select; screen and app do not. A screen is its index, 0 the primary, and defaults to the one the window is on. Delete or replace something the user saved only if they asked.
 
 const {windows} = await plonk.get_state();
 const w = windows.find(w => w.app === "Safari");
@@ -84,13 +88,16 @@ function document(tool: PlonkTool): string {
 }
 
 export function search(functions: PlonkTool[], query: string): string {
-  const words: string[] = query.toLowerCase().match(/[a-z_]{2,}/g) ?? [];
+  const words = (query.toLowerCase().match(/[a-z_]{3,}/g) ?? []).filter((word) => !FILLER.has(word));
   const named = functions.filter((tool) => words.includes(tool.name));
   const scored = functions
     .filter((tool) => !named.includes(tool))
     .map((tool) => {
-      const about = tool.description.toLowerCase();
-      const score = words.reduce((sum, word) => sum + (tool.name.includes(word) ? 3 : 0) + (about.includes(word) ? 1 : 0), 0);
+      const about = document(tool).toLowerCase();
+      const score = words.reduce(
+        (sum, word) => sum + (tool.name.includes(word) ? 3 : 0) + (new RegExp(`\\b${word}`).test(about) ? 1 : 0),
+        0
+      );
       return { tool, score };
     })
     .filter(({ score }) => score > 0)
@@ -103,9 +110,9 @@ export function search(functions: PlonkTool[], query: string): string {
   return words.length > 0 ? `Nothing matches "${query}". Every function:\n${list}` : list;
 }
 
-async function runCode(functions: PlonkTool[], code: string): Promise<CallToolResult> {
+async function runCode(functions: PlonkTool[], code: string, signal: AbortSignal): Promise<CallToolResult> {
   const images: Content[] = [];
-  const done: string[] = [];
+  const done = new Map<string, number>();
   let dropped = 0;
 
   const bind = (tool: PlonkTool): HostFunction => async (args) => {
@@ -113,34 +120,38 @@ async function runCode(functions: PlonkTool[], code: string): Promise<CallToolRe
     if (!parsed.success) throw new Error(`plonk.${tool.name}: ${z.prettifyError(parsed.error)}`);
     const reply = await tool.handler(parsed.data as never);
     const text = reply.content.find((part) => part.type === "text")?.text ?? "null";
-    const value = JSON.parse(text);
-    if (reply.isError) throw new Error(`plonk.${tool.name}: ${value.error}`);
-    done.push(tool.name);
+    if (reply.isError) throw new Error(`plonk.${tool.name}: ${JSON.parse(text).error}`);
+    if (!READS.has(tool.name)) done.set(tool.name, (done.get(tool.name) ?? 0) + 1);
     for (const part of reply.content) {
       if (part.type !== "image") continue;
       if (images.length < MAX_IMAGES) images.push(part);
       else dropped++;
     }
-    return value;
+    return text;
   };
 
-  const { value, error, logs } = await runInSandbox(code, new Map(functions.map((tool) => [tool.name, bind(tool)])));
+  const { json, error, logs, refused, late } = await runInSandbox(
+    code,
+    new Map(functions.map((tool) => [tool.name, bind(tool)])),
+    { signal }
+  );
   const parts: string[] = [];
-  if (error !== undefined) {
-    parts.push(`Error: ${error}`);
-    // Nothing is rolled back, so say what already happened before a retry repeats it.
-    if (done.length > 0) parts.push(`Already done, not undone: ${done.join(", ")}`);
-  } else if (value !== undefined) parts.push(JSON.stringify(value));
+  if (error !== undefined) parts.push(`Error: ${error}`);
+  else if (json !== undefined) parts.push(json);
   else if (logs.length === 0) parts.push("Finished; the code returned nothing.");
-  if (logs.length > 0) parts.push(`Logs:\n${logs.join("\n")}`);
+  const unsaid = [...new Set(refused)].filter((refusal) => !error?.includes(refusal));
+  if (unsaid.length > 0) parts.push(`${late ? "Refused after the code returned; await every call" : "Refused"}:`);
+  parts.push(...unsaid.slice(0, 5));
+  if (unsaid.length > 5) parts.push(`and ${unsaid.length - 5} more`);
+  // Nothing is rolled back, so say what already happened before a retry repeats it.
+  if ((error !== undefined || late) && done.size > 0) {
+    const counted = [...done].map(([name, count]) => (count > 1 ? `${name} x${count}` : name));
+    parts.push(`Already done, not undone: ${counted.join(", ")}`);
+  }
   if (dropped > 0) parts.push(`${dropped} more images were left out; read them from their 'path'.`);
+  if (logs.length > 0) parts.push(`Logs:\n${logs.join("\n")}`);
   return {
-    content: [{ type: "text", text: cut(parts.join("\n")) }, ...images],
-    ...(error !== undefined ? { isError: true } : {}),
+    content: [{ type: "text", text: parts.join("\n") }, ...images],
+    ...(error !== undefined || late ? { isError: true } : {}),
   };
-}
-
-function cut(text: string): string {
-  if (text.length <= MAX_RESULT_CHARS) return text;
-  return `${text.slice(0, MAX_RESULT_CHARS)}\n--- cut at ${MAX_RESULT_CHARS} of ${text.length} characters; return only the fields you need ---`;
 }

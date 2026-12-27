@@ -17,7 +17,7 @@ export const itemsSchema = z
   .array(
     z.object({
       app: z.string().describe("App name to match, e.g. 'Safari', 'Visual Studio Code'"),
-      title: z.string().optional().describe("Only windows whose title contains this substring"),
+      title: z.string().optional().describe("Prefer windows whose title contains this; when none does, another window of the app is used"),
       screen: z.number().int().optional().describe("Monitor index from get_state (0 = primary)"),
       frame: frameSchema,
     })

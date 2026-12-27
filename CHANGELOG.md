@@ -77,7 +77,8 @@ What changed in each release, from a user's side. The commit log has the rest.
   three tools instead of twenty-two: an agent writes one short script that calls
   the same functions, and only what it returns reaches the model. The script runs
   in a sandbox with no files or network. If you allow, deny or hook Plonk's tools
-  by name, add `--tools` to the server's arguments to get them back.
+  by name, those rules match nothing now: add `--tools` to the server's arguments
+  to get the old names back.
 
 ### Fixed
 
