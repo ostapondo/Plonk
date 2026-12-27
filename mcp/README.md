@@ -15,7 +15,7 @@ screenshots, and read text off the screen without uploading a pixel.
 ## This package is only half of it
 
 `plonk-mcp` is a thin bridge. The app does the work, and without it every tool
-call returns "Plonk menu bar app is not running". Install it first — macOS 13+:
+call returns "Plonk menu bar app is not running". Install it first — macOS 15+:
 
 ```sh
 brew install --cask ostapondo/plonk/plonk

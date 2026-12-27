@@ -50,6 +50,23 @@ jobs:
       - name: Test
         run: ./scripts/test.sh
 
+  # The README says macOS 15 or newer, and the job above only runs the app on
+  # the newest one. This is the other end of that promise, with an Xcode that
+  # has the macOS 26 SDK, so a call that exists only on 26 is met by a system
+  # that does not have it. A job of its own rather than a matrix, because main
+  # requires a check named exactly "app".
+  app-macos-15:
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: swift build
+        working-directory: App
+      - name: Test
+        run: ./scripts/test.sh
+
   mcp:
     runs-on: ubuntu-latest
     steps:

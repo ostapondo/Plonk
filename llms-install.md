@@ -6,7 +6,7 @@ needed — the server alone does nothing.
 
 ## 1. Install the app
 
-macOS 13 or newer. Ask the user to run:
+macOS 15 or newer. Ask the user to run:
 
 ```sh
 brew install --cask ostapondo/plonk/plonk
