@@ -1,0 +1,8 @@
+# Commits that changed how the code is laid out and not what it does. GitHub
+# and recent versions of git skip them on their own. If your git blame still
+# shows them, run this once per clone:
+#
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# chore: format Swift with swift-format and check it in CI (#212)
+3429cbcd6b99018bb5ff1152f21a0e7602b9091d
