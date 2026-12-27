@@ -124,19 +124,19 @@ final class StatusMenuController: NSObject {
 
     /// Who may drive Plonk. The one picked is named beside the entry.
     private func agents() -> NSMenuItem {
-        let item = NSMenuItem(title: String(localized: .menuActiveAgent), action: nil, keyEquivalent: "")
+        let item = NSMenuItem(title: String(localized: .aiActiveAgent), action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         item.submenu = submenu
         let entries = agentEntries()
         let selected = entries.first(where: \.selected)?.name
-        item.badge = NSMenuItemBadge(string: selected ?? String(localized: .menuAnyAgent))
+        item.badge = NSMenuItemBadge(string: selected ?? String(localized: .aiAnyAgent))
         guard !entries.isEmpty else {
             submenu.addItem(
                 NSMenuItem(title: String(localized: .menuNoAgents), action: nil, keyEquivalent: ""))
             return item
         }
 
-        let any = entry(.menuAnyAgent, #selector(selectAgent(_:)))
+        let any = entry(.aiAnyAgent, #selector(selectAgent(_:)))
         any.state = selected == nil ? .on : .off
         submenu.addItem(any)
         for (name, selected) in entries {
@@ -148,7 +148,7 @@ final class StatusMenuController: NSObject {
         }
 
         submenu.addItem(.separator())
-        let exclusive = entry(.menuOnlySelectedAgent, #selector(toggleExclusive))
+        let exclusive = entry(.aiExclusive, #selector(toggleExclusive))
         if selected == nil { exclusive.action = nil }
         exclusive.state = isExclusive() ? .on : .off
         submenu.addItem(exclusive)

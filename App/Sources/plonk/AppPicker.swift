@@ -2,8 +2,7 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// What ActiveApps and ExcludedApps share: finding an app to add and drawing
-/// the row it becomes.
+/// What the lists of apps share: finding one to add, and its name and icon.
 enum AppPicker {
     static var runningApps: [NSRunningApplication] {
         NSWorkspace.shared.runningApplications
@@ -43,7 +42,7 @@ enum AppPicker {
 /// otherwise.
 struct AppAdder: View {
     let title: LocalizedStringResource
-    /// The button on the open panel, e.g. "Exclude".
+    /// The button on the open panel, e.g. "Ignore".
     let prompt: LocalizedStringResource
     let onAdd: (String) -> Void
     @State private var typing = false
@@ -87,15 +86,14 @@ struct AppAdder: View {
 
     private var typedName: some View {
         HStack(spacing: 8) {
-            TextField(String(localized: .excludedOrType), text: $typed)
-                .textFieldStyle(.roundedBorder)
+            LineField(title: .excludedOrType, text: $typed, onSubmit: { add(typed) })
                 .frame(width: 190)
-                .onSubmit { add(typed) }
             Button(String(localized: .excludedAdd)) { add(typed) }
                 .buttonStyle(.chip)
                 .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
         }
-        .padding(14)
+        .padding(16)
+        .foregroundStyle(Ink.text)
     }
 
     private func chooseApp() {
@@ -113,6 +111,7 @@ struct AppAdder: View {
     }
 }
 
+/// One app on a list, with what is stored for it under its name.
 struct AppRow<Subtitle: View>: View {
     let title: String
     let icon: NSImage?
@@ -122,27 +121,21 @@ struct AppRow<Subtitle: View>: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            if let icon {
-                Image(nsImage: icon).resizable().frame(width: 20, height: 20)
-            } else {
-                Image(systemName: "questionmark.app.dashed")
-                    .frame(width: 20)
-                    .foregroundStyle(Ink.secondary)
+            Group {
+                if let icon {
+                    Image(nsImage: icon).resizable()
+                } else {
+                    Image(systemName: "app.dashed").font(.system(size: 16)).muted()
+                }
             }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                subtitle()
-                    .font(.caption)
-                    .foregroundStyle(Ink.secondary)
+            .frame(width: 20, height: 20)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).font(.system(size: 13)).lineLimit(1)
+                subtitle().font(.system(size: 12)).muted().lineLimit(2)
             }
             Spacer(minLength: 8)
-            Button(action: onRemove) {
-                Image(systemName: "minus.circle.fill")
-            }
-            .buttonStyle(.borderless)
-            .foregroundStyle(Ink.secondary)
-            .accessibilityLabel(Text(removeHelp))
-            .help(String(localized: removeHelp))
+            IconButton(symbol: "minus.circle", label: removeHelp, action: onRemove)
         }
     }
 }

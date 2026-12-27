@@ -37,7 +37,7 @@ extension LocalizedStringResource {
     static let paletteGroupAgent = Self.key("palette.groupAgent")
     static let paletteGroupWorkspaces = Self.key("palette.groupWorkspaces")
     static let paletteGroupZoneSets = Self.key("palette.groupZoneSets")
-    static let paletteGroupGadgets = Self.key("palette.groupGadgets")
+    static let paletteGroupTools = Self.key("palette.groupTools")
     static let paletteGroupSettings = Self.key("palette.groupSettings")
     static let paletteTheAgent = Self.key("palette.theAgent")
     static let paletteHintNavigate = Self.key("palette.hintNavigate")

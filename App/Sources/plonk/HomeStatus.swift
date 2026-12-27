@@ -38,7 +38,7 @@ struct HomeStatus: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            ToggleRow(title: .homeOnlySelectedDrives, isOn: model.binding(\.agentExclusive))
+            ToggleRow(title: .aiExclusive, isOn: model.binding(\.agentExclusive))
         }
     }
 

@@ -50,7 +50,7 @@ struct AwakeApps: View {
             .menuStyle(.button)
             .menuIndicator(.hidden)
             Button(String(localized: .commonChoose), action: chooseApp)
-                .accessibilityLabel(Text(.awakeChooseApp))
+                .accessibilityLabel(Text(.excludedChooseApp))
         }
         .buttonStyle(.chip)
         .fixedSize()

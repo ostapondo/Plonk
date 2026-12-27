@@ -111,7 +111,7 @@ struct WorkspaceCard: View {
 
     private var renameForm: some View {
         HStack(spacing: 8) {
-            WorkspaceField(text: $draft, onSubmit: commitRename)
+            LineField(title: .workspacesName, text: $draft, onSubmit: commitRename)
                 .onExitCommand { renaming = false }
             Button(String(localized: .commonSave), action: commitRename)
                 .buttonStyle(.chipCompact)

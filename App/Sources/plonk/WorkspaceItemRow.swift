@@ -23,13 +23,13 @@ struct WorkspaceItemRow: View {
             }
             Spacer(minLength: 0)
             HStack(spacing: 0) {
-                icon(opensSomething ? "doc.text.fill" : "doc.text", .workspacesOpenWith) {
+                IconButton(symbol: opensSomething ? "doc.text.fill" : "doc.text", label: .workspacesOpenWith) {
                     urls = (item.urls ?? []).joined(separator: "\n")
                     args = (item.args ?? []).joined(separator: "\n")
                     editing = true
                 }
                 .popover(isPresented: $editing, arrowEdge: .bottom) { editor }
-                icon("minus.circle", .workspacesRemove) {
+                IconButton(symbol: "minus.circle", label: .workspacesRemove) {
                     model.actions?.removeWorkspaceItem(index, from: workspace)
                 }
             }
@@ -37,21 +37,6 @@ struct WorkspaceItemRow: View {
         .padding(.vertical, 6)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(item.app)
-    }
-
-    private func icon(
-        _ symbol: String, _ label: LocalizedStringResource, action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 14))
-                .foregroundStyle(Ink.secondary)
-                .frame(width: 28, height: 28)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(String(localized: label))
-        .accessibilityLabel(Text(label))
     }
 
     private var editor: some View {

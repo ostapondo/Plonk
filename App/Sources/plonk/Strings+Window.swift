@@ -11,7 +11,6 @@ extension LocalizedStringResource {
     static let appSaved = Self.key("app.saved")
     static let appNeedsAttention = Self.key("app.needsAttention")
     static let appReportBug = Self.key("app.reportBug")
-    static let appAllPermissionsGranted = Self.key("app.allPermissionsGranted")
     static let appAccessibility = Self.key("app.accessibility")
     static let appScreenRecording = Self.key("app.screenRecording")
 

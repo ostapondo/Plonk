@@ -43,7 +43,7 @@ struct KeyboardGroup: Identifiable {
 
     private static let trailing = [
         KeyboardGroup("quarters", .shortcutGroupQuarters, [.topLeft, .topRight, .bottomLeft, .bottomRight]),
-        KeyboardGroup("displays", .keysDisplaysAndSize, [.nextDisplay, .previousDisplay, .larger, .smaller]),
+        KeyboardGroup("displays", .zonesDisplaysAndSize, [.nextDisplay, .previousDisplay, .larger, .smaller]),
         KeyboardGroup("zoneSets", .shortcutGroupZoneSets, [.run(.zoneSets), .action(.zoneSetPalette)]),
         KeyboardGroup(
             "capture", .keysCaptureAndPointer,

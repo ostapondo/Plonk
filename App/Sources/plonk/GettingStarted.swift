@@ -133,13 +133,13 @@ struct GettingStartedCard: View {
     private func action(for step: GettingStarted.Step) -> some View {
         switch step.id {
         case "grant":
-            Button(String(localized: .startGrantButton), action: PrivacySettings.openAccessibility)
+            Button(String(localized: .appGrant), action: PrivacySettings.openAccessibility)
                 .accessibilityLabel(Text(step.title))
         case "record":
-            Button(String(localized: .startGrantButton), action: PrivacySettings.openScreenRecording)
+            Button(String(localized: .appGrant), action: PrivacySettings.openScreenRecording)
                 .accessibilityLabel(Text(step.title))
         case "snap":
-            Button(String(localized: .startShowZones)) { model.actions?.flashZones() }
+            Button(String(localized: .zonesShowZones)) { model.actions?.flashZones() }
         default:
             HStack(spacing: 12) {
                 Button(String(localized: .startHow)) { model.selectedPage = "ai" }

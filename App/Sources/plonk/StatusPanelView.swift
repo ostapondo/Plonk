@@ -46,7 +46,7 @@ struct StatusPanelView: View {
         .padding(StatusPanelLayout.padding)
         .frame(width: StatusPanelLayout.width, height: state.layout.height, alignment: .top)
         .foregroundStyle(Ink.text)
-        .floatingPanel(radius: 20)
+        .floatingPanel(radius: Ink.cornerRadius)
         .glass(from: model)
         // A screen reader follows the arrow keys rather than being left behind.
         .onChange(of: state.selection) { _, item in spoken = item }

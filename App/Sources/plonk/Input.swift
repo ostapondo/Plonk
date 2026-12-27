@@ -6,6 +6,7 @@ struct Input<Trailing: View>: View {
     let width: CGFloat
     var unit: LocalizedStringResource?
     var error: LocalizedStringResource?
+    /// Without a border until the pointer is on it.
     var quiet = false
     var revision = 0
     var handlesVerticalArrows = false
@@ -20,27 +21,26 @@ struct Input<Trailing: View>: View {
             HStack(spacing: 4) {
                 NativeInput(input: self)
                     .frame(width: width, height: 22)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .strokeBorder(quiet && hovered ? Ink.line : .clear)
-                            .allowsHitTesting(false)
-                    )
+                    .background(shape.fill(quiet ? .clear : Ink.well))
+                    .overlay(shape.strokeBorder(!quiet || hovered ? Ink.line : .clear).allowsHitTesting(false))
                     .onHover { hovered = $0 }
                 trailing.accessibilityHidden(true)
             }
             if let error {
                 Text(error)
-                    .font(.caption)
+                    .font(.system(size: 12))
                     .foregroundStyle(Ink.error)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 6, style: .continuous) }
+
     private struct NativeInput: NSViewRepresentable {
         let input: Input
 
-        func makeNSView(context: Context) -> InputField { InputField(quiet: input.quiet) }
+        func makeNSView(context: Context) -> InputField { InputField() }
 
         func updateNSView(_ field: InputField, context: Context) {
             field.normalize = input.normalize

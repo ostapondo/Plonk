@@ -20,7 +20,7 @@ struct WorkspacesPage: View {
 
     var body: some View {
         PageShell(title: .pageWorkspaces, help: .workspacesSaveHelp) {
-            WorkspaceField(text: $newName, onSubmit: save).frame(width: 150)
+            LineField(title: .workspacesName, text: $newName, onSubmit: save).frame(width: 150)
             Button(String(localized: .commonSave), action: save)
                 .buttonStyle(.chipProminent)
                 .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)

@@ -5,9 +5,7 @@ import Foundation
 
 extension LocalizedStringResource {
     static let homeHeadline = Self.key("home.headline")
-    static let homeShowZones = Self.key("home.showZones")
     static let homeQuickActions = Self.key("home.quickActions")
-    static let homeCaptureRegion = Self.key("home.captureRegion")
     static let homeEditZones = Self.key("home.editZones")
     static let homeAwakeOn = Self.key("home.awakeOn")
     static let homeKeepAwake = Self.key("home.keepAwake")
@@ -129,7 +127,6 @@ extension LocalizedStringResource {
     static let homeSetOneUp = Self.key("home.setOneUp")
     static let homeDriving = Self.key("home.driving")
     static let homeIdle = Self.key("home.idle")
-    static let homeOnlySelectedDrives = Self.key("home.onlySelectedDrives")
     static let homeListening = Self.key("home.listening")
     static let homeToken = Self.key("home.token")
     static let homeTokenStored = Self.key("home.tokenStored")
@@ -148,8 +145,6 @@ extension LocalizedStringResource {
     static let startSnapDetail = Self.key("start.snapDetail")
     static let startAgent = Self.key("start.agent")
     static let startAgentDetail = Self.key("start.agentDetail")
-    static let startGrantButton = Self.key("start.grantButton")
-    static let startShowZones = Self.key("start.showZones")
     static let startCopied = Self.key("start.copied")
     static let startCopyCommand = Self.key("start.copyCommand")
     static let startDone = Self.key("start.done")

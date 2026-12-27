@@ -7,7 +7,6 @@ import SwiftUI
 struct ShotPage: View {
     @ObservedObject var model: AppModel
     @State private var folderDraft = ""
-    @FocusState private var editingFolder: Bool
     @Environment(\.narrowWindow) private var narrow
 
     var body: some View {
@@ -32,7 +31,6 @@ struct ShotPage: View {
         }
         .onAppear { folderDraft = model.config.shotFolder }
         .onChange(of: model.config.shotFolder) { folderDraft = $0 }
-        .onChange(of: editingFolder) { if !$0 { commitFolder() } }
         .onDisappear(perform: commitFolder)
     }
 
@@ -87,21 +85,12 @@ struct ShotPage: View {
                 HStack(spacing: 12) {
                     // Committed on Return or when focus leaves, so typing a
                     // path does not rewrite the config on every keystroke.
-                    TextField(text: $folderDraft) { Text(.shotSaveFolder) }
-                        .textFieldStyle(.plain)
-                        .labelsHidden()
-                        .focused($editingFolder)
-                        .padding(.horizontal, 12)
-                        .frame(height: 32)
-                        .well()
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .strokeBorder(editingFolder ? Ink.accent : .clear).allowsHitTesting(false)
-                        )
-                        // The field gives when the row runs out, not the button.
-                        .frame(minWidth: 80, idealWidth: 140, maxWidth: 140)
-                        .help(model.config.shotFolder)
-                        .onSubmit(commitFolder)
+                    LineField(
+                        title: .shotSaveFolder, text: $folderDraft, onSubmit: commitFolder, onLeave: commitFolder
+                    )
+                    // The field gives when the row runs out, not the button.
+                    .frame(minWidth: 80, idealWidth: 140, maxWidth: 140)
+                    .help(model.config.shotFolder)
                     Button(String(localized: .commonChoose), action: chooseFolder)
                         .buttonStyle(.chip)
                 }

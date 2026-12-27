@@ -64,7 +64,6 @@ extension LocalizedStringResource {
         Self.key("shortcut.zoneSet \(number)")
     }
 
-    static let keysHotkeys = Self.key("keys.hotkeys")
     static let keysHotkeysDetail = Self.key("keys.hotkeysDetail")
     static let keysGuideHelp = Self.key("keys.guideHelp")
     static let keysPaletteHelp = Self.key("keys.paletteHelp")
@@ -75,7 +74,6 @@ extension LocalizedStringResource {
     static let keysZoneSetRun = Self.key("keys.zoneSetRun")
     static let keysFocusRun = Self.key("keys.focusRun")
     static let keysCustom = Self.key("keys.custom")
-    static let keysDisplaysAndSize = Self.key("keys.displaysAndSize")
     static let keysCaptureAndPointer = Self.key("keys.captureAndPointer")
     static let keysFromRectangle = Self.key("keys.fromRectangle")
     static let keysImportRectangle = Self.key("keys.importRectangle")

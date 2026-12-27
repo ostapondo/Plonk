@@ -14,7 +14,6 @@
 "common.cancel" = "Cancel";
 "common.save" = "Save";
 "common.delete" = "Delete";
-"common.done" = "Done";
 "common.more" = "More actions";
 "common.about %@" = "About %@";
 "common.points" = "pt";
@@ -62,7 +61,6 @@
 "awake.appsHelp" = "Runs while any of the apps below is open, and stops when the last one quits";
 "awake.noApps" = "No apps yet";
 "awake.addApp" = "Add an app";
-"awake.chooseApp" = "Choose app";
 "awake.addRunning" = "Running";
 "awake.unnamed" = "Unnamed";
 "awake.prompt" = "Watch";
@@ -296,9 +294,7 @@
 
 /* Home. */
 "home.headline" = "Ten windows,\none keystroke";
-"home.showZones" = "Show zones";
 "home.quickActions" = "Quick actions";
-"home.captureRegion" = "Capture region";
 "home.editZones" = "Edit zones";
 "home.awakeOn" = "Awake: on";
 "home.keepAwake" = "Keep awake";
@@ -406,7 +402,6 @@
 "home.setOneUp" = "Set one up";
 "home.driving" = "driving";
 "home.idle" = "idle";
-"home.onlySelectedDrives" = "Active agent only";
 "home.listening" = "listening";
 "home.token" = "Token";
 "home.tokenStored" = "Stored with owner-only permissions";
@@ -427,8 +422,6 @@
 "start.snapDetail" = "Press ⌃⌥← with any window in front, or drag one to the side of the screen";
 "start.agent" = "Let an agent drive it";
 "start.agentDetail" = "One line, and \"browser left, terminal right\" becomes something you can say";
-"start.grantButton" = "Grant";
-"start.showZones" = "Show zones";
 "start.copied" = "Copied";
 "start.copyCommand" = "Copy command";
 "start.done" = "Done";
@@ -471,7 +464,6 @@
 "app.grantNamed %@" = "Grant %@";
 "app.openWorkspace %@" = "Open %@ in Workspaces";
 "app.reportBug" = "Report a Bug";
-"app.allPermissionsGranted" = "All permissions granted";
 "app.accessibility" = "Accessibility";
 "app.screenRecording" = "Screen Recording";
 
@@ -513,10 +505,7 @@
 
 /* The menu bar item. */
 "menu.openPlonk" = "Open Plonk";
-"menu.activeAgent" = "Active agent";
 "menu.noAgents" = "No agents connected";
-"menu.anyAgent" = "Any";
-"menu.onlySelectedAgent" = "Only the selected agent controls";
 "menu.updateTo %@" = "Update to %@";
 "menu.quit" = "Quit";
 "menu.show" = "Show the menu";
@@ -614,9 +603,7 @@
 "zoneSet.quarters" = "Quarters";
 "zoneSet.priority" = "Priority";
 "zoneSet.custom" = "Custom";
-"zoneSet.createNew" = "Create New Layout";
 "zoneSet.emptyState" = "Create a layout or duplicate a template to get started";
-"zoneSet.edgeSnappingCard" = "Edge Snapping";
 "zoneSet.edgeSnappingSubtitle" = "Halves, quarters and maximize at screen edges";
 "zoneSet.nameField" = "Name";
 "zoneSet.showOnScreen" = "Show on the selected screen";
@@ -652,6 +639,7 @@
 "zoneEditor.split" = "Split: click a zone to cut it into top and bottom, right-click (or ⇧-click) to cut it into left and right.";
 "zoneEditor.resize" = "Resize: drag a border or handle, and the neighboring zones follow. Dividers are pulled onto halves, thirds and quarters when they come close, and stay exactly where you drop them otherwise.";
 "zoneEditor.delete" = "Delete: ✕ removes a zone and neighbors fill the space.";
+"zoneEditor.deleteZone %lld" = "Delete zone %lld";
 "zoneEditor.keyboard" = "Keyboard: ⇥ selects, arrows move, ⇧arrows resize, S splits, ⇧S splits vertically, ⌫ deletes.";
 "zoneEditor.saveAndApply" = "Save & Apply";
 "zoneEditor.gap" = "Gap";
@@ -717,7 +705,7 @@
 "palette.groupAgent" = "Agent";
 "palette.groupWorkspaces" = "Workspaces";
 "palette.groupZoneSets" = "Zone sets";
-"palette.groupGadgets" = "Gadgets";
+"palette.groupTools" = "Tools";
 "palette.groupSettings" = "Settings";
 "palette.theAgent" = "the agent";
 "palette.ask %@ %@" = "Ask %1$@: “%2$@”";
@@ -792,7 +780,6 @@
 "app.grant" = "Grant";
 
 /* The Keyboard page, which lists every binding in one place. */
-"keys.hotkeys" = "Hotkeys";
 "keys.hotkeysDetail" = "Click a shortcut, then press the new keys. Escape leaves it as it was, Delete clears it.";
 "keys.guideHelp" = "Opens every shortcut the app in front actually has, read from its own menus — so it is never out of date, and it works for software with no documentation at all. Press it again to close.";
 "keys.paletteHelp" = "Run anything in Plonk by name, over whatever you are looking at. What is not a command can be sent to the active agent as a sentence, with ⌘return. Press the key again to close it.";
@@ -803,7 +790,6 @@
 "keys.zoneSetRun" = "Zone set 1 to 9";
 "keys.focusRun" = "Window in that direction";
 "keys.custom" = "Custom";
-"keys.displaysAndSize" = "Displays and size";
 "keys.captureAndPointer" = "Capture and pointer";
 "keys.fromRectangle" = "From Rectangle";
 "keys.importRectangle" = "Import from Rectangle";

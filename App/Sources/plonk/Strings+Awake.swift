@@ -31,7 +31,6 @@ extension LocalizedStringResource {
     static let awakeAppsHelp = Self.key("awake.appsHelp")
     static let awakeNoApps = Self.key("awake.noApps")
     static let awakeAddApp = Self.key("awake.addApp")
-    static let awakeChooseApp = Self.key("awake.chooseApp")
     static let awakeAddRunning = Self.key("awake.addRunning")
     static let awakeUnnamed = Self.key("awake.unnamed")
     static let awakePrompt = Self.key("awake.prompt")

@@ -78,11 +78,11 @@ struct HomePage: View {
     private var actions: [QuickAction] {
         [
             QuickAction(
-                id: "capture", title: .homeCaptureRegion, icon: "dot.viewfinder", feature: .shot,
+                id: "capture", title: .shotCaptureRegion, icon: "dot.viewfinder", feature: .shot,
                 hotkey: .captureRegion
             ) { model.actions?.capture(.region) },
             QuickAction(
-                id: "show", title: .homeShowZones, icon: "rectangle.split.2x1", feature: .zones, hotkey: .showZones
+                id: "show", title: .zonesShowZones, icon: "rectangle.split.2x1", feature: .zones, hotkey: .showZones
             ) { model.actions?.flashZones() },
             QuickAction(id: "edit", title: .homeEditZones, icon: "pencil", feature: .zones) {
                 model.actions?.openZonePicker()

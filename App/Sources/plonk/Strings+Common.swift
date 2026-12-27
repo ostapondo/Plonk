@@ -9,7 +9,6 @@ extension LocalizedStringResource {
     static let commonCancel = Self.key("common.cancel")
     static let commonSave = Self.key("common.save")
     static let commonDelete = Self.key("common.delete")
-    static let commonDone = Self.key("common.done")
     static let commonMore = Self.key("common.more")
 
     /// What a "?" button is called: its subject is the heading beside it.

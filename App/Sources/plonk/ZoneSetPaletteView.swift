@@ -109,18 +109,7 @@ struct ZoneSetPaletteView: View {
             }
             Spacer(minLength: 0)
             if !row.name.isEmpty {
-                Button {
-                    edit(row)
-                } label: {
-                    Image(systemName: "pencil")
-                        .font(.system(size: 13))
-                        .muted()
-                        .frame(width: 28, height: 28)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help(String(localized: row.custom ? .zoneSetEditThis : .zoneSetEditCopy))
-                .accessibilityLabel(Text(row.custom ? .zoneSetEditThis : .zoneSetEditCopy))
+                IconButton(symbol: "pencil", label: row.custom ? .zoneSetEditThis : .zoneSetEditCopy) { edit(row) }
             }
             if index < 10 { KeyCaps(parts: ["\(index)"]) }
         }
@@ -191,9 +180,7 @@ struct ZoneSetPaletteView: View {
         onClose()
         let screen = screenIndex
         DispatchQueue.main.async { [model] in
-            model.actions?.editZoneSet(
-                model.freeZoneSetName(base: String(localized: .zoneSetCustom)),
-                seed: [ZoneRect(0, 0, 1, 1)], onScreen: screen)
+            model.makeZoneSet(onScreen: screen)
         }
     }
 

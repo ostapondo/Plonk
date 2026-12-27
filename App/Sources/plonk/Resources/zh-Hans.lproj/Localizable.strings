@@ -7,7 +7,6 @@
 "common.cancel" = "取消";
 "common.save" = "保存";
 "common.delete" = "删除";
-"common.done" = "完成";
 "common.more" = "更多操作";
 "common.about %@" = "关于%@";
 "common.points" = "pt";
@@ -55,7 +54,6 @@
 "awake.appsHelp" = "只要下列应用中有一个在运行，就保持唤醒。最后一个应用退出后关闭。";
 "awake.noApps" = "尚未添加任何应用";
 "awake.addApp" = "添加应用";
-"awake.chooseApp" = "添加应用";
 "awake.addRunning" = "正在运行";
 "awake.unnamed" = "未命名";
 "awake.prompt" = "监视";
@@ -289,9 +287,7 @@
 
 /* Home. */
 "home.headline" = "多个窗口，\n一键排布";
-"home.showZones" = "显示分屏";
 "home.quickActions" = "快捷功能";
-"home.captureRegion" = "区域截图";
 "home.editZones" = "编辑分屏";
 "home.awakeOn" = "正在保持唤醒";
 "home.keepAwake" = "保持唤醒";
@@ -399,7 +395,6 @@
 "home.setOneUp" = "连接 Agent";
 "home.driving" = "当前控制中";
 "home.idle" = "空闲";
-"home.onlySelectedDrives" = "仅选定的 Agent 可以控制";
 "home.listening" = "监听中";
 "home.token" = "Token";
 "home.tokenStored" = "只有所有者有权访问此文件";
@@ -420,8 +415,6 @@
 "start.snapDetail" = "将任一窗口置于最前方后，按 ⌃⌥←，也可将窗口拖到屏幕边缘。";
 "start.agent" = "让 Agent 控制 Plonk";
 "start.agentDetail" = "运行一行命令后，就可以请 Agent 把浏览器放左边、终端放右边。";
-"start.grantButton" = "授权";
-"start.showZones" = "显示分屏";
 "start.copied" = "已复制";
 "start.copyCommand" = "复制命令";
 "start.done" = "已完成";
@@ -464,7 +457,6 @@
 "app.grantNamed %@" = "授权%@";
 "app.openWorkspace %@" = "在工作区中打开 %@";
 "app.reportBug" = "报告问题";
-"app.allPermissionsGranted" = "已授予所有权限";
 "app.accessibility" = "辅助功能";
 "app.screenRecording" = "屏幕录制";
 
@@ -506,10 +498,7 @@
 
 /* The menu bar item. */
 "menu.openPlonk" = "打开 Plonk";
-"menu.activeAgent" = "当前 Agent";
 "menu.noAgents" = "尚未连接 Agent";
-"menu.anyAgent" = "任意";
-"menu.onlySelectedAgent" = "只允许选定的 Agent 控制";
 "menu.updateTo %@" = "更新至 %@";
 "menu.quit" = "退出";
 "menu.show" = "显示菜单";
@@ -607,9 +596,7 @@
 "zoneSet.quarters" = "四宫格";
 "zoneSet.priority" = "主次分屏";
 "zoneSet.custom" = "自定";
-"zoneSet.createNew" = "新建布局";
 "zoneSet.emptyState" = "新建布局或复制模板即可开始。";
-"zoneSet.edgeSnappingCard" = "边缘贴靠";
 "zoneSet.edgeSnappingSubtitle" = "在屏幕边缘贴靠到半屏、四分之一屏或最大化。";
 "zoneSet.nameField" = "名称";
 "zoneSet.showOnScreen" = "在选定的屏幕上显示";
@@ -645,6 +632,7 @@
 "zoneEditor.split" = "拆分分屏：点按分成上下两部分，右键点按或按住 ⇧ 点按分成左右两部分。";
 "zoneEditor.resize" = "调整大小：拖动边框或控制点，相邻分屏会随之调整。分隔线靠近二等分、三等分或四等分的位置时会自动对齐，其余情况下停在松手的位置。";
 "zoneEditor.delete" = "删除分屏：点击 ✕，相邻分屏会填补空出的位置。";
+"zoneEditor.deleteZone %lld" = "删除分屏 %lld";
 "zoneEditor.keyboard" = "键盘操作：⇥ 选取，方向键移动，⇧ 加方向键调整大小，S 拆分，⇧S 垂直拆分，⌫ 删除。";
 "zoneEditor.saveAndApply" = "保存并应用";
 "zoneEditor.gap" = "间距";
@@ -710,7 +698,7 @@
 "palette.groupAgent" = "Agent";
 "palette.groupWorkspaces" = "工作区";
 "palette.groupZoneSets" = "分屏布局";
-"palette.groupGadgets" = "工具";
+"palette.groupTools" = "工具";
 "palette.groupSettings" = "设置";
 "palette.theAgent" = "Agent";
 "palette.ask %@ %@" = "向 %1$@ 发送请求：%2$@";
@@ -785,7 +773,6 @@
 "app.grant" = "授权";
 
 /* The Keyboard page, which lists every binding in one place. */
-"keys.hotkeys" = "快捷键";
 "keys.hotkeysDetail" = "点击快捷键，然后按下新的组合键。按 Esc 保持不变，按 Delete 清除。";
 "keys.guideHelp" = "从最前方应用的菜单读取快捷键，即使该应用没有帮助文档也可以使用。再次按下可关闭。";
 "keys.paletteHelp" = "输入名称即可运行 Plonk 命令。其他请求可按 ⌘Return 发送给当前 Agent。再次按下快捷键可关闭面板。";
@@ -796,7 +783,6 @@
 "keys.zoneSetRun" = "分屏布局 1 至 9";
 "keys.focusRun" = "聚焦该方向的窗口";
 "keys.custom" = "自定义";
-"keys.displaysAndSize" = "显示器与大小";
 "keys.captureAndPointer" = "截取与鼠标";
 "keys.fromRectangle" = "来自 Rectangle";
 "keys.importRectangle" = "从 Rectangle 导入";

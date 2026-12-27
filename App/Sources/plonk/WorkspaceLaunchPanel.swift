@@ -41,7 +41,7 @@ struct WorkspaceLaunchPanel: View {
         .padding(18)
         .frame(width: 340)
         .foregroundStyle(Ink.text)
-        .modifier(LaunchPanelSurface())
+        .floatingPanel(radius: Ink.cornerRadius)
     }
 
     private func row(_ status: LaunchStatus) -> some View {
@@ -84,18 +84,6 @@ struct WorkspaceLaunchPanel: View {
         case .placed: return nil
         case .skipped(let why): return why
         case .failed(let why): return why
-        }
-    }
-}
-
-private struct LaunchPanelSurface: ViewModifier {
-    @Environment(\.glassOn) private var glassOn
-
-    @ViewBuilder func body(content: Content) -> some View {
-        if glassOn {
-            content.glassSurface(radius: Ink.floatRadius)
-        } else {
-            content.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
         }
     }
 }

@@ -217,7 +217,7 @@ extension AppDelegate {
                     title: awake.wants
                         ? String(localized: .paletteStopAwake)
                         : String(localized: .paletteKeepAwake),
-                    group: String(localized: .paletteGroupGadgets), icon: Feature.awake.icon
+                    group: String(localized: .paletteGroupTools), icon: Feature.awake.icon
                 ) { [weak self] in
                     guard let self else { return }
                     setAwake(!awake.wants)
@@ -226,7 +226,7 @@ extension AppDelegate {
         result.append(
             PlonkCommand(
                 id: "app.update", title: String(localized: .paletteCheckUpdates),
-                group: String(localized: .paletteGroupGadgets), icon: "arrow.down.circle"
+                group: String(localized: .paletteGroupTools), icon: "arrow.down.circle"
             ) { [weak self] in
                 self?.checkForUpdates()
             })

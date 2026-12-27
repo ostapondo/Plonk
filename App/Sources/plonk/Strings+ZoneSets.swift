@@ -10,9 +10,7 @@ extension LocalizedStringResource {
     static let zoneSetQuarters = Self.key("zoneSet.quarters")
     static let zoneSetPriority = Self.key("zoneSet.priority")
     static let zoneSetCustom = Self.key("zoneSet.custom")
-    static let zoneSetCreateNew = Self.key("zoneSet.createNew")
     static let zoneSetEmptyState = Self.key("zoneSet.emptyState")
-    static let zoneSetEdgeSnappingCard = Self.key("zoneSet.edgeSnappingCard")
     static let zoneSetEdgeSnappingSubtitle = Self.key("zoneSet.edgeSnappingSubtitle")
     static let zoneSetNameField = Self.key("zoneSet.nameField")
     static let zoneSetShowOnScreen = Self.key("zoneSet.showOnScreen")
@@ -65,6 +63,9 @@ extension LocalizedStringResource {
     static let zoneEditorSplit = Self.key("zoneEditor.split")
     static let zoneEditorResize = Self.key("zoneEditor.resize")
     static let zoneEditorDelete = Self.key("zoneEditor.delete")
+    static func zoneEditorDeleteZone(_ number: Int) -> LocalizedStringResource {
+        Self.key("zoneEditor.deleteZone \(number)")
+    }
     static let zoneEditorKeyboard = Self.key("zoneEditor.keyboard")
     static let zoneEditorSaveAndApply = Self.key("zoneEditor.saveAndApply")
     static let zoneEditorGap = Self.key("zoneEditor.gap")

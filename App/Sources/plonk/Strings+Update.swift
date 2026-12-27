@@ -5,10 +5,7 @@ import Foundation
 
 extension LocalizedStringResource {
     static let menuOpenPlonk = Self.key("menu.openPlonk")
-    static let menuActiveAgent = Self.key("menu.activeAgent")
     static let menuNoAgents = Self.key("menu.noAgents")
-    static let menuAnyAgent = Self.key("menu.anyAgent")
-    static let menuOnlySelectedAgent = Self.key("menu.onlySelectedAgent")
     static let menuQuit = Self.key("menu.quit")
     static let menuShow = Self.key("menu.show")
     static let menuNoWindow = Self.key("menu.noWindow")

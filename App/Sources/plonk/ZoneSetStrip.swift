@@ -163,7 +163,7 @@ private struct SetButtonStyle: ButtonStyle {
 
 extension AppModel {
     /// Opens the editor on a set that covers the whole screen, to be cut up.
-    fileprivate func makeZoneSet(onScreen screen: Int) {
+    func makeZoneSet(onScreen screen: Int) {
         let name = freeZoneSetName(base: String(localized: .zoneSetDefaultName))
         actions?.editZoneSet(name, seed: [ZoneRect(0, 0, 1, 1)], onScreen: screen)
     }

@@ -6,6 +6,8 @@ import SwiftUI
 extension Ink {
     /// A floating panel over other windows: the palettes.
     static let floatRadius: CGFloat = 22
+    /// A smaller one in the corner of the screen: the menu bar panel, a notice.
+    static let cornerRadius: CGFloat = 20
 }
 
 private struct FloatingPanelSurface: ViewModifier {
@@ -32,11 +34,6 @@ private struct FloatingPanelSurface: ViewModifier {
 }
 
 extension View {
-    /// A static inset inside a panel: a row tile, a list, a preview strip.
-    func insetSurface(radius: CGFloat = Ink.radius) -> some View {
-        background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Ink.control))
-    }
-
     /// The row a list's arrow keys are on: a lift, inset from the panel edge.
     func rowHighlight(_ on: Bool, radius: CGFloat = 6) -> some View {
         background(

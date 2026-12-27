@@ -21,26 +21,21 @@ final class InputField: NSTextField, NSTextFieldDelegate {
     var onEvent: (Event) -> Void = { _ in }
     var handlesVerticalArrows = false
 
-    /// `quiet` drops the bezel, for a value read more often than it is edited.
-    init(quiet: Bool = false) {
+    /// Without a bezel: `Input` draws what is round it.
+    init() {
         super.init(frame: .zero)
         let inputCell = Cell(textCell: "")
         inputCell.usesSingleLineMode = true
         cell = inputCell
         isEditable = true
         isSelectable = true
-        isBezeled = true
-        bezelStyle = .roundedBezel
+        isBezeled = false
+        isBordered = false
+        drawsBackground = false
         controlSize = .small
         alignment = .right
-        font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
-        if quiet {
-            isBezeled = false
-            isBordered = false
-            drawsBackground = false
-            textColor = NSColor(Ink.text)
-            font = .monospacedSystemFont(ofSize: 12, weight: .regular)
-        }
+        textColor = NSColor(Ink.text)
+        font = .monospacedSystemFont(ofSize: 12, weight: .regular)
         delegate = self
     }
 

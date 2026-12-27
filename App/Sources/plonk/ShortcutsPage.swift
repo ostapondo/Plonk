@@ -25,7 +25,7 @@ struct ShortcutsPage: View {
                 }
         } content: {
             SettingsSection(title: .tabGeneral, help: .keysHotkeysDetail) {
-                ToggleRow(title: .keysHotkeys, isOn: model.binding(\.hotkeysEnabled))
+                ToggleRow(title: .homeHotkeys, isOn: model.binding(\.hotkeysEnabled))
                 general(.shortcutGuide, help: .keysGuideHelp)
                 general(.commandPalette, help: .keysPaletteHelp)
             }
