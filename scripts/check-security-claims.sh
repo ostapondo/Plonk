@@ -62,7 +62,7 @@ if grep -q '\.package(' App/Package.swift; then
 	say "App/Package.swift declares an external dependency; SECURITY.md claims none"
 fi
 
-EXPECTED_NPM='@modelcontextprotocol/sdk zod'
+EXPECTED_NPM='@jitl/quickjs-wasmfile-release-sync @modelcontextprotocol/sdk quickjs-emscripten-core zod'
 # Every key in the block, not one per line: a dependency added beside another
 # on the same line is still a dependency, and a line-oriented read would walk
 # straight past it.

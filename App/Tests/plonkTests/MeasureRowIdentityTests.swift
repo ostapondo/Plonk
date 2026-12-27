@@ -36,8 +36,15 @@ struct MeasureRowIdentityTests {
         let host = NSHostingView(rootView: Host(setting: setting))
         window.contentView = host
         defer { window.makeFirstResponder(nil) }
-        func settle() async throws {
-            for _ in 0..<3 {
+        // A busy CI machine can take seconds to draw what was typed, so wait for
+        // the row to get there and only then for it to stay there.
+        func settle(until arrived: () -> Bool = { true }) async throws {
+            let deadline = ContinuousClock.now + .seconds(20)
+            repeat {
+                host.layoutSubtreeIfNeeded()
+                try await Task.sleep(for: .milliseconds(150))
+            } while !arrived() && ContinuousClock.now < deadline
+            for _ in 0..<2 {
                 host.layoutSubtreeIfNeeded()
                 try await Task.sleep(for: .milliseconds(150))
             }
@@ -49,7 +56,7 @@ struct MeasureRowIdentityTests {
         let editor = try #require(field.currentEditor() as? NSTextView)
 
         for digit in ["9", "9", "9"] { editor.insertText(digit, replacementRange: editor.selectedRange()) }
-        try await settle()
+        try await settle { host.fittingSize.height > height }
         #expect(host.fittingSize.height > height)
         #expect(find(InputField.self, in: host) == [field])
         #expect(field.currentEditor() === editor)
@@ -58,7 +65,7 @@ struct MeasureRowIdentityTests {
         editor.insertText("2", replacementRange: editor.selectedRange())
         host.layoutSubtreeIfNeeded()
         editor.insertText("0", replacementRange: editor.selectedRange())
-        try await settle()
+        try await settle { host.fittingSize.height == height && setting.saved == [20] }
         #expect(host.fittingSize.height == height)
         #expect(find(InputField.self, in: host) == [field])
         #expect(field.currentEditor() === editor)

@@ -12,9 +12,50 @@ Frames are fractions of a monitor's visible area, origin top-left — which is w
   <img src="agent-desk.svg" alt="A sentence typed to an agent becomes a desk: the browser takes the left 0.6 of the screen, the terminal the top right and the notes the bottom right, and the result is saved as a workspace called review" width="720">
 </p>
 
-## The tools
+## What the agent sees
+
+The server works in code mode, a pattern
+[Cloudflare described](https://blog.cloudflare.com/code-mode-mcp/): the agent
+writes a short script instead of calling one tool after another. A client loads
+three tools, about 1,400 tokens where twenty-two tools took 8,300.
 
 | Tool | |
+| --- | --- |
+| `run_code` | Runs JavaScript that calls the functions below as `plonk.<name>()` |
+| `search_api` | Explains a function: its parameters and what it returns. Changes nothing |
+| `install_update` | Installs a newer release. It quits Plonk, so it is never part of a script |
+
+```js
+const {windows} = await plonk.get_state();
+const items = windows.filter(w => w.app === "Safari")
+  .map(w => ({app: w.app, title: w.title, screen: 0, frame: {x: 0, y: 0, w: 0.6, h: 1}}));
+return await plonk.apply_layout({items});
+```
+
+Only what the script returns reaches the model, so reading the whole desk costs
+nothing until some of it is needed. Screenshots come back as images. A script
+runs in a sandbox with no files, network or imports; [SECURITY.md](../SECURITY.md) says
+what that covers.
+
+### One tool per function
+
+Some clients allow, deny or hook tools by name. For those, start the server with
+`--tools`, or set `PLONK_MCP_MODE=tools`, and every function is a tool again:
+
+```sh
+claude mcp add plonk -- npx -y plonk-mcp --tools
+```
+
+The Claude Code plugin starts the server with fixed arguments, so set
+`PLONK_MCP_MODE=tools` in the environment you start Claude Code from. The
+`.mcpb` bundle has no such setting; add the server to Claude Desktop by hand.
+
+A rule that denied a Plonk tool by name matches nothing in code mode, because
+the call goes through `run_code`.
+
+## The functions
+
+| Function | |
 | --- | --- |
 | `get_state` | Monitors, every open window and where it sits, zone sets, saved workspaces, awake status |
 | `apply_layout` | Place any set of windows, across any number of monitors, in one call |
@@ -27,11 +68,11 @@ Frames are fractions of a monitor's visible area, origin top-left — which is w
 | `extract_text` | Read the words off the screen and hand back text, with a box for every line in the same coordinates `annotate_screenshot` draws in |
 | `measure_screen` | How far a point can go each way before it meets an edge, or the distance between two points, in points and pixels — no image, no eyeballing |
 | `select_agent` | Make an agent the user's active one, optionally the only one allowed to control |
-| `check_for_update` · `install_update` | Ask GitHub for a newer release, and install it only if it is signed with the same certificate as the running copy |
+| `check_for_update` | Ask GitHub for a newer release. `install_update`, a tool of its own, installs it only if it is signed with the same certificate as the running copy |
 
 `save_layout`, `apply_saved_layout` and `delete_layout` are three more, older
-names for the workspace tools, kept so clients written against them keep
-working. They are fully described in the server; new integrations should call
+names for the workspace functions. They exist only with `--tools`, for clients
+written against them; new integrations should call
 `save_workspace`, `launch_workspace` and `delete_workspace`, which take the
 options the old names never grew.
 

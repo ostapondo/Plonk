@@ -91,8 +91,9 @@ build from source is this repo and nothing else. Config is plain JSON at
 `~/Library/Application Support/Plonk/config.json`. Screenshots go where you send
 them. There is no account to make.
 
-The MCP server is a separate npm package that depends only on the official MCP
-SDK and zod. It speaks to `127.0.0.1:43917` and nowhere else.
+The MCP server is a separate npm package that depends on the official MCP
+SDK, zod, and the QuickJS engine that runs an agent's scripts away from your
+files and network. It speaks to `127.0.0.1:43917` and nowhere else.
 
 [SECURITY.md](../SECURITY.md) has the rest: the entitlements the bundle ships
 with (none), every step the updater takes before it replaces anything, what the

@@ -65,6 +65,6 @@ connected at once.
 
 ## 4. Verify
 
-Call `get_state`. A working setup returns the monitors, the visible windows,
-and any saved workspaces and zone sets. If it returns a connection error, go
+Call `run_code` with `return Object.keys(await plonk.get_state())`. A working
+setup returns the names of what Plonk reports, `screens` and `windows` among them. If it returns a connection error, go
 back to step 2.

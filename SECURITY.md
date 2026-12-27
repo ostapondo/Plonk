@@ -57,7 +57,7 @@ dependency or an entitlement while the page that promised otherwise sits there
 unread. So the statements on this page that a script can settle are settled by
 one, [scripts/check-security-claims.sh](scripts/check-security-claims.sh), on
 every pull request. It fails the build if the app grows a Swift dependency or a
-second network host, if the npm side gains a third, if the control port moves,
+second network host, if the npm side gains a fifth, if the control port moves,
 or if the token stops being created with `O_EXCL`, `O_NOFOLLOW` and mode 600.
 The two claims about the signed bundle, empty entitlements and the hardened
 runtime, are checked in [scripts/build.sh](scripts/build.sh) immediately after
@@ -113,10 +113,11 @@ that would let someone else publish under that name does not exist.
 
 **What this does not cover.** Attestations say where a binary came from, not
 that its source is harmless — that part is still reading the code, and there is
-not much of it: ~36,000 lines of Swift and ~1,500 of TypeScript, with no
+not much of it: ~36,000 lines of Swift and ~2,300 of TypeScript, with no
 third-party Swift dependencies at all
-([Package.swift](App/Package.swift)) and two on the npm side, the official MCP
-SDK and zod. A Homebrew install checks the cask's sha256 but carries no
+([Package.swift](App/Package.swift)) and four on the npm side: the official MCP
+SDK, zod, and the two halves of QuickJS, `quickjs-emscripten-core` and
+`@jitl/quickjs-wasmfile-release-sync`. A Homebrew install checks the cask's sha256 but carries no
 attestation of its own; verify the zip if you want the stronger statement.
 
 ## The signing certificate, and what it is not
@@ -288,6 +289,22 @@ boundary against code that is already you. One limit worth naming:
 answers nothing at all when the file cannot be read. Otherwise running that
 transport would have handed every local process the gate it had just been
 given. The stdio transport the install instructions set up opens no port.
+
+An agent drives Plonk by sending the MCP server a short script. The script runs
+in QuickJS, a separate JavaScript engine compiled to WebAssembly, on a thread of
+its own in the server's process. It is given the `plonk` functions and
+`console`: no Node, no files, no network and no imports of its own. It is stopped
+after 2 seconds of computing, or about a second later when the engine has to be
+ended from outside. Its memory is capped at 64 MB and it can make 100 calls
+([limits.ts](mcp/src/codemode/limits.ts)). That keeps a script from doing
+anything Plonk itself cannot. It does not make what Plonk can do harmless: an
+agent allowed to run scripts can move your windows, photograph your screen and
+delete a saved workspace, and your client asks about the script rather than
+about each step. Some of what it can ask for touches files or the
+network: a screenshot is written to the path it names, text is read from an image
+it names, and an update check has Plonk ask GitHub. Installing an update stays a
+tool of its own. To be asked about
+every function by name, start the server with `--tools`.
 
 If something hostile is already running locally with your privileges, Plonk is
 not the weakest thing it has access to. The token is there so it is not the

@@ -1,9 +1,9 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ToolHost } from "../registry.js";
 import { z } from "zod";
 import { call, INTERACTIVE_TIMEOUT_MS, text } from "../api.js";
 import { pointSchema } from "../schemas.js";
 
-export function register(server: McpServer): void {
+export function register(server: ToolHost): void {
   server.tool(
     "measure_screen",
     "Measure the screen in points and pixels, without taking a picture of it. Plonk photographs the screen once and walks out from the given point in all four directions until one pixel is unlike the one before it, which is where an edge is. What comes back is how far the point could travel each way: the run across and the run down. " +

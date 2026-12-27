@@ -1,12 +1,12 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ToolHost } from "../registry.js";
 import { z } from "zod";
 import { call, text, type LaunchResults, type LayoutResults } from "../api.js";
 import { itemsSchema } from "../schemas.js";
 
-export function register(server: McpServer): void {
+export function register(server: ToolHost): void {
   server.tool(
     "apply_layout",
-    "Move and resize windows to build a layout. Each item places one window: 'app' is the app name (fuzzy matched), optional 'title' filters windows of that app by title substring, optional 'screen' is the monitor index from get_state (each monitor can get its own layout — just send items with different 'screen' values; defaults to the screen the window is currently on), 'frame' is {x,y,w,h} as fractions 0..1 of that screen's visible area with origin at TOP-LEFT (left half = {x:0,y:0,w:0.5,h:1}; bottom-right quarter = {x:0.5,y:0.5,w:0.5,h:0.5}; centered 60% = {x:0.2,y:0.15,w:0.6,h:0.7}). Windows are unminimized if needed. Returns per-item success/errors.",
+    "Move and resize windows to build a layout. Each item places one window: 'app' is the app name (fuzzy matched), optional 'title' prefers the window of that app whose title contains it, and another window of the app is used when none does, optional 'screen' is the monitor index from get_state (each monitor can get its own layout — just send items with different 'screen' values; defaults to the screen the window is currently on), 'frame' is {x,y,w,h} as fractions 0..1 of that screen's visible area with origin at TOP-LEFT (left half = {x:0,y:0,w:0.5,h:1}; bottom-right quarter = {x:0.5,y:0.5,w:0.5,h:0.5}; centered 60% = {x:0.2,y:0.15,w:0.6,h:0.7}). Windows are unminimized if needed. Returns per-item success/errors.",
     { items: itemsSchema },
     async ({ items }) => text(await call<LayoutResults>("/layout", { method: "POST", body: { items } }))
   );
@@ -40,7 +40,7 @@ export function register(server: McpServer): void {
       zone: z
         .union([z.number().int().min(1), z.string().min(1)])
         .describe("1-based zone number as shown on the drag overlay, or the zone's name from get_state.zone_sets"),
-      title: z.string().optional().describe("Only windows whose title contains this substring"),
+      title: z.string().optional().describe("Prefer windows whose title contains this; when none does, another window of the app is used"),
       screen: z.number().int().optional().describe("Monitor index; defaults to the one the window is on"),
     },
     async (args) => text(await call("/layout/zone", { method: "POST", body: args }))
