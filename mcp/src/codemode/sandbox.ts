@@ -20,11 +20,12 @@ export interface Options {
 /** Threads at once. Node has been seen to lock up starting a hundred together. */
 const MAX_RUNNING = 8;
 let running = 0;
-const queue: (() => void)[] = [];
+const queue: ((go: boolean) => void)[] = [];
 const cancels = new Set<() => void>();
 
 /** For when the client is gone: no script makes another call. */
 export function cancelAll(): void {
+  for (const start of queue.splice(0)) start(false);
   for (const cancel of [...cancels]) cancel();
 }
 
@@ -33,17 +34,19 @@ export async function runInSandbox(
   functions: Map<string, HostFunction>,
   options: Options = {}
 ): Promise<Outcome> {
-  if (running >= MAX_RUNNING) await new Promise<void>((resolve) => queue.push(resolve));
-  else running++;
+  if (running < MAX_RUNNING) running++;
+  else if (!(await new Promise<boolean>((resolve) => queue.push(resolve)))) return failed("cancelled");
   try {
     return await runOne(code, functions, options);
   } finally {
     // The place goes straight to whoever is next, so the count never dips.
     const next = queue.shift();
-    if (next) next();
+    if (next) next(true);
     else running--;
   }
 }
+
+const failed = (error: string): Outcome => ({ error, logs: [], refused: [], unawaited: false });
 
 async function runOne(
   code: string,
@@ -51,7 +54,6 @@ async function runOne(
   { limits: overrides, signal }: Options
 ): Promise<Outcome> {
   const limits = { ...LIMITS, ...overrides };
-  const failed = (error: string): Outcome => ({ error, logs: [], refused: [], unawaited: false });
   if (signal?.aborted) return failed("cancelled");
 
   const inFlight = new Set<Promise<void>>();

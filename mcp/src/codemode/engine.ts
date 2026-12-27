@@ -27,8 +27,10 @@ const PAGES = 256;
 const PRELUDE = `(names) => {
   const call = globalThis.__call, log = globalThis.__log, lose = globalThis.__lost, plonk = {};
   delete globalThis.__call; delete globalThis.__log; delete globalThis.__lost;
+  const ask = async (name, args = {}) => JSON.parse(await call(name, JSON.stringify(args)));
+  const asked = new WeakSet();
   for (const name of names)
-    plonk[name] = async (args = {}) => JSON.parse(await call(name, JSON.stringify(args)));
+    plonk[name] = (args) => { const answer = ask(name, args); asked.add(answer); return answer; };
   const show = (v) => {
     if (typeof v === "string") return v;
     try { return v instanceof Error ? String(v) : JSON.stringify(v) ?? String(v); } catch { return "(cannot be shown)"; }
@@ -42,12 +44,13 @@ const PRELUDE = `(names) => {
       throw error;
     },
   });
-  // forEach drops the promises an async callback returns, and their errors.
+  // forEach drops the promises an async callback returns, and their errors. A
+  // call handed straight back is not one: it may be kept, and is counted anyway.
   const each = Array.prototype.forEach;
   Array.prototype.forEach = function (visit, self) {
     each.call(this, (...args) => {
       const result = visit.apply(self, args);
-      if (result instanceof Promise) result.catch((e) => lose(e?.name === "Error" ? e.message : String(e), true));
+      if (result instanceof Promise && !asked.has(result)) result.catch((e) => lose(e?.name === "Error" ? e.message : String(e), true));
     });
   };
   globalThis.console = { log: print, info: print, warn: print, error: print, debug: print };

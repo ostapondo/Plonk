@@ -157,6 +157,9 @@ test("a refusal nobody awaited is still told", async () => {
     assert.equal(lost.refused.length, 1, code);
     assert.equal(lost.unawaited, true, code);
   }
+  const kept = "const jobs = []; [1].forEach(() => jobs.push(plonk.f())); [2].forEach((i) => jobs[i] = plonk.f());" +
+    "for (const job of jobs) try { await job } catch {} return 1";
+  assert.equal((await run(kept, { f })).unawaited, false);
   const main = "async function main() { await plonk.f(); return 7 }\nmain();";
   assert.match((await run(main, { f })).error, /switched off/);
   assert.equal((await run(main, { f: async () => 1 })).value, 7);
@@ -191,6 +194,13 @@ test("many runs at once take turns, and all can be cancelled", async () => {
   const f = () => new Promise((resolve) => setTimeout(resolve, 5));
   const going = run("for (;;) await plonk.f()", { f });
   await new Promise((resolve) => setTimeout(resolve, 100));
+  let calls = 0;
+  const counted = async () => { calls++; await f(); };
+  const more = Array.from({ length: 12 }, () => run("for (let i = 0; i < 50; i++) await plonk.f()", { f: counted }));
+  await new Promise((resolve) => setTimeout(resolve, 100));
   cancelAll();
-  assert.equal((await going).error, "cancelled");
+  const before = calls;
+  for (const { error } of await Promise.all([going, ...more])) assert.equal(error, "cancelled");
+  assert.equal(calls, before);
+  assert.equal((await run("return 1")).value, 1);
 });
