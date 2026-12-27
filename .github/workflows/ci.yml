@@ -26,6 +26,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: ./scripts/lint.sh
 
+  # Two versions of swift-format can disagree about the same line, so the
+  # Xcode it comes with is named here rather than left to whatever the runner
+  # image defaults to that week. Raising it goes in the same pull request as
+  # whatever ./scripts/format.sh then changes.
+  format:
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: swift format --version
+      - run: ./scripts/format.sh --check
+
   # SECURITY.md asks people to grant Accessibility and Screen Recording on the
   # strength of what it says. This is the half of that page a script can settle,
   # so a commit that quietly falsifies one of its claims fails here rather than

@@ -87,6 +87,7 @@ Each line is a subshell, so the block runs as written from the repository root:
 (cd App && swift build)          # must pass before any commit
 ./scripts/test.sh                # unit tests — must pass
 ./scripts/lint.sh                # style rules — must pass
+./scripts/format.sh --check      # Swift formatting — must pass; without --check it fixes
 (cd mcp && npm test)             # must pass when mcp/ changed
 node scripts/check-zone-sets.mjs # must pass when zone-sets/ changed
 node scripts/check-strings.mjs   # must pass when any user-facing text changed
@@ -95,8 +96,8 @@ node scripts/check-strings.mjs   # must pass when any user-facing text changed
 curl -s 127.0.0.1:43917/ping     # smoke test while the app is running
 ```
 
-The first six need no signing certificate. `build.sh` does, and refuses
-rather than produce a bundle that cannot hold its permissions; see
+Everything above `build.sh` needs no signing certificate. That one does, and
+refuses rather than produce a bundle that cannot hold its permissions; see
 [CONTRIBUTING.md](CONTRIBUTING.md) for why and how to make one.
 
 `scripts/lint.sh` enforces the file-length rule above, plus no emoji, no
@@ -104,6 +105,11 @@ trailing whitespace and a final newline. Files already over 300 lines are
 recorded in `scripts/line-limit-baseline` with the length they had that day:
 they may shrink, never grow, and a new file has to come in under the limit
 outright. Shortening one means lowering its number in the same commit.
+
+`scripts/format.sh` runs the `swift-format` that ships with the Swift toolchain,
+so it is not a dependency; its rules are in `.swift-format`. CI pins the Xcode
+it takes it from, because versions can disagree. Format before counting lines:
+wrapping can push a file over the limit.
 
 Anything that decides where a window lands is checked by hand, because none of
 it is reachable from the unit suite. `scripts/testbench.sh up 4` opens

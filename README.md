@@ -269,6 +269,7 @@ subshell, so paste the block from the repository root.
 (cd App && swift build)                    # the app compiles
 ./scripts/test.sh                          # the unit suite
 ./scripts/lint.sh                          # style rules, no dependencies
+./scripts/format.sh                        # formats the Swift; ships with Swift itself
 (cd mcp && npm ci && npm test)             # the MCP server
 node scripts/check-zone-sets.mjs           # the layouts in zone-sets/
 node scripts/check-strings.mjs             # every word the user reads
