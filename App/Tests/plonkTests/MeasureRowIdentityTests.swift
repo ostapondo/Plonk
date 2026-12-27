@@ -72,7 +72,9 @@ struct MeasureRowIdentityTests {
             host.frame = CGRect(x: 0, y: 0, width: width, height: 200)
             host.layoutSubtreeIfNeeded()
             let slider = try #require(find(MeasureSlider.Control.self, in: host).first)
-            #expect(expected.contains(slider.frame.width.rounded()))
+            // SwiftUI sizes the alignment rect; macOS 15 draws the frame wider than that.
+            let laidOut = slider.alignmentRect(forFrame: slider.frame).width
+            #expect(expected.contains(laidOut.rounded()))
         }
     }
 
