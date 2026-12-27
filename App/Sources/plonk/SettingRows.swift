@@ -32,9 +32,9 @@ struct SettingRow<Trailing: View>: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                HStack(spacing: 12) {
+                HStack(spacing: 0) {
                     labels.layoutPriority(titleFirst ? 1 : 0)
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 12)
                     trailing.layoutPriority(titleFirst ? 0 : 1)
                 }
             }
@@ -123,6 +123,8 @@ struct ColorRow: View {
     let title: LocalizedStringResource
     /// What the colour falls back to, drawn in the well while nothing is set.
     let fallback: NSColor
+    /// Drawn in the well instead, where it falls back to several colours.
+    var several: [NSColor] = []
     /// Where the colour comes from, before one is chosen and after.
     let following: LocalizedStringResource
     let custom: LocalizedStringResource
@@ -142,11 +144,24 @@ struct ColorRow: View {
                     ), supportsOpacity: false
                 )
                 .labelsHidden()
+                .overlay { if hex == nil, !several.isEmpty { stripes } }
+                .accessibilityValue(Text(hex == nil ? following : custom))
                 Button(String(localized: clearTitle)) { commit(nil) }
                     .buttonStyle(.chipCompact)
                     .disabled(hex == nil)
             }
         }
+    }
+
+    /// Covers the colour of the well and not its rim, and lets the click by.
+    private var stripes: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(several.enumerated()), id: \.offset) { Color(nsColor: $1) }
+        }
+        .clipShape(Capsule())
+        .padding(3)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

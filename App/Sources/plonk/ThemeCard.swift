@@ -12,16 +12,16 @@ struct ThemeCard: View {
                 ThemePreview(theme: theme)
                     .frame(height: 96)
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                // The note goes under the name where it does not fit beside it.
+                // The note goes under the name where it does not fit beside it,
+                // and in every card where it does not fit in one.
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        name.fixedSize()
-                        Spacer(minLength: 0)
-                        note.fixedSize()
+                    ZStack {
+                        ForEach(AppearanceSettings.Theme.allCases) { line($0).hidden() }
+                        line(theme)
                     }
                     VStack(alignment: .leading, spacing: 0) {
-                        name
-                        note.fixedSize(horizontal: false, vertical: true)
+                        name(theme)
+                        note(theme).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .padding(.horizontal, 4)
@@ -40,8 +40,22 @@ struct ThemeCard: View {
     }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 14, style: .continuous) }
-    private var name: some View { Text(theme.title).font(.system(size: 13)).foregroundStyle(Ink.text) }
-    private var note: some View { Text(theme.note).font(.system(size: 12)).muted() }
+
+    private func line(_ theme: AppearanceSettings.Theme) -> some View {
+        HStack(spacing: 8) {
+            name(theme).fixedSize()
+            Spacer(minLength: 0)
+            note(theme).fixedSize()
+        }
+    }
+
+    private func name(_ theme: AppearanceSettings.Theme) -> some View {
+        Text(theme.title).font(.system(size: 13)).foregroundStyle(Ink.text)
+    }
+
+    private func note(_ theme: AppearanceSettings.Theme) -> some View {
+        Text(theme.note).font(.system(size: 12)).muted()
+    }
 }
 
 /// A drawing of what a theme looks like, not a live view of one: the colours

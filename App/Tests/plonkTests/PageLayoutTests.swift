@@ -16,10 +16,11 @@ struct PageLayoutTests {
         #expect(layout.lines(of: [], within: 100).isEmpty)
     }
 
-    /// The page at 800 points still has room for two columns; the narrowest
+    /// The page of the narrowest window with a full sidebar, 780, still has room for two columns; the narrowest
     /// window, with the icon rail, does not.
     @Test func columnsStackOnlyWhereTheyWouldBeCramped() {
-        let layout = ColumnsLayout(breakpoint: 510)
+        let layout = ColumnsLayout(breakpoint: 500)
+        #expect(layout.columnWidth(in: 506) == 233)
         #expect(layout.columnWidth(in: 526) == 243)
         #expect(layout.columnWidth(in: 494) == nil)
     }

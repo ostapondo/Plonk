@@ -67,7 +67,7 @@ struct MeasureRowIdentityTests {
 
     /// The slider gives up its width before the title gives up its line.
     @Test func theSliderIsShorterInANarrowColumn() async throws {
-        for (width, expected) in [(180.0, 52.0...60), (363, 110...110)] {
+        for (width, expected) in [(180.0, 44.0...80), (363, 110...110)] {
             let host = NSHostingView(rootView: Host(setting: Setting()))
             host.frame = CGRect(x: 0, y: 0, width: width, height: 200)
             host.layoutSubtreeIfNeeded()

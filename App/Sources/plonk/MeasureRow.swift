@@ -83,7 +83,7 @@ struct MeasureRow: View {
                     move: { edit.previewSliderReading(Decimal($0)) },
                     end: { edit.endSliderTracking(Decimal($0), commit: save) }
                 )
-                .frame(minWidth: 52, idealWidth: 110, maxWidth: 110)
+                .frame(minWidth: 44, idealWidth: 110, maxWidth: 110)
                 .frame(height: 22)
                 SettingsNumberInput(
                     title: title, edit: edit, value: unit.reading(value), unit: unit.suffix,
