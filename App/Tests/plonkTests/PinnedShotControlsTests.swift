@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -7,8 +8,9 @@ struct PinnedShotControlsTests {
     @Test func hoverControlsMatchTheWindowLayout() throws {
         _ = NSApplication.shared
         let controls = PinnedShotControls(close: {}, unpin: {})
-        controls.arrange(in: CGRect(x: 0, y: 0, width: 183, height: 163),
-                         detached: false, percent: 100)
+        controls.arrange(
+            in: CGRect(x: 0, y: 0, width: 183, height: 163),
+            detached: false, percent: 100)
 
         #expect(controls.subviews.count == 3)
         let buttons = controls.subviews.compactMap { $0 as? QuickShotButton }
@@ -39,8 +41,9 @@ struct PinnedShotControlsTests {
     @Test func controlsFitAtTheMinimumHoverSize() throws {
         _ = NSApplication.shared
         let controls = PinnedShotControls(close: {}, unpin: {})
-        controls.arrange(in: CGRect(x: 0, y: 0, width: 70, height: 70),
-                         detached: false, percent: 100)
+        controls.arrange(
+            in: CGRect(x: 0, y: 0, width: 70, height: 70),
+            detached: false, percent: 100)
 
         let close = try #require(controls.subviews.first)
         let unpin = try #require(controls.subviews.dropFirst().first)
@@ -54,8 +57,9 @@ struct PinnedShotControlsTests {
     @Test func detachedControlsFitInOneRow() throws {
         _ = NSApplication.shared
         let controls = PinnedShotControls(close: {}, unpin: {})
-        controls.arrange(in: CGRect(origin: .zero, size: PinnedShotControls.rowSize),
-                         detached: true, percent: 150)
+        controls.arrange(
+            in: CGRect(origin: .zero, size: PinnedShotControls.rowSize),
+            detached: true, percent: 150)
 
         let close = try #require(controls.subviews.first)
         let unpin = try #require(controls.subviews.dropFirst().first)

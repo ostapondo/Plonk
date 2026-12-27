@@ -63,16 +63,18 @@ final class HotkeyManager {
     }
 
     private func register() {
-        let signature = OSType(0x5348_594B) // 'SHYK'
+        let signature = OSType(0x5348_594B)  // 'SHYK'
         var taken: [HotkeyAction] = []
         for (index, action) in HotkeyAction.allCases.enumerated() {
             guard let hotkey = bindings[action],
-                  !suspended || allowedWhileSuspended?(action, hotkey) == true else { continue }
+                !suspended || allowedWhileSuspended?(action, hotkey) == true
+            else { continue }
             let id = UInt32(index + 1)
             var ref: EventHotKeyRef?
-            let status = RegisterEventHotKey(hotkey.keyCode, hotkey.carbonModifiers,
-                                             EventHotKeyID(signature: signature, id: id),
-                                             GetApplicationEventTarget(), 0, &ref)
+            let status = RegisterEventHotKey(
+                hotkey.keyCode, hotkey.carbonModifiers,
+                EventHotKeyID(signature: signature, id: id),
+                GetApplicationEventTarget(), 0, &ref)
             if status == noErr, let ref {
                 actions[id] = action
                 refs.append(ref)
@@ -103,20 +105,23 @@ final class HotkeyManager {
             EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyReleased)),
         ]
         let selfPtr = UnsafeMutableRawPointer(Unmanaged.passUnretained(self).toOpaque())
-        InstallEventHandler(GetApplicationEventTarget(), { _, event, userData in
-            guard let event, let userData else { return noErr }
-            var hkID = EventHotKeyID()
-            GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
-                              nil, MemoryLayout<EventHotKeyID>.size, nil, &hkID)
-            let manager = Unmanaged<HotkeyManager>.fromOpaque(userData).takeUnretainedValue()
-            guard let action = manager.actions[hkID.id] else { return noErr }
-            let released = GetEventKind(event) == UInt32(kEventHotKeyReleased)
-            let generation = manager.generation
-            DispatchQueue.main.async {
-                guard generation == manager.generation else { return }
-                (released ? manager.onActionUp : manager.onAction)?(action)
-            }
-            return noErr
-        }, 2, &eventTypes, selfPtr, nil)
+        InstallEventHandler(
+            GetApplicationEventTarget(),
+            { _, event, userData in
+                guard let event, let userData else { return noErr }
+                var hkID = EventHotKeyID()
+                GetEventParameter(
+                    event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
+                    nil, MemoryLayout<EventHotKeyID>.size, nil, &hkID)
+                let manager = Unmanaged<HotkeyManager>.fromOpaque(userData).takeUnretainedValue()
+                guard let action = manager.actions[hkID.id] else { return noErr }
+                let released = GetEventKind(event) == UInt32(kEventHotKeyReleased)
+                let generation = manager.generation
+                DispatchQueue.main.async {
+                    guard generation == manager.generation else { return }
+                    (released ? manager.onActionUp : manager.onAction)?(action)
+                }
+                return noErr
+            }, 2, &eventTypes, selfPtr, nil)
     }
 }

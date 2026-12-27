@@ -13,10 +13,13 @@ struct ShortcutGuideView: View {
 
     private var grouped: [(menu: String, items: [ShortcutGuide.Item])] {
         let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
-        let matching = needle.isEmpty ? items : items.filter {
-            $0.title.lowercased().contains(needle) || $0.keys.lowercased().contains(needle)
-                || $0.menu.lowercased().contains(needle)
-        }
+        let matching =
+            needle.isEmpty
+            ? items
+            : items.filter {
+                $0.title.lowercased().contains(needle) || $0.keys.lowercased().contains(needle)
+                    || $0.menu.lowercased().contains(needle)
+            }
         // Menu order is the order they appear in the bar, which is the order
         // the user already knows.
         return matching.groupedPreservingOrder(by: \.menu).map { ($0.key, $0.elements) }
@@ -42,8 +45,10 @@ struct ShortcutGuideView: View {
                     .padding(40)
             } else {
                 ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 22)],
-                              alignment: .leading, spacing: 22) {
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 240), spacing: 22)],
+                        alignment: .leading, spacing: 22
+                    ) {
                         ForEach(grouped, id: \.menu) { group in
                             VStack(alignment: .leading, spacing: 5) {
                                 Text(group.menu)
@@ -82,9 +87,10 @@ final class ShortcutGuidePanel: NSPanel {
     var onClose: (() -> Void)?
 
     init(appName: String, items: [ShortcutGuide.Item]) {
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 720, height: 460),
-                   styleMask: [.titled, .closable, .resizable, .utilityWindow, .nonactivatingPanel],
-                   backing: .buffered, defer: false)
+        super.init(
+            contentRect: NSRect(x: 0, y: 0, width: 720, height: 460),
+            styleMask: [.titled, .closable, .resizable, .utilityWindow, .nonactivatingPanel],
+            backing: .buffered, defer: false)
         title = String(localized: .guideWindowTitle(appName))
         isFloatingPanel = true
         level = .floating

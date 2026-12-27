@@ -36,7 +36,8 @@ final class InputFieldEditor: NSTextView {
         isHandlingMarkedKey = hasMarkedText()
         defer { isHandlingMarkedKey = false }
         if !isHandlingMarkedKey, let field, field.handlesVerticalArrows,
-           let amount = NumberInputStep.amount(for: event) {
+            let amount = NumberInputStep.amount(for: event)
+        {
             field.onEvent(.stepped(amount))
             return
         }
@@ -62,7 +63,10 @@ final class InputFieldEditor: NSTextView {
     }
 
     private func updateComposition(_ update: () -> Void) {
-        guard !updatingComposition else { update(); return }
+        guard !updatingComposition else {
+            update()
+            return
+        }
         updatingComposition = true
         update()
         updatingComposition = false

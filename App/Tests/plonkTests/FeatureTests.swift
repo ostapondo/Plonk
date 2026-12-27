@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 // A feature switched off is off for every surface that asks config: the

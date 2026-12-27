@@ -1,5 +1,6 @@
 import CoreGraphics
 import Testing
+
 @testable import plonk
 
 struct ScrollShotLayoutTests {
@@ -43,9 +44,10 @@ struct ScrollShotLayoutTests {
 
     @Test func theSecondaryToolbarAlignsToTheRightEdge() {
         let box = CGRect(x: 150, y: 200, width: 320, height: 200)
-        let placement = QuickShotLayout.place(dimensions: CGSize(width: 120, height: 24),
-                                              toolbar: CGSize(width: 260, height: 42),
-                                              selection: box, area: area, trailingToolbar: true)
+        let placement = QuickShotLayout.place(
+            dimensions: CGSize(width: 120, height: 24),
+            toolbar: CGSize(width: 260, height: 42),
+            selection: box, area: area, trailingToolbar: true)
         #expect(placement.toolbar.maxX == box.maxX)
         #expect(placement.toolbar.minY == box.maxY + 8)
         #expect(placement.dimensions.minX == box.minX)

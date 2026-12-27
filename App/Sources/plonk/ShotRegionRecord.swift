@@ -13,7 +13,8 @@ struct ShotRegionRecord {
 
     func rect(on display: Display?) -> CGRect? {
         guard let display, display == self.display, !rect.isEmpty,
-              CGRect(origin: .zero, size: display.pixels).contains(rect) else { return nil }
+            CGRect(origin: .zero, size: display.pixels).contains(rect)
+        else { return nil }
         return rect
     }
 }

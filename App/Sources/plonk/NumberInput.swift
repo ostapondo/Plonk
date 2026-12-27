@@ -2,7 +2,8 @@ import SwiftUI
 
 struct NumberInput: View {
     enum Event {
-        case changed, compositionStarted, confirmed, blurred, cancelled, stepped(NumberInputDraft.Result)
+        case changed, compositionStarted, confirmed, blurred, cancelled
+        case stepped(NumberInputDraft.Result)
     }
 
     let title: LocalizedStringResource
@@ -13,9 +14,11 @@ struct NumberInput: View {
     let onEvent: (Event) -> Void
 
     var body: some View {
-        Input(title: title, text: draft.text, width: width, unit: unit, error: error,
-              revision: draft.revision, handlesVerticalArrows: allowsStepping, normalize: NumberInputDraft.normalized,
-              onEvent: handle) {
+        Input(
+            title: title, text: draft.text, width: width, unit: unit, error: error,
+            revision: draft.revision, handlesVerticalArrows: allowsStepping, normalize: NumberInputDraft.normalized,
+            onEvent: handle
+        ) {
             if let unit {
                 Text(unit).font(.caption).foregroundStyle(.secondary)
             }
@@ -49,8 +52,9 @@ struct NumberInput: View {
             if let min = draft.minimum, let max = draft.maximum {
                 let low = NSDecimalNumber(decimal: min).stringValue
                 let high = reading(max)
-                return integer ? .numberInputIntegerRange(attempted, low, high)
-                               : .numberInputNumberRange(attempted, low, high)
+                return integer
+                    ? .numberInputIntegerRange(attempted, low, high)
+                    : .numberInputNumberRange(attempted, low, high)
             }
             if let min = draft.minimum { return .numberInputMinimum(attempted, reading(min)) }
             if let max = draft.maximum { return .numberInputMaximum(attempted, reading(max)) }

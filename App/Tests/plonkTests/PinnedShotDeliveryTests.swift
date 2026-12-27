@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -15,10 +16,12 @@ struct PinnedShotDeliveryTests {
         model.config.shotPinMode = .live
         var remembered: CGRect?
         var attempts = 0
-        let session = QuickShotSession(previousApp: nil, model: model, lastRegion: nil,
-                                       rememberRegion: { remembered = $0.rect }, folder: { "/tmp" },
-                                       onClose: { didClose.yield(()) }, onEditor: { _, _ in },
-                                       onFinish: { _, _ in }, pinMode: model.config.shotPinMode) { mode, source, document in
+        let session = QuickShotSession(
+            previousApp: nil, model: model, lastRegion: nil,
+            rememberRegion: { remembered = $0.rect }, folder: { "/tmp" },
+            onClose: { didClose.yield(()) }, onEditor: { _, _ in },
+            onFinish: { _, _ in }, pinMode: model.config.shotPinMode
+        ) { mode, source, document in
             attempts += 1
             #expect(mode == .live)
             #expect(source.rect.size == document.image.size)
@@ -53,10 +56,12 @@ struct PinnedShotDeliveryTests {
         let (presentation, didPresent) = AsyncStream<Void>.makeStream()
         let (returned, didReturn) = AsyncStream<Bool>.makeStream()
         var closes = 0
-        let session = QuickShotSession(previousApp: nil, model: AppModel(), lastRegion: nil,
-                                       rememberRegion: { _ in Issue.record("Cancelled pins must not remember a selection") },
-                                       folder: { "/tmp" }, onClose: { closes += 1 },
-                                       onEditor: { _, _ in }, onFinish: { _, _ in }, pinMode: .live) { _, _, _ in
+        let session = QuickShotSession(
+            previousApp: nil, model: AppModel(), lastRegion: nil,
+            rememberRegion: { _ in Issue.record("Cancelled pins must not remember a selection") },
+            folder: { "/tmp" }, onClose: { closes += 1 },
+            onEditor: { _, _ in }, onFinish: { _, _ in }, pinMode: .live
+        ) { _, _, _ in
             didStart.yield(())
             _ = await presentation.first { _ in true }
             didReturn.yield(Task.isCancelled)
@@ -76,10 +81,12 @@ struct PinnedShotDeliveryTests {
         for isText in [true, false] {
             let model = AppModel()
             model.config.shotAfterCapture = isText ? .quickActions : .editor
-            let session = QuickShotSession(previousApp: nil, model: model, lastRegion: nil,
-                                           rememberRegion: { _ in }, folder: { "/tmp" }, onClose: {},
-                                           onEditor: { _, _ in }, onFinish: { _, _ in },
-                                           onImage: isText ? { _ in } : nil, pinMode: .still) { _, _, _ in
+            let session = QuickShotSession(
+                previousApp: nil, model: model, lastRegion: nil,
+                rememberRegion: { _ in }, folder: { "/tmp" }, onClose: {},
+                onEditor: { _, _ in }, onFinish: { _, _ in },
+                onImage: isText ? { _ in } : nil, pinMode: .still
+            ) { _, _, _ in
                 Issue.record("Only Region Quick Actions should deliver a pin")
                 return false
             }
@@ -93,9 +100,11 @@ struct PinnedShotDeliveryTests {
     private func makeWindow(in session: QuickShotSession) throws -> QuickShotWindow {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)
-        let context = try #require(CGContext(data: nil, width: 320, height: 240, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpaceCreateDeviceRGB(),
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 320, height: 240, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: screen.frame.size)
         return session.addWindow(for: screen, bitmap: bitmap)
     }

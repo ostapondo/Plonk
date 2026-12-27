@@ -9,7 +9,11 @@ struct HomeStatus: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        Columns { agents } trailing: { api }
+        Columns {
+            agents
+        } trailing: {
+            api
+        }
     }
 
     // MARK: - Agents

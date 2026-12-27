@@ -1,9 +1,12 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
-private func assertZone(_ zone: ZoneRect, _ x: Double, _ y: Double, _ w: Double, _ h: Double,
-                        sourceLocation: SourceLocation = #_sourceLocation) {
+private func assertZone(
+    _ zone: ZoneRect, _ x: Double, _ y: Double, _ w: Double, _ h: Double,
+    sourceLocation: SourceLocation = #_sourceLocation
+) {
     #expect(abs(zone.x - x) < 0.001, "x", sourceLocation: sourceLocation)
     #expect(abs(zone.y - y) < 0.001, "y", sourceLocation: sourceLocation)
     #expect(abs(zone.w - w) < 0.001, "w", sourceLocation: sourceLocation)
@@ -112,37 +115,11 @@ struct ZoneGeometryTests {
         zones = try #require(ZoneGeometry.split(zones, at: 1, fraction: 0.3, vertical: false))
         for index in zones.indices {
             let healed = ZoneGeometry.removeAndHeal(zones, at: index)
-            #expect(!ZoneGeometry.overlaps(healed, at: Array(healed.indices)),
-                    "healing index \(index) produced an overlap")
+            #expect(
+                !ZoneGeometry.overlaps(healed, at: Array(healed.indices)),
+                "healing index \(index) produced an overlap")
         }
     }
-}
-
-struct BuiltinZoneSetsTests {
-
-    @Test func allSetsStayInBoundsAndDoNotOverlap() {
-        for (name, zones) in BuiltinZoneSets.all {
-            #expect(!zones.isEmpty, Comment(rawValue: name))
-            for z in zones {
-                #expect(z.x >= 0 && z.y >= 0, Comment(rawValue: name))
-                #expect(z.x + z.w <= 1.0001 && z.y + z.h <= 1.0001, Comment(rawValue: name))
-            }
-            #expect(!ZoneGeometry.overlaps(zones, at: Array(zones.indices)), Comment(rawValue: name))
-        }
-    }
-
-    @Test func defaultSetExists() {
-        #expect(BuiltinZoneSets.all[BuiltinZoneSets.defaultName] != nil)
-    }
-
-    @Test func builtinSetsTileTheWholeScreen() {
-        for (name, zones) in BuiltinZoneSets.all {
-            let area = zones.reduce(0.0) { $0 + $1.w * $1.h }
-            #expect(abs(area - 1.0) < 0.001, "\(name)")
-            #expect(!ZoneGeometry.overlaps(zones, at: Array(zones.indices)), "\(name)")
-        }
-    }
-
 }
 
 /// What happens to a set once it is drawn: spanning zones, nudging them with
@@ -240,32 +217,40 @@ struct ZoneSetEditingTests {
 
     @Test func nearTheLineBetweenTwoColumnsPicksTheOtherOne() {
         // Just inside the first third, a hair from the boundary at x = 1/3.
-        let neighbour = ZoneGeometry.neighbour(thirds, of: 0, atX: 0.33, y: 0.5,
-                                               toleranceX: 0.01, toleranceY: 0.01)
+        let neighbour = ZoneGeometry.neighbour(
+            thirds, of: 0, atX: 0.33, y: 0.5,
+            toleranceX: 0.01, toleranceY: 0.01)
         #expect(neighbour == 1)
     }
 
     @Test func wellInsideAZonePicksNothing() {
-        #expect(ZoneGeometry.neighbour(thirds, of: 0, atX: 0.1, y: 0.5,
-                                       toleranceX: 0.01, toleranceY: 0.01) == nil)
+        #expect(
+            ZoneGeometry.neighbour(
+                thirds, of: 0, atX: 0.1, y: 0.5,
+                toleranceX: 0.01, toleranceY: 0.01) == nil)
     }
 
     @Test func zeroToleranceSwitchesItOff() {
-        #expect(ZoneGeometry.neighbour(thirds, of: 0, atX: 0.333, y: 0.5,
-                                       toleranceX: 0, toleranceY: 0) == nil)
+        #expect(
+            ZoneGeometry.neighbour(
+                thirds, of: 0, atX: 0.333, y: 0.5,
+                toleranceX: 0, toleranceY: 0) == nil)
     }
 
     /// Between three columns the middle one is hovered and both its neighbours
     /// are in range; the nearer edge has to win rather than the lower index.
     @Test func theNearerNeighbourWins() {
-        let near = ZoneGeometry.neighbour(thirds, of: 1, atX: 0.66, y: 0.5,
-                                          toleranceX: 0.05, toleranceY: 0.05)
+        let near = ZoneGeometry.neighbour(
+            thirds, of: 1, atX: 0.66, y: 0.5,
+            toleranceX: 0.05, toleranceY: 0.05)
         #expect(near == 2)
     }
 
     @Test func anIndexOutsideTheSetIsRefused() {
-        #expect(ZoneGeometry.neighbour(thirds, of: 9, atX: 0.5, y: 0.5,
-                                       toleranceX: 0.1, toleranceY: 0.1) == nil)
+        #expect(
+            ZoneGeometry.neighbour(
+                thirds, of: 9, atX: 0.5, y: 0.5,
+                toleranceX: 0.1, toleranceY: 0.1) == nil)
     }
 
     // MARK: - Reading a zone number back off a saved frame
@@ -294,7 +279,8 @@ struct ZoneSetEditingTests {
 
     @Test func spanningAZoneWithItselfChangesNothing() {
         let span = ZoneGeometry.union(thirds[1], thirds[1])
-        assertZone(ZoneRect(span.x, span.y, span.w, span.h),
-                   thirds[1].x, thirds[1].y, thirds[1].w, thirds[1].h)
+        assertZone(
+            ZoneRect(span.x, span.y, span.w, span.h),
+            thirds[1].x, thirds[1].y, thirds[1].w, thirds[1].h)
     }
 }

@@ -45,9 +45,10 @@ struct PixelGrid {
 
         static func mean(_ colours: [Colour]) -> Colour {
             let count = max(colours.count, 1)
-            return Colour(red: colours.reduce(0) { $0 + $1.red } / count,
-                          green: colours.reduce(0) { $0 + $1.green } / count,
-                          blue: colours.reduce(0) { $0 + $1.blue } / count)
+            return Colour(
+                red: colours.reduce(0) { $0 + $1.red } / count,
+                green: colours.reduce(0) { $0 + $1.green } / count,
+                blue: colours.reduce(0) { $0 + $1.blue } / count)
         }
     }
 
@@ -71,14 +72,17 @@ extension PixelGrid {
         guard width > 0, height > 0 else { return nil }
         let bytesPerRow = width * 4
         var buffer = [UInt8](repeating: 0, count: bytesPerRow * height)
-        guard let context = CGContext(
-            data: &buffer, width: width, height: height, bitsPerComponent: 8,
-            bytesPerRow: bytesPerRow, space: CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else { return nil }
+        guard
+            let context = CGContext(
+                data: &buffer, width: width, height: height, bitsPerComponent: 8,
+                bytesPerRow: bytesPerRow, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else { return nil }
         context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        self.init(width: width, height: height, bytesPerRow: bytesPerRow,
-                  bytesPerPixel: 4, data: Data(buffer))
+        self.init(
+            width: width, height: height, bytesPerRow: bytesPerRow,
+            bytesPerPixel: 4, data: Data(buffer))
     }
 }
 
@@ -119,13 +123,16 @@ enum EdgeDetector {
 
     /// The last pixel in that direction before the step to the next one is
     /// bigger than the tolerance allows.
-    private static func edge(_ grid: PixelGrid, from x: Int, _ y: Int, dx: Int, dy: Int,
-                             _ tolerance: Int) -> (x: Int, y: Int) {
+    private static func edge(
+        _ grid: PixelGrid, from x: Int, _ y: Int, dx: Int, dy: Int,
+        _ tolerance: Int
+    ) -> (x: Int, y: Int) {
         var last = (x: x, y: y)
         guard var previous = sample(grid, x: x, y: y, dx: dx, dy: dy) else { return last }
         var next = (x: x + dx, y: y + dy)
         while let colour = sample(grid, x: next.x, y: next.y, dx: dx, dy: dy),
-              colour.difference(from: previous) <= tolerance {
+            colour.difference(from: previous) <= tolerance
+        {
             last = next
             previous = colour
             next = (x: next.x + dx, y: next.y + dy)
@@ -139,8 +146,10 @@ enum EdgeDetector {
     /// those would otherwise be an edge; three pixels of a real border still
     /// average to a border. Across rather than along, so the boundary the scan
     /// is walking towards stays exactly where it is.
-    private static func sample(_ grid: PixelGrid, x: Int, y: Int,
-                               dx: Int, dy: Int) -> PixelGrid.Colour? {
+    private static func sample(
+        _ grid: PixelGrid, x: Int, y: Int,
+        dx: Int, dy: Int
+    ) -> PixelGrid.Colour? {
         guard let middle = grid.colour(x: x, y: y) else { return nil }
         // Perpendicular to the direction of travel.
         let (ox, oy) = (dy == 0 ? 0 : 1, dx == 0 ? 0 : 1)

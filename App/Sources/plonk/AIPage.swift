@@ -54,18 +54,22 @@ struct AIPage: View {
                         Text(.aiAnyAgent).tag("")
                         Divider()
                         ForEach(agentChoices, id: \.self) { name in
-                            Text(model.connectedAgents.contains(name)
-                                 ? name
-                                 : String(localized: .aiAgentOffline(name))).tag(name)
+                            Text(
+                                model.connectedAgents.contains(name)
+                                    ? name
+                                    : String(localized: .aiAgentOffline(name))
+                            ).tag(name)
                         }
                     }
                     .labelsHidden()
                     .fixedSize()
                 }
-                ToggleRow(title: .aiExclusive,
-                          detail: .aiExclusiveHelp,
-                          isOn: model.binding(\.agentExclusive))
-                    .disabled(model.config.selectedAgent == nil)
+                ToggleRow(
+                    title: .aiExclusive,
+                    detail: .aiExclusiveHelp,
+                    isOn: model.binding(\.agentExclusive)
+                )
+                .disabled(model.config.selectedAgent == nil)
             }
         }
     }
@@ -79,8 +83,9 @@ struct AIPage: View {
             }
             command("Claude Code", "claude mcp add plonk -- npx -y plonk-mcp")
             command("Codex CLI", "codex mcp add plonk -- npx -y plonk-mcp")
-            command(String(localized: .aiAnyMcpClient),
-                    "command: npx, args: [\"-y\", \"plonk-mcp\"]")
+            command(
+                String(localized: .aiAnyMcpClient),
+                "command: npx, args: [\"-y\", \"plonk-mcp\"]")
         }
     }
 
@@ -97,8 +102,10 @@ struct AIPage: View {
     }
 
     private var examples: some View {
-        SettingsCard(title: .aiTrySaying,
-                     note: copied == nil ? .aiClickToCopy : .aiCopied) {
+        SettingsCard(
+            title: .aiTrySaying,
+            note: copied == nil ? .aiClickToCopy : .aiCopied
+        ) {
             ForEach(Array(LocalizedStringResource.aiExamples.enumerated()), id: \.offset) { _, example in
                 SettingBlock {
                     Button {

@@ -40,17 +40,25 @@ final class QuickShotToolbar: NSView {
 
     init(mode: Mode, perform: @escaping (Action) -> Void) {
         if case .scrolling = mode { isSecondary = true } else { isSecondary = false }
-        undo = QuickShotButton(symbol: "arrow.uturn.backward", icon: ShotIcons.undo,
-                               title: .shotEditorUndo) { perform(.undo) }
-        redo = QuickShotButton(symbol: "arrow.uturn.forward", icon: ShotIcons.redo,
-                               title: .shotEditorRedo) { perform(.redo) }
+        undo = QuickShotButton(
+            symbol: "arrow.uturn.backward", icon: ShotIcons.undo,
+            title: .shotEditorUndo
+        ) { perform(.undo) }
+        redo = QuickShotButton(
+            symbol: "arrow.uturn.forward", icon: ShotIcons.redo,
+            title: .shotEditorRedo
+        ) { perform(.redo) }
         super.init(frame: .zero)
         wantsLayer = true
-        layer?.backgroundColor = (isSecondary ? NSColor(srgbRed: 43 / 255, green: 47 / 255, blue: 53 / 255, alpha: 1)
+        layer?.backgroundColor =
+            (isSecondary
+            ? NSColor(srgbRed: 43 / 255, green: 47 / 255, blue: 53 / 255, alpha: 1)
             : Self.surface).cgColor
         layer?.cornerRadius = isSecondary ? 22 : 21
         layer?.borderWidth = 1
-        layer?.borderColor = (isSecondary ? NSColor(srgbRed: 80 / 255, green: 84 / 255, blue: 90 / 255, alpha: 1)
+        layer?.borderColor =
+            (isSecondary
+            ? NSColor(srgbRed: 80 / 255, green: 84 / 255, blue: 90 / 255, alpha: 1)
             : Self.edge).cgColor
         layer?.shadowColor = NSColor.black.cgColor
         layer?.shadowOpacity = isSecondary ? 0.3 : 0.4
@@ -78,8 +86,10 @@ final class QuickShotToolbar: NSView {
 
     private func addPrimary(allowsScrolling: Bool, perform: @escaping (Action) -> Void) {
         tools = Annotation.Kind.toolbarOrder.map { kind in
-            let button = QuickShotButton(symbol: kind.symbol, icon: ShotIcons.annotations[kind],
-                                         title: kind.title) { perform(.tool(kind)) }
+            let button = QuickShotButton(
+                symbol: kind.symbol, icon: ShotIcons.annotations[kind],
+                title: kind.title
+            ) { perform(.tool(kind)) }
             return (button, kind)
         }
         tools.forEach { addSubview($0.0) }
@@ -96,15 +106,17 @@ final class QuickShotToolbar: NSView {
     }
 
     private func addCancel(_ perform: @escaping (Action) -> Void) {
-        addSubview(QuickShotButton(symbol: "xmark", icon: ShotIcons.close, title: .commonCancel, cancel: true) {
-            perform(.cancel)
-        })
+        addSubview(
+            QuickShotButton(symbol: "xmark", icon: ShotIcons.close, title: .commonCancel, cancel: true) {
+                perform(.cancel)
+            })
     }
 
     private func addScroll(selected: Bool, _ perform: @escaping (Action) -> Void) {
         let button = QuickShotButton(symbol: "macwindow.badge.plus", title: .shotScrollTitle) { perform(.scroll) }
-        button.setTemplateImage(ShotIcons.load("ScrollingCapture"), side: 24,
-                                tint: selected ? QuickShotBackdrop.accent : Self.scrollingInk)
+        button.setTemplateImage(
+            ShotIcons.load("ScrollingCapture"), side: 24,
+            tint: selected ? QuickShotBackdrop.accent : Self.scrollingInk)
         button.tooltipTitle = .shotScroll
         button.isSelectedTool = selected
         scroll = button
@@ -116,8 +128,11 @@ final class QuickShotToolbar: NSView {
         switch output {
         case .recognize: presentation = ("text.viewfinder", .shortcutCaptureText)
         case .editor: presentation = ("macwindow", .shotAfterEditor)
-        case .save: presentation = isSecondary ? ("square.and.arrow.down", .shotScrollSave)
-            : ("folder", .shotEditorSaveToFolder)
+        case .save:
+            presentation =
+                isSecondary
+                ? ("square.and.arrow.down", .shotScrollSave)
+                : ("folder", .shotEditorSaveToFolder)
         case .saveAs: presentation = ("square.and.arrow.down", .shotEditorSaveAs)
         case .copy: presentation = ("doc.on.doc", .shotEditorCopy)
         case .pin: return
@@ -131,7 +146,9 @@ final class QuickShotToolbar: NSView {
         case .copy: icon = ShotIcons.load("Copy")
         case .pin: icon = nil
         }
-        let button = QuickShotButton(symbol: presentation.0, icon: icon, title: presentation.1) { perform(.output(output)) }
+        let button = QuickShotButton(symbol: presentation.0, icon: icon, title: presentation.1) {
+            perform(.output(output))
+        }
         if isSecondary { button.setTemplateImage(icon, side: 24, tint: Self.scrollingInk) }
         outputButtons.append(button)
         addSubview(button)
@@ -158,8 +175,9 @@ final class QuickShotToolbar: NSView {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let hoverArea { removeTrackingArea(hoverArea) }
-        let area = NSTrackingArea(rect: .zero, options: [.activeAlways, .inVisibleRect, .mouseEnteredAndExited, .mouseMoved],
-                                  owner: self, userInfo: nil)
+        let area = NSTrackingArea(
+            rect: .zero, options: [.activeAlways, .inVisibleRect, .mouseEnteredAndExited, .mouseMoved],
+            owner: self, userInfo: nil)
         addTrackingArea(area)
         hoverArea = area
     }
@@ -204,7 +222,9 @@ final class QuickShotToolbar: NSView {
     }
 
     private func button(at windowPoint: CGPoint) -> QuickShotButton? {
-        guard let window, window.isVisible, window.attachedSheet == nil, !isHiddenOrHasHiddenAncestor else { return nil }
+        guard let window, window.isVisible, window.attachedSheet == nil, !isHiddenOrHasHiddenAncestor else {
+            return nil
+        }
         let point = convert(windowPoint, from: nil)
         return subviews.first { !$0.isHidden && $0.frame.contains(point) } as? QuickShotButton
     }
@@ -220,8 +240,9 @@ final class QuickShotToolbar: NSView {
         if self.nextStepNumber != nextStepNumber {
             self.nextStepNumber = nextStepNumber
             let button = tools.first(where: { $0.1 == .stepNumber })?.0
-            button?.setTemplateImage(StepToolIcon(number: nextStepNumber).templateImage(),
-                                     side: QuickShotButton.iconSide, tint: QuickShotButton.toolInk)
+            button?.setTemplateImage(
+                StepToolIcon(number: nextStepNumber).templateImage(),
+                side: QuickShotButton.iconSide, tint: QuickShotButton.toolInk)
         }
         for (button, kind) in tools { button.isSelectedTool = kind == tool }
         tintTools()
@@ -241,10 +262,13 @@ final class QuickShotToolbar: NSView {
     }
 
     func fittedSize(availableWidth: CGFloat) -> CGSize {
-        let layout = QuickShotLayout.toolbar(dividers: subviews.map { !($0 is QuickShotButton) },
-                                             availableWidth: availableWidth, secondary: isSecondary)
+        let layout = QuickShotLayout.toolbar(
+            dividers: subviews.map { !($0 is QuickShotButton) },
+            availableWidth: availableWidth, secondary: isSecondary)
         for (view, slot) in zip(subviews, layout.frames) {
-            view.frame = view is QuickShotButton ? slot
+            view.frame =
+                view is QuickShotButton
+                ? slot
                 : CGRect(x: slot.midX, y: slot.midY - 7.5, width: 1, height: 15)
         }
         return layout.size

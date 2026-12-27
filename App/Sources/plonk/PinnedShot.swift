@@ -16,18 +16,22 @@ final class PinnedShot: NSObject, NSWindowDelegate {
     private var starting: Task<Void, Never>?
     private var receiving: Task<Void, Never>?
 
-    init(source: PinnedShotSource, placement: PinnedShotGeometry.Placement, document: PinnedShotDocument?,
-         firstFrame: CGImage, contentSize: CGSize, stream: PinnedShotStream?, annotationDefaults: @escaping () -> AnnotationStyles,
-         onUnpin: @escaping (PinnedShotDocument, PinnedShotGeometry.Placement) -> Bool,
-         onClose: @escaping (PinnedShot) -> Void) {
+    init(
+        source: PinnedShotSource, placement: PinnedShotGeometry.Placement, document: PinnedShotDocument?,
+        firstFrame: CGImage, contentSize: CGSize, stream: PinnedShotStream?,
+        annotationDefaults: @escaping () -> AnnotationStyles,
+        onUnpin: @escaping (PinnedShotDocument, PinnedShotGeometry.Placement) -> Bool,
+        onClose: @escaping (PinnedShot) -> Void
+    ) {
         self.source = source
         self.document = document
         self.annotationDefaults = annotationDefaults
         self.onUnpin = onUnpin
         self.onClose = onClose
         latestFrame = firstFrame
-        panel = PinnedShotPanel(placement: placement, originalSize: contentSize,
-                                mode: stream == nil ? .still : .live)
+        panel = PinnedShotPanel(
+            placement: placement, originalSize: contentSize,
+            mode: stream == nil ? .still : .live)
         super.init()
         panel.delegate = self
         panel.display(firstFrame)
@@ -72,10 +76,14 @@ final class PinnedShot: NSObject, NSWindowDelegate {
         case .still:
             // Keep the original editable screenshot if it carried marks before going live.
             let previous = document.flatMap { $0.hasUnsavedAnnotations ? $0 : nil }
-            guard let still = previous ?? PinnedShotDocument(frame: latestFrame, displaySize: source.rect.size,
-                                                               defaults: annotationDefaults),
-                  let rendered = still.rendered(),
-                  let image = rendered.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+            guard
+                let still = previous
+                    ?? PinnedShotDocument(
+                        frame: latestFrame, displaySize: source.rect.size,
+                        defaults: annotationDefaults),
+                let rendered = still.rendered(),
+                let image = rendered.cgImage(forProposedRect: nil, context: nil, hints: nil)
+            else { return }
             stopStream()
             document = still
             panel.updateOriginalSize(rendered.size)
@@ -109,9 +117,11 @@ final class PinnedShot: NSObject, NSWindowDelegate {
 
     private func unpin() {
         guard panel.attachedSheet == nil else { return }
-        let editing = panel.mode == .live
-            ? PinnedShotDocument(frame: latestFrame, displaySize: source.rect.size,
-                                 preserving: document, defaults: annotationDefaults)
+        let editing =
+            panel.mode == .live
+            ? PinnedShotDocument(
+                frame: latestFrame, displaySize: source.rect.size,
+                preserving: document, defaults: annotationDefaults)
             : document
         guard let editing else { return }
         let saved = PinnedShotGeometry.Placement(frame: panel.frame, percent: panel.percent)

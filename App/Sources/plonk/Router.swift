@@ -71,8 +71,10 @@ final class Router {
     /// config change: applying one is hung on ConfigStore, not on a route.
     var didChangeZones: (() -> Void)?
 
-    init(store: ConfigStore, windows: WindowManager, awake: AwakeManager,
-         agents: AgentRegistry = AgentRegistry(), changes: ChangeBus = ChangeBus()) {
+    init(
+        store: ConfigStore, windows: WindowManager, awake: AwakeManager,
+        agents: AgentRegistry = AgentRegistry(), changes: ChangeBus = ChangeBus()
+    ) {
         self.store = store
         self.windows = windows
         self.awake = awake
@@ -92,8 +94,9 @@ final class Router {
         // is for. Registering from it would let anything on the machine invent
         // agents that appear in the menu bar and in /state.
         if !APIToken.openPaths.contains(path) {
-            agents.touch(header: request.headers["x-plonk-agent"],
-                         pid: request.headers["x-plonk-agent-pid"].flatMap(Int.init))
+            agents.touch(
+                header: request.headers["x-plonk-agent"],
+                pid: request.headers["x-plonk-agent-pid"].flatMap(Int.init))
         }
         if let reason = Self.exclusiveRejection(
             method: request.method, path: path, agent: agent,

@@ -20,16 +20,21 @@ extension Router {
         if let available = body["available"] as? Bool, available != store.config.awakeAvailable {
             store.update { $0.awakeAvailable = available }
         }
-        if let error = awake.set(on, minutes: (body["minutes"] as? NSNumber)?.intValue,
-                                 until: until, pid: (body["pid"] as? NSNumber)?.intValue) {
+        if let error = awake.set(
+            on, minutes: (body["minutes"] as? NSNumber)?.intValue,
+            until: until, pid: (body["pid"] as? NSNumber)?.intValue)
+        {
             respond(.badRequest(error))
             return
         }
         // Neither a missing Accessibility grant nor the battery rule is an
         // error: the request was understood, and "status" says what actually
         // happened.
-        respond(.ok(["ok": true, "awake": awake.isOn, "available": awake.isAvailable,
-                     "status": String(localized: awake.statusText)]))
+        respond(
+            .ok([
+                "ok": true, "awake": awake.isOn, "available": awake.isAvailable,
+                "status": String(localized: awake.statusText),
+            ]))
     }
 
     func awakeState() -> [String: Any] {

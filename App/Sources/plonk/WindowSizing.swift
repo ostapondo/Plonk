@@ -21,12 +21,15 @@ enum WindowSizing {
     /// shrinks from every side, since there is nowhere else for it to go. A
     /// window that would end up under `minimumSide` is handed back as it was.
     static func resized(_ frame: CGRect, by step: CGFloat, within visible: CGRect) -> CGRect {
-        let whole = abs(frame.minX - visible.minX) <= edgeTolerance && abs(frame.maxX - visible.maxX) <= edgeTolerance
+        let whole =
+            abs(frame.minX - visible.minX) <= edgeTolerance && abs(frame.maxX - visible.maxX) <= edgeTolerance
             && abs(frame.minY - visible.minY) <= edgeTolerance && abs(frame.maxY - visible.maxY) <= edgeTolerance
-        let (minX, maxX) = axis(frame.minX, frame.maxX, by: step, within: visible.minX, visible.maxX,
-                                fromBothEnds: whole)
-        let (minY, maxY) = axis(frame.minY, frame.maxY, by: step, within: visible.minY, visible.maxY,
-                                fromBothEnds: whole)
+        let (minX, maxX) = axis(
+            frame.minX, frame.maxX, by: step, within: visible.minX, visible.maxX,
+            fromBothEnds: whole)
+        let (minY, maxY) = axis(
+            frame.minY, frame.maxY, by: step, within: visible.minY, visible.maxY,
+            fromBothEnds: whole)
         let result = CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
         guard result.width >= minimumSide, result.height >= minimumSide else { return frame }
         return result
@@ -37,16 +40,21 @@ enum WindowSizing {
     /// both pinned the window spans the screen on this axis and stays that
     /// way, except that a window filling the whole screen may shrink from
     /// both ends at once (`fromBothEnds`).
-    private static func axis(_ low: CGFloat, _ high: CGFloat, by step: CGFloat,
-                             within lowest: CGFloat, _ highest: CGFloat,
-                             fromBothEnds: Bool) -> (CGFloat, CGFloat) {
+    private static func axis(
+        _ low: CGFloat, _ high: CGFloat, by step: CGFloat,
+        within lowest: CGFloat, _ highest: CGFloat,
+        fromBothEnds: Bool
+    ) -> (CGFloat, CGFloat) {
         let pinnedLow = abs(low - lowest) <= edgeTolerance
         let pinnedHigh = abs(high - highest) <= edgeTolerance
         var a = low
         var b = high
         switch (pinnedLow, pinnedHigh) {
         case (true, true):
-            if step < 0, fromBothEnds { a -= step / 2; b += step / 2 }
+            if step < 0, fromBothEnds {
+                a -= step / 2
+                b += step / 2
+            }
         case (true, false):
             b += step
         case (false, true):

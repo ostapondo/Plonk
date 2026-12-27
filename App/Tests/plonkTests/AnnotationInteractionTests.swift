@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import plonk
 
 struct AnnotationInteractionTests {
@@ -61,7 +62,8 @@ struct AnnotationInteractionTests {
         interaction.begin(.rectangle, at: .zero, color: 0, width: 0.01)
         interaction.end(at: CGPoint(x: 0.5, y: 0.5))
         let rectangle = try #require(interaction.selectedMark)
-        let text = Annotation.text(at: CGPoint(x: 0.75, y: 0.5), content: "Text", style: .init(), captureWidth: rect.width)
+        let text = Annotation.text(
+            at: CGPoint(x: 0.75, y: 0.5), content: "Text", style: .init(), captureWidth: rect.width)
         interaction.commitText(text)
         let point = CGPoint(x: 302, y: 102)
         #expect(interaction.beginEdit(at: point, size: rect.size, viewport: rect, allowsText: true) == true)

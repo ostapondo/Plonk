@@ -138,9 +138,10 @@ final class AwakeManager {
             return nil
         }
         let limit = minutes ?? timeoutMinutes
-        hold(true,
-             end: limit > 0 ? Date().addingTimeInterval(TimeInterval(limit) * 60) : nil,
-             pid: nil)
+        hold(
+            true,
+            end: limit > 0 ? Date().addingTimeInterval(TimeInterval(limit) * 60) : nil,
+            pid: nil)
         return nil
     }
 
@@ -227,8 +228,10 @@ final class AwakeManager {
     }
 
     private func takeAssertion() {
-        let type = keepDisplayOn ? kIOPMAssertionTypePreventUserIdleDisplaySleep
-                                 : kIOPMAssertionTypePreventUserIdleSystemSleep
+        let type =
+            keepDisplayOn
+            ? kIOPMAssertionTypePreventUserIdleDisplaySleep
+            : kIOPMAssertionTypePreventUserIdleSystemSleep
         let result = IOPMAssertionCreateWithName(
             type as CFString,
             IOPMAssertionLevel(kIOPMAssertionLevelOn),

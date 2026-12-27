@@ -23,7 +23,8 @@ enum AnnotationConstraint {
             let length = hypot(dx, dy)
             delta = CGPoint(x: length * cos(angle), y: length * sin(angle))
         }
-        return CGPoint(x: start.x + delta.x / imageSize.width,
-                       y: start.y + delta.y / imageSize.height)
+        return CGPoint(
+            x: start.x + delta.x / imageSize.width,
+            y: start.y + delta.y / imageSize.height)
     }
 }

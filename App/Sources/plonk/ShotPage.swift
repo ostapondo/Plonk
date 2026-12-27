@@ -79,8 +79,9 @@ struct ShotPage: View {
                 }
             }
             SettingsCard(title: .shotOutput) {
-                ToggleRow(title: .shotCopyOnSave,
-                          isOn: model.binding(\.shotCopyToClipboard))
+                ToggleRow(
+                    title: .shotCopyOnSave,
+                    isOn: model.binding(\.shotCopyToClipboard))
                 SettingRow(title: .shotSaveFolder) {
                     HStack(spacing: 7) {
                         // Committed on Return or when focus leaves, so typing a

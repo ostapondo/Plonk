@@ -4,7 +4,8 @@ import ApplicationServices
 extension QuickShotSession {
     func beginScrolling(in window: QuickShotWindow, displayID: CGDirectDisplayID) {
         guard onClose != nil, scrolling == nil, let region = window.canvas.scrollSelection,
-              let source = window.canvas.regionFrame else { return }
+            let source = window.canvas.regionFrame
+        else { return }
         // The result opens on a fresh canvas, so marks drawn on the selection would be lost.
         let marked = windows.contains { !$0.canvas.marks.history.annotations.isEmpty || $0.canvas.marks.draft != nil }
         guard !marked else {
@@ -26,9 +27,10 @@ extension QuickShotSession {
         }
 
         let origin = CGSpace.flip(window.frame).origin
-        let scroll = ScrollShotSession(frame: window.canvas.bounds, source: source,
-                                       sourceOnDesktop: source.offsetBy(dx: origin.x, dy: origin.y),
-                                       safeArea: window.safeArea, region: region, defaultMode: model.config.shotScrollMode)
+        let scroll = ScrollShotSession(
+            frame: window.canvas.bounds, source: source,
+            sourceOnDesktop: source.offsetBy(dx: origin.x, dy: origin.y),
+            safeArea: window.safeArea, region: region, defaultMode: model.config.shotScrollMode)
         guard scroll.installInputTap() else {
             HUD.shared.show(.shotScrollAccessibility)
             return
@@ -63,16 +65,21 @@ extension QuickShotSession {
         window.makeFirstResponder(scroll.view)
     }
 
-    private func finishScrolling(_ scroll: ScrollShotSession, image: CGImage, output: QuickShotOutput,
-                                 in window: QuickShotWindow) {
+    private func finishScrolling(
+        _ scroll: ScrollShotSession, image: CGImage, output: QuickShotOutput,
+        in window: QuickShotWindow
+    ) {
         scroll.close()
         scrolling = nil
         windows.filter { $0 !== window }.forEach(dismiss)
         windows = [window]
         annotation.tool = nil
         let scale = scroll.source.width / scroll.region.width
-        let bitmap = ShotBitmap(image: image, displaySize: CGSize(width: CGFloat(image.width) * scale,
-                                                                 height: CGFloat(image.height) * scale))
+        let bitmap = ShotBitmap(
+            image: image,
+            displaySize: CGSize(
+                width: CGFloat(image.width) * scale,
+                height: CGFloat(image.height) * scale))
         window.showScrollResult(bitmap, region: scroll.region, model: model, annotation: annotation)
         window.focusCanvas()
         if let crop = window.canvas.selectedCrop {

@@ -14,13 +14,16 @@ struct AnnotationEdit {
             delta.x = (delta.x * size.width).rounded() / size.width
             delta.y = (delta.y * size.height).rounded() / size.height
             let rect = patch.rect
-            mark.points = [rect.origin, CGPoint(x: rect.maxX, y: rect.maxY)].map { ImageFit.unitPoint($0, in: viewport) }
+            mark.points = [rect.origin, CGPoint(x: rect.maxX, y: rect.maxY)].map {
+                ImageFit.unitPoint($0, in: viewport)
+            }
         }
         guard delta != .zero else { return original }
         switch target {
         case .move:
             mark.points = mark.points.map { point in
-                let x = point.x + delta.x, y = point.y + delta.y
+                let x = point.x + delta.x
+                let y = point.y + delta.y
                 guard let bounds = movementBounds else { return CGPoint(x: x, y: y) }
                 return CGPoint(x: x.clamped(to: bounds.minX...bounds.maxX), y: y.clamped(to: bounds.minY...bounds.maxY))
             }
@@ -34,7 +37,8 @@ struct AnnotationEdit {
             let rect = mark.boundingRect(in: CGSize(width: 1, height: 1))
             let change = resize(rect, by: delta, handle: handle, shift: shift)
             guard change != .zero else { return original }
-            let first = mark.points[0], last = mark.points[1]
+            let first = mark.points[0]
+            let last = mark.points[1]
             let xIndex = (first.x < last.x) == (handle.x < 0) ? 0 : 1
             let yIndex = (first.y < last.y) == (handle.y < 0) ? 0 : 1
             mark.points[xIndex].x += change.x

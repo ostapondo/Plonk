@@ -32,8 +32,9 @@ struct RulerSheet {
     /// Every screen in CG space, which is the flip of what NSScreen reports.
     static func screens() -> [ScreenFrame] {
         NSScreen.screens.enumerated().map { index, screen in
-            ScreenFrame(index: index, frame: CGSpace.flip(screen.frame),
-                        visible: CGSpace.flip(screen.visibleFrame), scale: screen.backingScaleFactor)
+            ScreenFrame(
+                index: index, frame: CGSpace.flip(screen.frame),
+                visible: CGSpace.flip(screen.visibleFrame), scale: screen.backingScaleFactor)
         }
     }
 
@@ -48,8 +49,9 @@ struct RulerSheet {
             ScreenshotManager.captureRegion(screen.frame) { image in
                 defer { group.leave() }
                 guard let image,
-                      let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
-                      let grid = PixelGrid(image: cgImage) else { return }
+                    let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+                    let grid = PixelGrid(image: cgImage)
+                else { return }
                 sheets[screen.index] = RulerSheet(
                     index: screen.index, frame: screen.frame, visible: screen.visible, grid: grid,
                     scale: CGFloat(cgImage.width) / screen.frame.width

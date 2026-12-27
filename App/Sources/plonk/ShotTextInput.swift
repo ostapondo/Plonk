@@ -45,7 +45,9 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
     func begin(_ mark: Annotation, caretAt point: CGPoint?, selection: NSRange? = nil) {
         guard let content = mark.draftContent else { return }
         let isStepNote = mark.step != nil
-        let editor = Editor(stepNote: isStepNote, onEscape: onEscape, onStepHistory: onStepHistory) { [weak self] in self?.updateAfterEdit() }
+        let editor = Editor(stepNote: isStepNote, onEscape: onEscape, onStepHistory: onStepHistory) { [weak self] in
+            self?.updateAfterEdit()
+        }
         self.editor = editor
         self.mark = mark
         editor.delegate = self
@@ -57,8 +59,9 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
             editor.font = .systemFont(ofSize: ShotStepNoteBubble.fontSize)
             editor.textColor = NSColor(srgbRed: 246 / 255, green: 247 / 255, blue: 249 / 255, alpha: 1)
             editor.defaultParagraphStyle = paragraph
-            editor.textStorage?.addAttribute(.paragraphStyle, value: paragraph,
-                                             range: NSRange(location: 0, length: content.utf16.count))
+            editor.textStorage?.addAttribute(
+                .paragraphStyle, value: paragraph,
+                range: NSRange(location: 0, length: content.utf16.count))
             editor.typingAttributes[.paragraphStyle] = paragraph
             editor.insertionPointColor = NSColor(srgbRed: 10 / 255, green: 132 / 255, blue: 1, alpha: 1)
             let bubble = ShotStepNoteBubble(editor: editor)
@@ -96,8 +99,7 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
     }
 
     func restoreFocus() {
-        if editor != nil { focus() }
-        else if let canvas { canvas.window?.makeFirstResponder(canvas) }
+        if editor != nil { focus() } else if let canvas { canvas.window?.makeFirstResponder(canvas) }
     }
 
     func updateStyle(_ mark: Annotation) {
@@ -127,8 +129,9 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
             let containerSize = CGSize(width: width, height: CGFloat.greatestFiniteMagnitude)
             if container.containerSize != containerSize { container.containerSize = containerSize }
             let documentHeight = ceil(ShotTextLayout.size(of: container).height)
-            let placement = ShotStepNoteBubble.placement(badge: badge.bounds, clip: clip,
-                                                         height: documentHeight)
+            let placement = ShotStepNoteBubble.placement(
+                badge: badge.bounds, clip: clip,
+                height: documentHeight)
             bubble.place(placement, clip: clip, documentHeight: documentHeight)
             editor.scrollRangeToVisible(editor.selectedRange())
             editor.inputContext?.invalidateCharacterCoordinates()
@@ -148,14 +151,16 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
     private final class EditorLayoutManager: NSLayoutManager {
         override func drawBackground(forGlyphRange glyphsToShow: NSRange, at origin: NSPoint) {
             guard let context = NSGraphicsContext.current?.cgContext, let view = firstTextView,
-                  view.selectedRanges.contains(where: { $0.rangeValue.length > 0 }) else {
+                view.selectedRanges.contains(where: { $0.rangeValue.length > 0 })
+            else {
                 super.drawBackground(forGlyphRange: glyphsToShow, at: origin)
                 return
             }
             // Clip each line separately so a selected newline cannot bleed into the next line's clip.
             enumerateLineFragments(forGlyphRange: glyphsToShow) { _, used, _, lineGlyphs, _ in
-                let bounds = CGRect(x: used.minX + origin.x, y: used.minY + origin.y,
-                                    width: used.width + ShotTextLayout.trailingPadding, height: used.height)
+                let bounds = CGRect(
+                    x: used.minX + origin.x, y: used.minY + origin.y,
+                    width: used.width + ShotTextLayout.trailingPadding, height: used.height)
                 context.saveGState()
                 context.clip(to: bounds)
                 super.drawBackground(forGlyphRange: NSIntersectionRange(glyphsToShow, lineGlyphs), at: origin)
@@ -172,7 +177,9 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
         private let onChange: (() -> Void)?
         private var beforeComposition: (content: String, selection: NSRange)?
         var committedString: String { hasMarkedText() ? beforeComposition?.content ?? string : string }
-        var committedSelection: NSRange { hasMarkedText() ? beforeComposition?.selection ?? selectedRange() : selectedRange() }
+        var committedSelection: NSRange {
+            hasMarkedText() ? beforeComposition?.selection ?? selectedRange() : selectedRange()
+        }
 
         init(stepNote: Bool, onEscape: (() -> Void)?, onStepHistory: ((Bool) -> Void)?, onChange: (() -> Void)?) {
             self.onEscape = onEscape
@@ -208,8 +215,10 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
 
         override func keyDown(with event: NSEvent) {
             if !hasMarkedText(),
-               ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
-                              flags: event.modifierFlags, repeating: event.isARepeat) == .cancel {
+                ShotKeyCommand(
+                    keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
+                    flags: event.modifierFlags, repeating: event.isARepeat) == .cancel
+            {
                 onEscape?()
             } else {
                 super.keyDown(with: event)
@@ -254,16 +263,17 @@ final class ShotTextInput: NSView, NSTextViewDelegate {
         override func paste(_ sender: Any?) { pasteAsPlainText(sender) }
 
         override func cancelOperation(_ sender: Any?) {
-            if hasMarkedText() { super.cancelOperation(sender) }
-            else { onEscape?() }
+            if hasMarkedText() { super.cancelOperation(sender) } else { onEscape?() }
         }
 
         override func performKeyEquivalent(with event: NSEvent) -> Bool {
             guard window?.firstResponder === self, !hasMarkedText() else {
                 return super.performKeyEquivalent(with: event)
             }
-            switch ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
-                                  flags: event.modifierFlags, repeating: event.isARepeat) {
+            switch ShotKeyCommand(
+                keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
+                flags: event.modifierFlags, repeating: event.isARepeat)
+            {
             case .undo: onStepHistory?(false)
             case .redo: onStepHistory?(true)
             case .save: break

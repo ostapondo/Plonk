@@ -53,8 +53,10 @@ extension LocalizedStringResource {
 
     /// The line under the set's name: the screen, its size, how many zones and
     /// how much air each window keeps.
-    static func zoneSetSummary(_ number: Int, _ size: String, _ zones: String,
-                               _ gap: Int) -> LocalizedStringResource {
+    static func zoneSetSummary(
+        _ number: Int, _ size: String, _ zones: String,
+        _ gap: Int
+    ) -> LocalizedStringResource {
         Self.key("zoneSet.summary \(number) \(size) \(zones) \(gap)")
     }
 

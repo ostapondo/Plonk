@@ -1,14 +1,18 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 /// A zone with a name: how the name is read, kept and looked up.
 struct ZoneRectTests {
 
     @Test func aZoneDecodesWithoutAName() throws {
-        let zones = try JSONDecoder().decode([ZoneRect].self, from: Data("""
-        [{"x": 0, "y": 0, "w": 0.5, "h": 1}]
-        """.utf8))
+        let zones = try JSONDecoder().decode(
+            [ZoneRect].self,
+            from: Data(
+                """
+                [{"x": 0, "y": 0, "w": 0.5, "h": 1}]
+                """.utf8))
         #expect(zones.count == 1)
         #expect(zones[0].name == nil)
     }
@@ -54,11 +58,14 @@ struct ZoneRectTests {
     /// name that is not text is no name rather than a config that will not
     /// load.
     @Test func aHandEditedNameIsCleanedOnTheWayIn() throws {
-        let zones = try JSONDecoder().decode([ZoneRect].self, from: Data("""
-        [{"x": 0, "y": 0, "w": 0.5, "h": 1, "name": " chat "},
-         {"x": 0.5, "y": 0, "w": 0.25, "h": 1, "name": ""},
-         {"x": 0.75, "y": 0, "w": 0.25, "h": 1, "name": 2}]
-        """.utf8))
+        let zones = try JSONDecoder().decode(
+            [ZoneRect].self,
+            from: Data(
+                """
+                [{"x": 0, "y": 0, "w": 0.5, "h": 1, "name": " chat "},
+                 {"x": 0.5, "y": 0, "w": 0.25, "h": 1, "name": ""},
+                 {"x": 0.75, "y": 0, "w": 0.25, "h": 1, "name": 2}]
+                """.utf8))
         #expect(zones.map(\.name) == ["chat", nil, nil])
     }
 

@@ -52,8 +52,10 @@ struct ZoneCanvas: View {
                 let inset = gap.map { CGFloat($0) } ?? 2
                 ForEach(Array(shown.enumerated()), id: \.offset) { index, z in
                     zoneView(z, index: index, shown: shown, size: geo.size)
-                        .frame(width: max(z.w * geo.size.width - 2 * inset, 8),
-                               height: max(z.h * geo.size.height - 2 * inset, 8))
+                        .frame(
+                            width: max(z.w * geo.size.width - 2 * inset, 8),
+                            height: max(z.h * geo.size.height - 2 * inset, 8)
+                        )
                         .offset(x: z.x * geo.size.width + inset, y: z.y * geo.size.height + inset)
                         // Sized and placed by the modifiers above, so the ring
                         // only has to fill what it is drawn over.
@@ -101,7 +103,12 @@ struct ZoneCanvas: View {
                 liveZones = lastValid ?? zones
             }
             .onEnded { value in
-                defer { began = false; interaction = nil; liveZones = nil; lastValid = nil }
+                defer {
+                    began = false
+                    interaction = nil
+                    liveZones = nil
+                    lastValid = nil
+                }
                 switch interaction {
                 case .resize:
                     // What was drawn is what is kept: the magnet has already
@@ -125,18 +132,24 @@ struct ZoneCanvas: View {
     /// then pulled onto a stop or a neighbouring edge if one is close. Both
     /// sides of a divider are moved by the same amount, so they cannot come
     /// apart however hard the magnet pulls.
-    private func pull(_ items: [(index: Int, origin: ZoneRect, edges: Edges)],
-                      translation: CGSize, size: CGSize) -> (dx: Double, dy: Double) {
+    private func pull(
+        _ items: [(index: Int, origin: ZoneRect, edges: Edges)],
+        translation: CGSize, size: CGSize
+    ) -> (dx: Double, dy: Double) {
         var dx = Double(translation.width / size.width)
         var dy = Double(translation.height / size.height)
         let moved = Set(items.map(\.index))
         if let anchor = items.compactMap(horizontalAnchor).first {
-            dx = ZoneGeometry.magnet(anchor + dx, to: edges(on: .horizontal, excluding: moved),
-                                     tolerance: Double(Self.magnetPoints / size.width)) - anchor
+            dx =
+                ZoneGeometry.magnet(
+                    anchor + dx, to: edges(on: .horizontal, excluding: moved),
+                    tolerance: Double(Self.magnetPoints / size.width)) - anchor
         }
         if let anchor = items.compactMap(verticalAnchor).first {
-            dy = ZoneGeometry.magnet(anchor + dy, to: edges(on: .vertical, excluding: moved),
-                                     tolerance: Double(Self.magnetPoints / size.height)) - anchor
+            dy =
+                ZoneGeometry.magnet(
+                    anchor + dy, to: edges(on: .vertical, excluding: moved),
+                    tolerance: Double(Self.magnetPoints / size.height)) - anchor
         }
         return (dx, dy)
     }
@@ -221,8 +234,10 @@ struct ZoneCanvas: View {
         return nil
     }
 
-    private func apply(_ items: [(index: Int, origin: ZoneRect, edges: Edges)],
-                       dx: Double, dy: Double) -> [ZoneRect] {
+    private func apply(
+        _ items: [(index: Int, origin: ZoneRect, edges: Edges)],
+        dx: Double, dy: Double
+    ) -> [ZoneRect] {
         var result = zones
         for (index, origin, edges) in items {
             guard result.indices.contains(index) else { continue }

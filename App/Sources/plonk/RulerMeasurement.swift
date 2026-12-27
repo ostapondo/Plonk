@@ -48,9 +48,11 @@ struct RulerMeasurement {
         if scale != 1 {
             lines.append(String(localized: .rulerPixels(Self.round(distance * Double(scale)))))
         }
-        lines.append(String(localized: .rulerDelta(
-            Self.round(Double(abs((to?.x ?? 0) - (from?.x ?? 0)))),
-            Self.round(Double(abs((to?.y ?? 0) - (from?.y ?? 0)))))))
+        lines.append(
+            String(
+                localized: .rulerDelta(
+                    Self.round(Double(abs((to?.x ?? 0) - (from?.x ?? 0)))),
+                    Self.round(Double(abs((to?.y ?? 0) - (from?.y ?? 0)))))))
         return lines.joined(separator: "\n")
     }
 
@@ -59,8 +61,10 @@ struct RulerMeasurement {
     var verticalLabel: String { Self.measurement(Double(rect.height), pixels: pixelHeight, scale: scale) }
 
     private static func measurement(_ points: Double, pixels: Double, scale: CGFloat) -> String {
-        String(localized: scale == 1 ? LocalizedStringResource.rulerPoints(round(points))
-                                     : .rulerPointsAndPixels(round(points), round(pixels)))
+        String(
+            localized: scale == 1
+                ? LocalizedStringResource.rulerPoints(round(points))
+                : .rulerPointsAndPixels(round(points), round(pixels)))
     }
 
     /// One line, for the HUD and for the agents. "Across" and "down" rather
@@ -87,8 +91,10 @@ struct RulerMeasurement {
         var result: [String: Any] = [
             "kind": kind.rawValue,
             "screen": screen,
-            "points": ["x": Double(rect.minX), "y": Double(rect.minY),
-                       "w": Double(rect.width), "h": Double(rect.height)],
+            "points": [
+                "x": Double(rect.minX), "y": Double(rect.minY),
+                "w": Double(rect.width), "h": Double(rect.height),
+            ],
             "pixels": ["w": pixelWidth, "h": pixelHeight],
             "scale": Double(scale),
             "text": summary,

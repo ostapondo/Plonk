@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 /// The names other people's scripts hold. A rename here breaks a Stream Deck
@@ -44,8 +45,10 @@ struct URLCommandTests {
     /// there — and a hand-kept list would answer "nothing is called that" for
     /// each new one, which is the least useful thing it could say.
     @Test func aFixedGridActionSaysWhatItIs() {
-        for name in ["first-third", "top-left-ninth", "last-two-thirds", "second-fourth",
-                     "top-left-twelfth", "bottom-right-sixteenth", "top-vertical-third"] {
+        for name in [
+            "first-third", "top-left-ninth", "last-two-thirds", "second-fourth",
+            "top-left-twelfth", "bottom-right-sixteenth", "top-vertical-third",
+        ] {
             #expect(parse("plonk://execute-action?name=\(name)") == .failure(.fixedGridAction(name)))
         }
     }
@@ -92,8 +95,9 @@ struct URLCommandTests {
     }
 
     @Test func aSchemeThisAppDoesNotAnswerToIsRefused() {
-        #expect(parse("spectacle://execute-action?name=left-half")
-            == .failure(.unknownScheme("spectacle")))
+        #expect(
+            parse("spectacle://execute-action?name=left-half")
+                == .failure(.unknownScheme("spectacle")))
     }
 
     @Test func anotherVerbIsRefused() {

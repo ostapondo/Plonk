@@ -95,7 +95,7 @@ final class DeskWatcher {
     /// finds the desk already current for it.
     func placed(_ window: AXUIElement, at frame: CGRect) {
         guard enabled, !settling,
-              let entry = Self.entries(of: [(window, frame)], screens: Self.identified(windows.screens())).first
+            let entry = Self.entries(of: [(window, frame)], screens: Self.identified(windows.screens())).first
         else { return }
         memory.note(entry, for: ScreenIdentity.attachedDisplays())
         scheduleSnapshot()
@@ -144,7 +144,8 @@ final class DeskWatcher {
                 // can have scrambled the desk before the notification saying
                 // so has reached the main queue.
                 guard self.enabled, !self.settling, self.generation == generation,
-                      ScreenIdentity.attachedDisplays() == displays else { return }
+                    ScreenIdentity.attachedDisplays() == displays
+                else { return }
                 self.memory.record(merged, for: displays)
                 self.signatures[displays] = signature
             }

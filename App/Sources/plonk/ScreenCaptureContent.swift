@@ -3,9 +3,11 @@ import ScreenCaptureKit
 
 extension SCShareableContent {
     func filterExcludingPlonk(on display: SCDisplay) -> SCContentFilter {
-        SCContentFilter(display: display, excludingApplications: applications.filter {
-            $0.processID == ProcessInfo.processInfo.processIdentifier
-        }, exceptingWindows: [])
+        SCContentFilter(
+            display: display,
+            excludingApplications: applications.filter {
+                $0.processID == ProcessInfo.processInfo.processIdentifier
+            }, exceptingWindows: [])
     }
 
     /// A still of the display without Plonk's windows, except its menu bar item,
@@ -14,8 +16,10 @@ extension SCShareableContent {
     func screenshotFilter(on display: SCDisplay) -> SCContentFilter {
         let own = ProcessInfo.processInfo.processIdentifier
         let statusLayer = Int(CGWindowLevelForKey(.statusWindow))
-        return SCContentFilter(display: display, excludingWindows: windows.filter {
-            $0.owningApplication?.processID == own && $0.windowLayer != statusLayer
-        })
+        return SCContentFilter(
+            display: display,
+            excludingWindows: windows.filter {
+                $0.owningApplication?.processID == own && $0.windowLayer != statusLayer
+            })
     }
 }

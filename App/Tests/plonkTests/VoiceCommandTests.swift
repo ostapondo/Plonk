@@ -1,4 +1,5 @@
 import Testing
+
 @testable import plonk
 
 /// The parser that decides whether a spoken sentence runs here or goes to an
@@ -51,8 +52,9 @@ struct VoiceCommandTests {
     }
 
     @Test func workspacesOnlyWhenTheNameIsReal() {
-        #expect(parse("launch my review workspace", workspaces: ["review", "work"])
-            == .launchWorkspace("review"))
+        #expect(
+            parse("launch my review workspace", workspaces: ["review", "work"])
+                == .launchWorkspace("review"))
         #expect(parse("open work", workspaces: ["work"]) == .launchWorkspace("work"))
         // No such workspace: the agent can ask what was meant.
         #expect(parse("launch my review workspace", workspaces: ["work"]) == nil)
@@ -62,8 +64,9 @@ struct VoiceCommandTests {
 
     /// Longest match wins, or "work" would swallow "work notes".
     @Test func theLongerWorkspaceNameWins() {
-        #expect(parse("launch work notes", workspaces: ["work", "work notes"])
-            == .launchWorkspace("work notes"))
+        #expect(
+            parse("launch work notes", workspaces: ["work", "work notes"])
+                == .launchWorkspace("work notes"))
     }
 
     @Test func dictationPunctuationDoesNotMatter() {

@@ -1,5 +1,6 @@
 import CoreGraphics
 import Testing
+
 @testable import plonk
 
 struct PinnedShotGeometryTests {
@@ -64,8 +65,10 @@ struct PinnedShotGeometryTests {
         let atLeft = CGRect(x: -1000, y: 300, width: 70, height: 120)
         let sideRow = try #require(PinnedShotGeometry.controlRow(around: atLeft, in: area, size: rowSize))
         #expect(sideRow.minY == atLeft.maxY && area.contains(sideRow))
-        #expect(PinnedShotGeometry.controlRow(around: atTop.offsetBy(dx: 100, dy: -100),
-                                              in: area, size: rowSize) == nil)
+        #expect(
+            PinnedShotGeometry.controlRow(
+                around: atTop.offsetBy(dx: 100, dy: -100),
+                in: area, size: rowSize) == nil)
     }
 
 }

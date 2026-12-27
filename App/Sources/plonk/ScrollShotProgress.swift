@@ -48,9 +48,11 @@ struct ScrollShotProgress {
     }
 
     @discardableResult
-    mutating func receive(_ update: ScrollShotStitcher.Update,
-                          observation: ScrollShotAutoCycle.Observation? = nil,
-                          end: ScrollShotEndState.Decision = .pending) -> Stop? {
+    mutating func receive(
+        _ update: ScrollShotStitcher.Update,
+        observation: ScrollShotAutoCycle.Observation? = nil,
+        end: ScrollShotEndState.Decision = .pending
+    ) -> Stop? {
         guard isCapturing, mode == .manual || observation != nil else { return nil }
         if update == .accepted {
             if phase == .preparing { mode = defaultMode }
@@ -79,8 +81,10 @@ struct ScrollShotProgress {
         return nil
     }
 
-    private mutating func resolveAutomatic(_ update: ScrollShotStitcher.Update,
-                                           observation: ScrollShotAutoCycle.Observation) -> Stop? {
+    private mutating func resolveAutomatic(
+        _ update: ScrollShotStitcher.Update,
+        observation: ScrollShotAutoCycle.Observation
+    ) -> Stop? {
         if update == .rejected {
             rejectedChecks += 1
             if observation == .retry { retryFailures += 1 }

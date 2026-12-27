@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -34,8 +35,9 @@ struct AnnotationPaletteTests {
         state.styles.rectangle.color = color
 
         func renderPanel(_ kind: Annotation.Kind) throws -> NSBitmapImageRep {
-            let controls = QuickShotStyleControls(kind: kind, annotation: state, marks: ShotMarkup(),
-                                                 viewWidth: 200, sizeHovered: .constant(false))
+            let controls = QuickShotStyleControls(
+                kind: kind, annotation: state, marks: ShotMarkup(),
+                viewWidth: 200, sizeHovered: .constant(false))
             return NSBitmapImageRep(cgImage: try #require(ImageRenderer(content: controls).cgImage))
         }
         let panel = try renderPanel(.stepNumber)
@@ -62,8 +64,10 @@ struct AnnotationPaletteTests {
         #expect(abs(swatch.blueComponent - fill.blueComponent) < 0.01)
     }
 
-    private func swatch(_ color: AnnotationColor, selected: AnnotationColor? = nil,
-                        layout: AnnotationPalette.Layout) throws -> [NSColor] {
+    private func swatch(
+        _ color: AnnotationColor, selected: AnnotationColor? = nil,
+        layout: AnnotationPalette.Layout
+    ) throws -> [NSColor] {
         let view = AnnotationPalette(selection: .constant(selected ?? color), layout: layout)
             .environment(\.colorScheme, .dark)
         let renderer = ImageRenderer(content: view)

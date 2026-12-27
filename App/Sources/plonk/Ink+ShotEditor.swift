@@ -15,7 +15,8 @@ extension Ink {
 
     static func shotEditorButton(_ scheme: ColorScheme, enabled: Bool) -> Color {
         if scheme == .light { return Color.primary.opacity(enabled ? 0.08 : 0.04) }
-        return enabled ? Color(red: 42 / 255, green: 43 / 255, blue: 42 / 255)
+        return enabled
+            ? Color(red: 42 / 255, green: 43 / 255, blue: 42 / 255)
             : Color(red: 35 / 255, green: 37 / 255, blue: 36 / 255)
     }
 }

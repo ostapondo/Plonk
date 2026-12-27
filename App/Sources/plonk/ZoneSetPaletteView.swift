@@ -31,10 +31,12 @@ struct ZoneSetPaletteView: View {
     }
 
     private var rows: [Row] {
-        [Row(name: "", zones: [], custom: false)] + model.zoneSetNames.map {
-            Row(name: $0, zones: model.zoneSets[$0] ?? [],
-                custom: model.customZoneSetNames.contains($0))
-        }
+        [Row(name: "", zones: [], custom: false)]
+            + model.zoneSetNames.map {
+                Row(
+                    name: $0, zones: model.zoneSets[$0] ?? [],
+                    custom: model.customZoneSetNames.contains($0))
+            }
     }
 
     /// What the screen is on now. No assignment means the default set.
@@ -70,8 +72,10 @@ struct ZoneSetPaletteView: View {
     private var screenLabel: String {
         let size = model.screenDescription(screenIndex)
         guard model.screenCount > 1 else { return size }
-        return String(localized: size.isEmpty ? .zoneSetScreen(screenIndex + 1)
-                                              : .zoneSetScreenWithSize(screenIndex + 1, size))
+        return String(
+            localized: size.isEmpty
+                ? .zoneSetScreen(screenIndex + 1)
+                : .zoneSetScreenWithSize(screenIndex + 1, size))
     }
 
     private var list: some View {
@@ -106,10 +110,14 @@ struct ZoneSetPaletteView: View {
             Spacer(minLength: 8)
             if index < 10 { KeyCaps(parts: ["\(index)"]) }
             if !row.name.isEmpty {
-                Button { edit(row) } label: { Image(systemName: "pencil") }
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(.secondary)
-                    .help(String(localized: row.custom ? .zoneSetEditThis : .zoneSetEditCopy))
+                Button {
+                    edit(row)
+                } label: {
+                    Image(systemName: "pencil")
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .help(String(localized: row.custom ? .zoneSetEditThis : .zoneSetEditCopy))
             }
         }
         .padding(.horizontal, 10)
@@ -120,7 +128,10 @@ struct ZoneSetPaletteView: View {
         // A single click only moves the highlight, the same as an arrow key: a
         // relayout moves every window on the screen, and one stray click should
         // not be enough to do that. Return or a double click commits.
-        .onTapGesture(count: 2) { selection = index; apply(row) }
+        .onTapGesture(count: 2) {
+            selection = index
+            apply(row)
+        }
         .onTapGesture(count: 1) { selection = index }
         .id(row.id)
     }
@@ -131,9 +142,10 @@ struct ZoneSetPaletteView: View {
                 RoundedRectangle(cornerRadius: 4)
                     .fill(Color.gray.opacity(0.12))
                     .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color.gray.opacity(0.35)))
-                    .overlay(Image(systemName: "arrow.down.left.and.arrow.up.right")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.secondary))
+                    .overlay(
+                        Image(systemName: "arrow.down.left.and.arrow.up.right")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.secondary))
             } else {
                 ZoneCanvas(zones: row.zones)
             }
@@ -191,8 +203,9 @@ struct ZoneSetPaletteView: View {
         onClose()
         let screen = screenIndex
         DispatchQueue.main.async { [model] in
-            model.actions?.editZoneSet(model.freeZoneSetName(base: String(localized: .zoneSetCustom)),
-                                       seed: [ZoneRect(0, 0, 1, 1)], onScreen: screen)
+            model.actions?.editZoneSet(
+                model.freeZoneSetName(base: String(localized: .zoneSetCustom)),
+                seed: [ZoneRect(0, 0, 1, 1)], onScreen: screen)
         }
     }
 
@@ -207,9 +220,15 @@ struct ZoneSetPaletteView: View {
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             let entries = rows
             switch Int(event.keyCode) {
-            case kVK_DownArrow: move(1); return nil
-            case kVK_UpArrow: move(-1); return nil
-            case kVK_Escape: onClose(); return nil
+            case kVK_DownArrow:
+                move(1)
+                return nil
+            case kVK_UpArrow:
+                move(-1)
+                return nil
+            case kVK_Escape:
+                onClose()
+                return nil
             case kVK_Return, kVK_ANSI_KeypadEnter:
                 if entries.indices.contains(selection) { apply(entries[selection]) }
                 return nil
@@ -221,7 +240,8 @@ struct ZoneSetPaletteView: View {
                 return nil
             default:
                 guard let digit = Int(event.charactersIgnoringModifiers ?? ""),
-                      entries.indices.contains(digit) else { return event }
+                    entries.indices.contains(digit)
+                else { return event }
                 apply(entries[digit])
                 return nil
             }

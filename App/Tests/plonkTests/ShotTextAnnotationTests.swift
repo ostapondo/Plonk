@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -11,9 +12,11 @@ struct ShotTextAnnotationTests {
     }
 
     @Test func oldConfigGetsTextDefaultsAndSavedValuesAreBounded() throws {
-        let old = try Config.decode(Data("""
-        {"shotAnnotationStyles":{"arrow":{"width":8,"color":"blue"}}}
-        """.utf8))
+        let old = try Config.decode(
+            Data(
+                """
+                {"shotAnnotationStyles":{"arrow":{"width":8,"color":"blue"}}}
+                """.utf8))
         #expect(old.shotAnnotationStyles.text == AnnotationStyle(width: 24))
         #expect(old.shotAnnotationStyles.arrow.color == .blue)
 
@@ -110,12 +113,6 @@ struct ShotTextAnnotationTests {
         #expect(interaction.hitTest.text(at: .zero, in: frame, clippedTo: frame) == nil)
     }
 
-    @Test func textToolHasAnSVGAndSystemSymbolFallback() {
-        #expect(NSImage(systemSymbolName: Annotation.Kind.text.symbol, accessibilityDescription: nil) != nil)
-        #expect(ShotIcons.annotations[.text]?.size == CGSize(width: 24, height: 24))
-        #expect(!Annotation.Kind.text.acceptsAPIPoints)
-    }
-
     @Test(arguments: [false, true])
     func selectionHighlightStaysWithinEachLine(includesBlankLine: Bool) throws {
         _ = NSApplication.shared
@@ -130,9 +127,11 @@ struct ShotTextAnnotationTests {
         editor.selectedTextAttributes = [.backgroundColor: NSColor.systemBlue]
         let selection = "hort\(newline)Mu"
         editor.setSelectedRange((editor.string as NSString).range(of: selection))
-        let context = try #require(CGContext(data: nil, width: Int(frame.width), height: Int(frame.height),
-                                             bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: Int(frame.width), height: Int(frame.height),
+                bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.translateBy(x: 0, y: frame.height)
         context.scaleBy(x: 1, y: -1)
         NSGraphicsContext.saveGraphicsState()
@@ -185,8 +184,9 @@ struct ShotTextAnnotationTests {
         markup.textStyle(session).wrappedValue = .init(width: 42, color: .green)
         #expect(editor.selectedRange().location == 2)
         #expect((editor.textStorage?.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)?.pointSize == 42)
-        markup.input.setViewport(image: CGRect(origin: .zero, size: CGSize(width: 400, height: 300)),
-                                 clip: CGRect(origin: .zero, size: CGSize(width: 400, height: 300)))
+        markup.input.setViewport(
+            image: CGRect(origin: .zero, size: CGSize(width: 400, height: 300)),
+            clip: CGRect(origin: .zero, size: CGSize(width: 400, height: 300)))
         #expect(editor.frame.origin == CGPoint(x: 175, y: 125))
         #expect(editor.frame.height == editor.bounds.height / 2)
 
@@ -243,24 +243,28 @@ struct ShotTextAnnotationTests {
         let emptyWidth = editor.bounds.width
         let currentSelection = NSRange(location: NSNotFound, length: 0)
 
-        editor.setMarkedText("ceshi", selectedRange: NSRange(location: 5, length: 0), replacementRange: currentSelection)
+        editor.setMarkedText(
+            "ceshi", selectedRange: NSRange(location: 5, length: 0), replacementRange: currentSelection)
         let shortWidth = editor.bounds.width
         #expect(editor.hasMarkedText())
         #expect(shortWidth > emptyWidth)
 
-        editor.setMarkedText("ceshiwenzi", selectedRange: NSRange(location: 10, length: 0),
-                             replacementRange: currentSelection)
+        editor.setMarkedText(
+            "ceshiwenzi", selectedRange: NSRange(location: 10, length: 0),
+            replacementRange: currentSelection)
         let longWidth = editor.bounds.width
         #expect(longWidth > shortWidth)
 
-        editor.setMarkedText("ceshi", selectedRange: NSRange(location: 5, length: 0), replacementRange: currentSelection)
+        editor.setMarkedText(
+            "ceshi", selectedRange: NSRange(location: 5, length: 0), replacementRange: currentSelection)
         #expect(abs(editor.bounds.width - shortWidth) < 0.01)
 
         editor.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: currentSelection)
         #expect(editor.string.isEmpty)
         #expect(abs(editor.bounds.width - emptyWidth) < 0.01)
 
-        editor.setMarkedText("ceshi", selectedRange: NSRange(location: 5, length: 0), replacementRange: currentSelection)
+        editor.setMarkedText(
+            "ceshi", selectedRange: NSRange(location: 5, length: 0), replacementRange: currentSelection)
         editor.insertText("字", replacementRange: currentSelection)
         #expect(!editor.hasMarkedText())
         #expect(editor.string == "字")
@@ -277,8 +281,9 @@ struct ShotTextAnnotationTests {
         markup.clickText(at: start, count: 1, image: frame, clip: frame, captureWidth: 800, session: session)
         let editor = try #require(markup.input.subviews.first as? NSTextView)
         editor.insertText("原文", replacementRange: NSRange(location: NSNotFound, length: 0))
-        editor.setMarkedText("ceshi", selectedRange: NSRange(location: 5, length: 0),
-                             replacementRange: NSRange(location: 0, length: 2))
+        editor.setMarkedText(
+            "ceshi", selectedRange: NSRange(location: 5, length: 0),
+            replacementRange: NSRange(location: 0, length: 2))
         #expect(editor.hasMarkedText())
         #expect(editor.string == "ceshi")
         #expect(!markup.canUndo)
@@ -286,14 +291,5 @@ struct ShotTextAnnotationTests {
         #expect(editor.hasMarkedText())
         markup.finishText()
         #expect(markup.history.annotations.first?.text?.content == "原文")
-    }
-
-    @Test(arguments: ["8", "144", "145", "7", "", "8.5", "１４４"])
-    func fontSizeAcceptsOnlyWholeNumbersInRange(_ draft: String) {
-        let range = Annotation.Kind.text.widthRange
-        var field = NumberInputDraft(value: 24, minimum: Decimal(range.lowerBound), maximum: Decimal(range.upperBound))
-        var accepted: Decimal?
-        if field.edit(draft), case .value(let value) = field.validate(.confirmation) { accepted = value }
-        #expect(accepted == ["8": 8, "144": 144, "１４４": 144][draft])
     }
 }

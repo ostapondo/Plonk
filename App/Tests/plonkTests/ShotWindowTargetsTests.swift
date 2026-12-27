@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 struct ShotWindowTargetsTests {
@@ -65,11 +66,14 @@ struct ShotWindowTargetsTests {
         #expect(targets.selected([1, 2]).map(\.id) == [2, 1])
     }
 
-    @Test(arguments: [CGSize(width: 39, height: 60), CGSize(width: 60, height: 39),
-                      CGSize(width: 40, height: 60), CGSize(width: 60, height: 40)])
+    @Test(arguments: [
+        CGSize(width: 39, height: 60), CGSize(width: 60, height: 39),
+        CGSize(width: 40, height: 60), CGSize(width: 60, height: 40),
+    ])
     func minimumSizeAndTopRowUseScreenPoints(_ size: CGSize) {
-        let window = WindowServer.Window(id: 7, pid: 1, level: NSWindow.Level.normal.rawValue,
-                                         bounds: CGRect(origin: .zero, size: size), onScreen: true, ownerName: "", title: "")
+        let window = WindowServer.Window(
+            id: 7, pid: 1, level: NSWindow.Level.normal.rawValue,
+            bounds: CGRect(origin: .zero, size: size), onScreen: true, ownerName: "", title: "")
         let targets = ShotWindowTargets(windows: [window])
         let expected: ShotWindowTargets.Target = min(size.width, size.height) == 40 ? .window(7) : .blocked
         #expect(targets.target(at: CGPoint(x: 10, y: 0), from: display) == expected)
@@ -78,10 +82,12 @@ struct ShotWindowTargetsTests {
 
     @Test(arguments: [CGWindowLevelKey.mainMenuWindow, .dockWindow, .floatingWindow, .statusWindow])
     func systemSurfacesBlockTheDesktopAndWindows(_ key: CGWindowLevelKey) {
-        let front = WindowServer.Window(id: 1, pid: 1, level: Int(CGWindowLevelForKey(key)), bounds: frontBounds,
-                                        onScreen: true, ownerName: "", title: "")
-        let back = WindowServer.Window(id: 2, pid: 1, level: 0, bounds: backBounds,
-                                       onScreen: true, ownerName: "", title: "")
+        let front = WindowServer.Window(
+            id: 1, pid: 1, level: Int(CGWindowLevelForKey(key)), bounds: frontBounds,
+            onScreen: true, ownerName: "", title: "")
+        let back = WindowServer.Window(
+            id: 2, pid: 1, level: 0, bounds: backBounds,
+            onScreen: true, ownerName: "", title: "")
         let windows = [front, back].compactMap { WindowServer.screenshotWindow($0, displays: [(display, display)]) }
         let targets = ShotWindowTargets(windows: windows)
         for x in [40, 80] {
@@ -92,14 +98,16 @@ struct ShotWindowTargetsTests {
     }
 
     @Test func fullDisplayDockSurfaceOnlyBlocksItsReservedEdge() {
-        let dock = WindowServer.Window(id: 1, pid: 1, level: Int(CGWindowLevelForKey(.dockWindow)), bounds: display,
-                                       onScreen: true, ownerName: "", title: "")
-        let app = WindowServer.Window(id: 2, pid: 2, level: 0, bounds: backBounds,
-                                      onScreen: true, ownerName: "", title: "")
+        let dock = WindowServer.Window(
+            id: 1, pid: 1, level: Int(CGWindowLevelForKey(.dockWindow)), bounds: display,
+            onScreen: true, ownerName: "", title: "")
+        let app = WindowServer.Window(
+            id: 2, pid: 2, level: 0, bounds: backBounds,
+            onScreen: true, ownerName: "", title: "")
         for (visible, edge) in [
             (CGRect(x: 0, y: 20, width: 240, height: 140), CGPoint(x: 100, y: 175)),
             (CGRect(x: 20, y: 20, width: 220, height: 160), CGPoint(x: 10, y: 100)),
-            (CGRect(x: 0, y: 20, width: 220, height: 160), CGPoint(x: 230, y: 100))
+            (CGRect(x: 0, y: 20, width: 220, height: 160), CGPoint(x: 230, y: 100)),
         ] {
             let windows = [dock, app].compactMap { WindowServer.screenshotWindow($0, displays: [(display, visible)]) }
             let targets = ShotWindowTargets(windows: windows)
@@ -115,10 +123,12 @@ struct ShotWindowTargetsTests {
 
     @Test(arguments: [NSWindow.Level.floating.rawValue, NSWindow.Level.screenSaver.rawValue])
     func fullDisplayOverlaysDoNotBlockWindows(_ level: Int) {
-        let overlay = WindowServer.Window(id: 1, pid: 1, level: level, bounds: display,
-                                          onScreen: true, ownerName: "", title: "")
-        let app = WindowServer.Window(id: 2, pid: 2, level: 0, bounds: backBounds,
-                                      onScreen: true, ownerName: "", title: "")
+        let overlay = WindowServer.Window(
+            id: 1, pid: 1, level: level, bounds: display,
+            onScreen: true, ownerName: "", title: "")
+        let app = WindowServer.Window(
+            id: 2, pid: 2, level: 0, bounds: backBounds,
+            onScreen: true, ownerName: "", title: "")
         let windows = [overlay, app].compactMap { WindowServer.screenshotWindow($0, displays: [(display, display)]) }
         let targets = ShotWindowTargets(windows: windows)
         #expect(targets.target(at: CGPoint(x: 100, y: 80), from: display) == .window(2))
@@ -127,8 +137,9 @@ struct ShotWindowTargetsTests {
 
     @Test(arguments: [NSWindow.Level.normal.rawValue, NSWindow.Level.modalPanel.rawValue])
     func fullDisplayOrdinaryAndModalWindowsRemainTargets(_ level: Int) {
-        let window = WindowServer.Window(id: 1, pid: 1, level: level, bounds: display,
-                                         onScreen: true, ownerName: "", title: "")
+        let window = WindowServer.Window(
+            id: 1, pid: 1, level: level, bounds: display,
+            onScreen: true, ownerName: "", title: "")
         let windows = [window].compactMap { WindowServer.screenshotWindow($0, displays: [(display, display)]) }
         let targets = ShotWindowTargets(windows: windows)
         let expected: ShotWindowTargets.Target = level == NSWindow.Level.normal.rawValue ? .window(1) : .blocked

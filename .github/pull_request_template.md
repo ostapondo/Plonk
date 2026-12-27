@@ -18,6 +18,7 @@ The loop CI runs, from the repository root. Paste the ones you ran:
   (cd App && swift build)
   ./scripts/test.sh
   ./scripts/lint.sh
+  ./scripts/format.sh --check
   (cd mcp && npm ci && npm test)
   node scripts/check-zone-sets.mjs
   node scripts/check-strings.mjs

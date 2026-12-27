@@ -14,8 +14,10 @@ import AppKit
 
 let grid = (w: CGFloat(100), h: CGFloat(112))
 
-func poly(_ points: [(CGFloat, CGFloat)], size: CGFloat, unit: CGFloat,
-          originX: CGFloat, originY: CGFloat) -> NSBezierPath {
+func poly(
+    _ points: [(CGFloat, CGFloat)], size: CGFloat, unit: CGFloat,
+    originX: CGFloat, originY: CGFloat
+) -> NSBezierPath {
     let path = NSBezierPath()
     for (index, point) in points.enumerated() {
         let mapped = NSPoint(x: originX + point.0 * unit, y: originY + (grid.h - point.1) * unit)
@@ -73,13 +75,16 @@ let repoRoot = FileManager.default.currentDirectoryPath
 let iconsetPath = NSTemporaryDirectory() + "plonk-\(ProcessInfo.processInfo.processIdentifier).iconset"
 try FileManager.default.createDirectory(atPath: iconsetPath, withIntermediateDirectories: true)
 
-for (points, scale) in [(16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2), (512, 1), (512, 2)] {
+for (points, scale) in [(16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2), (512, 1), (512, 2)]
+{
     let px = points * scale
-    guard let rep = NSBitmapImageRep(
-        bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8,
-        samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-        colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
-    ) else { fatalError("rep \(px)") }
+    guard
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8,
+            samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        )
+    else { fatalError("rep \(px)") }
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
     drawIcon(size: CGFloat(px))

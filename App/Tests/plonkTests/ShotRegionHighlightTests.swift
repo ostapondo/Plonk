@@ -1,14 +1,17 @@
 import AppKit
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 @MainActor
 struct ShotRegionHighlightTests {
     @Test func configuredStylesKeepRegionHighlightSeparateFromRectangleAndHighlighter() throws {
-        var config = try Config.decode(Data("""
-        {"shotAnnotationStyles":{"rectangle":{"width":6,"color":"blue"},"highlight":{"width":30,"color":"green"}}}
-        """.utf8))
+        var config = try Config.decode(
+            Data(
+                """
+                {"shotAnnotationStyles":{"rectangle":{"width":6,"color":"blue"},"highlight":{"width":30,"color":"green"}}}
+                """.utf8))
         #expect(config.shotAnnotationStyles.regionHighlight == AnnotationStyle(width: 0, color: .red))
         #expect(config.shotAnnotationStyles.rectangle == AnnotationStyle(width: 6, color: .blue))
         #expect(config.shotAnnotationStyles.highlight == AnnotationStyle(width: 30, color: .green))
@@ -50,12 +53,16 @@ struct ShotRegionHighlightTests {
         let quick = ShotMarkup()
         state.beginMark(in: &quick.interaction, at: .zero, viewWidth: 200, pixelWidth: 400)
         quick.interaction.end(at: CGPoint(x: 0.25, y: 0.5))
-        let context = try #require(CGContext(data: nil, width: 400, height: 200, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpaceCreateDeviceRGB(),
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 400, height: 200, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 200, height: 100))
-        let crop = try #require(ShotCrop(bitmap: bitmap, rect: CGRect(x: 0, y: 0, width: 200, height: 200),
-                                         history: quick.history, selectedID: quick.selectedMark))
+        let crop = try #require(
+            ShotCrop(
+                bitmap: bitmap, rect: CGRect(x: 0, y: 0, width: 200, height: 200),
+                history: quick.history, selectedID: quick.selectedMark))
         let editor = ShotMarkup(history: crop.history, selectedID: crop.selectedHighlightID)
         let style = try #require(editor.strokeStyle(.regionHighlight, in: state, viewWidth: 100, pixelWidth: 200))
         style.wrappedValue.color = .green
@@ -81,8 +88,10 @@ struct ShotRegionHighlightTests {
         let marks = ShotMarkup()
         state.tool = .regionHighlight
         let binding = try #require(marks.strokeStyle(.regionHighlight, in: state, viewWidth: 200, pixelWidth: 400))
-        for (offset, style) in [(0.0, AnnotationStyle(width: 4, color: .red)),
-                                (0.25, AnnotationStyle(width: 8, color: .blue))] {
+        for (offset, style) in [
+            (0.0, AnnotationStyle(width: 4, color: .red)),
+            (0.25, AnnotationStyle(width: 8, color: .blue)),
+        ] {
             state.beginMark(in: &marks.interaction, at: CGPoint(x: offset, y: 0), viewWidth: 200, pixelWidth: 400)
             marks.interaction.end(at: CGPoint(x: offset + 0.25, y: 0.5))
             binding.wrappedValue = style
@@ -108,7 +117,8 @@ struct ShotRegionHighlightTests {
         state.tool = .regionHighlight
         marks.interaction.begin(.regionHighlight, at: .zero, color: 0, width: 0)
         marks.interaction.end(at: CGPoint(x: 0.5, y: 0.5))
-        marks.interaction.commitText(.text(at: CGPoint(x: 0.75, y: 0.75), content: "note", style: .init(), captureWidth: 400))
+        marks.interaction.commitText(
+            .text(at: CGPoint(x: 0.75, y: 0.75), content: "note", style: .init(), captureWidth: 400))
         marks.stepHistory(redo: false)
         let style = try #require(marks.strokeStyle(.regionHighlight, in: state, viewWidth: 200, pixelWidth: 400))
         style.wrappedValue = .init(width: 4, color: .blue)
@@ -129,15 +139,18 @@ struct ShotRegionHighlightTests {
         let image = try whiteImage(size: size)
         let first = mark(from: CGPoint(x: 8, y: 8), to: CGPoint(x: 32, y: 32), in: bounds)
         let second = mark(from: CGPoint(x: 24, y: 16), to: CGPoint(x: 48, y: 40), in: bounds)
-        let outline = mark(from: CGPoint(x: 20, y: 4), to: CGPoint(x: 56, y: 44), in: bounds,
-                           kind: .rectangle, width: 4)
+        let outline = mark(
+            from: CGPoint(x: 20, y: 4), to: CGPoint(x: 56, y: 44), in: bounds,
+            kind: .rectangle, width: 4)
 
-        let preview = AnnotatedImage(image: image, preview: .init(annotations: [first], live: second), pixelViewport: bounds)
+        let preview = AnnotatedImage(
+            image: image, preview: .init(annotations: [first], live: second), pixelViewport: bounds)
         let draft = try render(preview, size: size)
         let output = try #require(image.annotated(with: [first, second], pixelViewport: bounds))
         let png = try #require(output.representations.first as? NSBitmapImageRep)
-        let singleOverlay = try render(AnnotatedImage(image: image, preview: .init(annotations: []), pixelViewport: bounds)
-            .overlay(Color.black.opacity(0.6)), size: size)
+        let singleOverlay = try render(
+            AnnotatedImage(image: image, preview: .init(annotations: []), pixelViewport: bounds)
+                .overlay(Color.black.opacity(0.6)), size: size)
         let outside = CGPoint(x: 4, y: 4)
         let expectedShade = try pixel(singleOverlay, at: outside).redComponent
         for bitmap in [draft, png] {
@@ -159,7 +172,9 @@ struct ShotRegionHighlightTests {
         let size = CGSize(width: 64, height: 48)
         let bounds = CGRect(origin: .zero, size: size)
         let image = try whiteImage(size: size)
-        let points = horizontal ? [["x": 0.25, "y": 0.5], ["x": 0.75, "y": 0.5]]
+        let points =
+            horizontal
+            ? [["x": 0.25, "y": 0.5], ["x": 0.75, "y": 0.5]]
             : [["x": 0.5, "y": 0.25], ["x": 0.5, "y": 0.75]]
         let rectangle = try #require(Annotation(dict: ["kind": "rectangle", "points": points, "width": 0.0625]))
         let output = try #require(image.annotated(with: [rectangle], pixelViewport: bounds))
@@ -177,8 +192,9 @@ struct ShotRegionHighlightTests {
         var second = mark(from: CGPoint(x: 24, y: 20), to: CGPoint(x: 48, y: 36), in: bounds, width: 4)
         second.colorIndex = AnnotationColor.blue.index
         let backdrop = QuickShotBackdrop(selection: selection)
-        let preview = AnnotationLayer(image: Image(nsImage: image), preview: .init(annotations: [first, second]),
-                                      clip: selection, selectionOverlay: backdrop.draw(in:bounds:))
+        let preview = AnnotationLayer(
+            image: Image(nsImage: image), preview: .init(annotations: [first, second]),
+            clip: selection, selectionOverlay: backdrop.draw(in:bounds:))
         let bitmap = try render(preview, size: size)
         let firstInsideSecond = try pixel(bitmap, at: CGPoint(x: 32, y: 26))
         #expect(firstInsideSecond.redComponent > 0.8 && firstInsideSecond.greenComponent < 0.4)
@@ -197,18 +213,22 @@ struct ShotRegionHighlightTests {
     }
 
     private func whiteImage(size: CGSize) throws -> NSImage {
-        let context = try #require(CGContext(
-            data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(CGRect(origin: .zero, size: size))
         return NSImage(cgImage: try #require(context.makeImage()), size: size)
     }
 
-    private func mark(from start: CGPoint, to end: CGPoint, in bounds: CGRect,
-                      kind: Annotation.Kind = .regionHighlight, width: CGFloat = 0) -> Annotation {
-        Annotation(kind: kind, points: [start, end].map { ImageFit.unitPoint($0, in: bounds) },
-                   colorIndex: AnnotationColor.red.index, width: width / bounds.width)
+    private func mark(
+        from start: CGPoint, to end: CGPoint, in bounds: CGRect,
+        kind: Annotation.Kind = .regionHighlight, width: CGFloat = 0
+    ) -> Annotation {
+        Annotation(
+            kind: kind, points: [start, end].map { ImageFit.unitPoint($0, in: bounds) },
+            colorIndex: AnnotationColor.red.index, width: width / bounds.width)
     }
 
     private func pixel(_ bitmap: NSBitmapImageRep, at point: CGPoint) throws -> NSColor {

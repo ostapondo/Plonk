@@ -10,7 +10,8 @@ struct ReleaseVersion: Comparable, CustomStringConvertible {
 
     init?(_ raw: String) {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
-        let body = trimmed.hasPrefix("v") || trimmed.hasPrefix("V")
+        let body =
+            trimmed.hasPrefix("v") || trimmed.hasPrefix("V")
             ? String(trimmed.dropFirst()) : trimmed
         // A pre-release suffix ("0.1.0-beta.2") orders below its own release,
         // which is more than this needs: releases that carry one are skipped
@@ -93,14 +94,16 @@ struct Release: Equatable {
         let zips = assets.filter { ($0["name"] as? String)?.hasSuffix(".zip") == true }
         let named = zips.first { ($0["name"] as? String)?.hasPrefix("Plonk-") == true }
         guard let asset = named ?? (zips.count == 1 ? zips.first : nil),
-              let download = (asset["browser_download_url"] as? String).flatMap(URL.init(string:)) else {
+            let download = (asset["browser_download_url"] as? String).flatMap(URL.init(string:))
+        else {
             throw UpdateError.malformedFeed(
                 zips.isEmpty
                     ? "release \(version) ships no .zip asset"
                     : "release \(version) ships several zips and none is named Plonk-<version>.zip"
             )
         }
-        let page = (root["html_url"] as? String).flatMap(URL.init(string:))
+        let page =
+            (root["html_url"] as? String).flatMap(URL.init(string:))
             ?? releasesPageURL
         return Release(
             version: version,
@@ -122,36 +125,36 @@ struct Release: Equatable {
     /// as arguments, never interpolated, so a space or a quote in one cannot
     /// turn into shell syntax.
     static let installScript = """
-    #!/bin/sh
-    # Written by Plonk. Replaces an installed Plonk.app with a verified copy.
-    set -u
-    pid=$1
-    staged=$2
-    installed=$3
+        #!/bin/sh
+        # Written by Plonk. Replaces an installed Plonk.app with a verified copy.
+        set -u
+        pid=$1
+        staged=$2
+        installed=$3
 
-    # The app quits right after spawning this; 10s is long past generous.
-    waited=0
-    while kill -0 "$pid" 2>/dev/null; do
-    	[ "$waited" -ge 100 ] && exit 1
-    	waited=$((waited + 1))
-    	sleep 0.1
-    done
+        # The app quits right after spawning this; 10s is long past generous.
+        waited=0
+        while kill -0 "$pid" 2>/dev/null; do
+        	[ "$waited" -ge 100 ] && exit 1
+        	waited=$((waited + 1))
+        	sleep 0.1
+        done
 
-    aside="$installed.plonk-old"
-    rm -rf "$aside"
-    mv "$installed" "$aside" || exit 1
-    if ! ditto "$staged" "$installed"; then
-    	# Put the working copy back rather than leave the user with nothing.
-    	rm -rf "$installed"
-    	mv "$aside" "$installed"
-    	exit 1
-    fi
-    # Belt and braces: URLSession sets no quarantine, but a future download path
-    # might, and a quarantined bundle would face the user with Gatekeeper.
-    xattr -d -r com.apple.quarantine "$installed" 2>/dev/null
-    rm -rf "$aside" "$staged"
-    open "$installed"
-    """
+        aside="$installed.plonk-old"
+        rm -rf "$aside"
+        mv "$installed" "$aside" || exit 1
+        if ! ditto "$staged" "$installed"; then
+        	# Put the working copy back rather than leave the user with nothing.
+        	rm -rf "$installed"
+        	mv "$aside" "$installed"
+        	exit 1
+        fi
+        # Belt and braces: URLSession sets no quarantine, but a future download path
+        # might, and a quarantined bundle would face the user with Gatekeeper.
+        xattr -d -r com.apple.quarantine "$installed" 2>/dev/null
+        rm -rf "$aside" "$staged"
+        open "$installed"
+        """
 }
 
 enum UpdateError: LocalizedError, Equatable {

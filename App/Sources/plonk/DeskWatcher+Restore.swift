@@ -22,7 +22,8 @@ extension DeskWatcher {
         let screens = Self.identified(windows.screens())
         let moves: [(window: AXUIElement, rect: CGRect)] = memory.entries(for: displays).compactMap { entry in
             guard let screen = screens.first(where: { $0.uuid == entry.screenUUID })?.screen,
-                  let app = windows.app(ofWindow: entry.window), isExcluded?(app) != true else { return nil }
+                let app = windows.app(ofWindow: entry.window), isExcluded?(app) != true
+            else { return nil }
             return (entry.window, ZoneGeometry.frame(for: entry.frac, in: screen.visible))
         }
         restoreQueue.async { [weak self] in
@@ -49,7 +50,8 @@ extension DeskWatcher {
 
     /// The screens with the identity each is stored under; one with none is
     /// left out, since there would be nowhere to put a window back.
-    static func identified(_ screens: [WindowManager.ScreenInfo]) -> [(screen: WindowManager.ScreenInfo, uuid: String)] {
+    static func identified(_ screens: [WindowManager.ScreenInfo]) -> [(screen: WindowManager.ScreenInfo, uuid: String)]
+    {
         screens.compactMap { screen in ScreenIdentity.uuid(forIndex: screen.index).map { (screen, $0) } }
     }
 
@@ -57,13 +59,16 @@ extension DeskWatcher {
     /// on no display is not worth noting, and nor is one over the menu bar:
     /// that is a fullscreen window on a Space of its own, and where it goes
     /// is not the desk's to say.
-    static func entries(of windows: [(window: AXUIElement, frame: CGRect)],
-                        screens: [(screen: WindowManager.ScreenInfo, uuid: String)]) -> [DeskMemory.Entry] {
+    static func entries(
+        of windows: [(window: AXUIElement, frame: CGRect)],
+        screens: [(screen: WindowManager.ScreenInfo, uuid: String)]
+    ) -> [DeskMemory.Entry] {
         windows.compactMap { item in
             let centre = CGPoint(x: item.frame.midX, y: item.frame.midY)
             guard let home = screens.first(where: { $0.screen.frame.contains(centre) }),
-                  item.frame.minY >= home.screen.visible.minY - 1,
-                  let frac = ZoneGeometry.fraction(of: item.frame, in: home.screen.visible) else { return nil }
+                item.frame.minY >= home.screen.visible.minY - 1,
+                let frac = ZoneGeometry.fraction(of: item.frame, in: home.screen.visible)
+            else { return nil }
             return DeskMemory.Entry(window: item.window, frac: frac, screenUUID: home.uuid)
         }
     }

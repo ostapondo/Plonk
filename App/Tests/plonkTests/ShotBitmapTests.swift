@@ -1,13 +1,15 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 struct ShotBitmapTests {
     @Test(arguments: [1, 2]) func cropPreservesPixelsAndLogicalSize(_ scale: Int) throws {
-        let rep = try #require(NSBitmapImageRep(
-            bitmapDataPlanes: nil, pixelsWide: 120 * scale, pixelsHigh: 90 * scale,
-            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        let rep = try #require(
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: 120 * scale, pixelsHigh: 90 * scale,
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
         let image = try #require(rep.cgImage)
         let bitmap = ShotBitmap(image: image, displaySize: CGSize(width: 120, height: 90))
         let cropped = try #require(bitmap.crop(CGRect(x: 14, y: 8, width: 60, height: 40)))
@@ -68,9 +70,10 @@ struct ShotBitmapTests {
 
     private func windowBitmap() throws -> ShotBitmap {
         let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        let context = try #require(CGContext(
-            data: nil, width: 8, height: 2, bitsPerComponent: 8, bytesPerRow: 0,
-            space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 8, height: 2, bitsPerComponent: 8, bytesPerRow: 0,
+                space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.clear(CGRect(x: 0, y: 0, width: 8, height: 2))
         context.setFillColor(CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 0.5))
         context.fill(CGRect(x: 2, y: 0, width: 2, height: 2))

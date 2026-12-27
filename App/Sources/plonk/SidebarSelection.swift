@@ -50,7 +50,8 @@ extension View {
 
     /// The faint lift a row gets under the pointer, the way a source list does.
     func sidebarHover(_ hovered: Bool) -> some View {
-        background(RoundedRectangle(cornerRadius: SidebarSelectionPill.radius, style: .continuous)
-            .fill(Color.primary.opacity(hovered ? 0.06 : 0)))
+        background(
+            RoundedRectangle(cornerRadius: SidebarSelectionPill.radius, style: .continuous)
+                .fill(Color.primary.opacity(hovered ? 0.06 : 0)))
     }
 }

@@ -13,7 +13,7 @@ struct ScrollShotImage: Sendable {
     mutating func replaceTail(_ rows: Int, with strip: CGImage) -> Bool {
         if rows > 0 {
             guard let last = strips.last,
-                  let remaining = last.cropping(to: CGRect(x: 0, y: 0, width: last.width, height: last.height - rows))
+                let remaining = last.cropping(to: CGRect(x: 0, y: 0, width: last.width, height: last.height - rows))
             else { return false }
             strips[strips.count - 1] = remaining
             height -= rows
@@ -43,7 +43,8 @@ struct ScrollShotImage: Sendable {
 
     static func canvas(width: Int, height: Int, data: UnsafeMutableRawPointer? = nil) -> CGContext? {
         guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
-        return CGContext(data: data, width: width, height: height, bitsPerComponent: 8,
-                         bytesPerRow: width * 4, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+        return CGContext(
+            data: data, width: width, height: height, bitsPerComponent: 8,
+            bytesPerRow: width * 4, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
     }
 }

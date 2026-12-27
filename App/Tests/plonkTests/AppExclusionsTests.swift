@@ -1,4 +1,5 @@
 import Testing
+
 @testable import plonk
 
 struct AppExclusionsTests {
@@ -9,8 +10,10 @@ struct AppExclusionsTests {
     }
 
     @Test func matchesTheBundleIdentifierToo() {
-        #expect(AppExclusions.matches(name: "Some Launcher", bundleID: "com.valvesoftware.steam",
-                                      patterns: ["valvesoftware"]))
+        #expect(
+            AppExclusions.matches(
+                name: "Some Launcher", bundleID: "com.valvesoftware.steam",
+                patterns: ["valvesoftware"]))
     }
 
     @Test func doesNotMatchUnrelatedApps() {

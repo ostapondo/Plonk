@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -24,8 +25,9 @@ struct ShotAnnotationLayerTests {
         interaction.drag(to: end)
         let sample = try #require(interaction.live.flatMap { source.render($0) })
         #expect(NSBitmapImageRep(cgImage: sample.image).colorAt(x: 12, y: 6)?.alphaComponent == 0)
-        let view = AnnotatedImage(image: image, preview: .init(annotations: interaction.annotations, live: interaction.live),
-                                  pixelViewport: viewport, mosaicSource: source)
+        let view = AnnotatedImage(
+            image: image, preview: .init(annotations: interaction.annotations, live: interaction.live),
+            pixelViewport: viewport, mosaicSource: source)
         let quick = QuickShotMarkupView(frame: viewport, image: bitmap.image, mosaicSource: source)
         let marks = ShotMarkup()
         marks.interaction = interaction
@@ -40,8 +42,10 @@ struct ShotAnnotationLayerTests {
         #expect(try firstMismatch(png(image.annotated(with: reversed, pixelViewport: viewport)), expected) == nil)
         interaction.undo()
         #expect(interaction.annotations.map(\.kind) == [kind])
-        #expect(try firstMismatch(png(image.annotated(with: interaction.annotations, pixelViewport: viewport)),
-                                  beforeMosaic) == nil)
+        #expect(
+            try firstMismatch(
+                png(image.annotated(with: interaction.annotations, pixelViewport: viewport)),
+                beforeMosaic) == nil)
         interaction.undo()
         #expect(interaction.annotations.isEmpty)
         interaction.redo()
@@ -53,16 +57,19 @@ struct ShotAnnotationLayerTests {
     }
 
     @Test func outputDrawsMultilineTextInTheCroppedOriginalPixels() throws {
-        let context = try #require(CGContext(
-            data: nil, width: 256, height: 180, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 256, height: 180, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.setFillColor(NSColor.white.cgColor)
         context.fill(CGRect(x: 0, y: 0, width: 256, height: 180))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 128, height: 90))
         let rect = CGRect(x: 22, y: 6, width: 94, height: 102)
         var interaction = AnnotationInteraction()
-        interaction.commitText(.text(at: CGPoint(x: 32.0 / 256, y: 16.0 / 180), content: "HHHHHHHHHHH\nII",
-                                 style: .init(width: 14, color: .black), captureWidth: bitmap.displaySize.width))
+        interaction.commitText(
+            .text(
+                at: CGPoint(x: 32.0 / 256, y: 16.0 / 180), content: "HHHHHHHHHHH\nII",
+                style: .init(width: 14, color: .black), captureWidth: bitmap.displaySize.width))
         let crop = try #require(ShotCrop(bitmap: bitmap, rect: rect, history: interaction.history))
         let image = try png(crop.rendered())
         #expect(image.pixelsWide == 94)
@@ -71,7 +78,8 @@ struct ShotAnnotationLayerTests {
         let ink = (0..<image.pixelsHigh).flatMap { y in
             (0..<image.pixelsWide).compactMap { x -> CGPoint? in
                 guard let color = image.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB),
-                      color.redComponent < 0.4 else { return nil }
+                    color.redComponent < 0.4
+                else { return nil }
                 return CGPoint(x: x, y: y)
             }
         }
@@ -81,9 +89,10 @@ struct ShotAnnotationLayerTests {
     }
 
     private func makeBitmap(withDetail: Bool) throws -> ShotBitmap {
-        let context = try #require(CGContext(
-            data: nil, width: 32, height: 32, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 32, height: 32, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.setFillColor(NSColor.red.cgColor)
         if withDetail { context.fill(CGRect(x: 10, y: 16, width: 6, height: 16)) }
         context.fill(CGRect(x: 10, y: 4, width: 6, height: 4))

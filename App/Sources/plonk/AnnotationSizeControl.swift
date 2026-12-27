@@ -66,11 +66,13 @@ struct AnnotationSizeControl: View {
 
     private var dial: some View {
         let pixel = 1 / displayScale
-        let dotValue = kind == .stepNumber ? 4 * CGFloat(value) / CGFloat(AnnotationStep.defaultDiameter) : CGFloat(value)
+        let dotValue =
+            kind == .stepNumber ? 4 * CGFloat(value) / CGFloat(AnnotationStep.defaultDiameter) : CGFloat(value)
         let fill = (6 + 0.65 * (dotValue - 1)).rounded()
         let dotInset = max((diameter - fill) / 2, rim + pixel)
-        return AnnotationCircle(fill: ink, fillInset: dotInset, background: surface,
-                                strokes: [.init(color: ink.opacity(0.68), width: rim)])
+        return AnnotationCircle(
+            fill: ink, fillInset: dotInset, background: surface,
+            strokes: [.init(color: ink.opacity(0.68), width: rim)])
     }
 
     private var directions: some View {
@@ -103,8 +105,9 @@ struct AnnotationSizeControl: View {
 
     private func updateDrag(_ drag: DragGesture.Value) {
         let previous = dragValues ?? (start: value, last: value)
-        let next = AnnotationStyle.draggedWidth(from: previous.start, horizontal: drag.translation.width,
-                                               vertical: drag.translation.height, in: kind.widthRange)
+        let next = AnnotationStyle.draggedWidth(
+            from: previous.start, horizontal: drag.translation.width,
+            vertical: drag.translation.height, in: kind.widthRange)
         let started = dragValues == nil
         dragValues = (start: previous.start, last: next)
         if started { onEditingChanged(true) }

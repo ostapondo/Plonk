@@ -118,8 +118,10 @@ extension AppDelegate {
             guard let self else { return }
             var updated = self.store.config
             change(&updated)
-            guard updated.sawFirstSnap != self.store.config.sawFirstSnap
-                || updated.sawFirstAgent != self.store.config.sawFirstAgent else { return }
+            guard
+                updated.sawFirstSnap != self.store.config.sawFirstSnap
+                    || updated.sawFirstAgent != self.store.config.sawFirstAgent
+            else { return }
             self.store.update(change)
         }
     }

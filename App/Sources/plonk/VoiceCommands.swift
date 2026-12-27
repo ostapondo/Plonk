@@ -13,57 +13,15 @@ import Foundation
 // still works. Everything vague — anything with a percentage, an app name, two
 // clauses, a word we do not know — falls through on purpose.
 
-enum VoiceCommand: Equatable {
-    case preset(Preset)
-    case zone(Int)
-    /// A zone reached by its name, kept so the HUD can say which name won.
-    case namedZone(Int, String)
-    case putBack
-    case focus(WindowNavigator.Direction)
-    /// The front window onto the next display, or the previous one.
-    case throwToDisplay(next: Bool)
-    /// The front window grown or shrunk by a step.
-    case resize(larger: Bool)
-    case cycleZone
-    case showZones
-    /// nil minutes means no limit — awake until it is turned off.
-    case awake(minutes: Int?)
-    case awakeOff
-    case capture(CaptureMode)
-    case launchWorkspace(String)
-
-    /// What the HUD says when one of these runs, so the user can tell a local
-    /// command from a sentence that went to the agent.
-    var announcement: LocalizedStringResource {
-        switch self {
-        case .preset(let preset): return preset.title
-        case .zone(let number): return .voiceAnnounceZone(number)
-        case .namedZone(let number, let name): return .voiceAnnounceZoneNamed(number, name)
-        case .putBack: return .voiceAnnouncePutBack
-        case .focus(let direction): return .voiceAnnounceFocus(String(localized: direction.title))
-        case .throwToDisplay(let next): return next ? .shortcutNextDisplay : .shortcutPreviousDisplay
-        case .resize(let larger): return larger ? .shortcutLarger : .shortcutSmaller
-        case .cycleZone: return .voiceAnnounceNextInZone
-        case .showZones: return .voiceAnnounceZones
-        case .awake(let minutes):
-            guard let minutes else { return .voiceAnnounceKeepAwake }
-            return minutes % 60 == 0 && minutes >= 60
-                ? .voiceAnnounceAwakeHours(minutes / 60)
-                : .voiceAnnounceAwakeMinutes(minutes)
-        case .awakeOff: return .voiceAnnounceAwakeOff
-        case .capture(let mode): return .voiceAnnounceScreenshot(String(localized: mode.title))
-        case .launchWorkspace(let name): return .voiceAnnounceLaunch(name)
-        }
-    }
-}
-
 extension VoiceCommand {
 
     /// The words that mean "move the front window somewhere". Without one of
     /// these, a bare direction is far more likely to be part of a sentence
     /// meant for the agent ("what is left on my calendar") than a command.
-    static let placeVerbs = ["snap", "put", "move", "send", "shove", "throw", "stick",
-                                     "drop", "push", "pin"]
+    static let placeVerbs = [
+        "snap", "put", "move", "send", "shove", "throw", "stick",
+        "drop", "push", "pin",
+    ]
     private static let launchVerbs = ["launch", "open", "load", "restore", "bring up", "start"]
 
     // Spelled-out numbers only. Homophones ("to" for two, "for" for four) were
@@ -82,8 +40,10 @@ extension VoiceCommand {
     /// has none, so "put this in chat" can land in whichever number chat is.
     /// Asked for only once the sentence could mean a zone, since finding the
     /// front window costs a round trip into its app.
-    static func parse(_ transcript: String, workspaces: [String] = [],
-                      zoneNames: @autoclosure () -> [String] = []) -> VoiceCommand? {
+    static func parse(
+        _ transcript: String, workspaces: [String] = [],
+        zoneNames: @autoclosure () -> [String] = []
+    ) -> VoiceCommand? {
         let text = normalise(transcript)
         guard !text.isEmpty else { return nil }
         let words = Self.words(of: text)
@@ -207,8 +167,10 @@ extension VoiceCommand {
     }
 
     private static func capture(_ text: String) -> VoiceCommand? {
-        guard text.contains("screenshot") || text.contains("capture the screen")
-            || text.contains("grab the screen") else { return nil }
+        guard
+            text.contains("screenshot") || text.contains("capture the screen")
+                || text.contains("grab the screen")
+        else { return nil }
         if text.contains("window") { return .capture(.window) }
         if text.contains("screen") || text == "screenshot" || text.contains("take a screenshot") {
             return .capture(.screen)
@@ -217,7 +179,8 @@ extension VoiceCommand {
     }
 
     private static func awake(_ text: String, _ words: [String]) -> VoiceCommand? {
-        let mentionsAwake = text.contains("awake") || text.contains("stay up")
+        let mentionsAwake =
+            text.contains("awake") || text.contains("stay up")
             || text.contains("keep the screen on") || text.contains("don't sleep")
             || text.contains("dont sleep") || text.contains("stop sleeping")
         guard mentionsAwake || text.contains("let it sleep") || text.contains("go to sleep") else {
@@ -226,7 +189,8 @@ extension VoiceCommand {
         // "until this build finishes", "when the tests pass" — a condition, and
         // the agent is the only one that can watch for it.
         guard !text.contains("until"), !text.contains("when ") else { return nil }
-        let off = text.contains("stop") || text.contains("turn off") || text.contains("let it sleep")
+        let off =
+            text.contains("stop") || text.contains("turn off") || text.contains("let it sleep")
             || text.contains("go to sleep") || text.contains("no longer")
         if off { return .awakeOff }
 
@@ -252,7 +216,8 @@ extension VoiceCommand {
     private static func workspace(in text: String, named workspaces: [String]) -> String? {
         guard launchVerbs.contains(where: { text.contains($0) }) else { return nil }
         let words = Self.words(of: text)
-        return workspaces
+        return
+            workspaces
             .filter { name in
                 let wanted = Self.words(of: normalise(name))
                 guard !wanted.isEmpty, wanted.count <= words.count else { return false }
@@ -264,7 +229,8 @@ extension VoiceCommand {
     }
 
     private static func preset(_ text: String, _ words: [String]) -> Preset? {
-        let vertical = words.contains("top") || words.contains("upper")
+        let vertical =
+            words.contains("top") || words.contains("upper")
             ? "top" : (words.contains("bottom") || words.contains("lower") ? "bottom" : nil)
         let horizontal = words.contains("left") ? "left" : (words.contains("right") ? "right" : nil)
 
@@ -274,7 +240,8 @@ extension VoiceCommand {
         let shaped = words.contains("half") || words.contains("quarter") || words.contains("corner")
 
         if text.contains("maximize") || text.contains("maximise") || text.contains("full screen")
-            || text.contains("fill the screen") {
+            || text.contains("fill the screen")
+        {
             return .maximize
         }
         if (words.contains("centre") || words.contains("center")) && (commanded || words.count <= 3) {

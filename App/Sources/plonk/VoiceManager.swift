@@ -29,7 +29,8 @@ final class VoiceManager {
     private static func recognizer() -> SFSpeechRecognizer? {
         for locale in [Locale.current, Locale(identifier: "en-US")] {
             if let recognizer = SFSpeechRecognizer(locale: locale),
-               recognizer.supportsOnDeviceRecognition {
+                recognizer.supportsOnDeviceRecognition
+            {
                 return recognizer
             }
         }

@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 /// Who holds the rectangle:// scheme. The NSWorkspace calls need a real
@@ -39,9 +40,10 @@ struct RectangleURLsTests {
                     wanted: wanted, isHandler: false, rectangleInstalled: installed
                 )
                 let settled = first == .take
-                #expect(RectangleURLs.move(
-                    wanted: wanted, isHandler: settled, rectangleInstalled: installed
-                ) == .nothing)
+                #expect(
+                    RectangleURLs.move(
+                        wanted: wanted, isHandler: settled, rectangleInstalled: installed
+                    ) == .nothing)
             }
         }
     }

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "lineLength": 120,
+  "indentation": { "spaces": 4 },
+  "respectsExistingLineBreaks": true,
+  "maximumBlankLines": 1,
+  "rules": {
+    "OnlyOneTrailingClosureArgument": false,
+    "ReplaceForEachWithForLoop": false
+  }
+}

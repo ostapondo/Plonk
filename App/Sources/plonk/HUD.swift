@@ -19,8 +19,10 @@ final class HUD {
 
     /// The usual way in: the HUD only ever says things a person reads, so a
     /// catalog entry is the argument rather than a string somebody assembled.
-    func show(_ text: LocalizedStringResource, image: NSImage? = nil,
-              duration: TimeInterval = 2.2) {
+    func show(
+        _ text: LocalizedStringResource, image: NSImage? = nil,
+        duration: TimeInterval = 2.2
+    ) {
         show(String(localized: text), image: image, duration: duration)
     }
 
@@ -63,8 +65,10 @@ final class HUD {
         compactWindow = panel
         compactLabel.stringValue = text
         compactLabel.sizeToFit()
-        panel.setContentSize(NSSize(width: compactLabel.frame.width + 28,
-                                    height: compactLabel.frame.height + 18))
+        panel.setContentSize(
+            NSSize(
+                width: compactLabel.frame.width + 28,
+                height: compactLabel.frame.height + 18))
         compactLabel.frame = panel.contentView?.bounds.insetBy(dx: 14, dy: 9) ?? compactLabel.frame
         // Bottom centre, not the corner: a notice may well be up in the corner
         // at the same time, and two panels stacked on each other read as one
@@ -102,8 +106,9 @@ final class HUD {
     }
 
     private func makeWindow() -> NSWindow {
-        let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
-                            backing: .buffered, defer: false)
+        let panel = NSPanel(
+            contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered, defer: false)
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.level = .screenSaver
@@ -132,8 +137,10 @@ final class HUD {
         let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
         guard let frame = screen?.visibleFrame else { return }
         let size = panel.frame.size
-        panel.setFrameOrigin(NSPoint(x: frame.maxX - size.width - margin,
-                                     y: frame.maxY - size.height - margin))
+        panel.setFrameOrigin(
+            NSPoint(
+                x: frame.maxX - size.width - margin,
+                y: frame.maxY - size.height - margin))
     }
 }
 

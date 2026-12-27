@@ -1,33 +1,5 @@
 import Foundation
 
-// A zone set is a template of fractional rects (origin top-left, 0..1 of a
-// screen's visible area). Sets are screen-agnostic, and config stores their
-// names per screen. The same names also reach API callers.
-enum BuiltinZoneSets {
-    static let defaultName = "Halves"
-
-    static let all: [String: [ZoneRect]] = [
-        defaultName: [ZoneRect(0, 0, 0.5, 1), ZoneRect(0.5, 0, 0.5, 1)],
-        "Thirds": [ZoneRect(0, 0, 1.0 / 3, 1), ZoneRect(1.0 / 3, 0, 1.0 / 3, 1), ZoneRect(2.0 / 3, 0, 1.0 / 3, 1)],
-        "60 / 40": [ZoneRect(0, 0, 0.6, 1), ZoneRect(0.6, 0, 0.4, 1)],
-        "Quarters": [
-            ZoneRect(0, 0, 0.5, 0.5), ZoneRect(0.5, 0, 0.5, 0.5),
-            ZoneRect(0, 0.5, 0.5, 0.5), ZoneRect(0.5, 0.5, 0.5, 0.5),
-        ],
-        "Priority": [ZoneRect(0, 0, 0.6, 1), ZoneRect(0.6, 0, 0.4, 0.5), ZoneRect(0.6, 0.5, 0.4, 0.5)],
-    ]
-
-    static func displayName(_ name: String) -> String {
-        switch name {
-        case "Halves": String(localized: .zoneSetHalves)
-        case "Thirds": String(localized: .zoneSetThirds)
-        case "Quarters": String(localized: .zoneSetQuarters)
-        case "Priority": String(localized: .zoneSetPriority)
-        default: name
-        }
-    }
-}
-
 // Pure zone-set math shared by the editor and covered by unit tests.
 enum ZoneGeometry {
     static let grid = 0.05
@@ -41,11 +13,13 @@ enum ZoneGeometry {
     /// built this rect and placed the window without ever insetting it, so the
     /// gap was a setting that only worked when a person pressed the key.
     static func frame(for frac: FracRect, in visible: CGRect, gap: CGFloat = 0) -> CGRect {
-        inset(CGRect(x: visible.minX + frac.x * visible.width,
-                     y: visible.minY + frac.y * visible.height,
-                     width: frac.w * visible.width,
-                     height: frac.h * visible.height),
-              by: gap)
+        inset(
+            CGRect(
+                x: visible.minX + frac.x * visible.width,
+                y: visible.minY + frac.y * visible.height,
+                width: frac.w * visible.width,
+                height: frac.h * visible.height),
+            by: gap)
     }
 
     /// Insets a rect by the zone gap without ever turning it inside out: a wide
@@ -112,8 +86,10 @@ enum ZoneGeometry {
     /// same distance as a fraction of a tall one; the caller converts points
     /// into both. Nil when nothing else is close enough, which is the common
     /// case: this runs on every mouse event of a drag.
-    static func neighbour(_ zones: [ZoneRect], of hovered: Int, atX x: Double, y: Double,
-                          toleranceX: Double, toleranceY: Double) -> Int? {
+    static func neighbour(
+        _ zones: [ZoneRect], of hovered: Int, atX x: Double, y: Double,
+        toleranceX: Double, toleranceY: Double
+    ) -> Int? {
         guard zones.indices.contains(hovered), toleranceX > 0 || toleranceY > 0 else { return nil }
         var best: (index: Int, distance: Double)?
         for (index, zone) in zones.enumerated() where index != hovered {
@@ -156,11 +132,12 @@ enum ZoneGeometry {
     /// the drag overlay uses to pick one, so what lights up is what a drop
     /// would land on.
     static func covered(_ zones: [ZoneRect], by rect: FracRect) -> Set<Int> {
-        Set(zones.indices.filter {
-            let cx = zones[$0].x + zones[$0].w / 2
-            let cy = zones[$0].y + zones[$0].h / 2
-            return cx >= rect.x && cx <= rect.x + rect.w && cy >= rect.y && cy <= rect.y + rect.h
-        })
+        Set(
+            zones.indices.filter {
+                let cx = zones[$0].x + zones[$0].w / 2
+                let cy = zones[$0].y + zones[$0].h / 2
+                return cx >= rect.x && cx <= rect.x + rect.w && cy >= rect.y && cy <= rect.y + rect.h
+            })
     }
 
     /// The zone called that, ignoring case; nil for a name no zone in the set
@@ -236,8 +213,10 @@ enum ZoneGeometry {
     /// moving it. Returns nil when the result would leave the screen, fall
     /// under the minimum size, or land on top of another zone — the same rules
     /// the mouse is held to.
-    static func adjust(_ zones: [ZoneRect], at index: Int, dx: Double, dy: Double,
-                       resizing: Bool) -> [ZoneRect]? {
+    static func adjust(
+        _ zones: [ZoneRect], at index: Int, dx: Double, dy: Double,
+        resizing: Bool
+    ) -> [ZoneRect]? {
         guard zones.indices.contains(index) else { return nil }
         let z = zones[index]
         var result = zones
@@ -277,14 +256,26 @@ enum ZoneGeometry {
             let expand: (inout ZoneRect) -> Void
         }
         let directions: [Direction] = [
-            Direction(matches: { abs($0.x + $0.w - z.x) < eps && $0.y >= z.y - eps && $0.y + $0.h <= z.y + z.h + eps },
-                      span: { $0.h }, target: z.h, expand: { $0.w += z.w }),
-            Direction(matches: { abs($0.x - (z.x + z.w)) < eps && $0.y >= z.y - eps && $0.y + $0.h <= z.y + z.h + eps },
-                      span: { $0.h }, target: z.h, expand: { $0.x -= z.w; $0.w += z.w }),
-            Direction(matches: { abs($0.y + $0.h - z.y) < eps && $0.x >= z.x - eps && $0.x + $0.w <= z.x + z.w + eps },
-                      span: { $0.w }, target: z.w, expand: { $0.h += z.h }),
-            Direction(matches: { abs($0.y - (z.y + z.h)) < eps && $0.x >= z.x - eps && $0.x + $0.w <= z.x + z.w + eps },
-                      span: { $0.w }, target: z.w, expand: { $0.y -= z.h; $0.h += z.h }),
+            Direction(
+                matches: { abs($0.x + $0.w - z.x) < eps && $0.y >= z.y - eps && $0.y + $0.h <= z.y + z.h + eps },
+                span: { $0.h }, target: z.h, expand: { $0.w += z.w }),
+            Direction(
+                matches: { abs($0.x - (z.x + z.w)) < eps && $0.y >= z.y - eps && $0.y + $0.h <= z.y + z.h + eps },
+                span: { $0.h }, target: z.h,
+                expand: {
+                    $0.x -= z.w
+                    $0.w += z.w
+                }),
+            Direction(
+                matches: { abs($0.y + $0.h - z.y) < eps && $0.x >= z.x - eps && $0.x + $0.w <= z.x + z.w + eps },
+                span: { $0.w }, target: z.w, expand: { $0.h += z.h }),
+            Direction(
+                matches: { abs($0.y - (z.y + z.h)) < eps && $0.x >= z.x - eps && $0.x + $0.w <= z.x + z.w + eps },
+                span: { $0.w }, target: z.w,
+                expand: {
+                    $0.y -= z.h
+                    $0.h += z.h
+                }),
         ]
         for direction in directions {
             let indices = result.indices.filter { direction.matches(result[$0]) }

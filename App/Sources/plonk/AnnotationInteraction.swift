@@ -50,8 +50,10 @@ struct AnnotationInteraction {
         selectedID = id
     }
 
-    mutating func beginEdit(at point: CGPoint, size: CGSize, viewport: CGRect, allowsText: Bool = false,
-                            drawing: Bool = false) -> Bool {
+    mutating func beginEdit(
+        at point: CGPoint, size: CGSize, viewport: CGRect, allowsText: Bool = false,
+        drawing: Bool = false
+    ) -> Bool {
         finishSizeEditing()
         let hit = hitTest.hit(at: point, size: size, viewport: viewport, allowsText: allowsText, drawing: drawing)
         guard let hit else {
@@ -65,8 +67,9 @@ struct AnnotationInteraction {
 
     mutating func beginEdit(_ hit: AnnotationHitTest.Hit, at point: CGPoint, in viewport: AnnotationViewport) {
         selectedID = hit.mark.id
-        let edit = AnnotationEdit(target: hit.target, start: viewport.unitPoint(point), viewport: viewport.pixelViewport,
-                                  movementBounds: hit.mark.kind == .stepNumber ? viewport.unitClip : nil)
+        let edit = AnnotationEdit(
+            target: hit.target, start: viewport.unitPoint(point), viewport: viewport.pixelViewport,
+            movementBounds: hit.mark.kind == .stepNumber ? viewport.unitClip : nil)
         pending = .dragging(AnnotationTransaction(hit.mark), edit)
         lastDragPoint = nil
     }
@@ -103,7 +106,8 @@ struct AnnotationInteraction {
 
     mutating func beginMosaic(at point: CGPoint, blockSize: Int) {
         cancel()
-        pending = .drawing(Annotation(kind: .mosaic, points: [point], colorIndex: 0, width: 0, mosaicBlockSize: blockSize))
+        pending = .drawing(
+            Annotation(kind: .mosaic, points: [point], colorIndex: 0, width: 0, mosaicBlockSize: blockSize))
     }
 
     mutating func drag(to point: CGPoint, constrainedIn imageSize: CGSize? = nil) {
@@ -131,18 +135,23 @@ struct AnnotationInteraction {
 
     @discardableResult
     mutating func updateShiftConstraint(in imageSize: CGSize?) -> Bool {
-        guard let mark = live, dragTarget != nil || mark.kind.shiftConstraint != nil, let lastDragPoint else { return false }
+        guard let mark = live, dragTarget != nil || mark.kind.shiftConstraint != nil, let lastDragPoint else {
+            return false
+        }
         drag(to: lastDragPoint, constrainedIn: imageSize)
         return live != mark
     }
 
-    mutating func end(at point: CGPoint, constrainedIn imageSize: CGSize? = nil,
-                      mosaicSource: ShotMosaicSource? = nil, mosaicClip: CGRect? = nil) {
+    mutating func end(
+        at point: CGPoint, constrainedIn imageSize: CGSize? = nil,
+        mosaicSource: ShotMosaicSource? = nil, mosaicClip: CGRect? = nil
+    ) {
         drag(to: point, constrainedIn: imageSize)
         defer { cancel() }
         guard var mark = live, mark.points.count > 1 || mark.kind == .text || mark.kind == .stepNumber else { return }
         if dragTarget != nil, mark.kind.drawsLineSegment {
-            let a = mark.points[0], b = mark.points[1]
+            let a = mark.points[0]
+            let b = mark.points[1]
             guard hypot(a.x - b.x, a.y - b.y) > 1e-12 else { return }
         }
         if mark.kind == .rectangle || mark.kind == .regionHighlight {
@@ -169,8 +178,10 @@ struct AnnotationInteraction {
     }
 
     @discardableResult
-    mutating func placeStep(at point: CGPoint, color: AnnotationColor, captureWidth: CGFloat,
-                            diameter: Int = AnnotationStep.defaultDiameter) -> Annotation {
+    mutating func placeStep(
+        at point: CGPoint, color: AnnotationColor, captureWidth: CGFloat,
+        diameter: Int = AnnotationStep.defaultDiameter
+    ) -> Annotation {
         history.placeStep(at: point, color: color, captureWidth: captureWidth, diameter: diameter)
     }
 

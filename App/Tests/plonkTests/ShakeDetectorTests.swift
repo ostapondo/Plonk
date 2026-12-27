@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
+
 @testable import plonk
 
 /// A shake is a wiggle: quick, wide, and back and forth. Anything less is a

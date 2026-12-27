@@ -61,14 +61,17 @@ struct AppRuleList: View {
         let count = named.map { model.zones(onScreen: $0).count } ?? mostZones
         var choices = Array(1...max(count, 1))
         if !choices.contains(rule.zone) { choices.append(rule.zone) }
-        return Picker("", selection: Binding(
-            get: { rule.zone },
-            set: { zone in
-                var changed = rule
-                changed.zone = zone
-                write(changed)
-            }
-        )) {
+        return Picker(
+            "",
+            selection: Binding(
+                get: { rule.zone },
+                set: { zone in
+                    var changed = rule
+                    changed.zone = zone
+                    write(changed)
+                }
+            )
+        ) {
             ForEach(choices, id: \.self) { zone in
                 Text(.shortcutZone(zone)).tag(zone)
             }
@@ -90,17 +93,21 @@ struct AppRuleList: View {
     /// does, so the row cannot say a zone that will never fire.
     private func screenPicker(_ rule: AppRule, attached: [(index: Int, uuid: String)], named: Int?) -> some View {
         let away = named == nil ? rule.screenUUID : nil
-        return Picker("", selection: Binding(
-            get: { rule.screenUUID },
-            set: { uuid in
-                var changed = rule
-                changed.screenUUID = uuid
-                let count = uuid.flatMap { chosen in attached.first { $0.uuid == chosen }?.index }
-                    .map { model.zones(onScreen: $0).count } ?? mostZones
-                if count > 0 { changed.zone = min(changed.zone, count) }
-                write(changed)
-            }
-        )) {
+        return Picker(
+            "",
+            selection: Binding(
+                get: { rule.screenUUID },
+                set: { uuid in
+                    var changed = rule
+                    changed.screenUUID = uuid
+                    let count =
+                        uuid.flatMap { chosen in attached.first { $0.uuid == chosen }?.index }
+                        .map { model.zones(onScreen: $0).count } ?? mostZones
+                    if count > 0 { changed.zone = min(changed.zone, count) }
+                    write(changed)
+                }
+            )
+        ) {
             Text(.rulesThisScreen).tag(String?.none)
             ForEach(attached, id: \.uuid) { screen in
                 Text(.zoneSetScreen(screen.index + 1)).tag(String?.some(screen.uuid))

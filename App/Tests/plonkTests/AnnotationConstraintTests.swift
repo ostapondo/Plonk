@@ -1,5 +1,6 @@
 import CoreGraphics
 import Testing
+
 @testable import plonk
 
 struct AnnotationConstraintTests {
@@ -16,7 +17,7 @@ struct AnnotationConstraintTests {
             (.init(x: 0.625, y: 0.875), .init(x: 0.6875, y: 0.875)),
             (.init(x: 0.375, y: 0.875), .init(x: 0.3125, y: 0.875)),
             (.init(x: 0.625, y: 0.125), .init(x: 0.6875, y: 0.125)),
-            (.init(x: 0.375, y: 0.125), .init(x: 0.3125, y: 0.125))
+            (.init(x: 0.375, y: 0.125), .init(x: 0.3125, y: 0.125)),
         ]
         for (pointer, corner) in endpoints {
             var interaction = AnnotationInteraction()
@@ -86,10 +87,9 @@ struct AnnotationConstraintTests {
 
         let crop = CGRect(x: 0.25, y: 0.25, width: 0.5, height: 0.5)
         let mark = try #require(interaction.history.rebased(to: crop).annotations.first)
-        #expect(mark.boundingRect(in: CGSize(width: 400, height: 200)) ==
-                CGRect(x: 300, y: 100, width: 150, height: 150))
-        #expect(mark.boundingRect(in: CGSize(width: 200, height: 100)) ==
-                CGRect(x: 150, y: 50, width: 75, height: 75))
+        #expect(
+            mark.boundingRect(in: CGSize(width: 400, height: 200)) == CGRect(x: 300, y: 100, width: 150, height: 150))
+        #expect(mark.boundingRect(in: CGSize(width: 200, height: 100)) == CGRect(x: 150, y: 50, width: 75, height: 75))
         #expect(mark.colorIndex == 2)
         #expect(mark.width == 0.02)
     }

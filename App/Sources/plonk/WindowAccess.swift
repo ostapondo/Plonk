@@ -56,11 +56,13 @@ enum WindowAccess {
 
     static func frame(of win: AXUIElement) -> CGRect? {
         guard let posVal = value(win, kAXPositionAttribute, type: .cgPoint),
-              let sizeVal = value(win, kAXSizeAttribute, type: .cgSize) else { return nil }
+            let sizeVal = value(win, kAXSizeAttribute, type: .cgSize)
+        else { return nil }
         var pos = CGPoint.zero
         var size = CGSize.zero
         guard AXValueGetValue(posVal, .cgPoint, &pos),
-              AXValueGetValue(sizeVal, .cgSize, &size) else { return nil }
+            AXValueGetValue(sizeVal, .cgSize, &size)
+        else { return nil }
         return CGRect(origin: pos, size: size)
     }
 
@@ -102,7 +104,8 @@ enum WindowAccess {
         AXUIElementSetMessagingTimeout(system, timeout)
         var element: AXUIElement?
         guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &element) == .success,
-              var current = element else { return nil }
+            var current = element
+        else { return nil }
         // Ten levels is deeper than any real view hierarchy needs; the bound is
         // there because a malformed AX tree can contain a cycle.
         for _ in 0..<10 {
@@ -117,19 +120,22 @@ enum WindowAccess {
         var hit: AXUIElement?
         var owner: pid_t = 0
         guard AXUIElementCopyElementAtPosition(application(pid), Float(point.x), Float(point.y), &hit) == .success,
-              var element = hit, AXUIElementGetPid(element, &owner) == .success, owner == pid else { return nil }
+            var element = hit, AXUIElementGetPid(element, &owner) == .success, owner == pid
+        else { return nil }
         for _ in 0..<24 {
             AXUIElementSetMessagingTimeout(element, timeout)
             if let scrollbar = elementAttribute(element, kAXVerticalScrollBarAttribute) {
                 AXUIElementSetMessagingTimeout(scrollbar, timeout)
                 guard let maximum = attribute(scrollbar, kAXMaxValueAttribute) as? Double,
-                      let position = attribute(scrollbar, kAXValueAttribute) as? Double,
-                      maximum.isFinite, position.isFinite else { return nil }
+                    let position = attribute(scrollbar, kAXValueAttribute) as? Double,
+                    maximum.isFinite, position.isFinite
+                else { return nil }
                 return VerticalScrollPosition(value: position, maximum: maximum)
             }
             let role = attribute(element, kAXRoleAttribute) as? String
             guard role != kAXScrollAreaRole, role != kAXWindowRole,
-                  let parent = elementAttribute(element, kAXParentAttribute) else { return nil }
+                let parent = elementAttribute(element, kAXParentAttribute)
+            else { return nil }
             element = parent
         }
         return nil
@@ -142,8 +148,9 @@ enum WindowAccess {
     }
 
     static func setMinimized(_ minimized: Bool, of win: AXUIElement) {
-        AXUIElementSetAttributeValue(win, kAXMinimizedAttribute as CFString,
-                                     minimized ? kCFBooleanTrue : kCFBooleanFalse)
+        AXUIElementSetAttributeValue(
+            win, kAXMinimizedAttribute as CFString,
+            minimized ? kCFBooleanTrue : kCFBooleanFalse)
     }
 
     /// Brings a window to the front of its own app. Making it main as well is
@@ -158,7 +165,8 @@ enum WindowAccess {
         var pos = rect.origin
         var size = rect.size
         guard let posVal = AXValueCreate(.cgPoint, &pos),
-              let sizeVal = AXValueCreate(.cgSize, &size) else { return false }
+            let sizeVal = AXValueCreate(.cgSize, &size)
+        else { return false }
         // Position → size → position again: some apps clamp one against the other.
         let movedTo = AXUIElementSetAttributeValue(win, kAXPositionAttribute as CFString, posVal)
         let resized = AXUIElementSetAttributeValue(win, kAXSizeAttribute as CFString, sizeVal)

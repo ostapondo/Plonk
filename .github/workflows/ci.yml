@@ -70,6 +70,20 @@ jobs:
         working-directory: App
       - name: Test
         run: ./scripts/test.sh
+      # A step rather than a job, so a few seconds of work do not queue for a
+      # macOS runner of their own. Reported even when the tests fail.
+      #
+      # Two versions of swift-format can disagree about the same line, so the
+      # Xcode it comes with is named here rather than left to whatever the
+      # runner image defaults to that week. Raising it goes in the same pull
+      # request as whatever ./scripts/format.sh then changes.
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+        run: |
+          swift format --version
+          ./scripts/format.sh --check
 
   # The README says macOS 15 or newer, and the job above only runs the app on
   # the newest one. This is the other end of that promise, with an Xcode that

@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -54,27 +55,33 @@ struct PinnedShotTests {
             #expect(!document.history.canUndo && !document.history.canRedo)
             opened = true
             return true
-        } onClose: { _ in }
+        } onClose: { _ in
+        }
         pin.panel.onUnpin?()
         #expect(opened)
     }
 
     @Test func freezingALiveFrameKeepsMosaicsInTheirRelativePositionsAfterRedo() throws {
-        let context = try #require(CGContext(data: nil, width: 200, height: 160, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpaceCreateDeviceRGB(),
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 200, height: 160, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let frame = try #require(context.makeImage())
         let bitmap = ShotBitmap(image: frame, displaySize: CGSize(width: 200, height: 160))
         let cropRect = CGRect(x: 20, y: 24, width: 100, height: 80)
         var interaction = AnnotationInteraction()
         interaction.beginMosaic(at: CGPoint(x: 0.25, y: 0.25), blockSize: 4)
-        interaction.end(at: CGPoint(x: 0.75, y: 0.75), mosaicSource: ShotMosaicSource(bitmap: bitmap, viewport: cropRect))
+        interaction.end(
+            at: CGPoint(x: 0.75, y: 0.75), mosaicSource: ShotMosaicSource(bitmap: bitmap, viewport: cropRect))
         #expect(interaction.canUndo)
         interaction.undo()
         let crop = try #require(ShotCrop(bitmap: bitmap, rect: cropRect, history: interaction.history))
         let previous = PinnedShotDocument(crop: crop, annotation: ShotAnnotationState(defaults: .init()))
-        let snapshot = try #require(PinnedShotDocument(frame: frame, displaySize: cropRect.size,
-                                                       preserving: previous, defaults: { .init() }))
+        let snapshot = try #require(
+            PinnedShotDocument(
+                frame: frame, displaySize: cropRect.size,
+                preserving: previous, defaults: { .init() }))
         var restored = snapshot.history
         restored.redo()
         #expect(restored.annotations.first?.mosaic?.rect == CGRect(x: 50, y: 40, width: 100, height: 80))
@@ -105,20 +112,25 @@ struct PinnedShotTests {
         #expect(overlay.colorAt(x: 4, y: 70)?.alphaComponent == 0)
 
         let menu = try #require(pin.panel.makeMenu?())
-        let still = try #require(menu.items.firstIndex { ($0.representedObject as? String) == ShotPinMode.still.rawValue })
+        let still = try #require(
+            menu.items.firstIndex { ($0.representedObject as? String) == ShotPinMode.still.rawValue })
         menu.performActionForItem(at: still)
         #expect(pin.panel.mode == .still)
         #expect(surface.annotationImage == nil)
     }
 
-    private func makePin(mode: ShotPinMode = .still, includesDocument: Bool = true,
-                         onUnpin: @escaping (PinnedShotDocument, PinnedShotGeometry.Placement) -> Bool,
-                         onClose: @escaping (PinnedShot) -> Void) throws -> PinnedShot {
+    private func makePin(
+        mode: ShotPinMode = .still, includesDocument: Bool = true,
+        onUnpin: @escaping (PinnedShotDocument, PinnedShotGeometry.Placement) -> Bool,
+        onClose: @escaping (PinnedShot) -> Void
+    ) throws -> PinnedShot {
         _ = NSApplication.shared
         let size = CGSize(width: 80, height: 70)
-        let context = try #require(CGContext(data: nil, width: 160, height: 140, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpaceCreateDeviceRGB(),
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 160, height: 140, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let image = try #require(context.makeImage())
         let bitmap = ShotBitmap(image: image, displaySize: size)
         let pixels = CGRect(origin: .zero, size: bitmap.size)
@@ -130,15 +142,19 @@ struct PinnedShotTests {
         interaction.undo()
         let crop = try #require(ShotCrop(bitmap: bitmap, rect: pixels, history: interaction.history))
         let region = CGRect(origin: .zero, size: size)
-        let source = try #require(PinnedShotSource(displayID: 42, displayFrame: region,
-                                                  bitmapSize: bitmap.size, pixelSelection: pixels))
-        let document = includesDocument ? PinnedShotDocument(crop: crop, annotation: ShotAnnotationState(defaults: .init())) : nil
+        let source = try #require(
+            PinnedShotSource(
+                displayID: 42, displayFrame: region,
+                bitmapSize: bitmap.size, pixelSelection: pixels))
+        let document =
+            includesDocument ? PinnedShotDocument(crop: crop, annotation: ShotAnnotationState(defaults: .init())) : nil
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(pixels)
         let firstFrame = mode == .live ? try #require(context.makeImage()) : image
         let placement = PinnedShotGeometry.Placement(frame: CGRect(x: 80, y: 90, width: 120, height: 105), percent: 150)
-        return PinnedShot(source: source, placement: placement, document: document, firstFrame: firstFrame, contentSize: size,
-                          stream: mode == .live ? PinnedShotStream() : nil, annotationDefaults: { .init() },
-                          onUnpin: onUnpin, onClose: onClose)
+        return PinnedShot(
+            source: source, placement: placement, document: document, firstFrame: firstFrame, contentSize: size,
+            stream: mode == .live ? PinnedShotStream() : nil, annotationDefaults: { .init() },
+            onUnpin: onUnpin, onClose: onClose)
     }
 }

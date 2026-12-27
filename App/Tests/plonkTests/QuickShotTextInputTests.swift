@@ -2,6 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -11,9 +12,10 @@ struct QuickShotTextInputTests {
         let state = ShotAnnotationState(defaults: .init())
         let window = try makeWindow(fixed: fixed, annotation: state)
         let canvas = window.canvas
-        let button = try #require(canvas.controls.toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
-            $0.accessibilityLabel() == String(localized: .toolText)
-        })
+        let button = try #require(
+            canvas.controls.toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
+                $0.accessibilityLabel() == String(localized: .toolText)
+            })
         let escape = try key("\u{1b}", code: kVK_Escape, window: window)
         var cancellations = 0
         canvas.onCancel = { cancellations += 1 }
@@ -29,8 +31,7 @@ struct QuickShotTextInputTests {
         #expect(canvas.hitTest(canvas.convert(point, to: canvas.superview)) === canvas)
         for type: NSEvent.EventType in [.leftMouseDown, .leftMouseUp] {
             let click = try mouse(type, at: point, in: canvas, window: window)
-            if type == .leftMouseDown { canvas.mouseDown(with: click) }
-            else { canvas.mouseUp(with: click) }
+            if type == .leftMouseDown { canvas.mouseDown(with: click) } else { canvas.mouseUp(with: click) }
         }
         let editor = try #require(window.firstResponder as? NSTextView)
         let draftPoint = CGPoint(x: point.x + 2, y: point.y + 2)
@@ -172,9 +173,10 @@ struct QuickShotTextInputTests {
         let marks = canvas.marks
         let region = try #require(canvas.regionFrame)
         let anchor = CGPoint(x: region.minX + 40, y: region.minY + 30)
-        let arrow = try #require(canvas.controls.toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
-            $0.accessibilityLabel() == String(localized: Annotation.Kind.arrow.title)
-        })
+        let arrow = try #require(
+            canvas.controls.toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
+                $0.accessibilityLabel() == String(localized: Annotation.Kind.arrow.title)
+            })
 
         state.tool = .text
         #expect(canvas.handleTextClick(at: anchor, count: 1))
@@ -239,9 +241,10 @@ struct QuickShotTextInputTests {
             editor.setMarkedText("pinyin", selectedRange: NSRange(location: 6, length: 0), replacementRange: selection)
             #expect(editor.hasMarkedText())
         }
-        let open = try #require(canvas.controls.toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
-            $0.accessibilityLabel() == String(localized: .shotAfterEditor)
-        })
+        let open = try #require(
+            canvas.controls.toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
+                $0.accessibilityLabel() == String(localized: .shotAfterEditor)
+            })
         var handoff: ShotCrop?
         canvas.onOutput = { _, crop in handoff = crop }
 
@@ -256,12 +259,14 @@ struct QuickShotTextInputTests {
         #expect(abs(draft.mark.textOrigin(in: crop.image.size).y - 30) < 0.001)
         #expect(draft.selection == selection)
 
-        let destination = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 800, height: 600),
-                                   styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        destination.contentViewController = NSHostingController(rootView: ShotEditorView(
-            model: AppModel(), image: crop.image, history: crop.history, annotation: state,
-            mosaicSource: crop.mosaicSource, textDraft: draft, defaultFolder: "", onFinish: { _, _ in }
-        ))
+        let destination = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 800, height: 600),
+            styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        destination.contentViewController = NSHostingController(
+            rootView: ShotEditorView(
+                model: AppModel(), image: crop.image, history: crop.history, annotation: state,
+                mosaicSource: crop.mosaicSource, textDraft: draft, defaultFolder: "", onFinish: { _, _ in }
+            ))
         destination.contentView?.layoutSubtreeIfNeeded()
         let resumed = try #require(destination.firstResponder as? NSTextView)
         #expect(destination.initialFirstResponder === resumed)
@@ -270,31 +275,5 @@ struct QuickShotTextInputTests {
         #expect(resumed.selectedRange() == selection)
         destination.sendEvent(try key("x", code: kVK_ANSI_X, window: destination))
         #expect(resumed.string == (reediting ? "AB\nCx" : "AB\nCxD"))
-    }
-
-    private func makeWindow(fixed: Bool, annotation: ShotAnnotationState) throws -> QuickShotWindow {
-        _ = NSApplication.shared
-        let frame = CGRect(x: 0, y: 0, width: 900, height: 650)
-        let context = try #require(CGContext(data: nil, width: 900, height: 650, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpaceCreateDeviceRGB(),
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
-        let window = QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap,
-                                     previewFrame: fixed ? frame : nil, model: AppModel(), annotation: annotation)
-        window.makeFirstResponder(window.canvas)
-        if !fixed { window.canvas.select(CGRect(x: 200, y: 120, width: 380, height: 250)) }
-        return window
-    }
-
-    private func mouse(_ type: NSEvent.EventType, at point: CGPoint, in canvas: NSView, window: NSWindow) throws -> NSEvent {
-        try #require(NSEvent.mouseEvent(with: type, location: canvas.convert(point, to: nil), modifierFlags: [],
-                                      timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                      eventNumber: 0, clickCount: 1, pressure: 1))
-    }
-
-    private func key(_ characters: String, code: Int, window: NSWindow, flags: NSEvent.ModifierFlags = []) throws -> NSEvent {
-        try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
-                                     windowNumber: window.windowNumber, context: nil, characters: characters,
-                                     charactersIgnoringModifiers: characters, isARepeat: false, keyCode: UInt16(code)))
     }
 }

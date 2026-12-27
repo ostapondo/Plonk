@@ -36,7 +36,8 @@ enum Localization {
     static func locale(showing language: String?, current: Locale) -> Locale {
         guard let language else { return current }
         let preferred = Locale.Language.Components(identifier: language)
-        guard preferred.languageCode != current.language.languageCode
+        guard
+            preferred.languageCode != current.language.languageCode
                 || preferred.script != nil && preferred.script != current.language.script
         else { return current }
 

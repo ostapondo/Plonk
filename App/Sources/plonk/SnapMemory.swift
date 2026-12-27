@@ -57,8 +57,10 @@ final class SnapMemory {
     /// Records a placement. The original frame is kept from the first call for
     /// a window: snapping left and then right should still restore what the
     /// window looked like before any of it.
-    func record(_ window: AXUIElement, wasAt original: CGRect, placedAt frac: FracRect,
-                screenUUID: String?, zoneIndex: Int? = nil, appKey: String? = nil) {
+    func record(
+        _ window: AXUIElement, wasAt original: CGRect, placedAt frac: FracRect,
+        screenUUID: String?, zoneIndex: Int? = nil, appKey: String? = nil
+    ) {
         counter += 1
         if let appKey, !appKey.isEmpty {
             byApp[appKey] = (frac, screenUUID, zoneIndex)
@@ -71,8 +73,9 @@ final class SnapMemory {
             existing.stamp = counter
             entries[key] = existing
         } else {
-            entries[key] = Entry(original: original, frac: frac, screenUUID: screenUUID,
-                                 zoneIndex: zoneIndex, stamp: counter)
+            entries[key] = Entry(
+                original: original, frac: frac, screenUUID: screenUUID,
+                zoneIndex: zoneIndex, stamp: counter)
         }
         prune()
     }
@@ -105,7 +108,8 @@ final class SnapMemory {
     /// without asking their app, which is IPC we do not owe this.
     private func prune() {
         guard entries.count > Self.capacity else { return }
-        let doomed = entries
+        let doomed =
+            entries
             .sorted { $0.value.stamp < $1.value.stamp }
             .prefix(entries.count - Self.capacity)
             .map(\.key)

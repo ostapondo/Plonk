@@ -1,18 +1,20 @@
-import Testing
-import Foundation
 import Carbon.HIToolbox
+import Foundation
+import Testing
+
 @testable import plonk
 
 /// The rules Config owns, which the shortcut recorder and the Rectangle import
 /// both go through rather than each keeping a copy.
 struct ConfigBindingTests {
 
-
     @Test func bindFreesTheCombinationWhereverElseItWas() {
         var config = Config()
-        let taken = config.bind(.leftHalf, to: Hotkey(
-            keyCode: UInt32(kVK_ANSI_T), control: true, option: true
-        ))
+        let taken = config.bind(
+            .leftHalf,
+            to: Hotkey(
+                keyCode: UInt32(kVK_ANSI_T), control: true, option: true
+            ))
         #expect(taken == [.captureText])
         #expect(config.hotkeys["captureText"] == "")
         #expect(config.resolvedHotkeys[.leftHalf]?.keyCode == UInt32(kVK_ANSI_T))
@@ -73,9 +75,11 @@ struct ConfigBindingTests {
     /// file: ConfigStore sets an unreadable config aside, taking every
     /// workspace and zone set in it along with the one bad field.
     @Test func anExplicitNullFallsBackToTheDefault() throws {
-        let config = try Config.decode(Data(#"""
-        {"zoneGap": null, "zonesModifier": "option", "appearance": {"theme": null}}
-        """#.utf8))
+        let config = try Config.decode(
+            Data(
+                #"""
+                {"zoneGap": null, "zonesModifier": "option", "appearance": {"theme": null}}
+                """#.utf8))
         #expect(config.zoneGap == 0)
         #expect(config.appearance.theme == Config().appearance.theme)
         // The keys either side of it still arrive, so this is a fallback and
@@ -105,8 +109,8 @@ struct ConfigBindingTests {
     /// is the only way "has this file been migrated already" means what it says.
     @Test func aNullWorkspacesKeyStillMigratesLegacyLayouts() throws {
         let json = #"""
-        {"workspaces": null, "layouts": {"dev": [{"app": "Safari", "x": 0, "y": 0, "w": 1, "h": 1}]}}
-        """#
+            {"workspaces": null, "layouts": {"dev": [{"app": "Safari", "x": 0, "y": 0, "w": 1, "h": 1}]}}
+            """#
         let config = try Config.decode(Data(json.utf8))
         #expect(config.workspaces["dev"]?.items.count == 1)
     }
@@ -126,9 +130,11 @@ struct ConfigBindingTests {
     /// keep-awake session. A config written before that still describes what
     /// the user set up, under the names it had then.
     @Test func aStayActiveSetupBecomesAnAvailableSession() throws {
-        let config = try Config.decode(Data(#"""
-        {"activeSchedule": {"enabled": true, "start": 480}, "activeApps": ["com.tinyspeck.slackmacgap"]}
-        """#.utf8))
+        let config = try Config.decode(
+            Data(
+                #"""
+                {"activeSchedule": {"enabled": true, "start": 480}, "activeApps": ["com.tinyspeck.slackmacgap"]}
+                """#.utf8))
         #expect(config.awakeSchedule.enabled)
         #expect(config.awakeSchedule.start == 480)
         #expect(config.awakeApps == ["com.tinyspeck.slackmacgap"])
@@ -138,9 +144,11 @@ struct ConfigBindingTests {
     /// Unless the user had switched the feature off, which said the opposite
     /// just as plainly as the schedule said anything.
     @Test func aStayActiveSetupThatWasSwitchedOffStaysOff() throws {
-        let config = try Config.decode(Data(#"""
-        {"activeSchedule": {"enabled": true}, "disabledFeatures": ["active"]}
-        """#.utf8))
+        let config = try Config.decode(
+            Data(
+                #"""
+                {"activeSchedule": {"enabled": true}, "disabledFeatures": ["active"]}
+                """#.utf8))
         #expect(config.awakeSchedule.enabled)
         #expect(!config.awakeAvailable)
         // The word named a feature that no longer exists. Dropping it is

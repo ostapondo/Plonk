@@ -44,10 +44,13 @@ final class IdleNudge {
     /// reaches applications but does not necessarily count as user activity.
     private func post() {
         let source = CGEventSource(stateID: .hidSystemState)
-        guard let down = CGEvent(keyboardEventSource: source,
-                                 virtualKey: Self.shiftKey, keyDown: true),
-              let up = CGEvent(keyboardEventSource: source,
-                               virtualKey: Self.shiftKey, keyDown: false)
+        guard
+            let down = CGEvent(
+                keyboardEventSource: source,
+                virtualKey: Self.shiftKey, keyDown: true),
+            let up = CGEvent(
+                keyboardEventSource: source,
+                virtualKey: Self.shiftKey, keyDown: false)
         else { return }
         down.post(tap: .cghidEventTap)
         up.post(tap: .cghidEventTap)

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import plonk
 
 // "Keep awake until 17:00" is parsed here; the clock and calendar are injected
@@ -30,8 +31,9 @@ struct DeadlineTests {
     }
 
     @Test func anIsoTimestampWithFractionalSecondsParses() {
-        let parsed = Router.parseDeadline("2026-12-31T23:59:00.500Z", now: at("2026-08-08T09:30:00Z"),
-                                          calendar: utc)
+        let parsed = Router.parseDeadline(
+            "2026-12-31T23:59:00.500Z", now: at("2026-08-08T09:30:00Z"),
+            calendar: utc)
         #expect(parsed != nil)
     }
 
@@ -43,8 +45,9 @@ struct DeadlineTests {
 
     @Test func nonsenseIsRefused() {
         for raw in ["", "later", "25:00", "12:60", "12", "12:00:00:00", "-1:00", "aa:bb"] {
-            #expect(Router.parseDeadline(raw, now: at("2026-08-08T09:30:00Z"), calendar: utc) == nil,
-                    Comment(rawValue: raw))
+            #expect(
+                Router.parseDeadline(raw, now: at("2026-08-08T09:30:00Z"), calendar: utc) == nil,
+                Comment(rawValue: raw))
         }
     }
 

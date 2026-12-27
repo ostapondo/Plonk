@@ -24,33 +24,45 @@ struct ZonesTuning: View {
     // a list of unrelated things rather than one question about how the overlay
     // is drawn.
     private var appearance: some View {
-        SettingsCard(title: .zonesOverlay,
-                     note: .zonesOverlayHelp) {
-            MeasureRow(title: .zonesGap, help: .zonesGapHelp,
-                       range: 0...Config.gapLimit, value: model.config.zoneGap) {
+        SettingsCard(
+            title: .zonesOverlay,
+            note: .zonesOverlayHelp
+        ) {
+            MeasureRow(
+                title: .zonesGap, help: .zonesGapHelp,
+                range: 0...Config.gapLimit, value: model.config.zoneGap
+            ) {
                 model.actions?.update(\.zoneGap, to: $0)
             }
-            MeasureRow(title: .zonesEdgeSpanning, help: .zonesEdgeSpanningHelp,
-                       range: 0...Config.edgeSpanLimit,
-                       value: model.config.zoneEdgeSpanPoints) {
+            MeasureRow(
+                title: .zonesEdgeSpanning, help: .zonesEdgeSpanningHelp,
+                range: 0...Config.edgeSpanLimit,
+                value: model.config.zoneEdgeSpanPoints
+            ) {
                 model.actions?.update(\.zoneEdgeSpanPoints, to: $0)
             }
-            MeasureRow(title: .zonesOpacity, range: Config.opacityRange, unit: .percent,
-                       value: model.config.zoneOpacity) {
+            MeasureRow(
+                title: .zonesOpacity, range: Config.opacityRange, unit: .percent,
+                value: model.config.zoneOpacity
+            ) {
                 model.actions?.update(\.zoneOpacity, to: $0)
             }
-            ColorRow(title: .zonesColour,
-                     fallback: model.config.appearance.accent,
-                     following: .zonesColourFollowsAccent,
-                     custom: .zonesColourCustom,
-                     clearTitle: .zonesUseTheAccent,
-                     hex: model.config.zoneColorHex) {
+            ColorRow(
+                title: .zonesColour,
+                fallback: model.config.appearance.accent,
+                following: .zonesColourFollowsAccent,
+                custom: .zonesColourCustom,
+                clearTitle: .zonesUseTheAccent,
+                hex: model.config.zoneColorHex
+            ) {
                 model.actions?.update(\.zoneColorHex, to: $0)
             }
-            ToggleRow(title: .zonesNumberTheZones,
-                      isOn: model.binding(\.zoneNumbersVisible))
-            ToggleRow(title: .zonesEveryMonitor,
-                      isOn: model.binding(\.zonesOnAllMonitors))
+            ToggleRow(
+                title: .zonesNumberTheZones,
+                isOn: model.binding(\.zoneNumbersVisible))
+            ToggleRow(
+                title: .zonesEveryMonitor,
+                isOn: model.binding(\.zonesOnAllMonitors))
         }
     }
 
@@ -58,9 +70,10 @@ struct ZonesTuning: View {
 
     private var keys: some View {
         SettingsCard(title: .zonesKeys) {
-            ToggleRow(title: .zonesCycleHalves,
-                      detail: .zonesCycleHalvesDetail,
-                      isOn: model.binding(\.presetsCycleOnRepeat))
+            ToggleRow(
+                title: .zonesCycleHalves,
+                detail: .zonesCycleHalvesDetail,
+                isOn: model.binding(\.presetsCycleOnRepeat))
         }
     }
 
@@ -68,30 +81,36 @@ struct ZonesTuning: View {
 
     private var desktopChanges: some View {
         SettingsCard(title: .zonesDesktopChanges) {
-            ToggleRow(title: .zonesRestoreOnDisplayChange,
-                      detail: .zonesRestoreOnDisplayChangeDetail,
-                      isOn: model.binding(\.restoreZonesOnScreenChange))
+            ToggleRow(
+                title: .zonesRestoreOnDisplayChange,
+                detail: .zonesRestoreOnDisplayChangeDetail,
+                isOn: model.binding(\.restoreZonesOnScreenChange))
             // Widens the switch above; with that one off there is nothing
             // to widen, so this one is put away rather than left dead.
             if model.config.restoreZonesOnScreenChange {
-                ToggleRow(title: .zonesRestoreEveryWindow,
-                          detail: .zonesRestoreEveryWindowDetail,
-                          isOn: model.binding(\.restoreEveryWindowOnScreenChange))
+                ToggleRow(
+                    title: .zonesRestoreEveryWindow,
+                    detail: .zonesRestoreEveryWindowDetail,
+                    isOn: model.binding(\.restoreEveryWindowOnScreenChange))
             }
-            ToggleRow(title: .zonesPlaceNewWindows,
-                      detail: .zonesPlaceNewWindowsDetail,
-                      isOn: model.binding(\.placeNewWindows))
-            ToggleRow(title: .zonesAutoFill,
-                      detail: .zonesAutoFillDetail,
-                      isOn: model.binding(\.autoFillZones))
+            ToggleRow(
+                title: .zonesPlaceNewWindows,
+                detail: .zonesPlaceNewWindowsDetail,
+                isOn: model.binding(\.placeNewWindows))
+            ToggleRow(
+                title: .zonesAutoFill,
+                detail: .zonesAutoFillDetail,
+                isOn: model.binding(\.autoFillZones))
         }
     }
 
     // MARK: - Rules
 
     private var rules: some View {
-        SettingsCard(title: .zonesRules,
-                     note: .zonesRulesHelp) {
+        SettingsCard(
+            title: .zonesRules,
+            note: .zonesRulesHelp
+        ) {
             SettingBlock {
                 AppRuleList(model: model)
             }
@@ -101,8 +120,10 @@ struct ZonesTuning: View {
     // MARK: - Exclusions
 
     private var exclusions: some View {
-        SettingsCard(title: .zonesExclusions,
-                     note: .zonesExclusionsHelp) {
+        SettingsCard(
+            title: .zonesExclusions,
+            note: .zonesExclusionsHelp
+        ) {
             SettingBlock {
                 ExcludedApps(model: model)
             }

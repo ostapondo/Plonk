@@ -16,9 +16,11 @@ final class ShotWindowCaptureBatch {
     private var process: Process?
     private var layers: [ShotPlacedBitmap] = []
 
-    init(entries: [ShotWindowTargets.Entry],
-         closedWindows: @escaping (Set<CGWindowID>) -> Set<CGWindowID> = WindowServer.closedWindows,
-         capture: @escaping Capture = { ScreenshotManager.captureWindow($0, includingShadow: true, completion: $1) }) {
+    init(
+        entries: [ShotWindowTargets.Entry],
+        closedWindows: @escaping (Set<CGWindowID>) -> Set<CGWindowID> = WindowServer.closedWindows,
+        capture: @escaping Capture = { ScreenshotManager.captureWindow($0, includingShadow: true, completion: $1) }
+    ) {
         self.entries = entries
         self.closedWindows = closedWindows
         self.capture = capture
@@ -62,8 +64,7 @@ final class ShotWindowCaptureBatch {
             DispatchQueue.main.async { [weak self] in
                 guard let self, completion != nil else { return }
                 let closed = self.closed
-                if let result, closed.isEmpty { finish(.captured(result)) }
-                else { finish(.failed(closed: closed)) }
+                if let result, closed.isEmpty { finish(.captured(result)) } else { finish(.failed(closed: closed)) }
             }
         }
     }

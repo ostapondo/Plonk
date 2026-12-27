@@ -8,9 +8,10 @@ extension Router {
         guard let name = Self.trimmedName(body["name"]) else {
             return .badRequest("body must include name")
         }
-        agents.register(name: name,
-                        version: (body["version"] as? String) ?? "",
-                        pid: (body["pid"] as? NSNumber)?.intValue)
+        agents.register(
+            name: name,
+            version: (body["version"] as? String) ?? "",
+            pid: (body["pid"] as? NSNumber)?.intValue)
         var result: [String: Any] = ["ok": true, "exclusive": store.config.agentExclusive]
         if let selected = store.config.selectedAgent { result["selected_agent"] = selected }
         return .ok(result)
@@ -30,8 +31,10 @@ extension Router {
         return .ok(["ok": true, "exclusive": on])
     }
 
-    func agentInboxRoute(query: [String: String], agent: String?,
-                         respond: @escaping (HTTPResponse) -> Void) {
+    func agentInboxRoute(
+        query: [String: String], agent: String?,
+        respond: @escaping (HTTPResponse) -> Void
+    ) {
         guard let name = query["agent"], !name.isEmpty else {
             respond(.badRequest("query must include agent, e.g. /agents/inbox?agent=claude-code&wait=25"))
             return

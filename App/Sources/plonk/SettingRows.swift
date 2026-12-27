@@ -204,10 +204,13 @@ struct ColorRow: View {
     var body: some View {
         SettingRow(title: title, detail: hex == nil ? following : custom) {
             HStack(spacing: 10) {
-                ColorPicker("", selection: Binding(
-                    get: { Color(nsColor: ZoneAppearance.color(fromHex: hex) ?? fallback) },
-                    set: { commit(ZoneAppearance.hex(from: NSColor($0))) }
-                ), supportsOpacity: false)
+                ColorPicker(
+                    "",
+                    selection: Binding(
+                        get: { Color(nsColor: ZoneAppearance.color(fromHex: hex) ?? fallback) },
+                        set: { commit(ZoneAppearance.hex(from: NSColor($0))) }
+                    ), supportsOpacity: false
+                )
                 .labelsHidden()
                 Button(String(localized: clearTitle)) { commit(nil) }
                     .controlSize(.small)
@@ -281,10 +284,11 @@ struct Columns<Leading: View, Trailing: View>: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .background(GeometryReader { geo in
-            Color.clear
-                .onAppear { width = geo.size.width }
-                .onChange(of: geo.size.width) { width = $0 }
-        })
+        .background(
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { width = geo.size.width }
+                    .onChange(of: geo.size.width) { width = $0 }
+            })
     }
 }

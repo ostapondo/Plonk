@@ -1,5 +1,6 @@
 import CoreGraphics
 import Testing
+
 @testable import plonk
 
 /// The order a new window's placement is decided in: a rule, then the habit,
@@ -7,13 +8,17 @@ import Testing
 struct NewWindowPlacementTests {
 
     private let halves = [ZoneRect(0, 0, 0.5, 1), ZoneRect(0.5, 0, 0.5, 1)]
-    private let thirds = [ZoneRect(0, 0, 1.0 / 3, 1), ZoneRect(1.0 / 3, 0, 1.0 / 3, 1), ZoneRect(2.0 / 3, 0, 1.0 / 3, 1)]
+    private let thirds = [
+        ZoneRect(0, 0, 1.0 / 3, 1), ZoneRect(1.0 / 3, 0, 1.0 / 3, 1), ZoneRect(2.0 / 3, 0, 1.0 / 3, 1),
+    ]
     private let habit = NewWindowPlacement.Habit(frac: FracRect(0.5, 0, 0.5, 1), screenUUID: "A", zoneIndex: 1)
 
     /// Screen 0 is display A wearing Halves, screen 1 is display B wearing
     /// Thirds, and zone 1 on the screen a window opens on is empty.
-    private func desk(rules: [AppRule] = [], habit on: Bool = false, fill: Bool = false,
-                      firstEmpty: Int? = 0) -> NewWindowPlacement {
+    private func desk(
+        rules: [AppRule] = [], habit on: Bool = false, fill: Bool = false,
+        firstEmpty: Int? = 0
+    ) -> NewWindowPlacement {
         NewWindowPlacement(
             rules: rules, placeNewWindows: on, autoFillZones: fill,
             screenIndex: { ["A": 0, "B": 1][$0] },
@@ -23,7 +28,8 @@ struct NewWindowPlacementTests {
     }
 
     @Test func aRuleBeatsTheHabitAndTheEmptyZone() {
-        let placement = desk(rules: [AppRule(app: "com.apple.Safari", zone: 3, screenUUID: "B")], habit: true, fill: true)
+        let placement = desk(
+            rules: [AppRule(app: "com.apple.Safari", zone: 3, screenUUID: "B")], habit: true, fill: true)
         let answer = placement.decide(name: "Safari", bundleID: "com.apple.Safari", habit: habit, openedOn: 0)
         #expect(answer == NewWindowPlacement.Answer(frac: thirds[2].frac, screen: 1, zoneIndex: 2))
     }
@@ -43,9 +49,11 @@ struct NewWindowPlacementTests {
     }
 
     @Test func theHabitFollowsTheZoneNumberAndNeedsItsSwitch() {
-        #expect(desk(habit: true).decide(name: "Safari", bundleID: "com.apple.Safari", habit: habit, openedOn: 0)
+        #expect(
+            desk(habit: true).decide(name: "Safari", bundleID: "com.apple.Safari", habit: habit, openedOn: 0)
                 == NewWindowPlacement.Answer(frac: halves[1].frac, screen: 0, zoneIndex: 1))
-        #expect(desk(habit: false).decide(name: "Safari", bundleID: "com.apple.Safari", habit: habit, openedOn: 0) == nil)
+        #expect(
+            desk(habit: false).decide(name: "Safari", bundleID: "com.apple.Safari", habit: habit, openedOn: 0) == nil)
     }
 
     @Test func aHabitOnADisplayThatIsAwayFallsThroughToTheEmptyZone() {
@@ -56,7 +64,8 @@ struct NewWindowPlacementTests {
     }
 
     @Test func theEmptyZoneIsLastAndOnlyWhenSwitchedOn() {
-        #expect(desk(fill: true).decide(name: "Safari", bundleID: nil, habit: nil, openedOn: 0)
+        #expect(
+            desk(fill: true).decide(name: "Safari", bundleID: nil, habit: nil, openedOn: 0)
                 == NewWindowPlacement.Answer(frac: halves[0].frac, screen: 0, zoneIndex: 0))
         #expect(desk(fill: true, firstEmpty: nil).decide(name: "Safari", bundleID: nil, habit: nil, openedOn: 0) == nil)
         #expect(desk(fill: false).decide(name: "Safari", bundleID: nil, habit: nil, openedOn: 0) == nil)

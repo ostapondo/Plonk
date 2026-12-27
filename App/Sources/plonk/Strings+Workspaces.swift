@@ -45,8 +45,10 @@ extension LocalizedStringResource {
         Self.key("workspaces.monitorCount \(count)")
     }
 
-    static func workspacesPlacement(_ width: Int, _ height: Int,
-                                    _ x: Int, _ y: Int) -> LocalizedStringResource {
+    static func workspacesPlacement(
+        _ width: Int, _ height: Int,
+        _ x: Int, _ y: Int
+    ) -> LocalizedStringResource {
         Self.key("workspaces.placement \(width) \(height) \(x) \(y)")
     }
 

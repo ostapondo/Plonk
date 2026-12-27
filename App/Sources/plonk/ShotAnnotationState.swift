@@ -38,11 +38,14 @@ final class ShotAnnotationState: ObservableObject {
     }
 
     @discardableResult
-    func beginMark(in interaction: inout AnnotationInteraction, at point: CGPoint, viewWidth: CGFloat,
-                   pixelWidth: CGFloat? = nil) -> Bool {
+    func beginMark(
+        in interaction: inout AnnotationInteraction, at point: CGPoint, viewWidth: CGFloat,
+        pixelWidth: CGFloat? = nil
+    ) -> Bool {
         guard let tool, tool != .text, tool != .stepNumber else { return false }
         if let path = AnnotationStyles.path(for: tool) {
-            let referenceWidth = AnnotationViewport.referenceWidth(for: tool, viewWidth: viewWidth, pixelWidth: pixelWidth)
+            let referenceWidth = AnnotationViewport.referenceWidth(
+                for: tool, viewWidth: viewWidth, pixelWidth: pixelWidth)
             interaction.begin(tool, at: point, style: styles[keyPath: path], referenceWidth: referenceWidth)
         } else {
             interaction.beginMosaic(at: point, blockSize: styles.mosaicBlockSize)

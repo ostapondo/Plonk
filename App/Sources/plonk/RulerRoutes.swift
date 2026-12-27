@@ -48,14 +48,17 @@ final class RulerRoutes {
         }
 
         if let from = Self.point(body["from"], in: screen.visible),
-           let to = Self.point(body["to"], in: screen.visible) {
+            let to = Self.point(body["to"], in: screen.visible)
+        {
             respond(reply(ruler.measureLine(from: from, to: to)))
             return
         }
         guard let point = Self.point(body["point"], in: screen.visible) else {
-            respond(.badRequest("body must be {\"point\": {\"x\", \"y\"}} as fractions 0..1 of the "
-                                + "screen's visible area, or {\"from\", \"to\"} for a distance, or "
-                                + "{\"interactive\": true} to hand the user the ruler"))
+            respond(
+                .badRequest(
+                    "body must be {\"point\": {\"x\", \"y\"}} as fractions 0..1 of the "
+                        + "screen's visible area, or {\"from\", \"to\"} for a distance, or "
+                        + "{\"interactive\": true} to hand the user the ruler"))
             return
         }
         let tolerance = (body["tolerance"] as? NSNumber)?.intValue
@@ -64,8 +67,10 @@ final class RulerRoutes {
         }
     }
 
-    private func reply(_ result: Result<RulerMeasurement, ScreenRuler.Failure>,
-                       tolerance: Int? = nil) -> HTTPResponse {
+    private func reply(
+        _ result: Result<RulerMeasurement, ScreenRuler.Failure>,
+        tolerance: Int? = nil
+    ) -> HTTPResponse {
         switch result {
         case .success(let measurement):
             var payload = measurement.asDict(visible: ruler.visibleArea(ofScreen: measurement.screen))
@@ -83,11 +88,13 @@ final class RulerRoutes {
     /// Nil for anything that is not a pair of finite fractions inside it.
     static func point(_ value: Any?, in visible: CGRect) -> CGPoint? {
         guard let dict = value as? [String: Any],
-              let x = (dict["x"] as? NSNumber)?.doubleValue,
-              let y = (dict["y"] as? NSNumber)?.doubleValue,
-              x.isFinite, y.isFinite,
-              x >= 0, y >= 0, x <= 1.0001, y <= 1.0001 else { return nil }
-        return CGPoint(x: visible.minX + visible.width * CGFloat(x),
-                       y: visible.minY + visible.height * CGFloat(y))
+            let x = (dict["x"] as? NSNumber)?.doubleValue,
+            let y = (dict["y"] as? NSNumber)?.doubleValue,
+            x.isFinite, y.isFinite,
+            x >= 0, y >= 0, x <= 1.0001, y <= 1.0001
+        else { return nil }
+        return CGPoint(
+            x: visible.minX + visible.width * CGFloat(x),
+            y: visible.minY + visible.height * CGFloat(y))
     }
 }

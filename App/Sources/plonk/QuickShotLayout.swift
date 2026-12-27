@@ -22,8 +22,10 @@ enum QuickShotLayout {
     }
 
     // `details` is measured from the uncropped magnifier's top-left.
-    static func magnifier(size: CGSize, details: CGRect, near pointer: CGPoint, area: CGRect,
-                          avoiding obstacle: CGRect?) -> MagnifierPlacement? {
+    static func magnifier(
+        size: CGSize, details: CGRect, near pointer: CGPoint, area: CGRect,
+        avoiding obstacle: CGRect?
+    ) -> MagnifierPlacement? {
         let gap: CGFloat = 10
         let left = pointer.x - gap - size.width
         let right = pointer.x + gap
@@ -51,9 +53,11 @@ enum QuickShotLayout {
 
         guard let best = candidates.max(by: { priority($0) < priority($1) }) else { return nil }
         // Keep the original drawing origin when the visible frame is cropped.
-        return MagnifierPlacement(frame: best.visible,
-                                  drawingOffset: CGPoint(x: best.full.minX - best.visible.minX,
-                                                         y: best.full.minY - best.visible.minY))
+        return MagnifierPlacement(
+            frame: best.visible,
+            drawingOffset: CGPoint(
+                x: best.full.minX - best.visible.minX,
+                y: best.full.minY - best.visible.minY))
     }
 
     struct StylePlacement: Equatable {
@@ -66,8 +70,10 @@ enum QuickShotLayout {
     /// The panel goes under the toolbar, over it, then level with it on either side, taking
     /// the first spot that stays on screen and off every obstacle: the selection is where
     /// marks start, so a panel over it would swallow the clicks.
-    static func stylePanel(size: CGSize, help: CGSize, anchor: CGRect, toolbar: CGRect,
-                           avoiding obstacles: [CGRect], area: CGRect) -> StylePlacement {
+    static func stylePanel(
+        size: CGSize, help: CGSize, anchor: CGRect, toolbar: CGRect,
+        avoiding obstacles: [CGRect], area: CGRect
+    ) -> StylePlacement {
         let area = area.insetBy(dx: 5, dy: 5)
         let gap: CGFloat = 12
         func fittingX(_ x: CGFloat, width: CGFloat) -> CGFloat {
@@ -75,8 +81,9 @@ enum QuickShotLayout {
         }
         let x = (anchor.midX - size.width / 2)
             .clamped(to: toolbar.minX...max(toolbar.minX, toolbar.maxX - size.width))
-        let below = CGRect(x: fittingX(x, width: size.width), y: toolbar.maxY + gap,
-                           width: size.width, height: size.height)
+        let below = CGRect(
+            x: fittingX(x, width: size.width), y: toolbar.maxY + gap,
+            width: size.width, height: size.height)
         let above = below.offsetBy(dx: 0, dy: toolbar.minY - gap - size.height - below.minY)
         let besideY = toolbar.midY - size.height / 2
         let right = CGRect(x: toolbar.maxX + gap, y: besideY, width: size.width, height: size.height)
@@ -94,7 +101,8 @@ enum QuickShotLayout {
         let candidates = [below, above, right, left]
         // With a selection nearly the height of the screen every spot touches it; then the
         // panel takes the one that covers least of it.
-        let panel = candidates.first(where: clear)
+        let panel =
+            candidates.first(where: clear)
             ?? candidates.filter(onScreen).min { overlap($0) < overlap($1) }
             ?? (below.maxY > area.maxY && above.minY >= area.minY ? above : below)
         let useAbove = panel == above
@@ -106,14 +114,17 @@ enum QuickShotLayout {
         let alternateY = useAbove ? helpBelow : helpAbove
         let helpY = (preferredY >= area.minY && preferredY + help.height <= area.maxY ? preferredY : alternateY)
             .clamped(to: area.minY...max(area.minY, area.maxY - help.height))
-        return StylePlacement(panel: panel,
-                              help: CGRect(x: fittingX(panel.midX - helpWidth / 2, width: helpWidth),
-                                           y: helpY, width: helpWidth, height: help.height),
-                              above: useAbove, beside: beside)
+        return StylePlacement(
+            panel: panel,
+            help: CGRect(
+                x: fittingX(panel.midX - helpWidth / 2, width: helpWidth),
+                y: helpY, width: helpWidth, height: help.height),
+            above: useAbove, beside: beside)
     }
 
     static func toolbar(dividers: [Bool], availableWidth: CGFloat, secondary: Bool = false)
-        -> (size: CGSize, frames: [CGRect]) {
+        -> (size: CGSize, frames: [CGRect])
+    {
         let inset: CGFloat = secondary ? 8 : 7
         let padding: CGFloat = secondary ? 6 : 5
         let buttonWidth: CGFloat = secondary ? 36 : (availableWidth <= 620 ? 30 : 34)
@@ -141,13 +152,16 @@ enum QuickShotLayout {
         let area = area.insetBy(dx: controlInset, dy: controlInset)
         let bar = regionToolbar(size, outside: frame, in: area, trailing: false)
         guard bar.intersects(frame) else { return bar }
-        let above = CGRect(x: bar.minX, y: frame.minY - selectionToolbarGap - size.height,
-                           width: size.width, height: size.height)
+        let above = CGRect(
+            x: bar.minX, y: frame.minY - selectionToolbarGap - size.height,
+            width: size.width, height: size.height)
         return area.contains(above) ? above : bar
     }
 
-    static func fixed(image: CGSize, toolbar: CGSize, reserve: CGFloat = 0,
-                      area: CGRect) -> (image: CGRect, toolbar: CGRect) {
+    static func fixed(
+        image: CGSize, toolbar: CGSize, reserve: CGFloat = 0,
+        area: CGRect
+    ) -> (image: CGRect, toolbar: CGRect) {
         let area = area.insetBy(dx: controlInset, dy: controlInset)
         let gap: CGFloat = 12
         let panelSpace = reserve > 0 ? gap + reserve : 0
@@ -159,16 +173,21 @@ enum QuickShotLayout {
         return (CGRect(x: area.midX - size.width / 2, y: top, width: size.width, height: size.height), bar)
     }
 
-    static func place(dimensions: CGSize, toolbar: CGSize, selection: CGRect, area: CGRect, trailingToolbar: Bool = false)
-        -> (dimensions: CGRect, toolbar: CGRect) {
+    static func place(
+        dimensions: CGSize, toolbar: CGSize, selection: CGRect, area: CGRect, trailingToolbar: Bool = false
+    )
+        -> (dimensions: CGRect, toolbar: CGRect)
+    {
         let area = area.insetBy(dx: controlInset, dy: controlInset)
         let bar = regionToolbar(toolbar, outside: selection, in: area, trailing: trailingToolbar)
         let xLimit = area.minX...max(area.minX, area.maxX - dimensions.width)
         let x = selection.minX.clamped(to: xLimit)
         let dimensionsGap: CGFloat = trailingToolbar ? 4 : 10
         let below = max(area.minY, selection.maxY + dimensionsGap)
-        let candidates = [selection.minY - dimensionsGap - dimensions.height,
-                          below, max(below, bar.maxY + 8), bar.minY - 8 - dimensions.height]
+        let candidates = [
+            selection.minY - dimensionsGap - dimensions.height,
+            below, max(below, bar.maxY + 8), bar.minY - 8 - dimensions.height,
+        ]
         for y in candidates {
             let label = CGRect(origin: CGPoint(x: x, y: y), size: dimensions)
             if area.contains(label), !label.intersects(selection), !label.intersects(bar) {
@@ -178,14 +197,17 @@ enum QuickShotLayout {
 
         // An interactive badge inside the selection must leave its top handles reachable.
         let inset = trailingToolbar ? 0 : ShotSelection.handleLength
-        let label = CGRect(x: (selection.minX + inset).clamped(to: xLimit),
-                           y: max(selection.minY, area.minY) + inset,
-                           width: dimensions.width, height: dimensions.height)
+        let label = CGRect(
+            x: (selection.minX + inset).clamped(to: xLimit),
+            y: max(selection.minY, area.minY) + inset,
+            width: dimensions.width, height: dimensions.height)
         return (label, bar)
     }
 
-    static func pinButton(beside selection: CGRect, on display: CGRect, area: CGRect,
-                          avoiding obstacles: [CGRect]) -> CGRect {
+    static func pinButton(
+        beside selection: CGRect, on display: CGRect, area: CGRect,
+        avoiding obstacles: [CGRect]
+    ) -> CGRect {
         let side = pinButtonSide
         let edgeGap: CGFloat = 8
         if selection == display {
@@ -212,7 +234,9 @@ enum QuickShotLayout {
         return fits(above, in: area) ? above : inside
     }
 
-    private static func regionToolbar(_ size: CGSize, outside selection: CGRect, in area: CGRect, trailing: Bool) -> CGRect {
+    private static func regionToolbar(_ size: CGSize, outside selection: CGRect, in area: CGRect, trailing: Bool)
+        -> CGRect
+    {
         let gap = trailing ? 8 : selectionToolbarGap
         let lowestY = area.maxY - size.height
         let below = selection.maxY + gap

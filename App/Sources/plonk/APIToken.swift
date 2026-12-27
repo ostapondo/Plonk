@@ -51,7 +51,9 @@ enum APIToken {
             // that is not a plain file.
             let owner = (attributes[.ownerAccountID] as? NSNumber)?.uint32Value
             guard owner == getuid() else {
-                NSLog("Plonk: the API token at \(url.path) belongs to another user (uid \(owner.map(String.init) ?? "unknown"))")
+                NSLog(
+                    "Plonk: the API token at \(url.path) belongs to another user (uid \(owner.map(String.init) ?? "unknown"))"
+                )
                 return nil
             }
             guard attributes[.type] as? FileAttributeType == .typeRegular else {
@@ -61,7 +63,8 @@ enum APIToken {
         }
 
         if let existing = try? String(contentsOf: url, encoding: .utf8),
-           !existing.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            !existing.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        {
             // Unknown counts as loose: a mode this cannot read is a mode this
             // cannot vouch for, and the safe reading of "I do not know who can
             // read this secret" is "everyone".
@@ -115,7 +118,8 @@ enum APIToken {
     /// Equal-length comparison that does not stop at the first difference. The
     /// length itself is not secret; which byte failed would be.
     static func matches(_ presented: String, _ token: String) -> Bool {
-        let a = Array(presented.utf8), b = Array(token.utf8)
+        let a = Array(presented.utf8)
+        let b = Array(token.utf8)
         guard a.count == b.count, !a.isEmpty else { return false }
         var difference: UInt8 = 0
         for i in a.indices { difference |= a[i] ^ b[i] }
@@ -145,18 +149,22 @@ enum APIToken {
         let path = Router.splitQuery(request.path).path
         if Self.openPaths.contains(path) { return nil }
         guard let token else {
-            return Rejection(status: 503, message:
-                "Plonk has no usable API token, so it is answering nothing but /ping. The token "
-                + "lives at ~/Library/Application Support/Plonk/token and has to be a plain file "
-                + "owned by you and readable by you alone. Delete it and relaunch Plonk to have a "
-                + "new one written.")
+            return Rejection(
+                status: 503,
+                message:
+                    "Plonk has no usable API token, so it is answering nothing but /ping. The token "
+                    + "lives at ~/Library/Application Support/Plonk/token and has to be a plain file "
+                    + "owned by you and readable by you alone. Delete it and relaunch Plonk to have a "
+                    + "new one written.")
         }
         guard let presented = request.headers[Self.headerName], matches(presented, token) else {
-            return Rejection(status: 401, message:
-                "this request carried no valid token. Plonk's API is gated on the token in "
-                + "~/Library/Application Support/Plonk/token, which the MCP server and the plonk "
-                + "command read for themselves. A client that was started before the token changed "
-                + "has to be restarted.")
+            return Rejection(
+                status: 401,
+                message:
+                    "this request carried no valid token. Plonk's API is gated on the token in "
+                    + "~/Library/Application Support/Plonk/token, which the MCP server and the plonk "
+                    + "command read for themselves. A client that was started before the token changed "
+                    + "has to be restarted.")
         }
         return nil
     }

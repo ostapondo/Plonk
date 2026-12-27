@@ -85,7 +85,9 @@ extension Config {
             kept.app = rule.app.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !kept.app.isEmpty, seen.insert(AppRules.normalized(kept.app)).inserted else { return nil }
             kept.zone = max(1, kept.zone)
-            if kept.screenUUID?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true { kept.screenUUID = nil }
+            if kept.screenUUID?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true {
+                kept.screenUUID = nil
+            }
             return kept
         }
         // A hand-edited file can name a feature twice or one that does not

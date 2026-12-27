@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 /// Zone names over the API: saved with a set, and accepted by /layout/zone in
@@ -56,8 +57,10 @@ struct ZoneNameRoutesTests {
     /// is told so rather than finding the name gone.
     @Test func aNumberIsRefusedAsAName() {
         let h = RouterHarness()
-        let numbered: [[String: Any]] = [["x": 0, "y": 0, "w": 0.5, "h": 1, "name": "2"],
-                                         ["x": 0.5, "y": 0, "w": 0.5, "h": 1, "name": "chat"]]
+        let numbered: [[String: Any]] = [
+            ["x": 0, "y": 0, "w": 0.5, "h": 1, "name": "2"],
+            ["x": 0.5, "y": 0, "w": 0.5, "h": 1, "name": "chat"],
+        ]
         #expect(h.post("/zones/save", ["name": "desk", "zones": numbered]).status == 400)
         #expect(h.store.config.zoneSets["desk"] == nil)
     }

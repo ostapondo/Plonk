@@ -14,7 +14,8 @@ extension Config {
         guard let stored = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw Failure.notAnObject
         }
-        let defaults = try JSONSerialization
+        let defaults =
+            try JSONSerialization
             .jsonObject(with: JSONEncoder().encode(Config())) as? [String: Any] ?? [:]
         // Nulls go first: `migrated` asks whether a key is present, and an
         // explicit null is present as far as a dictionary is concerned. Asking

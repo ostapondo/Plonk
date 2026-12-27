@@ -34,8 +34,10 @@ extension AppDelegate {
     /// A window named rather than pointed at. Plonk's own windows stay where
     /// they are: only the target window is photographed, so nothing of ours can
     /// fall into the frame, and there is no flicker to hide.
-    func runWindowCapture(_ query: WindowCapture.Query, openEditor: Bool,
-                          completion: @escaping (Result<NSImage, WindowCapture.Failure>) -> Void) {
+    func runWindowCapture(
+        _ query: WindowCapture.Query, openEditor: Bool,
+        completion: @escaping (Result<NSImage, WindowCapture.Failure>) -> Void
+    ) {
         WindowCapture.capture(query) { [weak self] result in
             if case .success(let image) = result, openEditor {
                 self?.presenter.showShotEditor(image: image)
@@ -66,8 +68,11 @@ extension AppDelegate {
                     return
                 }
                 NSPasteboard.general.replaceContents(with: text)
-                HUD.shared.show(String(localized: .hudCopied(text.prefix(80)
-                                              + (text.count > 80 ? "…" : ""))))
+                HUD.shared.show(
+                    String(
+                        localized: .hudCopied(
+                            text.prefix(80)
+                                + (text.count > 80 ? "…" : ""))))
             }
         }
     }
@@ -99,33 +104,39 @@ extension AppDelegate {
         }
         HUD.shared.dismiss()
         suspendCaptureOverlays()
-        let session = QuickShotSession(mode: mode, previousApp: previousApp, model: model, lastRegion: lastShotRegion,
-                                       rememberRegion: { [weak self] in self?.lastShotRegion = $0 },
-                                       folder: { [weak self] in
-            self?.store.config.shotFolder ?? Config().shotFolder
-        }, onClose: { [weak self, weak previousWindow] in
-            guard let self else { return }
-            quickShot = nil
-            resumeCaptureOverlays()
-            if NSApp.isActive, let previousWindow, previousWindow.isVisible {
-                previousWindow.makeKey()
-            }
-            hotkeys.setSuspended(false)
-            refreshHotkeyModel()
-        }, onEditor: { [weak self] crop, annotation in
-            self?.presenter.showShotEditor(image: crop.image, history: crop.history, annotation: annotation,
-                                          selectedID: crop.selectedHighlightID, mosaicSource: crop.mosaicSource,
-                                          textDraft: crop.textDraft,
-                                          scrollable: crop.scrollable)
-        }, onRecognize: { [weak self] image in
-            self?.recognizeShotText(image)
-        }, onFinish: { [weak self] copied, path in
-            self?.finishShot(copied: copied, path: path)
-        }, onImage: onImage, pinMode: mode == .screen ? nil : model.config.shotPinMode,
-           onPin: { [weak self] mode, source, document in
-            guard let self else { return false }
-            return await pins.pin(mode, source: source, document: document)
-        })
+        let session = QuickShotSession(
+            mode: mode, previousApp: previousApp, model: model, lastRegion: lastShotRegion,
+            rememberRegion: { [weak self] in self?.lastShotRegion = $0 },
+            folder: { [weak self] in
+                self?.store.config.shotFolder ?? Config().shotFolder
+            },
+            onClose: { [weak self, weak previousWindow] in
+                guard let self else { return }
+                quickShot = nil
+                resumeCaptureOverlays()
+                if NSApp.isActive, let previousWindow, previousWindow.isVisible {
+                    previousWindow.makeKey()
+                }
+                hotkeys.setSuspended(false)
+                refreshHotkeyModel()
+            },
+            onEditor: { [weak self] crop, annotation in
+                self?.presenter.showShotEditor(
+                    image: crop.image, history: crop.history, annotation: annotation,
+                    selectedID: crop.selectedHighlightID, mosaicSource: crop.mosaicSource,
+                    textDraft: crop.textDraft,
+                    scrollable: crop.scrollable)
+            },
+            onRecognize: { [weak self] image in
+                self?.recognizeShotText(image)
+            },
+            onFinish: { [weak self] copied, path in
+                self?.finishShot(copied: copied, path: path)
+            }, onImage: onImage, pinMode: mode == .screen ? nil : model.config.shotPinMode,
+            onPin: { [weak self] mode, source, document in
+                guard let self else { return false }
+                return await pins.pin(mode, source: source, document: document)
+            })
         quickShot = session
         session.begin()
     }
@@ -178,7 +189,8 @@ extension AppDelegate {
 
     func finishShot(copied: Bool, path: String?) {
         if let path, store.config.shotCopyToClipboard, !copied,
-           let saved = NSImage(contentsOfFile: path) {
+            let saved = NSImage(contentsOfFile: path)
+        {
             ScreenshotManager.copyToClipboard(saved)
         }
         model.shotStatus = String(localized: path.map { .hudSavedTo($0) } ?? .hudCopiedToClipboard)

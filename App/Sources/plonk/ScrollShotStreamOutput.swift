@@ -23,10 +23,12 @@ final class ScrollShotStreamOutput: NSObject, SCStreamOutput, SCStreamDelegate {
             continuation.finish()
             return
         }
-        guard let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false)
-                  as? [[SCStreamFrameInfo: Any]],
-              let displayTime = (attachments.first?[.displayTime] as? NSNumber)?.uint64Value,
-              displayTime > lastDisplayTime else { return }
+        guard
+            let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false)
+                as? [[SCStreamFrameInfo: Any]],
+            let displayTime = (attachments.first?[.displayTime] as? NSNumber)?.uint64Value,
+            displayTime > lastDisplayTime
+        else { return }
         lastDisplayTime = displayTime
         if ScreenStreamImage.hasImage(status), let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) {
             latestPixels = pixels

@@ -15,16 +15,18 @@ final class PinnedShotPanel: NSPanel {
     private var rowPanel: NSPanel?
 
     private let surface: PinnedShotSurface
-    private lazy var controls = PinnedShotControls(close: { [weak self] in self?.performClose(nil) },
-                                                   unpin: { [weak self] in self?.onUnpin?() })
+    private lazy var controls = PinnedShotControls(
+        close: { [weak self] in self?.performClose(nil) },
+        unpin: { [weak self] in self?.onUnpin?() })
 
     init(placement: PinnedShotGeometry.Placement, originalSize: CGSize, mode: ShotPinMode) {
         self.originalSize = originalSize
         self.mode = mode
         percent = placement.percent
         surface = PinnedShotSurface(size: placement.frame.size)
-        super.init(contentRect: placement.frame, styleMask: [.borderless, .nonactivatingPanel],
-                   backing: .buffered, defer: false)
+        super.init(
+            contentRect: placement.frame, styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered, defer: false)
         isFloatingPanel = true
         level = .floating
         hidesOnDeactivate = false
@@ -70,8 +72,10 @@ final class PinnedShotPanel: NSPanel {
         let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
         if flags == .command, event.charactersIgnoringModifiers?.lowercased() == "w" {
             performClose(nil)
-        } else if ShotKeyCommand(keyCode: Int(event.keyCode),
-                     characters: event.charactersIgnoringModifiers, flags: flags, repeating: event.isARepeat) == .pin {
+        } else if ShotKeyCommand(
+            keyCode: Int(event.keyCode),
+            characters: event.charactersIgnoringModifiers, flags: flags, repeating: event.isARepeat) == .pin
+        {
             onUnpin?()
         } else {
             super.keyDown(with: event)
@@ -166,8 +170,10 @@ final class PinnedShotPanel: NSPanel {
             scroll = PinnedShotZoom()
         case .leftMouseDragged:
             guard let drag else { return }
-            setFrameOrigin(CGPoint(x: drag.origin.x + pointer.x - drag.pointer.x,
-                                   y: drag.origin.y + pointer.y - drag.pointer.y))
+            setFrameOrigin(
+                CGPoint(
+                    x: drag.origin.x + pointer.x - drag.pointer.x,
+                    y: drag.origin.y + pointer.y - drag.pointer.y))
             positionControls()
         case .leftMouseUp:
             drag = nil
@@ -195,8 +201,9 @@ final class PinnedShotPanel: NSPanel {
             rowPanel.setFrame(row, display: true)
             return
         }
-        let panel = NSPanel(contentRect: row, styleMask: [.borderless, .nonactivatingPanel],
-                            backing: .buffered, defer: false)
+        let panel = NSPanel(
+            contentRect: row, styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered, defer: false)
         panel.isOpaque = false
         panel.isReleasedWhenClosed = false
         panel.backgroundColor = .clear
@@ -222,7 +229,8 @@ final class PinnedShotPanel: NSPanel {
 
     private func refreshHover() {
         let mouse = NSEvent.mouseLocation
-        let containsPointer = NSMouseInRect(mouse, frame, false)
+        let containsPointer =
+            NSMouseInRect(mouse, frame, false)
             || rowPanel.map { !$0.ignoresMouseEvents && NSMouseInRect(mouse, $0.frame, false) } == true
         let shown = PinnedShotGeometry.showsControls(size: frame.size) && (drag != nil || containsPointer)
         controls.setShown(shown)

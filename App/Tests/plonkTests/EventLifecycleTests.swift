@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 private final class FakeEventTap: EventTapToken {}
@@ -7,10 +8,11 @@ private final class FakeEventTap: EventTapToken {}
 struct EventLifecycleTests {
     @Test @MainActor func mouseTapListensOnlyToEventsItsEnabledToolsNeed() {
         var masks: [CGEventMask] = []
-        let mouse = MouseTools(tapFactory: { mask, _, _, _ in
-            masks.append(mask)
-            return FakeEventTap()
-        }, isTrusted: { true })
+        let mouse = MouseTools(
+            tapFactory: { mask, _, _, _ in
+                masks.append(mask)
+                return FakeEventTap()
+            }, isTrusted: { true })
         var config = Config()
         config.highlightClicksEnabled = true
         mouse.apply(config)

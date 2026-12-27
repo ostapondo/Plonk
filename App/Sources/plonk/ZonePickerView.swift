@@ -67,7 +67,9 @@ struct ZonePickerView: View {
     private var monitorBar: some View {
         HStack(spacing: 12) {
             ForEach(0..<model.screenCount, id: \.self) { screen in
-                Button { selectedScreen = screen } label: {
+                Button {
+                    selectedScreen = screen
+                } label: {
                     VStack(spacing: 2) {
                         Text("\(screen + 1)").font(.title2.bold())
                         Text(model.screenDescription(screen))
@@ -78,8 +80,9 @@ struct ZonePickerView: View {
                     .insetSurface()
                     .overlay(
                         RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
-                            .strokeBorder(selectedScreen == screen ? Color.accentColor : Color.gray.opacity(0.3),
-                                          lineWidth: selectedScreen == screen ? 2 : 1)
+                            .strokeBorder(
+                                selectedScreen == screen ? Color.accentColor : Color.gray.opacity(0.3),
+                                lineWidth: selectedScreen == screen ? 2 : 1)
                     )
                 }
                 .buttonStyle(.plain)
@@ -122,8 +125,9 @@ struct ZonePickerView: View {
     }
 
     private func createNewLayout() {
-        model.actions?.editZoneSet(model.freeZoneSetName(base: String(localized: .zoneSetCustom)),
-                                   seed: [ZoneRect(0, 0, 1, 1)], onScreen: selectedScreen)
+        model.actions?.editZoneSet(
+            model.freeZoneSetName(base: String(localized: .zoneSetCustom)),
+            seed: [ZoneRect(0, 0, 1, 1)], onScreen: selectedScreen)
     }
 }
 
@@ -196,8 +200,9 @@ private struct ZoneSetCard: View {
         .insetSurface(radius: Ink.insetRadius + 2)
         .overlay(
             RoundedRectangle(cornerRadius: Ink.insetRadius + 2, style: .continuous)
-                .strokeBorder(isSelected ? Color.accentColor : Color.gray.opacity(0.25),
-                              lineWidth: isSelected ? 2 : 1)
+                .strokeBorder(
+                    isSelected ? Color.accentColor : Color.gray.opacity(0.25),
+                    lineWidth: isSelected ? 2 : 1)
         )
         .contentShape(Rectangle())
         .onTapGesture(perform: onSelect)

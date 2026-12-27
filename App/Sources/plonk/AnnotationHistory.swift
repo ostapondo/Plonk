@@ -12,10 +12,13 @@ struct AnnotationHistory {
     var nextStepNumber: Int { (annotations.compactMap { $0.step?.number }.max() ?? 0) + 1 }
 
     @discardableResult
-    mutating func placeStep(at point: CGPoint, color: AnnotationColor, captureWidth: CGFloat,
-                            diameter: Int = AnnotationStep.defaultDiameter) -> Annotation {
-        let step = AnnotationStep(number: nextStepNumber, pointFraction: captureWidth > 0 ? 1 / captureWidth : 1,
-                                  diameter: diameter)
+    mutating func placeStep(
+        at point: CGPoint, color: AnnotationColor, captureWidth: CGFloat,
+        diameter: Int = AnnotationStep.defaultDiameter
+    ) -> Annotation {
+        let step = AnnotationStep(
+            number: nextStepNumber, pointFraction: captureWidth > 0 ? 1 / captureWidth : 1,
+            diameter: diameter)
         let mark = Annotation(kind: .stepNumber, points: [point], colorIndex: color.index, width: 0, step: step)
         append(mark)
         return mark
@@ -46,8 +49,7 @@ struct AnnotationHistory {
             remove(id: mark.id)
             return nil
         }
-        if annotation(id: mark.id) == nil { append(updated) }
-        else { replace(updated) }
+        if annotation(id: mark.id) == nil { append(updated) } else { replace(updated) }
         return updated.id
     }
 
@@ -84,9 +86,10 @@ struct AnnotationHistory {
     }
 
     private func mapping(_ transform: (Annotation) -> Annotation) -> Self {
-        Self(annotations: annotations.map(transform),
-             undoStack: undoStack.map { $0.mapping(transform) },
-             redoStack: redoStack.map { $0.mapping(transform) })
+        Self(
+            annotations: annotations.map(transform),
+            undoStack: undoStack.map { $0.mapping(transform) },
+            redoStack: redoStack.map { $0.mapping(transform) })
     }
 
     private struct Change {
@@ -105,8 +108,9 @@ struct AnnotationHistory {
         return mapping { mark in
             guard let patch = mark.mosaic else { return mark }
             var mark = mark
-            mark.mosaic = ShotMosaic(rect: viewport.viewRect(for: patch.rect), image: patch.image,
-                                     sampledRect: viewport.viewRect(for: patch.sampledRect))
+            mark.mosaic = ShotMosaic(
+                rect: viewport.viewRect(for: patch.rect), image: patch.image,
+                sampledRect: viewport.viewRect(for: patch.sampledRect))
             return mark
         }
     }

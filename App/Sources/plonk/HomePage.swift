@@ -24,10 +24,13 @@ struct HomePage: View {
                     .textSelection(.enabled)
                     .padding(11)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
-                        .fill(Color.orange.opacity(0.10)))
-                    .overlay(RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
-                        .strokeBorder(Color.orange.opacity(0.35)))
+                    .background(
+                        RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
+                            .fill(Color.orange.opacity(0.10))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
+                            .strokeBorder(Color.orange.opacity(0.35)))
             }
             if model.rectangleFound {
                 RectangleOffer(model: model)
@@ -83,7 +86,9 @@ struct HomePage: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 7)
                 HStack(spacing: 9) {
-                    Button { model.actions?.flashZones() } label: {
+                    Button {
+                        model.actions?.flashZones()
+                    } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "square.grid.2x2").font(.system(size: 12))
                             Text(.homeShowZones).font(.system(size: 12.5, weight: .medium))
@@ -138,15 +143,19 @@ struct HomePage: View {
             tile(.homeEditZones, "pencil.and.outline", keys: []) {
                 model.actions?.openZonePicker()
             }
-            tile(model.awakeHeld ? LocalizedStringResource.homeAwakeOn : .homeKeepAwake,
-                 "waveform.path.ecg", keys: []) {
+            tile(
+                model.awakeHeld ? LocalizedStringResource.homeAwakeOn : .homeKeepAwake,
+                "waveform.path.ecg", keys: []
+            ) {
                 model.actions?.setAwake(!model.awakeHeld)
             }
         }
     }
 
-    private func tile(_ title: LocalizedStringResource, _ icon: String, keys: [String],
-                      action: @escaping () -> Void) -> some View {
+    private func tile(
+        _ title: LocalizedStringResource, _ icon: String, keys: [String],
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 9) {
                 HStack {
@@ -172,38 +181,45 @@ struct HomePage: View {
     // than a switch lives on its own page, so this list has one job.
     private var switches: some View {
         VStack(spacing: 0) {
-            switchRow(.homeHotkeys, "keyboard",
-                      detail: model.unavailableHotkeys.isEmpty
-                          ? .homeHotkeysDetail
-                          : .homeHotkeysTaken(model.unavailableHotkeys.joined(separator: ", ")),
-                      toggle: model.binding(\.hotkeysEnabled))
+            switchRow(
+                .homeHotkeys, "keyboard",
+                detail: model.unavailableHotkeys.isEmpty
+                    ? .homeHotkeysDetail
+                    : .homeHotkeysTaken(model.unavailableHotkeys.joined(separator: ", ")),
+                toggle: model.binding(\.hotkeysEnabled))
             // Rows for a feature the user switched off are left out: a switch
             // for a thing the app is not doing would be a switch that lies.
             if model.isEnabled(.zones) {
                 Divider()
-                switchRow(.homeDragToSnap, "rectangle.3.group",
-                          detail: .homeDragToSnapDetail,
-                          toggle: model.binding(\.dragSnapEnabled))
+                switchRow(
+                    .homeDragToSnap, "rectangle.3.group",
+                    detail: .homeDragToSnapDetail,
+                    toggle: model.binding(\.dragSnapEnabled))
             }
             if model.isEnabled(.awake) {
                 Divider()
-                switchRow(.homeKeepAwake, "waveform.path.ecg",
-                          detail: model.awakeHeld && !model.awakeOn
-                              ? LocalizedStringResource.homeKeepAwakePaused : .homeKeepAwakeDetail,
-                          toggle: model.binding(\.awakeHeld, set: { $0.setAwake($1) }))
+                switchRow(
+                    .homeKeepAwake, "waveform.path.ecg",
+                    detail: model.awakeHeld && !model.awakeOn
+                        ? LocalizedStringResource.homeKeepAwakePaused : .homeKeepAwakeDetail,
+                    toggle: model.binding(\.awakeHeld, set: { $0.setAwake($1) }))
             }
             Divider()
-            switchRow(.homeLaunchAtLogin, "power",
-                      detail: .homeLaunchAtLoginDetail,
-                      toggle: model.binding(\.loginItemRegistered,
-                                            set: { $0.update(\.launchAtLogin, to: $1) }))
+            switchRow(
+                .homeLaunchAtLogin, "power",
+                detail: .homeLaunchAtLoginDetail,
+                toggle: model.binding(
+                    \.loginItemRegistered,
+                    set: { $0.update(\.launchAtLogin, to: $1) }))
         }
         .card()
     }
 
-    private func switchRow(_ title: LocalizedStringResource, _ icon: String,
-                           detail: LocalizedStringResource,
-                           toggle: Binding<Bool>) -> some View {
+    private func switchRow(
+        _ title: LocalizedStringResource, _ icon: String,
+        detail: LocalizedStringResource,
+        toggle: Binding<Bool>
+    ) -> some View {
         HStack(spacing: 11) {
             Image(systemName: icon).frame(width: 20).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
@@ -214,66 +230,5 @@ struct HomePage: View {
             Toggle("", isOn: toggle).labelsHidden().toggleStyle(.switch).controlSize(.small)
         }
         .padding(11)
-    }
-}
-
-/// The main screen with its zones on it, at the size of a postcard. Drawn from
-/// the same fractions the overlay uses, so it is a picture of the real layout.
-struct ZonePreview: View {
-    let zones: [ZoneRect]
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 4) {
-                ForEach(0..<3, id: \.self) { _ in
-                    Circle().fill(Color.secondary.opacity(0.4)).frame(width: 4, height: 4)
-                }
-                Spacer()
-            }
-            .padding(.horizontal, 8)
-            .frame(height: 15)
-            .background(Ink.raised(scheme))
-            GeometryReader { geo in
-                ZStack(alignment: .topLeading) {
-                    ForEach(Array(zones.enumerated()), id: \.offset) { index, zone in
-                        tile(index: index, zone: zone, in: geo.size)
-                    }
-                    if zones.isEmpty {
-                        Text(.homeEdgeSnapping)
-                            .font(.caption)
-                            .muted()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                }
-            }
-            .padding(6)
-        }
-        .background(RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
-            .fill(Ink.raised(scheme).opacity(0.5)))
-        .clipShape(RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous).strokeBorder(Ink.stroke(scheme)))
-    }
-
-    /// Zone two is drawn as the drop target, so the picture shows what the
-    /// overlay looks like mid-drag rather than a set of empty boxes.
-    private func tile(index: Int, zone: ZoneRect, in size: CGSize) -> some View {
-        let lit = index == 1
-        let width = max(size.width * zone.w - 5, 1)
-        let height = max(size.height * zone.h - 5, 1)
-        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
-        return shape
-            .fill(lit ? Ink.raised(scheme) : Ink.card(scheme))
-            .overlay(shape.strokeBorder(lit ? Ink.controlTint(scheme) : Ink.stroke(scheme),
-                                        lineWidth: lit ? 1.5 : 1))
-            .overlay(number(index + 1, lit: lit))
-            .frame(width: width, height: height)
-            .offset(x: size.width * zone.x + 2.5, y: size.height * zone.y + 2.5)
-    }
-
-    private func number(_ value: Int, lit: Bool) -> some View {
-        Text("\(value)")
-            .font(.system(size: 11, weight: .medium).monospacedDigit())
-            .foregroundStyle(lit ? Ink.controlTint(scheme) : Color.secondary)
     }
 }

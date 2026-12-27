@@ -126,21 +126,26 @@ private final class RulerView: NSView {
         context.setStrokeColor(tint.cgColor)
         context.setLineWidth(1.5)
 
-        draw(dimension: CGPoint(x: span.minX, y: centre.y),
-             to: CGPoint(x: span.maxX, y: centre.y), in: context)
-        draw(dimension: CGPoint(x: centre.x, y: span.minY),
-             to: CGPoint(x: centre.x, y: span.maxY), in: context)
+        draw(
+            dimension: CGPoint(x: span.minX, y: centre.y),
+            to: CGPoint(x: span.maxX, y: centre.y), in: context)
+        draw(
+            dimension: CGPoint(x: centre.x, y: span.minY),
+            to: CGPoint(x: centre.x, y: span.maxY), in: context)
         drawSamplePoint(at: centre, in: context)
 
         // Above the horizontal line and right of the vertical one, so neither
         // label sits on top of what it is measuring. When both runs are short
         // the two land on each other, and the second one moves out of the way.
-        let horizontal = labelFrame(measurement.horizontalLabel,
-                                    centredAt: CGPoint(x: span.midX, y: centre.y + 24))
+        let horizontal = labelFrame(
+            measurement.horizontalLabel,
+            centredAt: CGPoint(x: span.midX, y: centre.y + 24))
         let verticalSize = labelSize(measurement.verticalLabel)
-        var vertical = labelFrame(measurement.verticalLabel,
-                                  centredAt: CGPoint(x: centre.x + 26 + verticalSize.width / 2,
-                                                     y: span.midY))
+        var vertical = labelFrame(
+            measurement.verticalLabel,
+            centredAt: CGPoint(
+                x: centre.x + 26 + verticalSize.width / 2,
+                y: span.midY))
         if vertical.intersects(horizontal.insetBy(dx: -6, dy: -6)) {
             vertical.origin.y = horizontal.minY - vertical.height - 6
         }
@@ -160,8 +165,10 @@ private final class RulerView: NSView {
             for direction in [-1.0, 1.0] {
                 let inner = CGPoint(x: centre.x + dx * 3 * direction, y: centre.y + dy * 3 * direction)
                 context.move(to: inner)
-                context.addLine(to: CGPoint(x: centre.x + dx * 9 * direction,
-                                            y: centre.y + dy * 9 * direction))
+                context.addLine(
+                    to: CGPoint(
+                        x: centre.x + dx * 9 * direction,
+                        y: centre.y + dy * 9 * direction))
             }
         }
         context.strokePath()
@@ -206,8 +213,9 @@ private final class RulerView: NSView {
     /// that belong to a line rather than to the cursor.
     private func labelFrame(_ text: String, centredAt point: NSPoint) -> NSRect {
         let size = labelSize(text)
-        return NSRect(x: point.x - size.width / 2, y: point.y - size.height / 2,
-                      width: size.width, height: size.height)
+        return NSRect(
+            x: point.x - size.width / 2, y: point.y - size.height / 2,
+            width: size.width, height: size.height)
     }
 
     private func drawLabel(_ text: String, near point: NSPoint) {
@@ -232,8 +240,9 @@ private final class RulerView: NSView {
     private func labelSize(_ text: String) -> NSSize {
         let bounding = NSAttributedString(string: text, attributes: Self.labelAttributes)
             .boundingRect(with: NSSize(width: 400, height: 200), options: [.usesLineFragmentOrigin])
-        return NSSize(width: bounding.width.rounded(.up) + Self.labelPadding * 2,
-                      height: bounding.height.rounded(.up) + Self.labelPadding * 2)
+        return NSSize(
+            width: bounding.width.rounded(.up) + Self.labelPadding * 2,
+            height: bounding.height.rounded(.up) + Self.labelPadding * 2)
     }
 
     private func drawLabel(_ text: String, in frame: NSRect) {
@@ -250,7 +259,8 @@ private final class RulerView: NSView {
         background.lineWidth = 1
         background.stroke()
         NSAttributedString(string: text, attributes: Self.labelAttributes)
-            .draw(with: frame.insetBy(dx: Self.labelPadding, dy: Self.labelPadding),
-                  options: [.usesLineFragmentOrigin])
+            .draw(
+                with: frame.insetBy(dx: Self.labelPadding, dy: Self.labelPadding),
+                options: [.usesLineFragmentOrigin])
     }
 }

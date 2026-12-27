@@ -109,7 +109,8 @@ extension AppDelegate {
             if !found.bindings.isEmpty || !found.unmapped.isEmpty { return found }
         }
         guard let url = RectangleImport.exportedConfigURL,
-              let data = try? Data(contentsOf: url) else { return nil }
+            let data = try? Data(contentsOf: url)
+        else { return nil }
         return RectangleImport.read(exportedJSON: data)
     }
 

@@ -1,5 +1,4 @@
-#!/usr/bin/env swift
-// The desk, drawn: wallpaper, menu bar, windows, the zone overlay, and the bits
+#!/usr/bin/env swift  // The desk, drawn: wallpaper, menu bar, windows, the zone overlay, and the bits
 // of chrome the app puts on top of them. Every scene in this folder is this
 // file plus a timeline, concatenated by scripts/make-demo.sh, so everything
 // here is declared before a scene runs.
@@ -44,8 +43,9 @@ func settle(_ t: Double, from: Double, to: Double) -> Double {
 func lerp(_ a: Double, _ b: Double, _ t: Double) -> Double { a + (b - a) * t }
 
 func lerp(_ a: CGRect, _ b: CGRect, _ t: Double) -> CGRect {
-    CGRect(x: lerp(a.minX, b.minX, t), y: lerp(a.minY, b.minY, t),
-           width: lerp(a.width, b.width, t), height: lerp(a.height, b.height, t))
+    CGRect(
+        x: lerp(a.minX, b.minX, t), y: lerp(a.minY, b.minY, t),
+        width: lerp(a.width, b.width, t), height: lerp(a.height, b.height, t))
 }
 
 // MARK: - Palette
@@ -58,10 +58,11 @@ func mix(_ dark: NSColor, _ light: NSColor, _ t: Double) -> NSColor {
     guard t > 0 else { return dark }
     let a = dark.usingColorSpace(.sRGB) ?? dark
     let b = light.usingColorSpace(.sRGB) ?? light
-    return NSColor(srgbRed: a.redComponent + (b.redComponent - a.redComponent) * t,
-                   green: a.greenComponent + (b.greenComponent - a.greenComponent) * t,
-                   blue: a.blueComponent + (b.blueComponent - a.blueComponent) * t,
-                   alpha: a.alphaComponent + (b.alphaComponent - a.alphaComponent) * t)
+    return NSColor(
+        srgbRed: a.redComponent + (b.redComponent - a.redComponent) * t,
+        green: a.greenComponent + (b.greenComponent - a.greenComponent) * t,
+        blue: a.blueComponent + (b.blueComponent - a.blueComponent) * t,
+        alpha: a.alphaComponent + (b.alphaComponent - a.alphaComponent) * t)
 }
 
 func rgb(_ r: Double, _ g: Double, _ b: Double, _ a: Double = 1) -> NSColor {
@@ -106,12 +107,16 @@ func fill(_ rect: CGRect, _ color: NSColor, radius: CGFloat = 0, in ctx: CGConte
     ctx.fillPath()
 }
 
-func stroke(_ rect: CGRect, _ color: NSColor, radius: CGFloat = 0, width: CGFloat = 1,
-            in ctx: CGContext) {
+func stroke(
+    _ rect: CGRect, _ color: NSColor, radius: CGFloat = 0, width: CGFloat = 1,
+    in ctx: CGContext
+) {
     ctx.setStrokeColor(color.cgColor)
     ctx.setLineWidth(width)
-    ctx.addPath(CGPath(roundedRect: rect.insetBy(dx: width / 2, dy: width / 2),
-                       cornerWidth: radius, cornerHeight: radius, transform: nil))
+    ctx.addPath(
+        CGPath(
+            roundedRect: rect.insetBy(dx: width / 2, dy: width / 2),
+            cornerWidth: radius, cornerHeight: radius, transform: nil))
     ctx.strokePath()
 }
 
@@ -134,8 +139,10 @@ func faded(_ alpha: CGFloat, in ctx: CGContext, _ draw: () -> Void) {
 
 /// A floating surface: the panel fill under a shadow, with a border on top.
 /// The shadow is switched off again so what is drawn inside stays flat.
-func panel(_ rect: CGRect, radius: CGFloat, border: NSColor, borderWidth: CGFloat = 1,
-           lift: CGFloat = 8, blur: CGFloat = 30, shadow: NSColor = Ink.shadow, in ctx: CGContext) {
+func panel(
+    _ rect: CGRect, radius: CGFloat, border: NSColor, borderWidth: CGFloat = 1,
+    lift: CGFloat = 8, blur: CGFloat = 30, shadow: NSColor = Ink.shadow, in ctx: CGContext
+) {
     ctx.setShadow(offset: CGSize(width: 0, height: -lift), blur: blur, color: shadow.cgColor)
     fill(rect, Ink.panel, radius: radius, in: ctx)
     ctx.setShadow(offset: .zero, blur: 0, color: nil)
@@ -143,24 +150,29 @@ func panel(_ rect: CGRect, radius: CGFloat, border: NSColor, borderWidth: CGFloa
 }
 
 func gradient(_ rect: CGRect, _ from: NSColor, _ to: NSColor, in ctx: CGContext) {
-    let ramp = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                          colors: [from.cgColor, to.cgColor] as CFArray, locations: [0, 1])!
+    let ramp = CGGradient(
+        colorsSpace: CGColorSpaceCreateDeviceRGB(),
+        colors: [from.cgColor, to.cgColor] as CFArray, locations: [0, 1])!
     ctx.saveGState()
     ctx.clip(to: rect)
-    ctx.drawLinearGradient(ramp, start: CGPoint(x: rect.minX, y: rect.maxY),
-                           end: CGPoint(x: rect.maxX, y: rect.minY), options: [])
+    ctx.drawLinearGradient(
+        ramp, start: CGPoint(x: rect.minX, y: rect.maxY),
+        end: CGPoint(x: rect.maxX, y: rect.minY), options: [])
     ctx.restoreGState()
 }
 
 enum Align { case left, centre, right }
 
 func font(_ pointSize: CGFloat, _ weight: NSFont.Weight = .regular, mono: Bool = false) -> NSFont {
-    mono ? NSFont.monospacedSystemFont(ofSize: pointSize, weight: weight)
-         : NSFont.systemFont(ofSize: pointSize, weight: weight)
+    mono
+        ? NSFont.monospacedSystemFont(ofSize: pointSize, weight: weight)
+        : NSFont.systemFont(ofSize: pointSize, weight: weight)
 }
 
-private func typeset(_ string: String, size fontSize: CGFloat, color: NSColor, weight: NSFont.Weight,
-                  tracking: CGFloat, mono: Bool) -> (line: CTLine, advance: CGFloat) {
+private func typeset(
+    _ string: String, size fontSize: CGFloat, color: NSColor, weight: NSFont.Weight,
+    tracking: CGFloat, mono: Bool
+) -> (line: CTLine, advance: CGFloat) {
     var attributes: [NSAttributedString.Key: Any] = [
         .font: font(fontSize, weight, mono: mono), .foregroundColor: color,
     ]
@@ -170,11 +182,14 @@ private func typeset(_ string: String, size fontSize: CGFloat, color: NSColor, w
 }
 
 @discardableResult
-func text(_ string: String, at point: CGPoint, size fontSize: CGFloat, color: NSColor,
-          weight: NSFont.Weight = .regular, align: Align = .left, tracking: CGFloat = 0,
-          mono: Bool = false, in ctx: CGContext) -> CGFloat {
-    let (line, advance) = typeset(string, size: fontSize, color: color, weight: weight,
-                                  tracking: tracking, mono: mono)
+func text(
+    _ string: String, at point: CGPoint, size fontSize: CGFloat, color: NSColor,
+    weight: NSFont.Weight = .regular, align: Align = .left, tracking: CGFloat = 0,
+    mono: Bool = false, in ctx: CGContext
+) -> CGFloat {
+    let (line, advance) = typeset(
+        string, size: fontSize, color: color, weight: weight,
+        tracking: tracking, mono: mono)
     var x = point.x
     if align == .centre { x -= advance / 2 }
     if align == .right { x -= advance }
@@ -183,8 +198,10 @@ func text(_ string: String, at point: CGPoint, size fontSize: CGFloat, color: NS
     return advance
 }
 
-func width(of string: String, size fontSize: CGFloat, weight: NSFont.Weight = .regular,
-           tracking: CGFloat = 0, mono: Bool = false) -> CGFloat {
+func width(
+    of string: String, size fontSize: CGFloat, weight: NSFont.Weight = .regular,
+    tracking: CGFloat = 0, mono: Bool = false
+) -> CGFloat {
     typeset(string, size: fontSize, color: .black, weight: weight, tracking: tracking, mono: mono).advance
 }
 
@@ -201,13 +218,17 @@ func typed(_ line: String, _ progress: Double) -> String {
 /// reads as a rectangle; with them the frame is recognisably a Mac.
 func drawDesk(in ctx: CGContext) {
     gradient(CGRect(origin: .zero, size: size), Ink.wallTop, Ink.wallBottom, in: ctx)
-    let glow = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                          colors: [Ink.wallGlow.cgColor,
-                                   Ink.wallGlow.withAlphaComponent(0).cgColor] as CFArray,
-                          locations: [0, 1])!
-    ctx.drawRadialGradient(glow, startCenter: CGPoint(x: size.width * 0.5, y: size.height * 0.72),
-                           startRadius: 0, endCenter: CGPoint(x: size.width * 0.5, y: size.height * 0.72),
-                           endRadius: size.width * 0.7, options: [])
+    let glow = CGGradient(
+        colorsSpace: CGColorSpaceCreateDeviceRGB(),
+        colors: [
+            Ink.wallGlow.cgColor,
+            Ink.wallGlow.withAlphaComponent(0).cgColor,
+        ] as CFArray,
+        locations: [0, 1])!
+    ctx.drawRadialGradient(
+        glow, startCenter: CGPoint(x: size.width * 0.5, y: size.height * 0.72),
+        startRadius: 0, endCenter: CGPoint(x: size.width * 0.5, y: size.height * 0.72),
+        endRadius: size.width * 0.7, options: [])
 
     let bar = CGRect(x: 0, y: size.height - 34, width: size.width, height: 34)
     fill(bar, Ink.bar, in: ctx)
@@ -217,19 +238,22 @@ func drawDesk(in ctx: CGContext) {
     fill(CGRect(x: 22, y: size.height - 23, width: 11, height: 13), Ink.dim, radius: 5, in: ctx)
     var x: CGFloat = 48
     for (index, item) in ["Finder", "File", "Edit", "View", "Window", "Help"].enumerated() {
-        let advance = text(item, at: CGPoint(x: x, y: size.height - 23), size: 13,
-                           color: index == 0 ? Ink.text : Ink.dim,
-                           weight: index == 0 ? .bold : .regular, in: ctx)
+        let advance = text(
+            item, at: CGPoint(x: x, y: size.height - 23), size: 13,
+            color: index == 0 ? Ink.text : Ink.dim,
+            weight: index == 0 ? .bold : .regular, in: ctx)
         x += advance + 22
     }
 
     // The right-hand side, ending in Plonk's cube: the icon this is all behind.
-    text("Fri 9:41", at: CGPoint(x: size.width - 24, y: size.height - 23), size: 13,
-         color: Ink.dim, align: .right, in: ctx)
+    text(
+        "Fri 9:41", at: CGPoint(x: size.width - 24, y: size.height - 23), size: 13,
+        color: Ink.dim, align: .right, in: ctx)
     drawCube(at: CGPoint(x: size.width - 112, y: size.height - 17), scale: 1, glow: 0, in: ctx)
     for offset in [0.0, 30.0, 60.0] {
-        fill(CGRect(x: size.width - 210 + offset, y: size.height - 22, width: 13, height: 11),
-             Ink.dim.withAlphaComponent(0.55), radius: 2, in: ctx)
+        fill(
+            CGRect(x: size.width - 210 + offset, y: size.height - 22, width: 13, height: 11),
+            Ink.dim.withAlphaComponent(0.55), radius: 2, in: ctx)
     }
 }
 
@@ -237,16 +261,21 @@ func drawDesk(in ctx: CGContext) {
 /// beats where the app itself is what changed.
 func drawCube(at centre: CGPoint, scale: CGFloat, glow: Double, in ctx: CGContext) {
     faded(CGFloat(glow), in: ctx) {
-        fill(CGRect(x: centre.x - 17 * scale, y: centre.y - 17 * scale,
-                    width: 34 * scale, height: 34 * scale),
-             Ink.amber.withAlphaComponent(0.22), radius: 10 * scale, in: ctx)
+        fill(
+            CGRect(
+                x: centre.x - 17 * scale, y: centre.y - 17 * scale,
+                width: 34 * scale, height: 34 * scale),
+            Ink.amber.withAlphaComponent(0.22), radius: 10 * scale, in: ctx)
     }
-    let body = CGRect(x: centre.x - 8 * scale, y: centre.y - 8 * scale,
-                      width: 16 * scale, height: 11 * scale)
+    let body = CGRect(
+        x: centre.x - 8 * scale, y: centre.y - 8 * scale,
+        width: 16 * scale, height: 11 * scale)
     fill(body, Ink.amber, radius: 2 * scale, in: ctx)
-    fill(CGRect(x: body.minX + 3 * scale, y: body.minY + 8 * scale,
-                width: 10 * scale, height: 6 * scale),
-         Ink.amber.withAlphaComponent(0.55), radius: 2 * scale, in: ctx)
+    fill(
+        CGRect(
+            x: body.minX + 3 * scale, y: body.minY + 8 * scale,
+            width: 10 * scale, height: 6 * scale),
+        Ink.amber.withAlphaComponent(0.55), radius: 2 * scale, in: ctx)
 }
 
 // MARK: - Windows
@@ -277,33 +306,41 @@ func draw(_ pane: Pane, alpha: CGFloat = 1, in ctx: CGContext) {
     let scale = min(max(pane.rect.width / 560, 0.52), 1)
     let radius: CGFloat = 9 * scale + 3
     faded(alpha, in: ctx) {
-        ctx.setShadow(offset: CGSize(width: 0, height: -7 * scale), blur: 26 * scale,
-                      color: Ink.shadow.cgColor)
+        ctx.setShadow(
+            offset: CGSize(width: 0, height: -7 * scale), blur: 26 * scale,
+            color: Ink.shadow.cgColor)
         fill(pane.rect, Ink.pane, radius: radius, in: ctx)
         ctx.setShadow(offset: .zero, blur: 0, color: nil)
 
         let chromeHeight = round(28 * scale)
-        let chrome = CGRect(x: pane.rect.minX, y: pane.rect.maxY - chromeHeight,
-                            width: pane.rect.width, height: chromeHeight)
+        let chrome = CGRect(
+            x: pane.rect.minX, y: pane.rect.maxY - chromeHeight,
+            width: pane.rect.width, height: chromeHeight)
         clipped(pane.rect, radius: radius, in: ctx) {
             fill(chrome, Ink.chrome, in: ctx)
             fill(CGRect(x: chrome.minX, y: chrome.minY, width: chrome.width, height: 1), Ink.faint, in: ctx)
 
             let light = 8.5 * scale
             for (index, colour) in [rgb(1, 0.37, 0.34), rgb(1, 0.74, 0.18), rgb(0.24, 0.79, 0.33)].enumerated() {
-                fill(CGRect(x: chrome.minX + 13 * scale + CGFloat(index) * (light + 6.5 * scale),
-                            y: chrome.midY - light / 2, width: light, height: light),
-                     colour, radius: light / 2, in: ctx)
+                fill(
+                    CGRect(
+                        x: chrome.minX + 13 * scale + CGFloat(index) * (light + 6.5 * scale),
+                        y: chrome.midY - light / 2, width: light, height: light),
+                    colour, radius: light / 2, in: ctx)
             }
             let titleSize = max(9.5, 12.5 * scale)
             let titleWidth = width(of: pane.title, size: titleSize, weight: .semibold)
             if titleWidth + 40 * scale < chrome.width {
-                text(pane.title, at: CGPoint(x: chrome.midX, y: chrome.midY - titleSize * 0.36),
-                     size: titleSize, color: Ink.dim, weight: .semibold, align: .centre, in: ctx)
+                text(
+                    pane.title, at: CGPoint(x: chrome.midX, y: chrome.midY - titleSize * 0.36),
+                    size: titleSize, color: Ink.dim, weight: .semibold, align: .centre, in: ctx)
             }
-            drawBody(pane, in: CGRect(x: pane.rect.minX, y: pane.rect.minY,
-                                      width: pane.rect.width, height: chrome.minY - pane.rect.minY),
-                     scale: scale, in: ctx)
+            drawBody(
+                pane,
+                in: CGRect(
+                    x: pane.rect.minX, y: pane.rect.minY,
+                    width: pane.rect.width, height: chrome.minY - pane.rect.minY),
+                scale: scale, in: ctx)
             if pane.recede > 0.01 {
                 fill(pane.rect, Ink.wallBottom.withAlphaComponent(CGFloat(pane.recede)), in: ctx)
             }
@@ -322,27 +359,35 @@ private func drawBody(_ pane: Pane, in area: CGRect, scale: CGFloat, in ctx: CGC
         fill(strip, Ink.sunken, in: ctx)
         var x = strip.minX + 10 * scale
         for index in 0..<3 {
-            let tab = CGRect(x: x, y: strip.minY + 4 * scale,
-                             width: min(74 * scale, (strip.width - 30 * scale) / 3),
-                             height: strip.height - 7 * scale)
+            let tab = CGRect(
+                x: x, y: strip.minY + 4 * scale,
+                width: min(74 * scale, (strip.width - 30 * scale) / 3),
+                height: strip.height - 7 * scale)
             fill(tab, index == 0 ? Ink.pane : Ink.faint, radius: 4 * scale, in: ctx)
-            fill(CGRect(x: tab.minX + 7 * scale, y: tab.midY - 2.5 * scale,
-                        width: min(tab.width - 14 * scale, 40 * scale), height: 5 * scale),
-                 index == 0 ? pane.tint.withAlphaComponent(0.85) : Ink.body, radius: 2.5 * scale, in: ctx)
+            fill(
+                CGRect(
+                    x: tab.minX + 7 * scale, y: tab.midY - 2.5 * scale,
+                    width: min(tab.width - 14 * scale, 40 * scale), height: 5 * scale),
+                index == 0 ? pane.tint.withAlphaComponent(0.85) : Ink.body, radius: 2.5 * scale, in: ctx)
             x += tab.width + 5 * scale
         }
-        let bar = CGRect(x: content.minX, y: strip.minY - 24 * scale,
-                         width: content.width, height: 17 * scale)
+        let bar = CGRect(
+            x: content.minX, y: strip.minY - 24 * scale,
+            width: content.width, height: 17 * scale)
         fill(bar, Ink.sunken, radius: bar.height / 2, in: ctx)
-        fill(CGRect(x: bar.minX + 10 * scale, y: bar.midY - 2.5 * scale,
-                    width: bar.width * 0.42, height: 5 * scale), Ink.body,
-             radius: 2.5 * scale, in: ctx)
-        let hero = CGRect(x: content.minX, y: bar.minY - 15 * scale - content.height * 0.3,
-                          width: content.width, height: content.height * 0.3)
+        fill(
+            CGRect(
+                x: bar.minX + 10 * scale, y: bar.midY - 2.5 * scale,
+                width: bar.width * 0.42, height: 5 * scale), Ink.body,
+            radius: 2.5 * scale, in: ctx)
+        let hero = CGRect(
+            x: content.minX, y: bar.minY - 15 * scale - content.height * 0.3,
+            width: content.width, height: content.height * 0.3)
         if hero.height > 12 * scale {
             clipped(hero, radius: 6 * scale, in: ctx) {
-                gradient(hero, pane.tint.withAlphaComponent(0.55),
-                         pane.tint.withAlphaComponent(0.12), in: ctx)
+                gradient(
+                    hero, pane.tint.withAlphaComponent(0.55),
+                    pane.tint.withAlphaComponent(0.12), in: ctx)
             }
         }
         textLines(from: hero.minY - 16 * scale, in: content, scale: scale, in: ctx)
@@ -359,14 +404,18 @@ private func drawBody(_ pane: Pane, in area: CGRect, scale: CGFloat, in ctx: CGC
             let room = area.maxX - 14 * scale - start
             if room > 20 * scale {
                 let keyword = min(room * 0.22, 34 * scale)
-                fill(CGRect(x: start, y: y, width: keyword, height: 5.5 * scale),
-                     pane.tint.withAlphaComponent(0.85), radius: 2.75 * scale, in: ctx)
-                fill(CGRect(x: start + keyword + 8 * scale, y: y,
-                            width: (room - keyword - 8 * scale) * lineWidths[index % lineWidths.count],
-                            height: 5.5 * scale), Ink.body, radius: 2.75 * scale, in: ctx)
+                fill(
+                    CGRect(x: start, y: y, width: keyword, height: 5.5 * scale),
+                    pane.tint.withAlphaComponent(0.85), radius: 2.75 * scale, in: ctx)
+                fill(
+                    CGRect(
+                        x: start + keyword + 8 * scale, y: y,
+                        width: (room - keyword - 8 * scale) * lineWidths[index % lineWidths.count],
+                        height: 5.5 * scale), Ink.body, radius: 2.75 * scale, in: ctx)
             }
-            fill(CGRect(x: gutter.midX - 4 * scale, y: y, width: 8 * scale, height: 5.5 * scale),
-                 Ink.faint, radius: 2 * scale, in: ctx)
+            fill(
+                CGRect(x: gutter.midX - 4 * scale, y: y, width: 8 * scale, height: 5.5 * scale),
+                Ink.faint, radius: 2 * scale, in: ctx)
             y -= 15 * scale
             index += 1
         }
@@ -376,13 +425,16 @@ private func drawBody(_ pane: Pane, in area: CGRect, scale: CGFloat, in ctx: CGC
         var index = 0
         while y > area.minY + 8 * scale {
             let prompt = index % 4 == 0
-            fill(CGRect(x: content.minX, y: y, width: 7 * scale, height: 5.5 * scale),
-                 prompt ? pane.tint : Ink.faint, radius: 2 * scale, in: ctx)
-            fill(CGRect(x: content.minX + 13 * scale, y: y,
-                        width: (content.width - 13 * scale) * lineWidths[index % lineWidths.count],
-                        height: 5.5 * scale),
-                 prompt ? Ink.body : Ink.body.withAlphaComponent(Ink.body.alphaComponent * 0.6),
-                 radius: 2.75 * scale, in: ctx)
+            fill(
+                CGRect(x: content.minX, y: y, width: 7 * scale, height: 5.5 * scale),
+                prompt ? pane.tint : Ink.faint, radius: 2 * scale, in: ctx)
+            fill(
+                CGRect(
+                    x: content.minX + 13 * scale, y: y,
+                    width: (content.width - 13 * scale) * lineWidths[index % lineWidths.count],
+                    height: 5.5 * scale),
+                prompt ? Ink.body : Ink.body.withAlphaComponent(Ink.body.alphaComponent * 0.6),
+                radius: 2.75 * scale, in: ctx)
             y -= 14 * scale
             index += 1
         }
@@ -393,41 +445,50 @@ private func drawBody(_ pane: Pane, in area: CGRect, scale: CGFloat, in ctx: CGC
             let mine = index % 2 == 1
             let bubbleWidth = content.width * (mine ? 0.52 : 0.66)
             let height = (index % 3 == 0 ? 34 : 22) * scale
-            let bubble = CGRect(x: mine ? content.maxX - bubbleWidth : content.minX,
-                                y: y - height, width: bubbleWidth, height: height)
-            fill(bubble, mine ? pane.tint.withAlphaComponent(0.55) : Ink.faint,
-                 radius: 8 * scale, in: ctx)
+            let bubble = CGRect(
+                x: mine ? content.maxX - bubbleWidth : content.minX,
+                y: y - height, width: bubbleWidth, height: height)
+            fill(
+                bubble, mine ? pane.tint.withAlphaComponent(0.55) : Ink.faint,
+                radius: 8 * scale, in: ctx)
             y -= height + 10 * scale
             index += 1
         }
     case .files:
-        let side = CGRect(x: area.minX, y: area.minY, width: min(70 * scale, area.width * 0.28),
-                          height: area.height)
+        let side = CGRect(
+            x: area.minX, y: area.minY, width: min(70 * scale, area.width * 0.28),
+            height: area.height)
         fill(side, Ink.sunken, in: ctx)
         var y = side.maxY - 20 * scale
         var row = 0
         while y > side.minY + 8 * scale {
-            fill(CGRect(x: side.minX + 10 * scale, y: y, width: 7 * scale, height: 7 * scale),
-                 row == 1 ? pane.tint : Ink.faint, radius: 2 * scale, in: ctx)
-            fill(CGRect(x: side.minX + 22 * scale, y: y + 1 * scale,
-                        width: (side.width - 32 * scale) * lineWidths[row % lineWidths.count],
-                        height: 5 * scale), Ink.body, radius: 2.5 * scale, in: ctx)
+            fill(
+                CGRect(x: side.minX + 10 * scale, y: y, width: 7 * scale, height: 7 * scale),
+                row == 1 ? pane.tint : Ink.faint, radius: 2 * scale, in: ctx)
+            fill(
+                CGRect(
+                    x: side.minX + 22 * scale, y: y + 1 * scale,
+                    width: (side.width - 32 * scale) * lineWidths[row % lineWidths.count],
+                    height: 5 * scale), Ink.body, radius: 2.5 * scale, in: ctx)
             y -= 17 * scale
             row += 1
         }
         // A grid of files, as big as fits.
-        let grid = CGRect(x: side.maxX + 14 * scale, y: area.minY + 12 * scale,
-                          width: area.maxX - side.maxX - 28 * scale, height: area.height - 24 * scale)
+        let grid = CGRect(
+            x: side.maxX + 14 * scale, y: area.minY + 12 * scale,
+            width: area.maxX - side.maxX - 28 * scale, height: area.height - 24 * scale)
         let cell = 44 * scale
         let columns = max(Int(grid.width / cell), 1)
         let rows = max(Int(grid.height / cell), 1)
         for column in 0..<columns {
             for line in 0..<rows {
-                let box = CGRect(x: grid.minX + CGFloat(column) * cell,
-                                 y: grid.maxY - CGFloat(line + 1) * cell,
-                                 width: cell - 12 * scale, height: cell - 16 * scale)
-                fill(box, (column + line) % 5 == 0 ? pane.tint.withAlphaComponent(0.5) : Ink.faint,
-                     radius: 4 * scale, in: ctx)
+                let box = CGRect(
+                    x: grid.minX + CGFloat(column) * cell,
+                    y: grid.maxY - CGFloat(line + 1) * cell,
+                    width: cell - 12 * scale, height: cell - 16 * scale)
+                fill(
+                    box, (column + line) % 5 == 0 ? pane.tint.withAlphaComponent(0.5) : Ink.faint,
+                    radius: 4 * scale, in: ctx)
             }
         }
     case .mail:
@@ -436,14 +497,19 @@ private func drawBody(_ pane: Pane, in area: CGRect, scale: CGFloat, in ctx: CGC
         while y > area.minY + 20 * scale {
             let row = CGRect(x: area.minX, y: y - 32 * scale, width: area.width, height: 32 * scale)
             if index == 0 { fill(row, pane.tint.withAlphaComponent(0.16), in: ctx) }
-            fill(CGRect(x: content.minX, y: row.midY + 3 * scale, width: 6 * scale, height: 6 * scale),
-                 index == 0 ? pane.tint : Ink.faint, radius: 3 * scale, in: ctx)
-            fill(CGRect(x: content.minX + 14 * scale, y: row.midY + 3 * scale,
-                        width: (content.width - 14 * scale) * 0.5, height: 5.5 * scale),
-                 Ink.body, radius: 2.75 * scale, in: ctx)
-            fill(CGRect(x: content.minX + 14 * scale, y: row.midY - 8 * scale,
-                        width: (content.width - 14 * scale) * lineWidths[index % lineWidths.count],
-                        height: 5 * scale), Ink.faint, radius: 2.5 * scale, in: ctx)
+            fill(
+                CGRect(x: content.minX, y: row.midY + 3 * scale, width: 6 * scale, height: 6 * scale),
+                index == 0 ? pane.tint : Ink.faint, radius: 3 * scale, in: ctx)
+            fill(
+                CGRect(
+                    x: content.minX + 14 * scale, y: row.midY + 3 * scale,
+                    width: (content.width - 14 * scale) * 0.5, height: 5.5 * scale),
+                Ink.body, radius: 2.75 * scale, in: ctx)
+            fill(
+                CGRect(
+                    x: content.minX + 14 * scale, y: row.midY - 8 * scale,
+                    width: (content.width - 14 * scale) * lineWidths[index % lineWidths.count],
+                    height: 5 * scale), Ink.faint, radius: 2.5 * scale, in: ctx)
             y -= 32 * scale
             index += 1
         }
@@ -456,14 +522,17 @@ private func drawBody(_ pane: Pane, in area: CGRect, scale: CGFloat, in ctx: CGC
         let heights: [CGFloat] = [0.42, 0.66, 0.5, 0.82, 0.6, 0.94, 0.72]
         let barWidth = plot.width / CGFloat(heights.count) - 8 * scale
         for (index, height) in heights.enumerated() where barWidth > 2 {
-            let bar = CGRect(x: plot.minX + CGFloat(index) * (barWidth + 8 * scale), y: plot.minY,
-                             width: barWidth, height: plot.height * height)
-            fill(bar, pane.tint.withAlphaComponent(index == heights.count - 2 ? 0.95 : 0.4),
-                 radius: 3 * scale, in: ctx)
+            let bar = CGRect(
+                x: plot.minX + CGFloat(index) * (barWidth + 8 * scale), y: plot.minY,
+                width: barWidth, height: plot.height * height)
+            fill(
+                bar, pane.tint.withAlphaComponent(index == heights.count - 2 ? 0.95 : 0.4),
+                radius: 3 * scale, in: ctx)
         }
     case .notes:
-        let heading = CGRect(x: content.minX, y: area.maxY - 24 * scale,
-                             width: min(content.width * 0.45, 160 * scale), height: 8 * scale)
+        let heading = CGRect(
+            x: content.minX, y: area.maxY - 24 * scale,
+            width: min(content.width * 0.45, 160 * scale), height: 8 * scale)
         fill(heading, pane.tint.withAlphaComponent(0.9), radius: 4 * scale, in: ctx)
         textLines(from: heading.minY - 20 * scale, in: content, scale: scale, in: ctx)
     }
@@ -476,9 +545,11 @@ private func textLines(from top: CGFloat, in content: CGRect, scale: CGFloat, in
     var y = top
     var index = 0
     while y > content.minY + 12 * scale {
-        fill(CGRect(x: content.minX, y: y, width: content.width * lineWidths[index % lineWidths.count],
-                    height: 5.5 * scale),
-             Ink.body, radius: 2.75 * scale, in: ctx)
+        fill(
+            CGRect(
+                x: content.minX, y: y, width: content.width * lineWidths[index % lineWidths.count],
+                height: 5.5 * scale),
+            Ink.body, radius: 2.75 * scale, in: ctx)
         y -= ((index % 5 == 4) ? 25 : 14) * scale
         index += 1
     }
@@ -501,26 +572,31 @@ var desk = CGRect.zero
 
 extension Frac {
     var rect: CGRect {
-        CGRect(x: desk.minX + desk.width * x, y: desk.maxY - desk.height * (y + h),
-               width: desk.width * w, height: desk.height * h)
+        CGRect(
+            x: desk.minX + desk.width * x, y: desk.maxY - desk.height * (y + h),
+            width: desk.width * w, height: desk.height * h)
     }
 }
 
 /// The overlay the app draws while a window is being dragged: rounded tiles,
 /// numbered, the drop target lit.
-func drawZones(_ zones: [CGRect], highlighted: Set<Int>, alpha: CGFloat,
-               numbers: Bool = true, in ctx: CGContext) {
+func drawZones(
+    _ zones: [CGRect], highlighted: Set<Int>, alpha: CGFloat,
+    numbers: Bool = true, in ctx: CGContext
+) {
     faded(alpha, in: ctx) {
         for (index, zone) in zones.enumerated() {
             let lit = highlighted.contains(index)
             fill(zone, Ink.accent.withAlphaComponent(lit ? 0.30 : 0.11), radius: 10, in: ctx)
-            stroke(zone, Ink.accent.withAlphaComponent(lit ? 1 : 0.45), radius: 10,
-                   width: lit ? 3 : 1.5, in: ctx)
+            stroke(
+                zone, Ink.accent.withAlphaComponent(lit ? 1 : 0.45), radius: 10,
+                width: lit ? 3 : 1.5, in: ctx)
             guard numbers else { continue }
             let numberSize = max(24, min(58, min(zone.width, zone.height) * 0.32))
-            text("\(index + 1)", at: CGPoint(x: zone.midX, y: zone.midY - numberSize * 0.37),
-                 size: numberSize, color: Ink.accent.withAlphaComponent(lit ? 1 : 0.45),
-                 weight: .bold, align: .centre, in: ctx)
+            text(
+                "\(index + 1)", at: CGPoint(x: zone.midX, y: zone.midY - numberSize * 0.37),
+                size: numberSize, color: Ink.accent.withAlphaComponent(lit ? 1 : 0.45),
+                weight: .bold, align: .centre, in: ctx)
         }
     }
 }
@@ -538,8 +614,9 @@ func drawKeys(_ keys: [String], centeredAt point: CGPoint, alpha: CGFloat, in ct
         for (index, key) in keys.enumerated() {
             let rect = CGRect(x: x, y: point.y, width: caps[index], height: capHeight)
             panel(rect, radius: 11, border: Ink.line, borderWidth: 1.5, lift: 4, blur: 14, in: ctx)
-            text(key, at: CGPoint(x: rect.midX, y: rect.midY - 10), size: 25, color: Ink.text,
-                 weight: .semibold, align: .centre, in: ctx)
+            text(
+                key, at: CGPoint(x: rect.midX, y: rect.midY - 10), size: 25, color: Ink.text,
+                weight: .semibold, align: .centre, in: ctx)
             x += caps[index] + 9
         }
     }
@@ -548,8 +625,9 @@ func drawKeys(_ keys: [String], centeredAt point: CGPoint, alpha: CGFloat, in ct
 /// The pointer, drawn rather than screenshotted so it renders at any size.
 func drawCursor(at point: CGPoint, alpha: CGFloat, in ctx: CGContext) {
     faded(alpha, in: ctx) {
-        ctx.setShadow(offset: CGSize(width: 0, height: -2), blur: 7,
-                      color: NSColor.black.withAlphaComponent(0.7).cgColor)
+        ctx.setShadow(
+            offset: CGSize(width: 0, height: -2), blur: 7,
+            color: NSColor.black.withAlphaComponent(0.7).cgColor)
         let path = CGMutablePath()
         path.move(to: point)
         path.addLine(to: CGPoint(x: point.x, y: point.y - 29))
@@ -574,58 +652,73 @@ func drawClick(at point: CGPoint, progress: Double, in ctx: CGContext) {
     guard progress > 0, progress < 1 else { return }
     faded(CGFloat(1 - progress), in: ctx) {
         let radius = 30 * CGFloat(progress)
-        stroke(CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2),
-               Ink.accent, radius: radius, width: 3, in: ctx)
+        stroke(
+            CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2),
+            Ink.accent, radius: radius, width: 3, in: ctx)
     }
 }
 
 /// The line above the desk that says which of the app's three ways is being
 /// shown. A step number, a title and a sentence, left-aligned in the bottom
 /// band so it never covers a window.
-func drawChapter(_ step: String, _ title: String, _ sub: String, alpha: CGFloat,
-                 rise: Double = 0, in ctx: CGContext) {
+func drawChapter(
+    _ step: String, _ title: String, _ sub: String, alpha: CGFloat,
+    rise: Double = 0, in ctx: CGContext
+) {
     faded(alpha, in: ctx) {
         let baseline: CGFloat = 44 - CGFloat(1 - rise) * 12
-        text(step.uppercased(), at: CGPoint(x: 46, y: baseline + 46), size: 13, color: Ink.accent,
-             weight: .bold, tracking: 1.6, in: ctx)
-        text(title, at: CGPoint(x: 46, y: baseline + 14), size: 30, color: Ink.text,
-             weight: .semibold, in: ctx)
+        text(
+            step.uppercased(), at: CGPoint(x: 46, y: baseline + 46), size: 13, color: Ink.accent,
+            weight: .bold, tracking: 1.6, in: ctx)
+        text(
+            title, at: CGPoint(x: 46, y: baseline + 14), size: 30, color: Ink.text,
+            weight: .semibold, in: ctx)
         text(sub, at: CGPoint(x: 46, y: baseline - 14), size: 16, color: Ink.dim, in: ctx)
     }
 }
 
 /// A centred title, for the frames that end a variant.
-func drawCaption(_ line: String, _ sub: String, alpha: CGFloat, at y: CGFloat = 92,
-                 in ctx: CGContext) {
+func drawCaption(
+    _ line: String, _ sub: String, alpha: CGFloat, at y: CGFloat = 92,
+    in ctx: CGContext
+) {
     faded(alpha, in: ctx) {
-        text(line, at: CGPoint(x: size.width / 2, y: y), size: 36, color: Ink.text,
-             weight: .semibold, align: .centre, in: ctx)
-        text(sub, at: CGPoint(x: size.width / 2, y: y - 36), size: 17, color: Ink.dim,
-             align: .centre, in: ctx)
+        text(
+            line, at: CGPoint(x: size.width / 2, y: y), size: 36, color: Ink.text,
+            weight: .semibold, align: .centre, in: ctx)
+        text(
+            sub, at: CGPoint(x: size.width / 2, y: y - 36), size: 17, color: Ink.dim,
+            align: .centre, in: ctx)
     }
 }
 
 /// The agent's line, typed a character at a time, with a dot that says who is
 /// talking and a caret that stops when the sentence lands. Centred low on the
 /// stage unless a scene hands it a `frame` of its own.
-func drawPrompt(_ line: String, progress: Double, alpha: CGFloat, frame: CGRect? = nil,
-                label: String = "", in ctx: CGContext) {
+func drawPrompt(
+    _ line: String, progress: Double, alpha: CGFloat, frame: CGRect? = nil,
+    label: String = "", in ctx: CGContext
+) {
     faded(alpha, in: ctx) {
         let shown = typed(line, progress)
         let box = frame ?? CGRect(x: size.width / 2 - 396, y: 46, width: 792, height: 64)
         panel(box, radius: 15, border: Ink.accent.withAlphaComponent(0.55), borderWidth: 1.5, in: ctx)
-        fill(CGRect(x: box.minX + 22, y: box.midY - 5, width: 10, height: 10), Ink.accent,
-             radius: 5, in: ctx)
+        fill(
+            CGRect(x: box.minX + 22, y: box.midY - 5, width: 10, height: 10), Ink.accent,
+            radius: 5, in: ctx)
         let start = box.minX + 46
-        let advance = text(shown, at: CGPoint(x: start, y: box.midY - 7), size: 16.5, color: Ink.text,
-                           mono: true, in: ctx)
+        let advance = text(
+            shown, at: CGPoint(x: start, y: box.midY - 7), size: 16.5, color: Ink.text,
+            mono: true, in: ctx)
         if progress < 1 {
-            fill(CGRect(x: start + advance + 2, y: box.midY - 10, width: 9, height: 20),
-                 Ink.accent.withAlphaComponent(0.8), radius: 1.5, in: ctx)
+            fill(
+                CGRect(x: start + advance + 2, y: box.midY - 10, width: 9, height: 20),
+                Ink.accent.withAlphaComponent(0.8), radius: 1.5, in: ctx)
         }
         if !label.isEmpty {
-            text(label, at: CGPoint(x: box.maxX - 22, y: box.midY - 6), size: 13, color: Ink.dim,
-                 weight: .medium, align: .right, in: ctx)
+            text(
+                label, at: CGPoint(x: box.maxX - 22, y: box.midY - 6), size: 13, color: Ink.dim,
+                weight: .medium, align: .right, in: ctx)
         }
     }
 }
@@ -646,10 +739,11 @@ func render(duration: Double, _ frame: (Double) -> CGImage) {
 }
 
 func newFrame() -> CGContext {
-    let ctx = CGContext(data: nil, width: Int(size.width), height: Int(size.height),
-                        bitsPerComponent: 8, bytesPerRow: 0,
-                        space: CGColorSpaceCreateDeviceRGB(),
-                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    let ctx = CGContext(
+        data: nil, width: Int(size.width), height: Int(size.height),
+        bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     ctx.setAllowsAntialiasing(true)
     return ctx
 }

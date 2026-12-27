@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -67,7 +68,8 @@ struct QuickShotMagnifierTests {
     }
 
     private func render(_ magnifier: QuickShotMagnifier, scale: Int) throws -> CGContext {
-        let bitmap = try context(width: Int(magnifier.bounds.width) * scale, height: Int(magnifier.bounds.height) * scale)
+        let bitmap = try context(
+            width: Int(magnifier.bounds.width) * scale, height: Int(magnifier.bounds.height) * scale)
         bitmap.translateBy(x: 0, y: CGFloat(bitmap.height))
         bitmap.scaleBy(x: CGFloat(scale), y: -CGFloat(scale))
         NSGraphicsContext.saveGraphicsState()
@@ -80,8 +82,10 @@ struct QuickShotMagnifierTests {
     private func context(width: Int, height: Int) throws -> CGContext {
         let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
         let format = CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
-        return try #require(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
-                                      bytesPerRow: width * 4, space: space, bitmapInfo: format))
+        return try #require(
+            CGContext(
+                data: nil, width: width, height: height, bitsPerComponent: 8,
+                bytesPerRow: width * 4, space: space, bitmapInfo: format))
     }
 
     private func rgb(_ bitmap: CGContext, _ x: Int, _ y: Int) -> [UInt8] {

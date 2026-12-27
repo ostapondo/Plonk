@@ -24,7 +24,8 @@ struct AnnotationLayer: View {
             selectionOverlay?(context, bounds)
             AnnotationRenderer.draw(marks, on: .drawing, in: drawing, size: size, pixelViewport: pixelViewport)
             if let selection, let mark = marks.first(where: { $0.id == selection.id }) {
-                ShapeControls(mark, size: size, viewport: pixelViewport ?? bounds).draw(in: drawing, color: selection.color)
+                ShapeControls(mark, size: size, viewport: pixelViewport ?? bounds).draw(
+                    in: drawing, color: selection.color)
             }
             if let mark = marks.first(where: { $0.id == selectedMark }) {
                 if let badge = mark.stepBadge(in: bounds) {

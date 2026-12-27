@@ -26,8 +26,9 @@ struct ShortcutsPage: View {
     var body: some View {
         PageShell(title: .pageShortcuts, subtitle: .keysHotkeysDetail) {
             SettingsCard {
-                ToggleRow(title: .keysHotkeys,
-                          isOn: model.binding(\.hotkeysEnabled))
+                ToggleRow(
+                    title: .keysHotkeys,
+                    isOn: model.binding(\.hotkeysEnabled))
             }
             // Second on the page, not last. Someone who came from Rectangle is
             // here to move their setup over, and a button under nine groups of
@@ -47,8 +48,10 @@ struct ShortcutsPage: View {
                     }
                     ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                         CardSection(title: group.name) {
-                            LazyVGrid(columns: ShortcutRows.columns,
-                                      alignment: .leading, spacing: 7) {
+                            LazyVGrid(
+                                columns: ShortcutRows.columns,
+                                alignment: .leading, spacing: 7
+                            ) {
                                 ForEach(group.actions) { row($0) }
                             }
                         }
@@ -78,10 +81,12 @@ struct ShortcutsPage: View {
             }
             .opacity(model.config.hotkeysEnabled ? 1 : 0.5)
             .disabled(!model.config.hotkeysEnabled)
-            ToggleRow(title: .keysRectangleURLs,
-                      detail: .keysRectangleURLsHelp,
-                      isOn: model.binding(\.holdsRectangleURLs,
-                                          set: { $0.update(\.handleRectangleURLs, to: $1) }))
+            ToggleRow(
+                title: .keysRectangleURLs,
+                detail: .keysRectangleURLsHelp,
+                isOn: model.binding(
+                    \.holdsRectangleURLs,
+                    set: { $0.update(\.handleRectangleURLs, to: $1) }))
         }
     }
 

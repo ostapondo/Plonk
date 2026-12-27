@@ -37,10 +37,18 @@ enum WindowNavigator {
             let along: CGFloat
             let across: CGFloat
             switch direction {
-            case .left:  along = from.x - to.x; across = abs(from.y - to.y)
-            case .right: along = to.x - from.x; across = abs(from.y - to.y)
-            case .up:    along = from.y - to.y; across = abs(from.x - to.x)
-            case .down:  along = to.y - from.y; across = abs(from.x - to.x)
+            case .left:
+                along = from.x - to.x
+                across = abs(from.y - to.y)
+            case .right:
+                along = to.x - from.x
+                across = abs(from.y - to.y)
+            case .up:
+                along = from.y - to.y
+                across = abs(from.x - to.x)
+            case .down:
+                along = to.y - from.y
+                across = abs(from.x - to.x)
             }
             // A window centred within a point of the origin is the origin
             // itself, or a duplicate stacked on it; neither is a step.
@@ -57,10 +65,16 @@ enum WindowNavigator {
     /// it looks like it is in even when it overhangs.
     ///
     /// Returns nil when the zone holds nothing else to switch to.
-    static func nextInZone(after current: Int, candidates: [CGRect], zone: CGRect,
-                           backwards: Bool = false) -> Int? {
-        let members = candidates.indices.filter { zone.contains(CGPoint(x: candidates[$0].midX,
-                                                                       y: candidates[$0].midY)) }
+    static func nextInZone(
+        after current: Int, candidates: [CGRect], zone: CGRect,
+        backwards: Bool = false
+    ) -> Int? {
+        let members = candidates.indices.filter {
+            zone.contains(
+                CGPoint(
+                    x: candidates[$0].midX,
+                    y: candidates[$0].midY))
+        }
         guard members.count > 1 else { return nil }
         guard let position = members.firstIndex(of: current) else { return members.first }
         let step = backwards ? members.count - 1 : 1
@@ -82,8 +96,9 @@ enum WindowNavigator {
     /// Only nudged into view — the size is what the user asked to get back.
     static func clamped(_ frame: CGRect, into visible: CGRect) -> CGRect {
         guard visible.width > 0, visible.height > 0 else { return frame }
-        let size = CGSize(width: min(frame.width, visible.width),
-                          height: min(frame.height, visible.height))
+        let size = CGSize(
+            width: min(frame.width, visible.width),
+            height: min(frame.height, visible.height))
         let x = min(max(frame.minX, visible.minX), visible.maxX - size.width)
         let y = min(max(frame.minY, visible.minY), visible.maxY - size.height)
         return CGRect(x: x, y: y, width: size.width, height: size.height)

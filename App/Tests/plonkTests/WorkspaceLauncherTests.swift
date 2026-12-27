@@ -1,5 +1,6 @@
-import Testing
 import AppKit
+import Testing
+
 @testable import plonk
 
 // Launching itself needs a desktop session; what is testable is the bookkeeping
@@ -25,7 +26,11 @@ struct WorkspaceLauncherTests {
 
     @Test func cancelIsRepeatable() {
         let launcher = WorkspaceLauncher(windows: WindowManager())
-        expectReturns({ launcher.cancel(); launcher.cancel() }, "cancel deadlocked on the second call")
+        expectReturns(
+            {
+                launcher.cancel()
+                launcher.cancel()
+            }, "cancel deadlocked on the second call")
     }
 
     @Test func anEmptyWorkspaceReportsWhyItDidNotLaunch() {

@@ -49,15 +49,17 @@ final class MouseOverlay {
     func pulse(at point: NSPoint, right: Bool, look: PointerAppearance) {
         let panel = preparedPanel()
         view.look = look
-        view.pulse = MouseOverlayView.Pulse(point: point, radius: look.clickRadius,
-                                            opacity: 1, color: look.clickColor(right: right))
+        view.pulse = MouseOverlayView.Pulse(
+            point: point, radius: look.clickRadius,
+            opacity: 1, color: look.clickColor(right: right))
         view.needsDisplay = true
         if !panel.isVisible { panel.orderFrontRegardless() }
 
         pulseToken += 1
         let generation = pulseToken
-        animatePulse(generation: generation, step: 0, radius: look.clickRadius,
-                     interval: look.clickFade / Double(Self.pulseSteps))
+        animatePulse(
+            generation: generation, step: 0, radius: look.clickRadius,
+            interval: look.clickFade / Double(Self.pulseSteps))
     }
 
     /// Enough for the growth to read as motion at any fade length the settings
@@ -78,8 +80,9 @@ final class MouseOverlay {
         view.pulse?.opacity = 1 - progress
         view.needsDisplay = true
         DispatchQueue.main.asyncAfter(deadline: .now() + interval) { [weak self] in
-            self?.animatePulse(generation: generation, step: step + 1,
-                               radius: radius, interval: interval)
+            self?.animatePulse(
+                generation: generation, step: step + 1,
+                radius: radius, interval: interval)
         }
     }
 
@@ -107,9 +110,10 @@ final class MouseOverlay {
     }
 
     private func makePanel() -> NSPanel {
-        let panel = NSPanel(contentRect: Self.desktopFrame(),
-                            styleMask: [.borderless, .nonactivatingPanel],
-                            backing: .buffered, defer: false)
+        let panel = NSPanel(
+            contentRect: Self.desktopFrame(),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered, defer: false)
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.level = .screenSaver
@@ -144,10 +148,14 @@ final class MouseOverlayView: NSView {
         // Wide enough for the line and the antialiasing either side of it,
         // whatever the line has been set to.
         let thickness = max(4, look.crosshairLineWidth * 2)
-        setNeedsDisplay(NSRect(x: bounds.minX, y: centre.y - thickness,
-                               width: bounds.width, height: thickness * 2))
-        setNeedsDisplay(NSRect(x: centre.x - thickness, y: bounds.minY,
-                               width: thickness * 2, height: bounds.height))
+        setNeedsDisplay(
+            NSRect(
+                x: bounds.minX, y: centre.y - thickness,
+                width: bounds.width, height: thickness * 2))
+        setNeedsDisplay(
+            NSRect(
+                x: centre.x - thickness, y: bounds.minY,
+                width: thickness * 2, height: bounds.height))
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -166,13 +174,17 @@ final class MouseOverlayView: NSView {
             // Punch the circle out rather than drawing over it, so what is
             // underneath stays exactly as bright as it was.
             context.setBlendMode(.clear)
-            context.fillEllipse(in: CGRect(x: centre.x - radius, y: centre.y - radius,
-                                           width: radius * 2, height: radius * 2))
+            context.fillEllipse(
+                in: CGRect(
+                    x: centre.x - radius, y: centre.y - radius,
+                    width: radius * 2, height: radius * 2))
             context.setBlendMode(.normal)
             context.setStrokeColor(look.tint.withAlphaComponent(0.9).cgColor)
             context.setLineWidth(3)
-            context.strokeEllipse(in: CGRect(x: centre.x - radius, y: centre.y - radius,
-                                             width: radius * 2, height: radius * 2))
+            context.strokeEllipse(
+                in: CGRect(
+                    x: centre.x - radius, y: centre.y - radius,
+                    width: radius * 2, height: radius * 2))
         case .crosshairs:
             let centre = local(point)
             context.setStrokeColor(look.crosshair.withAlphaComponent(look.crosshairOpacity).cgColor)
@@ -188,8 +200,9 @@ final class MouseOverlayView: NSView {
 
         if let pulse {
             let centre = local(pulse.point)
-            let box = CGRect(x: centre.x - pulse.radius, y: centre.y - pulse.radius,
-                             width: pulse.radius * 2, height: pulse.radius * 2)
+            let box = CGRect(
+                x: centre.x - pulse.radius, y: centre.y - pulse.radius,
+                width: pulse.radius * 2, height: pulse.radius * 2)
             if look.clickStyle != .ring {
                 // A dot on its own carries the colour; under a ring it is a
                 // wash, or the outline would be lost inside it.

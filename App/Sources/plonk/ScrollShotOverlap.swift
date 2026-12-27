@@ -51,7 +51,8 @@ struct ScrollShotOverlap {
         let required = max(2, rowBytes / 96)
         var edges = 0
         for offset in stride(from: start + 4, to: start + rowBytes, by: 4) {
-            let difference = abs(Int(previous[offset]) - Int(previous[offset - 4]))
+            let difference =
+                abs(Int(previous[offset]) - Int(previous[offset - 4]))
                 + abs(Int(previous[offset + 1]) - Int(previous[offset - 3]))
                 + abs(Int(previous[offset + 2]) - Int(previous[offset - 2]))
             if difference > 48 { edges += 1 }

@@ -19,16 +19,21 @@ final class PinnedShotControls: PinnedShotHoverView {
         super.init(frame: .zero)
         closeButton.focusRingType = .none
         unpinButton.focusRingType = .none
-        closeButton.setTemplateImage(ShotIcons.close, side: Self.iconSide,
-                                     tint: NSColor(srgbRed: 1, green: 74 / 255, blue: 77 / 255, alpha: 1))
-        unpinButton.setTemplateImage(ShotIcons.pin, side: Self.iconSide,
-                                     tint: NSColor(srgbRed: 0, green: 142 / 255, blue: 247 / 255, alpha: 1))
-        Self.style(closeButton, white: 44, radius: Self.buttonSide / 2, border: 1, borderOpacity: 0.74,
-                   shadowOffset: 1, shadowRadius: 1.5, shadowOpacity: 0.3)
-        Self.style(unpinButton, white: 44, radius: Self.buttonSide / 2, border: 0.75, borderOpacity: 0.74,
-                   shadowOffset: 0.75, shadowRadius: 1.125, shadowOpacity: 0.3)
-        Self.style(badge, white: 49, radius: 8, border: 1, borderOpacity: 0.8,
-                   shadowOffset: 1, shadowRadius: 1.5, shadowOpacity: 0.32)
+        closeButton.setTemplateImage(
+            ShotIcons.close, side: Self.iconSide,
+            tint: NSColor(srgbRed: 1, green: 74 / 255, blue: 77 / 255, alpha: 1))
+        unpinButton.setTemplateImage(
+            ShotIcons.pin, side: Self.iconSide,
+            tint: NSColor(srgbRed: 0, green: 142 / 255, blue: 247 / 255, alpha: 1))
+        Self.style(
+            closeButton, white: 44, radius: Self.buttonSide / 2, border: 1, borderOpacity: 0.74,
+            shadowOffset: 1, shadowRadius: 1.5, shadowOpacity: 0.3)
+        Self.style(
+            unpinButton, white: 44, radius: Self.buttonSide / 2, border: 0.75, borderOpacity: 0.74,
+            shadowOffset: 0.75, shadowRadius: 1.125, shadowOpacity: 0.3)
+        Self.style(
+            badge, white: 49, radius: 8, border: 1, borderOpacity: 0.8,
+            shadowOffset: 1, shadowRadius: 1.5, shadowOpacity: 0.32)
         scaleLabel.font = Self.badgeFont
         scaleLabel.textColor = .white
         for view in [closeButton, unpinButton, badge] { addSubview(view) }
@@ -38,9 +43,11 @@ final class PinnedShotControls: PinnedShotHoverView {
 
     required init?(coder: NSCoder) { nil }
 
-    private static func style(_ view: NSView, white: CGFloat, radius: CGFloat,
-                              border: CGFloat, borderOpacity: CGFloat, shadowOffset: CGFloat,
-                              shadowRadius: CGFloat, shadowOpacity: Float) {
+    private static func style(
+        _ view: NSView, white: CGFloat, radius: CGFloat,
+        border: CGFloat, borderOpacity: CGFloat, shadowOffset: CGFloat,
+        shadowRadius: CGFloat, shadowOpacity: Float
+    ) {
         view.wantsLayer = true
         guard let layer = view.layer else { return }
         layer.cornerRadius = radius
@@ -86,8 +93,10 @@ final class PinnedShotControls: PinnedShotHoverView {
         let buttonGap: CGFloat = 2
         let badgeGap: CGFloat = 6
         let regularBadgeHeight: CGFloat = 22
-        let compact = !isDetached && (bounds.width < 2 * (side + inset) + buttonGap
-            || bounds.height < 2 * inset + side + badgeGap + regularBadgeHeight)
+        let compact =
+            !isDetached
+            && (bounds.width < 2 * (side + inset) + buttonGap
+                || bounds.height < 2 * inset + side + badgeGap + regularBadgeHeight)
         let badgeHeight: CGFloat = compact ? 18 : regularBadgeHeight
         let badgePadding: CGFloat = compact ? 5 : 7
         let textWidth = (scaleLabel.stringValue as NSString).size(withAttributes: [.font: Self.badgeFont]).width
@@ -110,7 +119,9 @@ final class PinnedShotControls: PinnedShotHoverView {
         closeButton.frame = CGRect(x: closeX, y: buttonY, width: side, height: side)
         unpinButton.frame = CGRect(x: unpinX, y: buttonY, width: side, height: side)
         badge.frame = CGRect(x: badgeX, y: badgeY, width: badgeWidth, height: badgeHeight)
-        scaleLabel.setFrameOrigin(CGPoint(x: (badgeWidth - scaleLabel.frame.width) / 2,
-                                          y: (badgeHeight - scaleLabel.frame.height) / 2))
+        scaleLabel.setFrameOrigin(
+            CGPoint(
+                x: (badgeWidth - scaleLabel.frame.width) / 2,
+                y: (badgeHeight - scaleLabel.frame.height) / 2))
     }
 }

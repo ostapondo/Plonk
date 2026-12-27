@@ -1,5 +1,6 @@
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -40,8 +41,9 @@ struct MeasureRowTests {
     }
 
     @Test func hostedRowSynchronizesItsTextFieldAndSlider() async throws {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 100), styleMask: [.titled],
-                              backing: .buffered, defer: false)
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 100), styleMask: [.titled],
+            backing: .buffered, defer: false)
         var writes: [Double] = []
         let host = NSHostingView(rootView: MeasureRow(title: .zonesGap, range: 0...40, value: 12) { writes.append($0) })
         window.contentView = host
@@ -67,11 +69,15 @@ struct MeasureRowTests {
     }
 
     @Test func focusedControlsStepAndCommitTheSameReading() async throws {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 100), styleMask: [.titled],
-                              backing: .buffered, defer: false)
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 100), styleMask: [.titled],
+            backing: .buffered, defer: false)
         var writes: [Double] = []
-        let host = NSHostingView(rootView: MeasureRow(title: .mouseOpacity, range: 0.1...1, unit: .percent,
-                                                      value: 0.85) { writes.append($0) })
+        let host = NSHostingView(
+            rootView: MeasureRow(
+                title: .mouseOpacity, range: 0.1...1, unit: .percent,
+                value: 0.85
+            ) { writes.append($0) })
         window.contentView = host
         host.layoutSubtreeIfNeeded()
         let field = try #require(find(InputField.self, in: host))
@@ -79,11 +85,13 @@ struct MeasureRowTests {
         defer { window.makeFirstResponder(nil) }
 
         func press(_ key: UInt16, _ characters: String, shift: Bool = false) throws {
-            let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero,
-                                                     modifierFlags: shift ? [.shift, .numericPad] : [.numericPad],
-                                                     timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                                     characters: characters, charactersIgnoringModifiers: characters,
-                                                     isARepeat: false, keyCode: key))
+            let event = try #require(
+                NSEvent.keyEvent(
+                    with: .keyDown, location: .zero,
+                    modifierFlags: shift ? [.shift, .numericPad] : [.numericPad],
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    characters: characters, charactersIgnoringModifiers: characters,
+                    isARepeat: false, keyCode: key))
             window.sendEvent(event)
         }
 

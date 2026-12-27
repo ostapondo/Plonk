@@ -11,8 +11,9 @@
 themeBlend = 1
 
 let margin: CGFloat = 24
-desk = CGRect(x: margin, y: 132, width: size.width - margin * 2,
-              height: (size.height - 34 - margin) - 132)
+desk = CGRect(
+    x: margin, y: 132, width: size.width - margin * 2,
+    height: (size.height - 34 - margin) - 132)
 
 let gap: CGFloat = 5
 
@@ -51,7 +52,8 @@ let stages: [Stage] = {
     for split in splits {
         guard let index = zones.firstIndex(where: { $0.contains(split.x, split.y) }) else { continue }
         let parent = zones[index]
-        let first: Frac, second: Frac
+        let first: Frac
+        let second: Frac
         if split.vertical {
             let cut = split.x - parent.x
             first = Frac(x: parent.x, y: parent.y, w: cut, h: parent.h)
@@ -80,7 +82,8 @@ func draftZones(at t: Double) -> [CGRect] {
     let stage = stages[index]
     let progress = phase(t, from: splits[index].at, to: splits[index].at + splitTime)
     guard progress < 1 else { return stage.zones.map(\.rect) }
-    let sliver = splits[index].vertical
+    let sliver =
+        splits[index].vertical
         ? Frac(x: stage.second.x, y: stage.second.y, w: 0.001, h: stage.second.h)
         : Frac(x: stage.second.x, y: stage.second.y, w: stage.second.w, h: 0.001)
     return stage.zones.map { zone in
@@ -99,13 +102,17 @@ func draftZones(at t: Double) -> [CGRect] {
 func editorCursor(at t: Double) -> (point: CGPoint, shift: Bool) {
     var previous = CGPoint(x: desk.midX + 210, y: desk.minY + 90)
     for (index, split) in splits.enumerated() {
-        let target = CGPoint(x: desk.minX + desk.width * split.x,
-                             y: desk.maxY - desk.height * split.y)
+        let target = CGPoint(
+            x: desk.minX + desk.width * split.x,
+            y: desk.maxY - desk.height * split.y)
         if t < split.at {
             let start = index == 0 ? 0.35 : splits[index - 1].at + splitTime
             let travel = phase(t, from: start, to: split.at)
-            return (CGPoint(x: lerp(previous.x, target.x, travel),
-                            y: lerp(previous.y, target.y, travel)), split.vertical)
+            return (
+                CGPoint(
+                    x: lerp(previous.x, target.x, travel),
+                    y: lerp(previous.y, target.y, travel)), split.vertical
+            )
         }
         previous = target
     }
@@ -119,23 +126,27 @@ func drawEditor(at t: Double, alpha: CGFloat, in ctx: CGContext) {
         fill(CGRect(origin: .zero, size: size), NSColor.black.withAlphaComponent(0.34), in: ctx)
         for zone in draftZones(at: t) {
             fill(zone.insetBy(dx: 3, dy: 3), Ink.accent.withAlphaComponent(0.22), radius: 9, in: ctx)
-            stroke(zone.insetBy(dx: 3, dy: 3), Ink.accent.withAlphaComponent(0.95), radius: 9,
-                   width: 2.5, in: ctx)
+            stroke(
+                zone.insetBy(dx: 3, dy: 3), Ink.accent.withAlphaComponent(0.95), radius: 9,
+                width: 2.5, in: ctx)
         }
 
         let card = CGRect(x: size.width / 2 - 300, y: 30, width: 600, height: 84)
         panel(card, radius: 14, border: Ink.line, shadow: NSColor.black.withAlphaComponent(0.4), in: ctx)
-        text("Zone set — “Deep work”", at: CGPoint(x: card.minX + 24, y: card.maxY - 34),
-             size: 18, color: Ink.text, weight: .semibold, in: ctx)
-        text("Click a zone to split it · ⇧-click to split the other way",
-             at: CGPoint(x: card.minX + 24, y: card.minY + 22), size: 14.5, color: Ink.dim, in: ctx)
+        text(
+            "Zone set — “Deep work”", at: CGPoint(x: card.minX + 24, y: card.maxY - 34),
+            size: 18, color: Ink.text, weight: .semibold, in: ctx)
+        text(
+            "Click a zone to split it · ⇧-click to split the other way",
+            at: CGPoint(x: card.minX + 24, y: card.minY + 22), size: 14.5, color: Ink.dim, in: ctx)
         let save = CGRect(x: card.maxX - 156, y: card.midY - 19, width: 132, height: 38)
         // The button presses itself at the end of the beat, so the set applying has
         // a cause on screen.
         let press = pulse(t, 3.85, 3.95, 4.05, 4.15)
         fill(save, Ink.accent.withAlphaComponent(0.92 - 0.25 * press), radius: 9, in: ctx)
-        text("Save & Apply", at: CGPoint(x: save.midX, y: save.midY - 6), size: 14.5,
-             color: .white, weight: .semibold, align: .centre, in: ctx)
+        text(
+            "Save & Apply", at: CGPoint(x: save.midX, y: save.midY - 6), size: 14.5,
+            color: .white, weight: .semibold, align: .centre, in: ctx)
     }
 }
 
@@ -145,8 +156,9 @@ func drawShiftBadge(at point: CGPoint, alpha: CGFloat, in ctx: CGContext) {
         let badge = CGRect(x: point.x + 24, y: point.y - 50, width: 36, height: 32)
         fill(badge, Ink.panel, radius: 8, in: ctx)
         stroke(badge, Ink.line, radius: 8, in: ctx)
-        text("⇧", at: CGPoint(x: badge.midX, y: badge.midY - 8), size: 17, color: Ink.text,
-             weight: .semibold, align: .centre, in: ctx)
+        text(
+            "⇧", at: CGPoint(x: badge.midX, y: badge.midY - 8), size: 17, color: Ink.text,
+            weight: .semibold, align: .centre, in: ctx)
     }
 }
 
@@ -170,18 +182,24 @@ struct Item {
 /// the splits made the zones, one every fifth of a second, which is what one
 /// apply_layout call looks like.
 let items = [
-    Item(title: "Safari", tint: Ink.accent, body: .browser,
-         messy: CGRect(x: 168, y: 254, width: 596, height: 388), from: 4.5),
-    Item(title: "Finder", tint: teal, body: .files,
-         messy: CGRect(x: 62, y: 172, width: 452, height: 300), from: 4.68),
-    Item(title: "Notes", tint: orange, body: .notes,
-         messy: CGRect(x: 286, y: 148, width: 470, height: 304), from: 4.86),
-    Item(title: "Numbers", tint: green, body: .chart,
-         messy: CGRect(x: 690, y: 306, width: 482, height: 330), from: 5.04),
-    Item(title: "Messages", tint: pink, body: .chat,
-         messy: CGRect(x: 560, y: 196, width: 440, height: 316), from: 5.22),
-    Item(title: "Xcode", tint: violet, body: .code,
-         messy: CGRect(x: 392, y: 262, width: 640, height: 400), from: 5.40),
+    Item(
+        title: "Safari", tint: Ink.accent, body: .browser,
+        messy: CGRect(x: 168, y: 254, width: 596, height: 388), from: 4.5),
+    Item(
+        title: "Finder", tint: teal, body: .files,
+        messy: CGRect(x: 62, y: 172, width: 452, height: 300), from: 4.68),
+    Item(
+        title: "Notes", tint: orange, body: .notes,
+        messy: CGRect(x: 286, y: 148, width: 470, height: 304), from: 4.86),
+    Item(
+        title: "Numbers", tint: green, body: .chart,
+        messy: CGRect(x: 690, y: 306, width: 482, height: 330), from: 5.04),
+    Item(
+        title: "Messages", tint: pink, body: .chat,
+        messy: CGRect(x: 560, y: 196, width: 440, height: 316), from: 5.22),
+    Item(
+        title: "Xcode", tint: violet, body: .code,
+        messy: CGRect(x: 392, y: 262, width: 640, height: 400), from: 5.40),
 ]
 
 /// The set ⌃⌥⇧2 switches to. Four zones and six windows, so the last two stack
@@ -214,11 +232,14 @@ func frame(at t: Double) -> CGImage {
             // Two windows share a zone, so the one behind is offset far enough
             // to be visibly there — `⌃⌥`` cycles them — rather than hidden.
             let step = CGFloat(index / focus.count) * 26
-            rect = lerp(rect, focus[index % focus.count].rect
-                .insetBy(dx: gap, dy: gap).offsetBy(dx: step, dy: -step), switching)
+            rect = lerp(
+                rect,
+                focus[index % focus.count].rect
+                    .insetBy(dx: gap, dy: gap).offsetBy(dx: step, dy: -step), switching)
         }
-        return Pane(title: item.title, rect: rect, tint: item.tint, body: item.body,
-                    recede: placed[index] > 0 ? 0 : 0.06 * Double(index))
+        return Pane(
+            title: item.title, rect: rect, tint: item.tint, body: item.body,
+            recede: placed[index] > 0 ? 0 : 0.06 * Double(index))
     }
     // Back to front: the pile in reverse, then what has landed, then what is in
     // flight. Once the sets swap, the stacked copies go behind the four that own
@@ -243,34 +264,41 @@ func frame(at t: Double) -> CGImage {
     for (index, item) in items.enumerated() where t >= item.from && t < item.from + 0.85 {
         landing.insert(index)
     }
-    drawZones(zoneRects, highlighted: landing, alpha: CGFloat(pulse(t, 4.3, 4.5, 6.3, 6.7)),
-              in: ctx)
+    drawZones(
+        zoneRects, highlighted: landing, alpha: CGFloat(pulse(t, 4.3, 4.5, 6.3, 6.7)),
+        in: ctx)
     // And once more over the new set, so the switch reads as a set arriving and
     // not as six windows deciding to move.
-    drawZones(focus.map(\.rect), highlighted: [],
-              alpha: CGFloat(pulse(t, 7.75, 7.95, 9.1, 9.5)), in: ctx)
+    drawZones(
+        focus.map(\.rect), highlighted: [],
+        alpha: CGFloat(pulse(t, 7.75, 7.95, 9.1, 9.5)), in: ctx)
 
     if editing > 0.01 {
         let (point, shift) = editorCursor(at: t)
         for split in splits {
-            drawClick(at: CGPoint(x: desk.minX + desk.width * split.x,
-                                  y: desk.maxY - desk.height * split.y),
-                      progress: phase(t, from: split.at, to: split.at + 0.35), in: ctx)
+            drawClick(
+                at: CGPoint(
+                    x: desk.minX + desk.width * split.x,
+                    y: desk.maxY - desk.height * split.y),
+                progress: phase(t, from: split.at, to: split.at + 0.35), in: ctx)
         }
         drawShiftBadge(at: point, alpha: CGFloat(editing) * (shift ? 1 : 0), in: ctx)
         drawCursor(at: point, alpha: CGFloat(editing), in: ctx)
     }
 
     // Beat 4: the shortcut that swapped the set.
-    drawKeys(["⌃", "⌥", "⇧", "2"], centeredAt: CGPoint(x: size.width / 2, y: 46),
-             alpha: CGFloat(pulse(t, 7.55, 7.75, 9.4, 9.7)), in: ctx)
+    drawKeys(
+        ["⌃", "⌥", "⇧", "2"], centeredAt: CGPoint(x: size.width / 2, y: 46),
+        alpha: CGFloat(pulse(t, 7.55, 7.75, 9.4, 9.7)), in: ctx)
 
-    drawCaption("Cut your own zones. Swap the whole set.",
-                "Five clicks, per monitor — and the windows already in it follow.",
-                alpha: CGFloat(pulse(t, 5.9, 6.2, 7.35, 7.6)), at: 84, in: ctx)
-    drawCaption("Plonk",
-                "A Mac window manager with zones you draw — and an agent can drive.",
-                alpha: CGFloat(pulse(t, 9.8, 10.15, 12.0, 12.3)), at: 84, in: ctx)
+    drawCaption(
+        "Cut your own zones. Swap the whole set.",
+        "Five clicks, per monitor — and the windows already in it follow.",
+        alpha: CGFloat(pulse(t, 5.9, 6.2, 7.35, 7.6)), at: 84, in: ctx)
+    drawCaption(
+        "Plonk",
+        "A Mac window manager with zones you draw — and an agent can drive.",
+        alpha: CGFloat(pulse(t, 9.8, 10.15, 12.0, 12.3)), at: 84, in: ctx)
 
     return ctx.makeImage()!
 }

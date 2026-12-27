@@ -24,6 +24,7 @@ git clone https://github.com/ostapondo/plonk && cd plonk
 (cd App && swift build)                    # the app compiles
 ./scripts/test.sh                          # the unit suite
 ./scripts/lint.sh                          # style rules, no dependencies
+./scripts/format.sh --check                # Swift formatting; drop --check to fix it
 (cd mcp && npm ci && npm test)             # the MCP server
 node scripts/check-zone-sets.mjs           # the layouts in zone-sets/
 node scripts/check-strings.mjs             # every word the user reads
@@ -63,9 +64,6 @@ The first two need no Swift at all. The third needs no Swift on your machine.
   run in the app, with no agent and no network. Adding a phrase is a small change
   with a unit test next to it in `VoiceCommandTests.swift`. The parser is pure,
   so the tests need no desktop session.
-- **A file off `scripts/line-limit-baseline`.** Every line in that file is a type
-  waiting to be lifted out of something too big. [Issue #17][17] is the first,
-  and it comes with tests that cannot be written until it moves.
 - **A new module.** The seam is under "Adding a module" in [AGENTS.md](AGENTS.md).
   Open an issue first so two people do not build the same thing.
 
@@ -80,7 +78,6 @@ thread and it is yours.
 [res]: https://github.com/ostapondo/plonk/issues?q=is%3Aissue+is%3Aopen+label%3Areserved-for-contributors
 [hw]: https://github.com/ostapondo/plonk/issues?q=is%3Aissue+is%3Aopen+label%3Aneeds-hardware
 [15]: https://github.com/ostapondo/plonk/issues/15
-[17]: https://github.com/ostapondo/plonk/issues/17
 
 ## Hardware nobody here has
 
@@ -151,7 +148,8 @@ window.
   visual.
 - Match the surrounding code: Swift API design guidelines, comments only for
   constraints the code does not show, no emoji anywhere including user-facing
-  strings. `./scripts/lint.sh` checks the part a script can check.
+  strings. `./scripts/lint.sh` checks the part a script can check,
+  and `./scripts/format.sh` lays the Swift out for you.
 - Text the user reads goes in `App/Sources/plonk/Resources/en.lproj/`, never in
   a view. `node scripts/check-strings.mjs` says so if you forget, and AGENTS.md
   has the two-edit recipe.

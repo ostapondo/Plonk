@@ -11,15 +11,16 @@ enum DeskSignature {
     /// raised is not one either. Two desks that hash alike are the same
     /// desk for all the noting cares.
     static func current(excluding ownPID: pid_t = ProcessInfo.processInfo.processIdentifier) -> Int {
-        let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+        let info =
+            CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
             as? [[String: Any]] ?? []
         var seen: [(id: CGWindowID, pid: pid_t, bounds: CGRect)] = []
         for entry in info {
             guard let id = entry[kCGWindowNumber as String] as? CGWindowID,
-                  let pid = entry[kCGWindowOwnerPID as String] as? pid_t, pid != ownPID,
-                  (entry[kCGWindowLayer as String] as? Int) == 0,
-                  let boundsDict = entry[kCGWindowBounds as String] as? [String: Any],
-                  let bounds = CGRect(dictionaryRepresentation: boundsDict as CFDictionary)
+                let pid = entry[kCGWindowOwnerPID as String] as? pid_t, pid != ownPID,
+                (entry[kCGWindowLayer as String] as? Int) == 0,
+                let boundsDict = entry[kCGWindowBounds as String] as? [String: Any],
+                let bounds = CGRect(dictionaryRepresentation: boundsDict as CFDictionary)
             else { continue }
             seen.append((id, pid, bounds))
         }

@@ -17,21 +17,13 @@ struct ShotEditorView: View {
     @StateObject private var marks: ShotMarkup
     @State private var status: String?
     @State private var fittedWidth: CGFloat?
-    static let minimumSize = CGSize(width: 780, height: 520)
-    private static let titleHeight: CGFloat = 32
-    private static let toolbarHeight: CGFloat = 48
-    private static let footerHeight: CGFloat = 40
-    private static let sideInset: CGFloat = 16
-    private static let canvasInset: CGFloat = 40
-    static func initialSize(for image: CGSize) -> CGSize {
-        CGSize(width: (image.width + 2 * sideInset).clamped(to: 800...1400),
-               height: (image.height + titleHeight + toolbarHeight + footerHeight + 2 * canvasInset).clamped(to: 600...900))
-    }
 
-    init(model: AppModel, image: NSImage, history: AnnotationHistory, annotation: ShotAnnotationState?,
-         selectedID: UUID? = nil, mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil,
-         scrollable: Bool = false, defaultFolder: String,
-         onRepin: ((AnnotationHistory) -> Bool)? = nil, onFinish: @escaping (Bool, String?) -> Void) {
+    init(
+        model: AppModel, image: NSImage, history: AnnotationHistory, annotation: ShotAnnotationState?,
+        selectedID: UUID? = nil, mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil,
+        scrollable: Bool = false, defaultFolder: String,
+        onRepin: ((AnnotationHistory) -> Bool)? = nil, onFinish: @escaping (Bool, String?) -> Void
+    ) {
         self.model = model
         self.image = image
         let mosaicSource = mosaicSource ?? ShotBitmap(capture: image).map { ShotMosaicSource(bitmap: $0) }
@@ -43,8 +35,10 @@ struct ShotEditorView: View {
         let annotation = annotation ?? ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
         annotation.enterEditor()
         self.annotation = annotation
-        _marks = StateObject(wrappedValue: ShotMarkup(history: history, selectedID: selectedID,
-                                                     textDraft: textDraft, mosaicSource: mosaicSource))
+        _marks = StateObject(
+            wrappedValue: ShotMarkup(
+                history: history, selectedID: selectedID,
+                textDraft: textDraft, mosaicSource: mosaicSource))
     }
 
     var body: some View {
@@ -150,9 +144,11 @@ struct ShotEditorView: View {
             marks.stepHistory(redo: redo)
             marks.input.restoreFocus()
         } label: {
-            ShotIconView(image: redo ? ShotIcons.redo : ShotIcons.undo,
-                         fallback: redo ? "arrow.uturn.forward" : "arrow.uturn.backward")
-                .frame(width: 24)
+            ShotIconView(
+                image: redo ? ShotIcons.redo : ShotIcons.undo,
+                fallback: redo ? "arrow.uturn.forward" : "arrow.uturn.backward"
+            )
+            .frame(width: 24)
         }
         .buttonStyle(ShotEditorButtonStyle())
         .keyboardShortcut("z", modifiers: redo ? [.command, .shift] : .command)
@@ -164,7 +160,8 @@ struct ShotEditorView: View {
     @ViewBuilder
     private func styleControls(for kind: Annotation.Kind) -> some View {
         if kind == .text {
-            AnnotationTextControls(style: marks.textStyle(annotation), onSelectColor: marks.input.restoreFocus) { editing in
+            AnnotationTextControls(style: marks.textStyle(annotation), onSelectColor: marks.input.restoreFocus) {
+                editing in
                 marks.sizeEditingChanged(editing, kind: .text)
                 if !editing { marks.input.restoreFocus() }
             }
@@ -181,8 +178,10 @@ struct ShotEditorView: View {
             AnnotationSizeSlider(value: marks.mosaicSize(in: annotation), kind: kind) {
                 marks.sizeEditingChanged($0, kind: kind)
             }
-        } else if let style = marks.strokeStyle(kind, in: annotation, viewWidth: fittedWidth ?? image.size.width,
-                                                pixelWidth: imagePixelSize.width) {
+        } else if let style = marks.strokeStyle(
+            kind, in: annotation, viewWidth: fittedWidth ?? image.size.width,
+            pixelWidth: imagePixelSize.width)
+        {
             AnnotationPalette(selection: style.color, compact: true)
             AnnotationSizeSlider(value: style.width, kind: kind) {
                 marks.sizeEditingChanged($0, kind: kind)
@@ -209,19 +208,21 @@ struct ShotEditorView: View {
         let viewport = mosaicSource?.viewport
         let imageSize = imagePixelSize
         let fitted = ImageFit.rect(for: imageSize, in: size)
-        return AnnotatedImage(image: image, preview: marks.preview,
-                              selectedMark: marks.selectedMark, selection: annotation.selection(for: marks.interaction),
-                              pixelViewport: viewport, mosaicSource: mosaicSource)
+        return AnnotatedImage(
+            image: image, preview: marks.preview,
+            selectedMark: marks.selectedMark, selection: annotation.selection(for: marks.interaction),
+            pixelViewport: viewport, mosaicSource: mosaicSource
+        )
+        .frame(width: size.width, height: size.height)
+        .onAppear { fittedWidth = fitted.width }
+        .onChange(of: fitted.width) { fittedWidth = $0 }
+        .overlay {
+            ShotEditorDragInput(
+                viewport: AnnotationViewport(image: fitted, pixels: viewport ?? CGRect(origin: .zero, size: imageSize)),
+                marks: marks, annotation: annotation, captureWidth: image.size.width, onCopy: copy
+            )
             .frame(width: size.width, height: size.height)
-            .onAppear { fittedWidth = fitted.width }
-            .onChange(of: fitted.width) { fittedWidth = $0 }
-            .overlay {
-                ShotEditorDragInput(
-                    viewport: AnnotationViewport(image: fitted, pixels: viewport ?? CGRect(origin: .zero, size: imageSize)),
-                    marks: marks, annotation: annotation, captureWidth: image.size.width, onCopy: copy
-                )
-                .frame(width: size.width, height: size.height)
-            }
+        }
     }
 
     private var imagePixelSize: CGSize {

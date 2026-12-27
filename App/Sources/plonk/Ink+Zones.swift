@@ -29,12 +29,12 @@ extension Ink {
     /// SwiftUI. Same table, so the two surfaces cannot disagree.
     static func zoneTint(_ index: Int) -> NSColor {
         let palette: [(CGFloat, CGFloat, CGFloat)] = [
-            (0xA6, 0x53, 0x3F),   // 1 · terracotta
-            (0x8C, 0x69, 0x29),   // 2 · ochre
-            (0x39, 0x77, 0x68),   // 3 · sea green
-            (0x47, 0x69, 0x83),   // 4 · slate blue
-            (0x63, 0x74, 0x38),   // 5 · moss
-            (0xA0, 0x4E, 0x57),   // 6 · brick rose
+            (0xA6, 0x53, 0x3F),  // 1 · terracotta
+            (0x8C, 0x69, 0x29),  // 2 · ochre
+            (0x39, 0x77, 0x68),  // 3 · sea green
+            (0x47, 0x69, 0x83),  // 4 · slate blue
+            (0x63, 0x74, 0x38),  // 5 · moss
+            (0xA0, 0x4E, 0x57),  // 6 · brick rose
         ]
         // A negative index would trap on the modulo, and zone numbers arrive
         // from config files and the HTTP API, so clamp rather than trust.
@@ -44,8 +44,9 @@ extension Ink {
 
     /// A close tonal lift keeps large zones from reading as flat blocks.
     static func zoneGradient(_ index: Int) -> LinearGradient {
-        LinearGradient(colors: [lighter(zone(index)), zone(index)],
-                       startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(
+            colors: [lighter(zone(index)), zone(index)],
+            startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     /// White labels remain readable over both ends of each zone fill.

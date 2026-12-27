@@ -3,37 +3,40 @@ import os
 
 @MainActor
 final class ScrollShotSession {
-    private static let log = Logger(subsystem: "dev.plonk.app", category: "ScrollCapture")
+    static let log = Logger(subsystem: "dev.plonk.app", category: "ScrollCapture")
     let region: CGRect
     let source: CGRect
     let view: ScrollShotView
-    private var input: ScrollShotInput
+    var input: ScrollShotInput
     private var inputTap: EventTap?
     private var controls: ScrollShotControls?
-    private var progress: ScrollShotProgress
-    private let endProbe = ScrollShotEndProbe()
-    private var automaticCycle: ScrollShotAutoCycle?
-    private var automaticTarget: (point: CGPoint, windowNumber: Int, wheelSource: CGEventSource)?
-    private var automaticTimer: Timer?
+    var progress: ScrollShotProgress
+    let endProbe = ScrollShotEndProbe()
+    var automaticCycle: ScrollShotAutoCycle?
+    var automaticTarget: (point: CGPoint, windowNumber: Int, wheelSource: CGEventSource)?
+    var automaticTimer: Timer?
     private var snapshot: ScrollShotImage?
     private var capture: Task<Void, Never>?
     private var firstFrameTimeout: Task<Void, Never>?
     private var generation: Task<Void, Never>?
-    private var closed = false
-    private var frameValidAfter: UInt64 = 0
+    var closed = false
+    var frameValidAfter: UInt64 = 0
     var onCancel: (() -> Void)?
     var onRestoreSelection: (() -> Void)?
     var onFinish: ((CGImage, QuickShotOutput) -> Void)?
 
-    init(frame: CGRect, source: CGRect, sourceOnDesktop: CGRect, safeArea: CGRect, region: CGRect,
-         defaultMode: ShotScrollMode) {
+    init(
+        frame: CGRect, source: CGRect, sourceOnDesktop: CGRect, safeArea: CGRect, region: CGRect,
+        defaultMode: ShotScrollMode
+    ) {
         self.region = region
         self.source = source
         progress = ScrollShotProgress(defaultMode: defaultMode)
         let view = ScrollShotView(frame: frame, selection: source, safeArea: safeArea)
         self.view = view
-        let controlsFrame = view.toolbarFrame.offsetBy(dx: sourceOnDesktop.minX - source.minX,
-                                                       dy: sourceOnDesktop.minY - source.minY)
+        let controlsFrame = view.toolbarFrame.offsetBy(
+            dx: sourceOnDesktop.minX - source.minX,
+            dy: sourceOnDesktop.minY - source.minY)
         input = ScrollShotInput(region: sourceOnDesktop, controls: controlsFrame)
         view.onAction = { [weak self] in self?.perform($0) }
         view.onSelectMode = { [weak self] in self?.selectMode($0) }
@@ -62,7 +65,8 @@ final class ScrollShotSession {
         let source = self.source
         capture = Task { [weak self] in
             _ = try? await ScrollShotCapture.run(displayID: displayID, source: source, pixels: pixels) {
-                [weak self] frameTime in self?.checkFrame(at: frameTime)
+                [weak self] frameTime in
+                self?.checkFrame(at: frameTime)
             } onFrame: { [weak self] update, snapshot, preview, frameTime, check in
                 self?.receive(update, snapshot: snapshot, preview: preview, frameTime: frameTime, check: check) ?? .stop
             }
@@ -77,8 +81,9 @@ final class ScrollShotSession {
 
     func handleKey(_ event: NSEvent) -> Bool {
         guard !closed, !view.isModeMenuOpen else { return false }
-        let command = ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
-                                     flags: event.modifierFlags, repeating: event.isARepeat)
+        let command = ShotKeyCommand(
+            keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
+            flags: event.modifierFlags, repeating: event.isARepeat)
         switch command {
         case .cancel: perform(.cancel)
         case .copy: perform(.output(.copy))
@@ -114,14 +119,17 @@ final class ScrollShotSession {
         var observation: ScrollShotAutoCycle.Observation?
         if progress.mode == .automatic {
             guard automaticCycle?.hasTimedOut(at: mach_absolute_time()) == false,
-                  let check = automaticCycle?.observe(displayTime: frameTime) else { return nil }
+                let check = automaticCycle?.observe(displayTime: frameTime)
+            else { return nil }
             observation = check
         }
         return .init(revision: frameValidAfter, requiresReference: progress.requiresReference, automatic: observation)
     }
 
-    private func receive(_ update: ScrollShotStitcher.Update, snapshot: ScrollShotImage?, preview: CGImage?,
-                         frameTime: UInt64, check: ScrollShotCapture.Check) -> ScrollShotCapture.Disposition {
+    private func receive(
+        _ update: ScrollShotStitcher.Update, snapshot: ScrollShotImage?, preview: CGImage?,
+        frameTime: UInt64, check: ScrollShotCapture.Check
+    ) -> ScrollShotCapture.Disposition {
         guard !closed, progress.isCapturing else { return .stop }
         guard check.revision == frameValidAfter, check.requiresReference == progress.requiresReference else {
             return .discard
@@ -134,14 +142,17 @@ final class ScrollShotSession {
         let stop = progress.receive(update, observation: check.automatic, end: end)
         if let stop { HUD.shared.show(stop == .stalled ? .shotScrollStalled : .shotScrollRecoveryNeeded) }
         if let observation = check.automatic {
-            Self.log.debug("frame=\(frameTime) points=\(observation.points) result=\(String(describing: update), privacy: .public)")
+            Self.log.debug(
+                "frame=\(frameTime) points=\(observation.points) result=\(String(describing: update), privacy: .public)"
+            )
             if let stop {
                 Self.log.debug("stop=\(stop.rawValue, privacy: .public)")
             } else if progress.phase == .limit {
                 Self.log.debug("stop=imageLimit")
             } else {
-                automaticCycle?.resolve(retry: progress.phase == .retrying, displayTime: frameTime,
-                                        now: mach_absolute_time())
+                automaticCycle?.resolve(
+                    retry: progress.phase == .retrying, displayTime: frameTime,
+                    now: mach_absolute_time())
             }
         }
         if let snapshot {
@@ -156,7 +167,7 @@ final class ScrollShotSession {
         return progress.isCapturing ? .keep : .stop
     }
 
-    private func interrupted(reason: String = "streamEnded") {
+    func interrupted(reason: String = "streamEnded") {
         guard !closed, progress.isCapturing else { return }
         Self.log.debug("stop=\(reason, privacy: .public)")
         stopCapture()
@@ -241,60 +252,5 @@ final class ScrollShotSession {
             stopAutomatic()
         }
         view.update(progress)
-    }
-
-    private func windowNumber(at point: CGPoint) -> Int {
-        NSWindow.windowNumber(at: CGSpace.flip(point), belowWindowWithWindowNumber: 0)
-    }
-
-    private func startAutomatic() {
-        guard let wheelSource = ScrollShotInput.makeAutomaticWheelSource(), let point = input.automaticPoint,
-              let target = CGWindowID(exactly: windowNumber(at: point)),
-              WindowServer.screenshotWindows().contains(where: { $0.id == target }) else {
-            automaticTargetLeft()
-            return
-        }
-        automaticTarget = (point, Int(target), wheelSource)
-        endProbe.track(point)
-        automaticCycle = ScrollShotAutoCycle(height: source.height, now: mach_absolute_time())
-        let timer = Timer(timeInterval: 1.0 / Double(ScrollShotAutoCycle.ticksPerSecond), repeats: true) {
-            [weak self] _ in
-            MainActor.assumeIsolated { self?.postAutomaticWheel() }
-        }
-        automaticTimer = timer
-        RunLoop.main.add(timer, forMode: .common)
-    }
-
-    private func postAutomaticWheel() {
-        guard !closed, progress.mode == .automatic, !view.isModeMenuOpen, let target = automaticTarget else { return }
-        guard windowNumber(at: target.point) == target.windowNumber else {
-            automaticTargetLeft()
-            return
-        }
-        if automaticCycle?.hasTimedOut(at: mach_absolute_time()) == true {
-            interrupted(reason: "frameTimeout")
-            return
-        }
-        guard progress.canPostAutomatically, let points = automaticCycle?.nextDelta(),
-              let event = ScrollShotInput.automaticWheel(delta: points, at: target.point, source: target.wheelSource)
-        else { return }
-        event.post(tap: .cgSessionEventTap)
-        automaticCycle?.didPost(points, at: mach_absolute_time())
-    }
-
-    private func automaticTargetLeft() {
-        Self.log.debug("stop=targetLeft")
-        frameValidAfter = mach_absolute_time()
-        endProbe.track(nil)
-        progress.targetLeft()
-        stopAutomatic()
-        view.update(progress)
-    }
-
-    private func stopAutomatic() {
-        automaticTimer?.invalidate()
-        automaticTimer = nil
-        automaticTarget = nil
-        automaticCycle = nil
     }
 }

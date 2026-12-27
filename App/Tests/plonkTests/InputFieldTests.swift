@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -36,8 +37,9 @@ struct InputFieldTests {
         defer { window.makeFirstResponder(nil) }
         var events: [InputField.Event] = []
         field.onEvent = { events.append($0) }
-        editor.setMarkedText("composition", selectedRange: NSRange(location: 0, length: 0),
-                             replacementRange: editor.selectedRange())
+        editor.setMarkedText(
+            "composition", selectedRange: NSRange(location: 0, length: 0),
+            replacementRange: editor.selectedRange())
         #expect(events == [.compositionStarted])
         #expect(!field.control(field, textView: editor, doCommandBy: #selector(NSResponder.insertNewline(_:))))
         editor.insertText("２０", replacementRange: editor.markedRange())
@@ -79,8 +81,9 @@ struct InputFieldTests {
     }
 
     @Test func returnInTheLayoutEditorConfirmsTheFieldBeforeItsDefaultButton() throws {
-        let window = EditorWindow(contentRect: NSRect(x: 0, y: 0, width: 240, height: 120),
-                                  styleMask: [.borderless], backing: .buffered, defer: false)
+        let window = EditorWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 240, height: 120),
+            styleMask: [.borderless], backing: .buffered, defer: false)
         let (_, field, editor) = try makeField(in: window)
         defer { window.makeFirstResponder(nil) }
         var events: [InputField.Event] = []
@@ -89,10 +92,12 @@ struct InputFieldTests {
         save.frame = NSRect(x: 110, y: 10, width: 70, height: 24)
         window.contentView?.addSubview(save)
         window.defaultButtonCell = save.cell as? NSButtonCell
-        let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
-                                                 windowNumber: window.windowNumber, context: nil,
-                                                 characters: "\r", charactersIgnoringModifiers: "\r",
-                                                 isARepeat: false, keyCode: 36))
+        let event = try #require(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil,
+                characters: "\r", charactersIgnoringModifiers: "\r",
+                isARepeat: false, keyCode: 36))
 
         if !window.performKeyEquivalent(with: event) { editor.keyDown(with: event) }
         #expect(events == [.confirmed])
@@ -100,9 +105,13 @@ struct InputFieldTests {
     }
 
     private func makeField(unit: String? = nil, in existingWindow: NSWindow? = nil) throws
-        -> (NSWindow, InputField, InputFieldEditor) {
-        let window = existingWindow ?? NSWindow(contentRect: NSRect(x: 0, y: 0, width: 240, height: 120),
-                                                styleMask: [.titled], backing: .buffered, defer: false)
+        -> (NSWindow, InputField, InputFieldEditor)
+    {
+        let window =
+            existingWindow
+            ?? NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 240, height: 120),
+                styleMask: [.titled], backing: .buffered, defer: false)
         let field = InputField()
         field.frame = NSRect(x: 10, y: 10, width: 80, height: 24)
         field.configure(text: "12", title: "Width", unit: unit, revision: 0)

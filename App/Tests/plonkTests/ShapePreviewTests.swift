@@ -1,5 +1,6 @@
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -7,9 +8,11 @@ struct ShapePreviewTests {
     let bounds = CGRect(x: 0, y: 0, width: 128, height: 96)
 
     private func bitmap() throws -> ShotBitmap {
-        let context = try #require(CGContext(data: nil, width: 128, height: 96, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpaceCreateDeviceRGB(),
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 128, height: 96, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.setFillColor(NSColor.white.cgColor)
         context.fill(bounds)
         context.setFillColor(NSColor.black.cgColor)
@@ -17,11 +20,14 @@ struct ShapePreviewTests {
         return ShotBitmap(image: try #require(context.makeImage()), displaySize: bounds.size)
     }
 
-    private func preview(_ interaction: AnnotationInteraction, source: ShotMosaicSource,
-                         selection: ShapeControls.Selection? = nil) throws -> NSBitmapImageRep {
+    private func preview(
+        _ interaction: AnnotationInteraction, source: ShotMosaicSource,
+        selection: ShapeControls.Selection? = nil
+    ) throws -> NSBitmapImageRep {
         let image = try #require(bitmap().crop(source.viewport))
-        let layer = AnnotatedImage(image: image, preview: .init(annotations: interaction.annotations, live: interaction.live),
-                                   selection: selection, pixelViewport: source.viewport, mosaicSource: source)
+        let layer = AnnotatedImage(
+            image: image, preview: .init(annotations: interaction.annotations, live: interaction.live),
+            selection: selection, pixelViewport: source.viewport, mosaicSource: source)
         let renderer = ImageRenderer(content: layer.frame(width: source.viewport.width, height: source.viewport.height))
         return NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
     }

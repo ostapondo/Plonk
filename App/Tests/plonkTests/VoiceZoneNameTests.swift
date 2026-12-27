@@ -1,4 +1,5 @@
 import Testing
+
 @testable import plonk
 
 /// A zone named out loud. The names are the ones on the front window's
@@ -27,7 +28,9 @@ struct VoiceZoneNameTests {
     /// wins over a shorter one it happens to contain.
     @Test func aTwoWordNameIsMatchedWhole() {
         #expect(parse("throw it in the build log") == .namedZone(3, "build log"))
-        #expect(VoiceCommand.parse("put it in the build log", zoneNames: ["log", "build log"]) == .namedZone(2, "build log"))
+        #expect(
+            VoiceCommand.parse("put it in the build log", zoneNames: ["log", "build log"]) == .namedZone(2, "build log")
+        )
     }
 
     /// A bare name is a word, not a command; a sentence that names an app,

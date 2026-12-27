@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 struct APITokenFileTests {
@@ -52,7 +53,8 @@ struct APITokenFileTests {
     }
 
     @Test func twoInstallsDoNotShareAToken() {
-        let a = TempDir(), b = TempDir()
+        let a = TempDir()
+        let b = TempDir()
         #expect(APIToken.loadOrCreate(in: a.url) != APIToken.loadOrCreate(in: b.url))
     }
 
@@ -61,8 +63,9 @@ struct APITokenFileTests {
     @Test func aFileThatWillNotTightenIsRefused() throws {
         let dir = TempDir()
         let url = APIToken.url(in: dir.url)
-        FileManager.default.createFile(atPath: url.path, contents: Data("loose\n".utf8),
-                                       attributes: [.posixPermissions: NSNumber(value: 0o644)])
+        FileManager.default.createFile(
+            atPath: url.path, contents: Data("loose\n".utf8),
+            attributes: [.posixPermissions: NSNumber(value: 0o644)])
         // Make the directory read-only so the mode cannot be changed, the way
         // a root-owned file behaves for a normal user.
         try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: url.path)
@@ -147,8 +150,9 @@ struct APITokenRejectionTests {
     /// Screen Recording, which the caller may well not hold itself.
     @Test func capturingAndReadingTheScreenAreBothGated() {
         for path in ["/shot/capture", "/shot/text", "/state"] {
-            #expect(APIToken.rejection(for: request(path), token: token) != nil,
-                    Comment(rawValue: path))
+            #expect(
+                APIToken.rejection(for: request(path), token: token) != nil,
+                Comment(rawValue: path))
         }
     }
 

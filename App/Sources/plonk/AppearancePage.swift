@@ -21,12 +21,16 @@ struct AppearancePage: View {
             SettingsCard(title: .appearanceMaterial) {
                 // Shown off where it cannot be on, so the switch and the line
                 // under it say the same thing.
-                ToggleRow(title: .appearanceLiquidGlass,
-                          detail: GlassSupport.systemSupports ? .appearanceLiquidGlassDetail
-                                                              : .appearanceLiquidGlassUnavailable,
-                          isOn: GlassSupport.systemSupports ? model.binding(\.appearance.liquidGlass)
-                                                            : .constant(false))
-                    .disabled(!GlassSupport.systemSupports)
+                ToggleRow(
+                    title: .appearanceLiquidGlass,
+                    detail: GlassSupport.systemSupports
+                        ? .appearanceLiquidGlassDetail
+                        : .appearanceLiquidGlassUnavailable,
+                    isOn: GlassSupport.systemSupports
+                        ? model.binding(\.appearance.liquidGlass)
+                        : .constant(false)
+                )
+                .disabled(!GlassSupport.systemSupports)
             }
         }
     }
@@ -50,8 +54,9 @@ struct AppearancePage: View {
                 ThemePreview(theme: theme)
                     .frame(height: 96)
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .strokeBorder(Ink.stroke(scheme)))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .strokeBorder(Ink.stroke(scheme)))
                 HStack(spacing: 7) {
                     Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 13))
@@ -64,14 +69,20 @@ struct AppearancePage: View {
             .padding(10)
             .frame(maxWidth: .infinity)
             .insetSurface(radius: Ink.insetRadius + 2)
-            .overlay(RoundedRectangle(cornerRadius: Ink.insetRadius + 2, style: .continuous)
-                .strokeBorder(selected ? Ink.controlTint(scheme) : Ink.stroke(scheme),
-                              lineWidth: selected ? 1.5 : 1))
+            .overlay(
+                RoundedRectangle(cornerRadius: Ink.insetRadius + 2, style: .continuous)
+                    .strokeBorder(
+                        selected ? Ink.controlTint(scheme) : Ink.stroke(scheme),
+                        lineWidth: selected ? 1.5 : 1)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(String(localized: .appearanceThemeHelp(String(localized: theme.title),
-                                                      String(localized: theme.note))))
+        .help(
+            String(
+                localized: .appearanceThemeHelp(
+                    String(localized: theme.title),
+                    String(localized: theme.note))))
     }
 
     // MARK: - Accent
@@ -116,10 +127,13 @@ struct AppearancePage: View {
         HStack(spacing: 9) {
             Text(.appearanceMatchSystemAccent).font(.system(size: 12)).foregroundStyle(.secondary)
                 .lineLimit(1)
-            Toggle("", isOn: Binding(
-                get: { model.config.appearance.accentHex == nil },
-                set: { chooseAccent($0 ? nil : AppearanceSettings.accentChoices.first) }
-            ))
+            Toggle(
+                "",
+                isOn: Binding(
+                    get: { model.config.appearance.accentHex == nil },
+                    set: { chooseAccent($0 ? nil : AppearanceSettings.accentChoices.first) }
+                )
+            )
             .labelsHidden().toggleStyle(.switch).controlSize(.small)
             .help(String(localized: .appearanceFollowSystemAccent))
         }
@@ -135,11 +149,14 @@ struct AppearancePage: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(colour)
                 .frame(width: 26, height: 26)
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(Color.black.opacity(0.12)))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(Color.black.opacity(0.12))
+                )
                 .padding(3)
-                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .strokeBorder(selected ? colour : .clear, lineWidth: 2))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .strokeBorder(selected ? colour : .clear, lineWidth: 2))
         }
         .buttonStyle(.plain)
         .help(hex)
@@ -217,9 +234,11 @@ struct ThemePreview: View {
     private func bar(width: CGFloat, gradient: Bool, dark: Bool) -> some View {
         GeometryReader { geo in
             RoundedRectangle(cornerRadius: 3)
-                .fill(gradient
-                      ? AnyShapeStyle(dark ? Color(white: 0.67) : Color(white: 0.38))
-                      : AnyShapeStyle(dark ? Self.darkBar : Self.lightBar))
+                .fill(
+                    gradient
+                        ? AnyShapeStyle(dark ? Color(white: 0.67) : Color(white: 0.38))
+                        : AnyShapeStyle(dark ? Self.darkBar : Self.lightBar)
+                )
                 .frame(width: geo.size.width * width, height: 5)
         }
         .frame(height: 5)

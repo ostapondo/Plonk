@@ -1,11 +1,14 @@
 import AppKit
 import Carbon.HIToolbox
 import Testing
+
 @testable import plonk
 
 struct ShotKeyCommandTests {
-    private func command(_ code: Int, _ characters: String?, _ flags: NSEvent.ModifierFlags,
-                         repeating: Bool = false) -> ShotKeyCommand? {
+    private func command(
+        _ code: Int, _ characters: String?, _ flags: NSEvent.ModifierFlags,
+        repeating: Bool = false
+    ) -> ShotKeyCommand? {
         ShotKeyCommand(keyCode: code, characters: characters, flags: flags, repeating: repeating)
     }
 

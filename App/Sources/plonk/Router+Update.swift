@@ -12,8 +12,9 @@ extension Router {
     /// a promise kept by one of them is not kept.
     private func outboundRefusal(_ instead: String) -> HTTPResponse? {
         guard !store.config.updateCheckAutomatically else { return nil }
-        return .conflict("the user turned update checks off, so Plonk makes no outbound "
-                         + "connection. \(instead)")
+        return .conflict(
+            "the user turned update checks off, so Plonk makes no outbound "
+                + "connection. \(instead)")
     }
 
     func checkForUpdatesRoute() -> HTTPResponse {
@@ -23,7 +24,9 @@ extension Router {
         // The button in Plonk still works: that one is the user asking.
         if let refusal = outboundRefusal(
             "They can check from Plonk's Updates page, or switch it back on."
-        ) { return refusal }
+        ) {
+            return refusal
+        }
 
         checkForUpdates()
         // The check is a network round trip, and nothing here may wait on one.
@@ -44,11 +47,12 @@ extension Router {
             return .badRequest("no newer release is on offer; POST /update/check first")
         }
         installUpdate()
-        return .ok(state.merging([
-            "ok": true,
-            "installing": true,
-            "note": "Plonk quits to swap the bundle in and relaunches itself; "
-                + "the API is unreachable for a few seconds",
-        ]) { _, new in new })
+        return .ok(
+            state.merging([
+                "ok": true,
+                "installing": true,
+                "note": "Plonk quits to swap the bundle in and relaunches itself; "
+                    + "the API is unreachable for a few seconds",
+            ]) { _, new in new })
     }
 }

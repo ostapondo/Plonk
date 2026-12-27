@@ -11,10 +11,12 @@ struct AnnotatedImage: View {
     var body: some View {
         let size = pixelViewport?.size ?? image.size
         let aspectRatio = size.width > 0 && size.height > 0 ? size.width / size.height : nil
-        AnnotationLayer(image: Image(nsImage: image), preview: preview,
-                        selectedMark: selectedMark, selection: selection,
-                        pixelViewport: pixelViewport, mosaicSource: mosaicSource)
-            .aspectRatio(aspectRatio, contentMode: .fit)
-            .clipped()
+        AnnotationLayer(
+            image: Image(nsImage: image), preview: preview,
+            selectedMark: selectedMark, selection: selection,
+            pixelViewport: pixelViewport, mosaicSource: mosaicSource
+        )
+        .aspectRatio(aspectRatio, contentMode: .fit)
+        .clipped()
     }
 }

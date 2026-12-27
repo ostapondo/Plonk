@@ -32,8 +32,9 @@ extension PlonkCommand {
         // vague when none is, because that is the honest state and the HUD says
         // the rest when it fails.
         let who = named.isEmpty ? String(localized: .paletteTheAgent) : named
-        return PlonkCommand(id: "agent.ask", title: String(localized: .paletteAsk(who, prompt)),
-                            group: String(localized: .paletteGroupAgent), keys: ["⌘", "return"], run: run)
+        return PlonkCommand(
+            id: "agent.ask", title: String(localized: .paletteAsk(who, prompt)),
+            group: String(localized: .paletteGroupAgent), keys: ["⌘", "return"], run: run)
     }
 }
 

@@ -41,9 +41,10 @@ final class AgentRegistry {
     func touch(header: String?, pid: Int?, now: Date = Date()) {
         guard let header, !header.isEmpty else { return }
         let parts = header.split(separator: "/", maxSplits: 1)
-        register(name: String(parts.first ?? ""),
-                 version: parts.count > 1 ? String(parts[1]) : "",
-                 pid: pid, now: now)
+        register(
+            name: String(parts.first ?? ""),
+            version: parts.count > 1 ? String(parts[1]) : "",
+            pid: pid, now: now)
     }
 
     func isOnline(_ session: AgentSession, now: Date = Date()) -> Bool {
@@ -65,8 +66,10 @@ final class AgentRegistry {
         let created = Date()
 
         var asDict: [String: Any] {
-            ["id": id, "prompt": prompt,
-             "created": AgentRegistry.iso.string(from: created)]
+            [
+                "id": id, "prompt": prompt,
+                "created": AgentRegistry.iso.string(from: created),
+            ]
         }
     }
 
@@ -133,7 +136,8 @@ final class AgentRegistry {
         let token = UUID()
         let cancel = DispatchWorkItem { [weak self] in
             guard let self, var current = waiters[agent],
-                  let index = current.firstIndex(where: { $0.token == token }) else { return }
+                let index = current.firstIndex(where: { $0.token == token })
+            else { return }
             let waiter = current.remove(at: index)
             waiters[agent] = current.isEmpty ? nil : current
             waiter.respond([])

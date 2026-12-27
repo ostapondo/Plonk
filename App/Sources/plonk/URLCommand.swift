@@ -42,7 +42,8 @@ enum URLCommand: Equatable {
         }
         let wanted = name.lowercased()
         if let action = HotkeyAction.allCases.first(where: { $0.urlName == wanted })
-            ?? aliases[wanted] {
+            ?? aliases[wanted]
+        {
             guard !heldDown.contains(action) else { return .failure(.heldDownAction(wanted)) }
             return .success(.action(action))
         }

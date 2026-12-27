@@ -9,8 +9,9 @@ struct ShotSelection {
     let view: CGSize
 
     func pixelPoint(_ point: CGPoint) -> CGPoint {
-        CGPoint(x: (point.x / view.width * pixels.width).rounded().clamped(to: 0...pixels.width),
-                y: (point.y / view.height * pixels.height).rounded().clamped(to: 0...pixels.height))
+        CGPoint(
+            x: (point.x / view.width * pixels.width).rounded().clamped(to: 0...pixels.width),
+            y: (point.y / view.height * pixels.height).rounded().clamped(to: 0...pixels.height))
     }
 
     func selection(from start: CGPoint, to end: CGPoint) -> CGRect? {
@@ -19,19 +20,22 @@ struct ShotSelection {
     }
 
     func viewRect(_ rect: CGRect) -> CGRect {
-        CGRect(x: rect.minX / pixels.width * view.width, y: rect.minY / pixels.height * view.height,
-               width: rect.width / pixels.width * view.width, height: rect.height / pixels.height * view.height)
+        CGRect(
+            x: rect.minX / pixels.width * view.width, y: rect.minY / pixels.height * view.height,
+            width: rect.width / pixels.width * view.width, height: rect.height / pixels.height * view.height)
     }
 
     func unitRect(_ rect: CGRect) -> CGRect {
-        CGRect(x: rect.minX / pixels.width, y: rect.minY / pixels.height,
-               width: rect.width / pixels.width, height: rect.height / pixels.height)
+        CGRect(
+            x: rect.minX / pixels.width, y: rect.minY / pixels.height,
+            width: rect.width / pixels.width, height: rect.height / pixels.height)
     }
 
     func move(_ rect: CGRect, by delta: CGPoint) -> CGRect {
-        CGRect(x: (rect.minX + delta.x).clamped(to: 0...(pixels.width - rect.width)),
-               y: (rect.minY + delta.y).clamped(to: 0...(pixels.height - rect.height)),
-               width: rect.width, height: rect.height)
+        CGRect(
+            x: (rect.minX + delta.x).clamped(to: 0...(pixels.width - rect.width)),
+            y: (rect.minY + delta.y).clamped(to: 0...(pixels.height - rect.height)),
+            width: rect.width, height: rect.height)
     }
 
     func resize(_ rect: CGRect, dimension: CGFloat, horizontal: Bool, ratio: CGFloat?) -> CGRect {
@@ -46,23 +50,29 @@ struct ShotSelection {
         let fixedY = handle.y < 0 ? rect.maxY : rect.minY
         // An edge handle keeps its opposite edge and its off-axis origin in place, so the
         // off-axis room is what lies past that origin, not the whole bitmap.
-        let limit = CGSize(width: handle.x < 0 ? fixedX : pixels.width - fixedX,
-                           height: handle.y < 0 ? fixedY : pixels.height - fixedY)
-        var size = CGSize(width: (rect.width + delta.x * handle.x).clamped(to: 1...limit.width),
-                          height: (rect.height + delta.y * handle.y).clamped(to: 1...limit.height))
+        let limit = CGSize(
+            width: handle.x < 0 ? fixedX : pixels.width - fixedX,
+            height: handle.y < 0 ? fixedY : pixels.height - fixedY)
+        var size = CGSize(
+            width: (rect.width + delta.x * handle.x).clamped(to: 1...limit.width),
+            height: (rect.height + delta.y * handle.y).clamped(to: 1...limit.height))
         if let ratio {
-            let horizontal = handle.y == 0 ||
-                (handle.x != 0 && abs(delta.x) / rect.width >= abs(delta.y) / rect.height)
-            size = resized(size, dimension: horizontal ? size.width : size.height,
-                           horizontal: horizontal, ratio: ratio, limit: limit)
+            let horizontal = handle.y == 0 || (handle.x != 0 && abs(delta.x) / rect.width >= abs(delta.y) / rect.height)
+            size = resized(
+                size, dimension: horizontal ? size.width : size.height,
+                horizontal: horizontal, ratio: ratio, limit: limit)
         }
-        return move(CGRect(x: handle.x < 0 ? fixedX - size.width : fixedX,
-                           y: handle.y < 0 ? fixedY - size.height : fixedY,
-                           width: size.width, height: size.height), by: .zero)
+        return move(
+            CGRect(
+                x: handle.x < 0 ? fixedX - size.width : fixedX,
+                y: handle.y < 0 ? fixedY - size.height : fixedY,
+                width: size.width, height: size.height), by: .zero)
     }
 
-    private func resized(_ size: CGSize, dimension: CGFloat, horizontal: Bool,
-                         ratio: CGFloat?, limit: CGSize) -> CGSize {
+    private func resized(
+        _ size: CGSize, dimension: CGFloat, horizontal: Bool,
+        ratio: CGFloat?, limit: CGSize
+    ) -> CGSize {
         var width = horizontal ? dimension : size.width
         var height = horizontal ? size.height : dimension
         if let ratio {
@@ -71,8 +81,9 @@ struct ShotSelection {
             width *= scale
             height *= scale
         }
-        return CGSize(width: width.rounded().clamped(to: 1...limit.width),
-                      height: height.rounded().clamped(to: 1...limit.height))
+        return CGSize(
+            width: width.rounded().clamped(to: 1...limit.width),
+            height: height.rounded().clamped(to: 1...limit.height))
     }
 
     func handle(at point: CGPoint, of rect: CGRect) -> CGPoint {
@@ -83,8 +94,9 @@ struct ShotSelection {
         let y: CGFloat = point.y <= frame.midY ? -1 : 1
         let dx = abs(point.x - (x < 0 ? frame.minX : frame.maxX))
         let dy = abs(point.y - (y < 0 ? frame.minY : frame.maxY))
-        if (dx <= tolerance && dy <= min(Self.handleLength, frame.height / 2)) ||
-            (dy <= tolerance && dx <= min(Self.handleLength, frame.width / 2)) {
+        if (dx <= tolerance && dy <= min(Self.handleLength, frame.height / 2))
+            || (dy <= tolerance && dx <= min(Self.handleLength, frame.width / 2))
+        {
             return CGPoint(x: x, y: y)
         }
         return CGPoint(x: dx <= tolerance ? x : 0, y: dy <= tolerance ? y : 0)

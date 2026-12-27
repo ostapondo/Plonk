@@ -24,8 +24,9 @@ extension DragSnapManager {
             overlay.onPick = { [weak self] zone in self?.pick(zone: zone, on: index) }
             overlay.onHover = { [weak self] zone in self?.hover(zone: zone, on: index) }
             overlay.interactive = target != nil
-            overlay.show(zones: zones, highlighted: [], visible: screen.visibleFrame,
-                         appearance: look(on: index))
+            overlay.show(
+                zones: zones, highlighted: [], visible: screen.visibleFrame,
+                appearance: look(on: index))
         }
     }
 
@@ -53,7 +54,8 @@ extension DragSnapManager {
 
     private func pick(zone: Int, on screenIndex: Int) {
         guard let target = pickTarget, let zones = zonesForScreen?(screenIndex),
-              zones.indices.contains(zone) else { return }
+            zones.indices.contains(zone)
+        else { return }
         let frac = zones[zone].frac
         let before = windows.frame(ofWindow: target) ?? .zero
         windows.apply(frac: frac, toWindow: target, screenIndex: screenIndex, gap: look(on: screenIndex).gap)
@@ -66,9 +68,11 @@ extension DragSnapManager {
 
     private func hover(zone: Int?, on screenIndex: Int) {
         guard pickTarget != nil, NSScreen.screens.indices.contains(screenIndex),
-              let zones = zonesForScreen?(screenIndex), !zones.isEmpty else { return }
-        overlay(for: screenIndex).show(zones: zones, highlighted: Set(zone.map { [$0] } ?? []),
-                                       visible: NSScreen.screens[screenIndex].visibleFrame,
-                                       appearance: look(on: screenIndex))
+            let zones = zonesForScreen?(screenIndex), !zones.isEmpty
+        else { return }
+        overlay(for: screenIndex).show(
+            zones: zones, highlighted: Set(zone.map { [$0] } ?? []),
+            visible: NSScreen.screens[screenIndex].visibleFrame,
+            appearance: look(on: screenIndex))
     }
 }

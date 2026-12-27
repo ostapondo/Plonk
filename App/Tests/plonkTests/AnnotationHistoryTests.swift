@@ -1,5 +1,6 @@
 import CoreGraphics
 import Testing
+
 @testable import plonk
 
 struct AnnotationHistoryTests {
@@ -28,9 +29,12 @@ struct AnnotationHistoryTests {
         #expect(interaction.annotations.first?.points == [start, end])
     }
 
-    @Test(arguments: [Annotation.Kind.line, .arrow],
-          [CGPoint(x: 0.75, y: 0.5), CGPoint(x: 0.5, y: 0.75),
-           CGPoint(x: 0.75, y: 0.75), CGPoint(x: -0.25, y: 0.25)])
+    @Test(
+        arguments: [Annotation.Kind.line, .arrow],
+        [
+            CGPoint(x: 0.75, y: 0.5), CGPoint(x: 0.5, y: 0.75),
+            CGPoint(x: 0.75, y: 0.75), CGPoint(x: -0.25, y: 0.25),
+        ])
     func lineBasedMarksReplaceThePreviewEndpointAndUseTheReleasePoint(_ kind: Annotation.Kind, end: CGPoint) {
         let start = CGPoint(x: 0.5, y: 0.5)
         let bend = CGPoint(x: 0.625, y: 0.25)

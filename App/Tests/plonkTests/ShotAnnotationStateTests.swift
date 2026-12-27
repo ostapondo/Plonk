@@ -1,14 +1,16 @@
 import CoreGraphics
 import Testing
+
 @testable import plonk
 
 struct ShotAnnotationStateTests {
     @Test func captureStartsWithAllConfiguredStyles() {
-        let defaults = AnnotationStyles(rectangle: .init(width: 5, color: .green),
-                                       ellipse: .init(width: 8, color: .blue),
-                                       arrow: .init(width: 12, color: .purple),
-                                       highlight: .init(width: 31, color: .orange),
-                                       pen: .init(width: 42, color: .black))
+        let defaults = AnnotationStyles(
+            rectangle: .init(width: 5, color: .green),
+            ellipse: .init(width: 8, color: .blue),
+            arrow: .init(width: 12, color: .purple),
+            highlight: .init(width: 31, color: .orange),
+            pen: .init(width: 42, color: .black))
 
         let capture = ShotAnnotationState(defaults: defaults)
 
@@ -32,8 +34,9 @@ struct ShotAnnotationStateTests {
     }
 
     @Test func lineStylesStayIndependentAcrossToolsAndCaptures() throws {
-        let defaults = AnnotationStyles(line: .init(width: 8, color: .blue),
-                                        arrow: .init(width: 12, color: .purple))
+        let defaults = AnnotationStyles(
+            line: .init(width: 8, color: .blue),
+            arrow: .init(width: 12, color: .purple))
         let capture = ShotAnnotationState(defaults: defaults)
         capture.tool = .line
         capture.styles.line = .init(width: 5, color: .green)
@@ -46,8 +49,11 @@ struct ShotAnnotationStateTests {
             capture.beginMark(in: &interaction, at: .zero, viewWidth: 500)
             interaction.end(at: CGPoint(x: 0.5, y: 0.5))
         }
-        #expect(interaction.annotations.map(\.colorIndex) == [AnnotationColor.green.index, AnnotationColor.purple.index,
-                                                        AnnotationColor.green.index])
+        #expect(
+            interaction.annotations.map(\.colorIndex) == [
+                AnnotationColor.green.index, AnnotationColor.purple.index,
+                AnnotationColor.green.index,
+            ])
         #expect(interaction.annotations.map { $0.width * 500 } == [5, 12, 5])
 
         let next = ShotAnnotationState(defaults: defaults)

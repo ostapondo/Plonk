@@ -45,7 +45,9 @@ struct ShotStepLegend: View {
             y += max(StepBadge.diameter, ceil(layout.size.height)) + Self.rowGap
             return Row(badge: badge, note: layout, textOrigin: origin)
         }
-        size = rows.isEmpty ? .zero
+        size =
+            rows.isEmpty
+            ? .zero
             : CGSize(width: ceil(Self.width * scale), height: ceil((y - Self.rowGap + Self.inset) * scale))
     }
 

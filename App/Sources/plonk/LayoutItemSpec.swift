@@ -14,10 +14,14 @@ struct LayoutItemSpec {
 
     init?(dict: [String: Any]) {
         guard let app = dict["app"] as? String,
-              let frac = FracRect.parse(dict["frame"]) else { return nil }
+            let frac = FracRect.parse(dict["frame"])
+        else { return nil }
         self.app = app
         self.title = dict["title"] as? String
         self.screen = (dict["screen"] as? NSNumber)?.intValue
-        self.x = frac.x; self.y = frac.y; self.w = frac.w; self.h = frac.h
+        self.x = frac.x
+        self.y = frac.y
+        self.w = frac.w
+        self.h = frac.h
     }
 }

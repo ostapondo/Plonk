@@ -52,8 +52,8 @@ final class WindowManager {
 
     struct ScreenInfo {
         let index: Int
-        let frame: CGRect      // AX space
-        let visible: CGRect    // AX space
+        let frame: CGRect  // AX space
+        let visible: CGRect  // AX space
     }
 
     func screens() -> [ScreenInfo] {
@@ -67,8 +67,10 @@ final class WindowManager {
         return all.first { $0.frame.contains(center) }?.index ?? 0
     }
 
-    private func axRect(for frac: FracRect, screenIndex: Int, in all: [ScreenInfo],
-                        gap: CGFloat = 0) -> CGRect {
+    private func axRect(
+        for frac: FracRect, screenIndex: Int, in all: [ScreenInfo],
+        gap: CGFloat = 0
+    ) -> CGRect {
         guard !all.isEmpty else { return .zero }
         let v = all[screenIndex.clamped(to: 0...(all.count - 1))].visible
         return ZoneGeometry.frame(for: frac, in: v, gap: gap)
@@ -103,18 +105,20 @@ final class WindowManager {
                 let index = screenIndex(containing: f, in: allScreens)
                 let raw = minimized ? nil : ZoneGeometry.fraction(of: f, in: allScreens[index].visible)
                 let fraction = raw.map {
-                    FracRect(($0.x * 100).rounded() / 100,
-                             ($0.y * 100).rounded() / 100,
-                             ($0.w * 100).rounded() / 100,
-                             ($0.h * 100).rounded() / 100)
+                    FracRect(
+                        ($0.x * 100).rounded() / 100,
+                        ($0.y * 100).rounded() / 100,
+                        ($0.w * 100).rounded() / 100,
+                        ($0.h * 100).rounded() / 100)
                 }
-                result.append(WindowSnapshot(
-                    app: name, pid: app.processIdentifier,
-                    title: WindowAccess.title(of: win), minimized: minimized,
-                    screen: index, windowIndex: windowIndex, frame: f,
-                    fraction: fraction, bundleID: app.bundleIdentifier,
-                    bundlePath: app.bundleURL?.path
-                ))
+                result.append(
+                    WindowSnapshot(
+                        app: name, pid: app.processIdentifier,
+                        title: WindowAccess.title(of: win), minimized: minimized,
+                        screen: index, windowIndex: windowIndex, frame: f,
+                        fraction: fraction, bundleID: app.bundleIdentifier,
+                        bundlePath: app.bundleURL?.path
+                    ))
             }
         }
         return result
@@ -125,10 +129,13 @@ final class WindowManager {
     }
 
     /// Place one window by app name. Returns an error string, or nil on success.
-    func place(app appName: String, titleContains: String?, screen screenIdx: Int?, frac: FracRect,
-               gap: CGFloat = 0) -> String? {
-        place(app: appName, bundleID: nil, titleContains: titleContains, windowIndex: nil,
-              screen: screenIdx, frac: frac, gap: gap)
+    func place(
+        app appName: String, titleContains: String?, screen screenIdx: Int?, frac: FracRect,
+        gap: CGFloat = 0
+    ) -> String? {
+        place(
+            app: appName, bundleID: nil, titleContains: titleContains, windowIndex: nil,
+            screen: screenIdx, frac: frac, gap: gap)
     }
 
     /// The workspace form: addresses a specific window of an app and can leave
@@ -139,9 +146,11 @@ final class WindowManager {
     /// the gap in it, and a frame given as fractions is taken literally. Only a
     /// caller naming a *zone* passes one, so an agent dropping a window into
     /// zone 3 leaves the same space around it as ⌃⌥3 does.
-    func place(app appName: String, bundleID: String?, titleContains: String?, windowIndex: Int?,
-               screen screenIdx: Int?, frac: FracRect,
-               minimize: Bool = false, activate: Bool = true, gap: CGFloat = 0) -> String? {
+    func place(
+        app appName: String, bundleID: String?, titleContains: String?, windowIndex: Int?,
+        screen screenIdx: Int?, frac: FracRect,
+        minimize: Bool = false, activate: Bool = true, gap: CGFloat = 0
+    ) -> String? {
         guard isTrusted else { return "accessibility permission not granted" }
         let all = screens()
         if let screenIdx, !all.indices.contains(screenIdx) {
@@ -174,8 +183,10 @@ final class WindowManager {
     /// one, else the first not minimized. A title is a hint, because windows
     /// get renamed as their content changes, and no match is worse than the
     /// wrong window.
-    private func pickWindow(of app: NSRunningApplication, titleContains: String?,
-                            windowIndex: Int?) -> AXUIElement? {
+    private func pickWindow(
+        of app: NSRunningApplication, titleContains: String?,
+        windowIndex: Int?
+    ) -> AXUIElement? {
         var wins = WindowAccess.windows(of: app.processIdentifier)
         if let t = titleContains?.lowercased(), !t.isEmpty {
             let matching = wins.filter { WindowAccess.title(of: $0).lowercased().contains(t) }
@@ -189,7 +200,8 @@ final class WindowManager {
     /// the fallback for items saved before one was recorded.
     func findApp(bundleID: String?, named name: String) -> NSRunningApplication? {
         if let bundleID, !bundleID.isEmpty,
-           let match = runningApps().first(where: { $0.bundleIdentifier == bundleID }) {
+            let match = runningApps().first(where: { $0.bundleIdentifier == bundleID })
+        {
             return match
         }
         return findApp(named: name)
@@ -204,8 +216,9 @@ final class WindowManager {
     /// Which screen an app's window currently sits on, or nil when not running.
     func screenIndex(ofApp appName: String, titleContains: String?) -> Int? {
         guard let app = findApp(named: appName),
-              let win = pickWindow(of: app, titleContains: titleContains, windowIndex: nil),
-              let f = frame(ofWindow: win) else { return nil }
+            let win = pickWindow(of: app, titleContains: titleContains, windowIndex: nil),
+            let f = frame(ofWindow: win)
+        else { return nil }
         return screenIndex(containing: f, in: screens())
     }
 
@@ -252,33 +265,6 @@ final class WindowManager {
         guard !all.isEmpty else { return false }
         let index = screenIndex(containing: rect, in: all)
         return place(win, WindowNavigator.clamped(rect, into: all[index].visible))
-    }
-
-    /// Every window Plonk can address, with its frame and title, excluding
-    /// Plonk's own. Several AX round trips per window, so callers should not
-    /// do this per event.
-    ///
-    /// The order is AX's, which is front-to-back and therefore changes the
-    /// moment anything is raised. Anything that walks this list more than once
-    /// has to impose its own order first.
-    func allWindows() -> [(app: NSRunningApplication, window: AXUIElement, frame: CGRect, title: String)] {
-        allWindows(of: runningApps())
-    }
-
-    /// The same, for these apps only, so a caller that would skip an app can
-    /// skip asking it anything.
-    func allWindows(of apps: [NSRunningApplication])
-        -> [(app: NSRunningApplication, window: AXUIElement, frame: CGRect, title: String)]
-    {
-        let ownPID = ProcessInfo.processInfo.processIdentifier
-        var result: [(NSRunningApplication, AXUIElement, CGRect, String)] = []
-        for app in apps where app.processIdentifier != ownPID {
-            for win in WindowAccess.windows(of: app.processIdentifier) where !WindowAccess.isMinimized(win) {
-                guard let f = frame(ofWindow: win) else { continue }
-                result.append((app, win, f, WindowAccess.title(of: win)))
-            }
-        }
-        return result
     }
 
     /// Brings a window forward and gives it focus. Raising alone leaves the

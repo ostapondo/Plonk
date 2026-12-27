@@ -64,8 +64,9 @@ final class LidSleep {
     private func arm() {
         let flag = Self.flagURL
         guard Self.isShellSafe(flag.path) else { return }
-        try? FileManager.default.createDirectory(at: flag.deletingLastPathComponent(),
-                                                 withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(
+            at: flag.deletingLastPathComponent(),
+            withIntermediateDirectories: true)
         guard FileManager.default.createFile(atPath: flag.path, contents: nil) else { return }
         prompting = true
         let ok = Self.runAsRoot(Self.guardScript(flagPath: flag.path))
@@ -116,7 +117,8 @@ final class LidSleep {
     /// `do shell script` waits for the pipes rather than for the process.
     static func guardScript(flagPath: String) -> String {
         let pmset = "/usr/bin/pmset -a disablesleep"
-        let watch = "missing=0; while [ -f \"\(flagPath)\" ]; do "
+        let watch =
+            "missing=0; while [ -f \"\(flagPath)\" ]; do "
             + "if /usr/bin/pgrep -x plonk >/dev/null 2>&1; then missing=0; "
             + "else missing=$((missing+\(pollSeconds))); fi; "
             + "[ \"$missing\" -ge \(graceSeconds) ] && break; /bin/sleep \(pollSeconds); done; "

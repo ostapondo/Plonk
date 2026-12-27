@@ -30,12 +30,14 @@ struct AwakePage: View {
                 }
             }
             SettingsCard {
-                ToggleRow(title: .awakeKeepNow,
-                          detail: statusDetail,
-                          isOn: model.binding(\.awakeHeld, set: { $0.setAwake($1) }))
-                ToggleRow(title: .awakeAvailable,
-                          detail: .awakeAvailableHelp,
-                          isOn: model.binding(\.awakeAvailable))
+                ToggleRow(
+                    title: .awakeKeepNow,
+                    detail: statusDetail,
+                    isOn: model.binding(\.awakeHeld, set: { $0.setAwake($1) }))
+                ToggleRow(
+                    title: .awakeAvailable,
+                    detail: .awakeAvailableHelp,
+                    isOn: model.binding(\.awakeAvailable))
                 SettingRow(title: .awakeTurnOffAfter) {
                     Picker("", selection: model.binding(\.awakeTimeoutMinutes)) {
                         Text(.awakeNever).tag(0)
@@ -51,47 +53,57 @@ struct AwakePage: View {
                 }
             }
             SettingsCard(title: .awakeStarts, note: .awakeStartsHelp) {
-                ToggleRow(title: .awakeOnASchedule,
-                          detail: .awakeOnAScheduleHelp,
-                          isOn: model.binding(\.awakeSchedule.enabled))
+                ToggleRow(
+                    title: .awakeOnASchedule,
+                    detail: .awakeOnAScheduleHelp,
+                    isOn: model.binding(\.awakeSchedule.enabled))
                 if model.config.awakeSchedule.enabled {
                     SettingRow(title: .awakeFrom, detail: emptyWindowHelp) {
-                        DatePicker("", selection: time(\.awakeSchedule.start),
-                                   displayedComponents: .hourAndMinute)
-                            .labelsHidden()
-                            .fixedSize()
+                        DatePicker(
+                            "", selection: time(\.awakeSchedule.start),
+                            displayedComponents: .hourAndMinute
+                        )
+                        .labelsHidden()
+                        .fixedSize()
                     }
                     SettingRow(title: .awakeTo) {
-                        DatePicker("", selection: time(\.awakeSchedule.end),
-                                   displayedComponents: .hourAndMinute)
-                            .labelsHidden()
-                            .fixedSize()
+                        DatePicker(
+                            "", selection: time(\.awakeSchedule.end),
+                            displayedComponents: .hourAndMinute
+                        )
+                        .labelsHidden()
+                        .fixedSize()
                     }
                     SettingRow(title: .awakeDays, stacked: true) { days }
                 }
-                ToggleRow(title: .awakeWhileAppOpen,
-                          detail: .awakeAppsHelp,
-                          isOn: model.binding(\.awakeAppsEnabled))
+                ToggleRow(
+                    title: .awakeWhileAppOpen,
+                    detail: .awakeAppsHelp,
+                    isOn: model.binding(\.awakeAppsEnabled))
                 if model.config.awakeAppsEnabled {
                     SettingRow(title: .awakeApps, stacked: true) {
                         AwakeApps(model: model)
                     }
                 }
-                ToggleRow(title: .awakeAutoWhileCharging,
-                          detail: .awakeAutoWhileChargingHelp,
-                          isOn: model.binding(\.awakeAutoWhileCharging))
+                ToggleRow(
+                    title: .awakeAutoWhileCharging,
+                    detail: .awakeAutoWhileChargingHelp,
+                    isOn: model.binding(\.awakeAutoWhileCharging))
             }
             SettingsCard(title: .awakePower) {
-                ToggleRow(title: .awakeKeepDisplayOn,
-                          detail: .awakeKeepDisplayOnHelp,
-                          isOn: model.binding(\.awakeKeepDisplayOn))
-                ToggleRow(title: .awakeAllowOnBattery,
-                          detail: .awakeAllowOnBatteryHelp,
-                          isOn: model.binding(\.awakeAllowOnBattery))
+                ToggleRow(
+                    title: .awakeKeepDisplayOn,
+                    detail: .awakeKeepDisplayOnHelp,
+                    isOn: model.binding(\.awakeKeepDisplayOn))
+                ToggleRow(
+                    title: .awakeAllowOnBattery,
+                    detail: .awakeAllowOnBatteryHelp,
+                    isOn: model.binding(\.awakeAllowOnBattery))
                 if model.hasLid {
-                    ToggleRow(title: .awakeLidClosed,
-                              detail: .awakeLidClosedHelp,
-                              isOn: model.binding(\.awakeLidClosed))
+                    ToggleRow(
+                        title: .awakeLidClosed,
+                        detail: .awakeLidClosedHelp,
+                        isOn: model.binding(\.awakeLidClosed))
                 }
             }
         }
@@ -119,8 +131,10 @@ struct AwakePage: View {
                 Button(Self.symbol(for: day)) { toggle(day) }
                     .buttonStyle(.borderless)
                     .frame(width: 32, height: 22)
-                    .background(selected ? Color.accentColor : Color.secondary.opacity(0.15),
-                                in: RoundedRectangle(cornerRadius: 5))
+                    .background(
+                        selected ? Color.accentColor : Color.secondary.opacity(0.15),
+                        in: RoundedRectangle(cornerRadius: 5)
+                    )
                     .foregroundStyle(selected ? Color.white : Color.primary)
             }
         }
@@ -152,10 +166,11 @@ struct AwakePage: View {
         Binding(
             get: {
                 let minutes = model.config[keyPath: keyPath]
-                return Calendar.current.date(bySettingHour: minutes / 60,
-                                             minute: minutes % 60,
-                                             second: 0,
-                                             of: Date()) ?? Date()
+                return Calendar.current.date(
+                    bySettingHour: minutes / 60,
+                    minute: minutes % 60,
+                    second: 0,
+                    of: Date()) ?? Date()
             },
             set: { date in
                 let parts = Calendar.current.dateComponents([.hour, .minute], from: date)

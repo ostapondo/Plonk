@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -69,7 +70,8 @@ struct ScrollShotInputTests {
         #expect(input.route(.scrollWheel, automatic, progress: progress, menuIsOpen: false) == .pass)
         #expect(input.route(.scrollWheel, automatic, progress: progress, menuIsOpen: true) == .block)
         automatic.setIntegerValueField(.eventSourceUserData, value: 0)
-        automatic.setIntegerValueField(.eventSourceUnixProcessID, value: Int64(ProcessInfo.processInfo.processIdentifier))
+        automatic.setIntegerValueField(
+            .eventSourceUnixProcessID, value: Int64(ProcessInfo.processInfo.processIdentifier))
         #expect(input.route(.scrollWheel, automatic, progress: progress, menuIsOpen: false) == .pass)
 
         progress.receive(.rejected, observation: .batch(points: 16))
@@ -111,8 +113,10 @@ struct ScrollShotInputTests {
     }
 
     private func wheel(at point: CGPoint, vertical: Int32, horizontal: Int32 = 0) throws -> CGEvent {
-        let event = try #require(CGEvent(scrollWheelEvent2Source: nil, units: .pixel,
-                                         wheelCount: 2, wheel1: vertical, wheel2: horizontal, wheel3: 0))
+        let event = try #require(
+            CGEvent(
+                scrollWheelEvent2Source: nil, units: .pixel,
+                wheelCount: 2, wheel1: vertical, wheel2: horizontal, wheel3: 0))
         event.setIntegerValueField(.eventSourceUnixProcessID, value: 0)
         event.location = point
         return event

@@ -36,20 +36,24 @@ struct GettingStarted: Equatable {
 
     var steps: [Step] {
         [
-            Step(id: "grant", title: .startGrant,
-                 detail: .startGrantDetail,
-                 done: accessibilityGranted),
+            Step(
+                id: "grant", title: .startGrant,
+                detail: .startGrantDetail,
+                done: accessibilityGranted),
             // Second, and never bundled with the first: it buys a different
             // half of the app, and it is asked for at a different moment.
-            Step(id: "record", title: .startRecord,
-                 detail: .startRecordDetail,
-                 done: screenRecordingGranted),
-            Step(id: "snap", title: .startSnap,
-                 detail: .startSnapDetail,
-                 done: snapped),
-            Step(id: "agent", title: .startAgent,
-                 detail: .startAgentDetail,
-                 done: agentConnected),
+            Step(
+                id: "record", title: .startRecord,
+                detail: .startRecordDetail,
+                done: screenRecordingGranted),
+            Step(
+                id: "snap", title: .startSnap,
+                detail: .startSnapDetail,
+                done: snapped),
+            Step(
+                id: "agent", title: .startAgent,
+                detail: .startAgentDetail,
+                done: agentConnected),
         ]
     }
 

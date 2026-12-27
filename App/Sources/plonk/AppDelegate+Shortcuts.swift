@@ -35,7 +35,8 @@ extension AppDelegate {
     func refreshHotkeyModel() {
         let bindings = hotkeys.bindings
         model.hotkeyDisplays = HotkeyAction.allCases.reduce(into: [:]) { result, action in
-            result[action.rawValue] = bindings[action]?.display
+            result[action.rawValue] =
+                bindings[action]?.display
                 ?? String(localized: .shortcutUnbound)
         }
         model.hotkeyParts = HotkeyAction.allCases.reduce(into: [:]) { result, action in
@@ -90,8 +91,10 @@ extension AppDelegate {
                 // was the pick.
                 dragSnap.cancelPick()
             } else if let number = action.layoutNumber {
-                commands.applyZoneSet(number: number, named: model.zoneSetNames,
-                                      displayName: model.displayName(forZoneSet:)) { [weak self] name, screen in
+                commands.applyZoneSet(
+                    number: number, named: model.zoneSetNames,
+                    displayName: model.displayName(forZoneSet:)
+                ) { [weak self] name, screen in
                     self?.assignZoneSet(name, toScreen: screen)
                 }
             } else if let direction = action.focusDirection {

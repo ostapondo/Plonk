@@ -16,9 +16,9 @@ import { fileURLToPath } from "node:url";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "zone-sets");
 
-// Kept in step with BuiltinZoneSets.all in App/Sources/plonk/Zones.swift. A
-// contributed set that shadows one of these would be unreachable: the built-in
-// wins in Config.zones(named:).
+// Kept in step with BuiltinZoneSets.all in
+// App/Sources/plonk/BuiltinZoneSets.swift. A contributed set that shadows one
+// of these would be unreachable: the built-in wins in Config.zones(named:).
 const BUILTINS = ["Halves", "Thirds", "60 / 40", "Quarters", "Priority"];
 const SCREENS = ["any", "wide", "ultrawide", "portrait", "laptop"];
 // ZoneGeometry.minSide: the editor cannot draw a zone smaller than this, so a

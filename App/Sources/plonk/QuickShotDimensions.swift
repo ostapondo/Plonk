@@ -24,7 +24,8 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
 
     init(fixedSize: CGSize? = nil) {
         self.fixedSize = fixedSize
-        unit = NSTextField(labelWithString: String(localized: fixedSize == nil ? .shotSelectionPixels : .shotSelectionPoints))
+        unit = NSTextField(
+            labelWithString: String(localized: fixedSize == nil ? .shotSelectionPixels : .shotSelectionPoints))
         super.init(frame: .zero)
         wantsLayer = true
         layer?.backgroundColor = NSColor(srgbRed: 0, green: 107 / 255, blue: 1, alpha: 1).cgColor
@@ -57,20 +58,23 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
         let gap: CGFloat = 9
         let digitInset: CGFloat = 4
         let height: CGFloat = 25
-        widthField.frame = CGRect(x: padding - digitInset, y: 0,
-                                  width: widthField.fittedWidth(maximumLength: Self.maximumInputLength), height: height)
+        widthField.frame = CGRect(
+            x: padding - digitInset, y: 0,
+            width: widthField.fittedWidth(maximumLength: Self.maximumInputLength), height: height)
         let separatorX = widthField.frame.maxX - digitInset + gap
         if fixedSize == nil {
             lock.frame = CGRect(x: separatorX - 5, y: 0, width: 18, height: height)
         } else {
             multiply.frame = CGRect(x: separatorX - 2, y: (height - 12) / 2, width: 12, height: 12)
         }
-        heightField.frame = CGRect(x: separatorX + 8 + gap - digitInset, y: 0,
-                                   width: heightField.fittedWidth(maximumLength: Self.maximumInputLength), height: height)
+        heightField.frame = CGRect(
+            x: separatorX + 8 + gap - digitInset, y: 0,
+            width: heightField.fittedWidth(maximumLength: Self.maximumInputLength), height: height)
         let label = unit.intrinsicContentSize
-        unit.frame = CGRect(x: heightField.frame.maxX - digitInset + gap - 2,
-                            y: widthField.textBaselineFromTop - unit.firstBaselineOffsetFromTop,
-                            width: label.width.rounded(.up) + 4, height: label.height)
+        unit.frame = CGRect(
+            x: heightField.frame.maxX - digitInset + gap - 2,
+            y: widthField.textBaselineFromTop - unit.firstBaselineOffsetFromTop,
+            width: label.width.rounded(.up) + 4, height: label.height)
         let size = CGSize(width: unit.frame.maxX + padding - 2, height: height)
         guard size != frame.size else { return }
         setFrameSize(size)
@@ -94,7 +98,8 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
         guard fixedSize == nil, !isHidden else { return false }
         let point = convert(windowPoint, from: nil)
         guard let field = [widthField, heightField].first(where: { $0.frame.contains(point) }),
-              field.currentEditor() == nil else { return false }
+            field.currentEditor() == nil
+        else { return false }
         beforeSelection()
         field.selectText(nil)
         return true
@@ -102,7 +107,8 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
 
     private func value(_ text: String, for field: NSTextField) -> Int? {
         guard let value = Int(text.trimmingCharacters(in: .whitespaces)), value > 0,
-              value <= Self.maximumInput || value == committedValue(for: field) else { return nil }
+            value <= Self.maximumInput || value == committedValue(for: field)
+        else { return nil }
         return value
     }
 
@@ -128,12 +134,14 @@ final class QuickShotDimensions: NSView, NSTextFieldDelegate {
 
     func controlTextDidChange(_ notification: Notification) {
         guard let field = notification.object as? NSTextField,
-              let editor = field.currentEditor() as? NSTextView else { return }
+            let editor = field.currentEditor() as? NSTextView
+        else { return }
         defer { layoutFields() }
         let text = editor.string
         let limit = Self.maximumInputLength
         guard !editor.hasMarkedText(), text.utf16.count > limit,
-              text.allSatisfy({ $0.isASCII && $0.isNumber }) else { return }
+            text.allSatisfy({ $0.isASCII && $0.isNumber })
+        else { return }
 
         // Drop the overflow just before the end of what was just typed, pasted or dropped
         // (a drop leaves it selected), so input into a full field is refused instead of

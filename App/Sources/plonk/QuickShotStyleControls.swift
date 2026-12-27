@@ -34,9 +34,12 @@ struct QuickShotStyleControls: View {
     }
 
     var sizeDial: AnnotationSizeControl {
-        let value = kind == .stepNumber ? marks.stepDiameter(annotation) : style?.width ?? marks.mosaicSize(in: annotation)
-        return AnnotationSizeControl(value: value,
-                              kind: kind, hovering: $sizeHovered) { editing in
+        let value =
+            kind == .stepNumber ? marks.stepDiameter(annotation) : style?.width ?? marks.mosaicSize(in: annotation)
+        return AnnotationSizeControl(
+            value: value,
+            kind: kind, hovering: $sizeHovered
+        ) { editing in
             marks.sizeEditingChanged(editing, kind: kind)
             if !editing, kind == .stepNumber { marks.input.restoreFocus() }
         }
@@ -50,8 +53,9 @@ struct QuickShotStyleControls: View {
             if let color {
                 Rectangle().fill(Self.edge).frame(width: Self.dividerWidth, height: 18)
                     .accessibilityHidden(true)
-                AnnotationPalette(selection: color, layout: Self.paletteLayout, darkSurface: true,
-                                  onSelect: onColorSelected)
+                AnnotationPalette(
+                    selection: color, layout: Self.paletteLayout, darkSurface: true,
+                    onSelect: onColorSelected)
             }
         }
         .padding(.leading, Self.leading)

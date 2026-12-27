@@ -46,8 +46,10 @@ struct Hotkey: Equatable {
         return parts.joined(separator: "+")
     }
 
-    init(keyCode: UInt32, control: Bool = false, option: Bool = false,
-         shift: Bool = false, command: Bool = false) {
+    init(
+        keyCode: UInt32, control: Bool = false, option: Bool = false,
+        shift: Bool = false, command: Bool = false
+    ) {
         self.keyCode = keyCode
         self.control = control
         self.option = option

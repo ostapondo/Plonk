@@ -46,8 +46,9 @@ enum EditMenu {
     /// AppKit spells ⌘⇧Z without a separate modifier mask.
     private static func item(_ title: String, _ selector: String, _ key: String) -> NSMenuItem {
         let shifted = key != key.lowercased()
-        let entry = NSMenuItem(title: title, action: Selector(selector),
-                               keyEquivalent: key.lowercased())
+        let entry = NSMenuItem(
+            title: title, action: Selector(selector),
+            keyEquivalent: key.lowercased())
         entry.keyEquivalentModifierMask = shifted ? [.command, .shift] : [.command]
         return entry
     }

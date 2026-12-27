@@ -6,9 +6,10 @@ enum ScreenStreamImage {
 
     static func status(of sample: CMSampleBuffer) -> SCFrameStatus? {
         guard sample.isValid,
-              let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false)
-                  as? [[SCStreamFrameInfo: Any]],
-              let status = attachments.first?[.status] as? Int else { return nil }
+            let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false)
+                as? [[SCStreamFrameInfo: Any]],
+            let status = attachments.first?[.status] as? Int
+        else { return nil }
         return SCFrameStatus(rawValue: status)
     }
 

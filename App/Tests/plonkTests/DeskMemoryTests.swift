@@ -1,6 +1,7 @@
 import ApplicationServices
 import CoreGraphics
 import Testing
+
 @testable import plonk
 
 /// The desk, per set of displays: what is kept, how a fresh walk is folded
@@ -78,9 +79,10 @@ struct DeskMemoryTests {
 
     // MARK: - What a walk notes
 
-    private let screen = WindowManager.ScreenInfo(index: 0,
-                                                  frame: CGRect(x: 0, y: 0, width: 1000, height: 600),
-                                                  visible: CGRect(x: 0, y: 25, width: 1000, height: 575))
+    private let screen = WindowManager.ScreenInfo(
+        index: 0,
+        frame: CGRect(x: 0, y: 0, width: 1000, height: 600),
+        visible: CGRect(x: 0, y: 25, width: 1000, height: 575))
     private func noted(_ frame: CGRect) -> [DeskMemory.Entry] {
         DeskWatcher.entries(of: [(element(1), frame)], screens: [(screen, "A")])
     }

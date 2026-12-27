@@ -9,8 +9,9 @@ struct ZoneGapEdit {
         original = saved
         preview = saved
         let reading = Decimal(string: String(saved), locale: Locale(identifier: "en_US_POSIX")) ?? Decimal(saved)
-        field = NumberInputDraft(value: reading, minimum: 0,
-                                 maximum: Decimal(Config.gapLimit), emptyValue: 0)
+        field = NumberInputDraft(
+            value: reading, minimum: 0,
+            maximum: Decimal(Config.gapLimit), emptyValue: 0)
     }
 
     mutating func updatePreview(_ check: NumberInputDraft.Check = .editing) {

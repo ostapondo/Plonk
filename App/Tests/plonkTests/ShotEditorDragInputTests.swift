@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -10,21 +11,25 @@ struct ShotEditorDragInputTests {
         let annotation = ShotAnnotationState(defaults: .init())
         annotation.tool = .arrow
         let marks = ShotMarkup()
-        let mark = Annotation.text(at: CGPoint(x: 0.25, y: 0.25), content: "Existing text",
-                                   style: annotation.styles.text, captureWidth: frame.width)
+        let mark = Annotation.text(
+            at: CGPoint(x: 0.25, y: 0.25), content: "Existing text",
+            style: annotation.styles.text, captureWidth: frame.width)
         marks.interaction.commitText(mark)
-        let view = ShotEditorDragInput.InputView(.init(
-            viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
-            marks: marks, annotation: annotation, captureWidth: frame.width
-        ))
+        let view = ShotEditorDragInput.InputView(
+            .init(
+                viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
+                marks: marks, annotation: annotation, captureWidth: frame.width
+            ))
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = view
         view.updateTextViewport()
 
         func mouse(_ type: NSEvent.EventType, at point: CGPoint, clicks: Int = 1) throws -> NSEvent {
-            try #require(NSEvent.mouseEvent(with: type, location: view.convert(point, to: nil), modifierFlags: [],
-                                             timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                             eventNumber: 0, clickCount: clicks, pressure: 1))
+            try #require(
+                NSEvent.mouseEvent(
+                    with: type, location: view.convert(point, to: nil), modifierFlags: [],
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: clicks, pressure: 1))
         }
 
         let start = CGPoint(x: 105, y: 85)
@@ -68,9 +73,11 @@ struct ShotEditorDragInputTests {
 
         view.mouseDown(with: try mouse(.leftMouseDown, at: destination))
         view.mouseDragged(with: try mouse(.leftMouseDragged, at: textPoint))
-        let delete = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
-                                                   windowNumber: window.windowNumber, context: nil, characters: "\u{7f}",
-                                                   charactersIgnoringModifiers: "\u{7f}", isARepeat: false, keyCode: 51))
+        let delete = try #require(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: "\u{7f}",
+                charactersIgnoringModifiers: "\u{7f}", isARepeat: false, keyCode: 51))
         view.keyDown(with: delete)
         #expect(marks.interaction.live == nil)
         #expect(marks.history.annotations.map(\.kind) == [.arrow])
@@ -86,18 +93,22 @@ struct ShotEditorDragInputTests {
         annotation.tool = kind
         let frame = CGRect(x: 0, y: 50, width: 400, height: 200)
         let marks = ShotMarkup()
-        let input = ShotEditorDragInput.InputView(.init(
-            viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
-            marks: marks, annotation: annotation, captureWidth: frame.width
-        ))
-        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 400, height: 300),
-                              styleMask: .borderless, backing: .buffered, defer: false)
+        let input = ShotEditorDragInput.InputView(
+            .init(
+                viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
+                marks: marks, annotation: annotation, captureWidth: frame.width
+            ))
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 400, height: 300),
+            styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = input
 
         func mouse(_ type: NSEvent.EventType, at point: CGPoint) throws -> NSEvent {
-            try #require(NSEvent.mouseEvent(with: type, location: input.convert(point, to: nil), modifierFlags: [],
-                                             timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                             eventNumber: 0, clickCount: 1, pressure: 1))
+            try #require(
+                NSEvent.mouseEvent(
+                    with: type, location: input.convert(point, to: nil), modifierFlags: [],
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: 1, pressure: 1))
         }
 
         let start = CGPoint(x: 100, y: 100)
@@ -129,16 +140,19 @@ struct ShotEditorDragInputTests {
         annotation.tool = kind
         let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
         let marks = ShotMarkup()
-        let input = ShotEditorDragInput.InputView(.init(
-            viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
-            marks: marks, annotation: annotation, captureWidth: frame.width
-        ))
+        let input = ShotEditorDragInput.InputView(
+            .init(
+                viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
+                marks: marks, annotation: annotation, captureWidth: frame.width
+            ))
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = input
         func mouse(_ type: NSEvent.EventType, at point: CGPoint) throws -> NSEvent {
-            try #require(NSEvent.mouseEvent(with: type, location: input.convert(point, to: nil), modifierFlags: [],
-                                             timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                             eventNumber: 0, clickCount: 1, pressure: 1))
+            try #require(
+                NSEvent.mouseEvent(
+                    with: type, location: input.convert(point, to: nil), modifierFlags: [],
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: 1, pressure: 1))
         }
 
         input.mouseDown(with: try mouse(.leftMouseDown, at: CGPoint(x: 100, y: 100)))
@@ -154,25 +168,33 @@ struct ShotEditorDragInputTests {
         let marks = ShotMarkup()
         let annotation = ShotAnnotationState(defaults: .init())
         annotation.tool = .rectangle
-        let input = ShotEditorDragInput.InputView(.init(
-            viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
-            marks: marks, annotation: annotation, captureWidth: frame.width
-        ))
-        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 300, height: 200),
-                              styleMask: .borderless, backing: .buffered, defer: false)
+        let input = ShotEditorDragInput.InputView(
+            .init(
+                viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
+                marks: marks, annotation: annotation, captureWidth: frame.width
+            ))
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 300, height: 200),
+            styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = input
 
-        func mouse(_ type: NSEvent.EventType, x: CGFloat, y: CGFloat,
-                   flags: NSEvent.ModifierFlags = []) throws -> NSEvent {
-            try #require(NSEvent.mouseEvent(with: type, location: CGPoint(x: x, y: y), modifierFlags: flags,
-                                             timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                             eventNumber: 0, clickCount: 1, pressure: 1))
+        func mouse(
+            _ type: NSEvent.EventType, x: CGFloat, y: CGFloat,
+            flags: NSEvent.ModifierFlags = []
+        ) throws -> NSEvent {
+            try #require(
+                NSEvent.mouseEvent(
+                    with: type, location: CGPoint(x: x, y: y), modifierFlags: flags,
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: 1, pressure: 1))
         }
         func shift(_ flags: NSEvent.ModifierFlags) throws -> NSEvent {
-            try #require(NSEvent.keyEvent(with: .flagsChanged, location: .zero, modifierFlags: flags,
-                                            timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                            characters: "", charactersIgnoringModifiers: "", isARepeat: false,
-                                            keyCode: 56))
+            try #require(
+                NSEvent.keyEvent(
+                    with: .flagsChanged, location: .zero, modifierFlags: flags,
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    characters: "", charactersIgnoringModifiers: "", isARepeat: false,
+                    keyCode: 56))
         }
 
         input.mouseDown(with: try mouse(.leftMouseDown, x: 30, y: 160))
@@ -199,10 +221,11 @@ struct ShotEditorDragInputTests {
     }
 
     @Test func theFirstClickOnAnInactiveEditorDraws() {
-        let input = ShotEditorDragInput.InputView(.init(
-            viewport: AnnotationViewport(image: .zero, pixels: .zero), marks: ShotMarkup(),
-            annotation: ShotAnnotationState(defaults: .init()), captureWidth: 0
-        ))
+        let input = ShotEditorDragInput.InputView(
+            .init(
+                viewport: AnnotationViewport(image: .zero, pixels: .zero), marks: ShotMarkup(),
+                annotation: ShotAnnotationState(defaults: .init()), captureWidth: 0
+            ))
         #expect(input.acceptsFirstMouse(for: nil))
     }
 
@@ -210,27 +233,37 @@ struct ShotEditorDragInputTests {
         _ = NSApplication.shared
         let frame = CGRect(x: 0, y: 0, width: 300, height: 200)
         let annotation = ShotAnnotationState(defaults: .init())
-        let context = try #require(CGContext(data: nil, width: 300, height: 200, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpaceCreateDeviceRGB(),
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 300, height: 200, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
         let marks = ShotMarkup(mosaicSource: ShotMosaicSource(bitmap: bitmap))
-        let input = ShotEditorDragInput.InputView(.init(
-            viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
-            marks: marks, annotation: annotation, captureWidth: frame.width
-        ))
-        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 300, height: 200),
-                              styleMask: .borderless, backing: .buffered, defer: false)
+        let input = ShotEditorDragInput.InputView(
+            .init(
+                viewport: AnnotationViewport(image: frame, pixels: CGRect(origin: .zero, size: frame.size)),
+                marks: marks, annotation: annotation, captureWidth: frame.width
+            ))
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 300, height: 200),
+            styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = input
-        let down = try #require(NSEvent.mouseEvent(with: .leftMouseDown, location: CGPoint(x: 30, y: 160),
-                                                  modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
-                                                  context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
-        let up = try #require(NSEvent.mouseEvent(with: .leftMouseUp, location: CGPoint(x: 30.25, y: 159.75),
-                                                modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
-                                                context: nil, eventNumber: 0, clickCount: 1, pressure: 0))
-        let escape = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
-                                                  windowNumber: window.windowNumber, context: nil, characters: "\u{1b}",
-                                                  charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53))
+        let down = try #require(
+            NSEvent.mouseEvent(
+                with: .leftMouseDown, location: CGPoint(x: 30, y: 160),
+                modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        let up = try #require(
+            NSEvent.mouseEvent(
+                with: .leftMouseUp, location: CGPoint(x: 30.25, y: 159.75),
+                modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: 0))
+        let escape = try #require(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: "\u{1b}",
+                charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53))
 
         input.mouseDown(with: down)
         input.mouseUp(with: up)

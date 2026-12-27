@@ -18,13 +18,18 @@ struct WorkspaceLaunchPanel: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                Text(String(localized: model.launchingWorkspace.map { .launchLaunching($0) }
-                                       ?? .launchLaunched))
-                    .font(.headline)
+                Text(
+                    String(
+                        localized: model.launchingWorkspace.map { .launchLaunching($0) }
+                            ?? .launchLaunched)
+                )
+                .font(.headline)
                 Spacer(minLength: 20)
-                Button(String(localized: finished ? LocalizedStringResource.launchClose : .commonCancel),
-                       action: finished ? onClose : onCancel)
-                    .buttonStyle(.chip)
+                Button(
+                    String(localized: finished ? LocalizedStringResource.launchClose : .commonCancel),
+                    action: finished ? onClose : onCancel
+                )
+                .buttonStyle(.chip)
             }
             VStack(spacing: 0) {
                 ForEach(Array(model.launchStatuses.enumerated()), id: \.element.id) { index, status in

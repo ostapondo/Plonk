@@ -43,19 +43,22 @@ final class ScreenTags {
     private func rebuild(selected: Int, tint: NSColor) {
         windows.forEach { $0.orderOut(nil) }
         windows = NSScreen.screens.enumerated().map { index, screen in
-            let frame = NSRect(x: screen.frame.midX - Self.card.width / 2,
-                               y: screen.frame.midY - Self.card.height / 2,
-                               width: Self.card.width, height: Self.card.height)
-            let window = NSWindow(contentRect: frame, styleMask: .borderless,
-                                  backing: .buffered, defer: false)
+            let frame = NSRect(
+                x: screen.frame.midX - Self.card.width / 2,
+                y: screen.frame.midY - Self.card.height / 2,
+                width: Self.card.width, height: Self.card.height)
+            let window = NSWindow(
+                contentRect: frame, styleMask: .borderless,
+                backing: .buffered, defer: false)
             window.isOpaque = false
             window.backgroundColor = .clear
             window.level = .screenSaver
             window.ignoresMouseEvents = true
             window.hasShadow = false
             window.collectionBehavior = [.canJoinAllSpaces, .transient, .ignoresCycle]
-            window.contentView = Self.card(number: index + 1, screen: screen,
-                                           tint: index == selected ? tint : .secondaryLabelColor)
+            window.contentView = Self.card(
+                number: index + 1, screen: screen,
+                tint: index == selected ? tint : .secondaryLabelColor)
             window.alphaValue = 0
             window.orderFrontRegardless()
             return window
@@ -82,8 +85,9 @@ final class ScreenTags {
         digit.alignment = .center
         digit.frame = NSRect(x: 0, y: 46, width: card.width, height: 122)
 
-        let size = NSTextField(labelWithString:
-            "\(Int(screen.frame.width)) × \(Int(screen.frame.height))")
+        let size = NSTextField(
+            labelWithString:
+                "\(Int(screen.frame.width)) × \(Int(screen.frame.height))")
         size.font = .systemFont(ofSize: 15, weight: .medium)
         size.textColor = .white.withAlphaComponent(0.75)
         size.alignment = .center

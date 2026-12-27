@@ -72,12 +72,15 @@ struct Annotation: Identifiable, Equatable {
             case .pen, .highlight, .mosaic, .text, .stepNumber: return nil
             }
         }
-        var acceptsAPIPoints: Bool { self != .mosaic && self != .regionHighlight && self != .text && self != .stepNumber }
+        var acceptsAPIPoints: Bool {
+            self != .mosaic && self != .regionHighlight && self != .text && self != .stepNumber
+        }
 
         var renderLayer: RenderLayer {
             switch self {
             case .mosaic: return .mosaic
-            case .rectangle, .ellipse, .line, .arrow, .highlight, .pen, .regionHighlight, .text, .stepNumber: return .drawing
+            case .rectangle, .ellipse, .line, .arrow, .highlight, .pen, .regionHighlight, .text, .stepNumber:
+                return .drawing
             }
         }
     }
@@ -102,8 +105,9 @@ struct Annotation: Identifiable, Equatable {
         let colors = AnnotationColor.allCases
         let range = kind.widthRange
         let size = (width * Double(max(referenceWidth, 1))).rounded()
-        return AnnotationStyle(width: Int(size.clamped(to: Double(range.lowerBound)...Double(range.upperBound))),
-                               color: colors[colorIndex.clamped(to: 0...(colors.count - 1))])
+        return AnnotationStyle(
+            width: Int(size.clamped(to: Double(range.lowerBound)...Double(range.upperBound))),
+            color: colors[colorIndex.clamped(to: 0...(colors.count - 1))])
     }
 
     func rebased(to crop: CGRect) -> Self {
@@ -133,12 +137,14 @@ extension Annotation {
     /// top-left, which is the space annotations already live in.
     init?(dict: [String: Any]) {
         guard let rawKind = (dict["kind"] as? String)?.lowercased(),
-              let kind = Kind(rawValue: rawKind), kind.acceptsAPIPoints,
-              let rawPoints = dict["points"] as? [[String: Any]] else { return nil }
+            let kind = Kind(rawValue: rawKind), kind.acceptsAPIPoints,
+            let rawPoints = dict["points"] as? [[String: Any]]
+        else { return nil }
 
         let points = rawPoints.compactMap { point -> CGPoint? in
             guard let x = (point["x"] as? NSNumber)?.doubleValue,
-                  let y = (point["y"] as? NSNumber)?.doubleValue else { return nil }
+                let y = (point["y"] as? NSNumber)?.doubleValue
+            else { return nil }
             return CGPoint(x: x.clamped(to: 0...1), y: y.clamped(to: 0...1))
         }
         guard points.count == rawPoints.count, points.count >= 2 else { return nil }
@@ -146,11 +152,12 @@ extension Annotation {
         let width = (dict["width"] as? NSNumber)?.doubleValue ?? 0.004
         // The API's highlight width is one fifth of the rendered band.
         let widthScale: Double = kind == .highlight ? 5 : 1
-        self.init(kind: kind,
-                  points: kind.tracksEveryPoint ? points : [points[0], points[points.count - 1]],
-                  colorIndex: (dict["color"] as? String)
-                      .flatMap { AnnotationColor(rawValue: $0.lowercased()) }?.index ?? 0,
-                  width: width.clamped(to: 0.0005...0.1) * widthScale)
+        self.init(
+            kind: kind,
+            points: kind.tracksEveryPoint ? points : [points[0], points[points.count - 1]],
+            colorIndex: (dict["color"] as? String)
+                .flatMap { AnnotationColor(rawValue: $0.lowercased()) }?.index ?? 0,
+            width: width.clamped(to: 0.0005...0.1) * widthScale)
     }
 }
 
@@ -163,9 +170,10 @@ enum ImageFit {
         }
         let scale = min(container.width / image.width, container.height / image.height)
         let size = CGSize(width: image.width * scale, height: image.height * scale)
-        return CGRect(x: (container.width - size.width) / 2,
-                      y: (container.height - size.height) / 2,
-                      width: size.width, height: size.height)
+        return CGRect(
+            x: (container.width - size.width) / 2,
+            y: (container.height - size.height) / 2,
+            width: size.width, height: size.height)
     }
 
     static func unitPoint(_ point: CGPoint, in rect: CGRect) -> CGPoint {
@@ -176,17 +184,20 @@ enum ImageFit {
 
 enum AnnotationRenderer {
 
-    static func draw(_ annotations: [Annotation], on layer: Annotation.RenderLayer,
-                     in context: GraphicsContext, size: CGSize,
-                     pixelViewport: CGRect?) {
+    static func draw(
+        _ annotations: [Annotation], on layer: Annotation.RenderLayer,
+        in context: GraphicsContext, size: CGSize,
+        pixelViewport: CGRect?
+    ) {
         for annotation in annotations where annotation.kind.renderLayer == layer {
             let color = annotation.color
 
             switch annotation.kind {
             case .pen, .highlight, .rectangle, .regionHighlight, .ellipse, .line, .arrow:
                 let stroke = stroke(for: annotation, in: size)
-                context.stroke(stroke.path, with: .color(color.opacity(annotation.kind == .highlight ? 0.35 : 1)),
-                               style: stroke.style)
+                context.stroke(
+                    stroke.path, with: .color(color.opacity(annotation.kind == .highlight ? 0.35 : 1)),
+                    style: stroke.style)
             case .text:
                 annotation.drawText(in: context, size: size)
             case .stepNumber:
@@ -232,8 +243,10 @@ enum AnnotationRenderer {
         let angle = atan2(end.y - start.y, end.x - start.x)
         for offset in [Double.pi * 0.82, -Double.pi * 0.82] {
             path.move(to: end)
-            path.addLine(to: CGPoint(x: end.x + cos(angle + offset) * head,
-                                     y: end.y + sin(angle + offset) * head))
+            path.addLine(
+                to: CGPoint(
+                    x: end.x + cos(angle + offset) * head,
+                    y: end.y + sin(angle + offset) * head))
         }
         return path
     }
@@ -251,28 +264,32 @@ extension NSImage {
         let renderSize = pixelViewport?.size ?? size
         let scale = size.width > 0 ? renderSize.width / size.width : 1
         let legend = ShotStepLegend(annotations: annotations, scale: scale)
-        let outputSize = CGSize(width: renderSize.width + legend.size.width,
-                                height: max(renderSize.height, legend.size.height))
+        let outputSize = CGSize(
+            width: renderSize.width + legend.size.width,
+            height: max(renderSize.height, legend.size.height))
         let canvas = AnnotatedImage(image: self, preview: .init(annotations: annotations), pixelViewport: pixelViewport)
             .frame(width: renderSize.width, height: renderSize.height)
-        let renderer = ImageRenderer(content: HStack(alignment: .top, spacing: 0) {
-            VStack(spacing: 0) {
-                canvas
-                if outputSize.height > renderSize.height {
-                    Color.white.frame(width: renderSize.width, height: outputSize.height - renderSize.height)
+        let renderer = ImageRenderer(
+            content: HStack(alignment: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    canvas
+                    if outputSize.height > renderSize.height {
+                        Color.white.frame(width: renderSize.width, height: outputSize.height - renderSize.height)
+                    }
+                }
+                if !legend.rows.isEmpty {
+                    legend
+                        .frame(height: outputSize.height, alignment: .top)
+                        .background(Color.white)
                 }
             }
-            if !legend.rows.isEmpty {
-                legend
-                    .frame(height: outputSize.height, alignment: .top)
-                    .background(Color.white)
-            }
-        }
-        .frame(width: outputSize.width, height: outputSize.height, alignment: .topLeading))
+            .frame(width: outputSize.width, height: outputSize.height, alignment: .topLeading))
         renderer.scale = pixelViewport == nil ? ScreenshotManager.nativeScale(of: self) : 1
         if pixelViewport == nil { return renderer.nsImage }
         guard let pixels = renderer.cgImage else { return nil }
-        let outputPoints = legend.rows.isEmpty ? size
+        let outputPoints =
+            legend.rows.isEmpty
+            ? size
             : CGSize(width: outputSize.width / scale, height: outputSize.height / scale)
         let rep = NSBitmapImageRep(cgImage: pixels)
         rep.size = outputPoints

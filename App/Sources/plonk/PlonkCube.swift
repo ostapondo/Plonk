@@ -16,12 +16,18 @@ struct PlonkCube: View {
     /// Outline width in grid units, scaled with everything else.
     private static let stroke: CGFloat = 2.6
 
-    private static let top = [CGPoint(x: 12, y: 34), CGPoint(x: 50, y: 12),
-                              CGPoint(x: 88, y: 34), CGPoint(x: 50, y: 56)]
-    private static let left = [CGPoint(x: 12, y: 34), CGPoint(x: 50, y: 56),
-                               CGPoint(x: 50, y: 100), CGPoint(x: 12, y: 78)]
-    private static let right = [CGPoint(x: 88, y: 34), CGPoint(x: 50, y: 56),
-                                CGPoint(x: 50, y: 100), CGPoint(x: 88, y: 78)]
+    private static let top = [
+        CGPoint(x: 12, y: 34), CGPoint(x: 50, y: 12),
+        CGPoint(x: 88, y: 34), CGPoint(x: 50, y: 56),
+    ]
+    private static let left = [
+        CGPoint(x: 12, y: 34), CGPoint(x: 50, y: 56),
+        CGPoint(x: 50, y: 100), CGPoint(x: 12, y: 78),
+    ]
+    private static let right = [
+        CGPoint(x: 88, y: 34), CGPoint(x: 50, y: 56),
+        CGPoint(x: 50, y: 100), CGPoint(x: 88, y: 78),
+    ]
 
     var body: some View {
         GeometryReader { geo in
@@ -31,9 +37,11 @@ struct PlonkCube: View {
                 face(Self.left, unit: unit).fill(Ink.zone(0))
                 face(Self.right, unit: unit).fill(Ink.zone(2))
                 outline(unit: unit)
-                    .stroke(Color(red: 0.071, green: 0.063, blue: 0.11),
-                            style: StrokeStyle(lineWidth: Self.stroke * unit,
-                                               lineCap: .round, lineJoin: .round))
+                    .stroke(
+                        Color(red: 0.071, green: 0.063, blue: 0.11),
+                        style: StrokeStyle(
+                            lineWidth: Self.stroke * unit,
+                            lineCap: .round, lineJoin: .round))
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }

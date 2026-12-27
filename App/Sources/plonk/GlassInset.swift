@@ -60,8 +60,9 @@ extension View {
     /// The row a list's arrow keys are on: a rounded wash of the accent,
     /// inset from the panel edge, instead of a full-width bar.
     func rowHighlight(_ on: Bool, radius: CGFloat = 10) -> some View {
-        background(RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(on ? Color.accentColor.opacity(0.16) : Color.clear))
+        background(
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(on ? Color.accentColor.opacity(0.16) : Color.clear))
     }
 
     /// A capsule of glass on macOS 26 and nothing before it, for a view that

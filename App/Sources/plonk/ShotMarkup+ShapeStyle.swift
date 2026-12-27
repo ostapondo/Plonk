@@ -1,24 +1,31 @@
 import SwiftUI
 
 extension ShotMarkup {
-    func strokeStyle(_ kind: Annotation.Kind, in session: ShotAnnotationState, viewWidth: CGFloat,
-                     pixelWidth: CGFloat? = nil) -> Binding<AnnotationStyle>? {
+    func strokeStyle(
+        _ kind: Annotation.Kind, in session: ShotAnnotationState, viewWidth: CGFloat,
+        pixelWidth: CGFloat? = nil
+    ) -> Binding<AnnotationStyle>? {
         guard let path = AnnotationStyles.path(for: kind) else { return nil }
-        let width = AnnotationViewport.referenceWidth(for: kind, viewWidth: viewWidth,
-                                                      pixelWidth: pixelWidth ?? mosaicSource?.viewport.width)
-        return Binding(get: {
-            if let mark = self.interaction.selectedMark, mark.kind == kind {
-                return mark.strokeStyle(referenceWidth: width)
-            }
-            return session.styles[keyPath: path]
-        }, set: { style in
-            self.updateStroke(style, kind: kind, path: path, in: session, referenceWidth: width)
-        })
+        let width = AnnotationViewport.referenceWidth(
+            for: kind, viewWidth: viewWidth,
+            pixelWidth: pixelWidth ?? mosaicSource?.viewport.width)
+        return Binding(
+            get: {
+                if let mark = self.interaction.selectedMark, mark.kind == kind {
+                    return mark.strokeStyle(referenceWidth: width)
+                }
+                return session.styles[keyPath: path]
+            },
+            set: { style in
+                self.updateStroke(style, kind: kind, path: path, in: session, referenceWidth: width)
+            })
     }
 
-    private func updateStroke(_ style: AnnotationStyle, kind: Annotation.Kind,
-                              path: WritableKeyPath<AnnotationStyles, AnnotationStyle>,
-                              in session: ShotAnnotationState, referenceWidth: CGFloat) {
+    private func updateStroke(
+        _ style: AnnotationStyle, kind: Annotation.Kind,
+        path: WritableKeyPath<AnnotationStyles, AnnotationStyle>,
+        in session: ShotAnnotationState, referenceWidth: CGFloat
+    ) {
         let current = session.styles[keyPath: path]
         let next: AnnotationStyle
         if var mark = interaction.selectedMark, mark.kind == kind {
@@ -26,7 +33,8 @@ extension ShotMarkup {
             guard style != previous else { return }
             if style.width != previous.width {
                 if let original = interaction.sizeTransaction?.original,
-                   original.strokeStyle(referenceWidth: referenceWidth).width == style.width {
+                    original.strokeStyle(referenceWidth: referenceWidth).width == style.width
+                {
                     mark.width = original.width
                 } else {
                     mark.width = Double(style.width) / max(referenceWidth, 1)
@@ -44,9 +52,10 @@ extension ShotMarkup {
     }
 
     func mosaicSize(in session: ShotAnnotationState) -> Binding<Int> {
-        Binding(get: {
-            self.interaction.selectedMark?.mosaicBlockSize ?? session.styles.mosaicBlockSize
-        }, set: { self.updateMosaicSize($0, in: session) })
+        Binding(
+            get: {
+                self.interaction.selectedMark?.mosaicBlockSize ?? session.styles.mosaicBlockSize
+            }, set: { self.updateMosaicSize($0, in: session) })
     }
 
     private func updateMosaicSize(_ size: Int, in session: ShotAnnotationState) {

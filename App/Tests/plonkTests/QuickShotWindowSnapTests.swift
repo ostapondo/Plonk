@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -59,10 +60,14 @@ struct QuickShotWindowSnapTests {
             held = shift
         }
         let point = CGPoint(x: 100, y: 100)
-        canvas.mouseDown(with: try mouse(.leftMouseDown, at: point, in: canvas, window: window,
-                                         flags: startWithShift ? .shift : []))
-        canvas.mouseUp(with: try mouse(.leftMouseUp, at: point, in: canvas, window: window,
-                                       flags: startWithShift ? [] : .shift))
+        canvas.mouseDown(
+            with: try mouse(
+                .leftMouseDown, at: point, in: canvas, window: window,
+                flags: startWithShift ? .shift : []))
+        canvas.mouseUp(
+            with: try mouse(
+                .leftMouseUp, at: point, in: canvas, window: window,
+                flags: startWithShift ? [] : .shift))
         #expect(origin == startWithShift)
         #expect(held == !startWithShift)
     }
@@ -77,8 +82,10 @@ struct QuickShotWindowSnapTests {
         }
         let start = CGPoint(x: 100, y: 100)
         canvas.mouseDown(with: try mouse(.leftMouseDown, at: start, in: canvas, window: window, flags: .shift))
-        canvas.mouseDragged(with: try mouse(.leftMouseDragged, at: CGPoint(x: 110, y: 110),
-                                            in: canvas, window: window, flags: .shift))
+        canvas.mouseDragged(
+            with: try mouse(
+                .leftMouseDragged, at: CGPoint(x: 110, y: 110),
+                in: canvas, window: window, flags: .shift))
         #expect(canvas.regionFrame == nil)
         canvas.mouseUp(with: try mouse(.leftMouseUp, at: start, in: canvas, window: window, flags: .shift))
         #expect(released && !canvas.hasSelection)
@@ -88,7 +95,7 @@ struct QuickShotWindowSnapTests {
         CGRect(x: 100, y: 80, width: 500, height: 300),
         CGRect(x: 980, y: 80, width: 500, height: 300),
         CGRect(x: -38, y: -12, width: 1176, height: 734),
-        CGRect(x: 20, y: 38, width: 1060, height: 614)
+        CGRect(x: 20, y: 38, width: 1060, height: 614),
     ])
     func windowToolbarStaysOnScreenEvenWhenItMustOverlap(_ frame: CGRect) {
         let area = CGRect(x: 0, y: 20, width: 1100, height: 650)
@@ -110,9 +117,10 @@ struct QuickShotWindowSnapTests {
     func selectionFeedbackPreservesTheFrozenPixelAndClearsDuringMultiSelect(_ mode: CaptureMode) throws {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.screens.first)
-        let session = QuickShotSession(mode: mode, previousApp: nil, model: AppModel(), lastRegion: nil,
-                                       rememberRegion: { _ in }, folder: { "/tmp" }, onClose: {},
-                                       onEditor: { _, _ in }, onFinish: { _, _ in })
+        let session = QuickShotSession(
+            mode: mode, previousApp: nil, model: AppModel(), lastRegion: nil,
+            rememberRegion: { _ in }, folder: { "/tmp" }, onClose: {},
+            onEditor: { _, _ in }, onFinish: { _, _ in })
         let context = try #require(ShotBitmap.whiteBackgroundContext(width: 500, height: 300))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: screen.frame.size)
         let window = session.addWindow(for: screen, bitmap: bitmap)
@@ -153,9 +161,10 @@ struct QuickShotWindowSnapTests {
 
     private func makeRegionCanvas() throws -> (QuickShotCanvas, NSWindow) {
         _ = NSApplication.shared
-        let context = try #require(CGContext(
-            data: nil, width: 1600, height: 1000, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 1600, height: 1000, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 800, height: 500))
         let frame = CGRect(origin: .zero, size: bitmap.displaySize)
         let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame)
@@ -164,10 +173,14 @@ struct QuickShotWindowSnapTests {
         return (canvas, window)
     }
 
-    private func mouse(_ type: NSEvent.EventType, at point: CGPoint, in view: NSView, window: NSWindow,
-                       flags: NSEvent.ModifierFlags = []) throws -> NSEvent {
-        try #require(NSEvent.mouseEvent(with: type, location: view.convert(point, to: nil), modifierFlags: flags,
-                                         timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                         eventNumber: 0, clickCount: 1, pressure: 1))
+    private func mouse(
+        _ type: NSEvent.EventType, at point: CGPoint, in view: NSView, window: NSWindow,
+        flags: NSEvent.ModifierFlags = []
+    ) throws -> NSEvent {
+        try #require(
+            NSEvent.mouseEvent(
+                with: type, location: view.convert(point, to: nil), modifierFlags: flags,
+                timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 0, clickCount: 1, pressure: 1))
     }
 }

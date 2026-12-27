@@ -25,8 +25,9 @@ extension VoiceCommand {
             guard let range = words.firstRange(of: candidate.words) else { continue }
             let rest = Array(words[..<range.lowerBound]) + Array(words[range.upperBound...])
             guard isPlain(rest),
-                  !rest.contains(where: placementWords.contains),
-                  !rest.contains(where: { number($0) != nil }) else { continue }
+                !rest.contains(where: placementWords.contains),
+                !rest.contains(where: { number($0) != nil })
+            else { continue }
             return (candidate.number, candidate.name)
         }
         return nil

@@ -1,4 +1,5 @@
 import Testing
+
 @testable import plonk
 
 // The palette's matching is the only part of it that is pure logic, and it is

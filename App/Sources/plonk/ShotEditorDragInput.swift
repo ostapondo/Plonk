@@ -45,8 +45,9 @@ struct ShotEditorDragInput: NSViewRepresentable {
         override func updateTrackingAreas() {
             super.updateTrackingAreas()
             if let pointerArea { removeTrackingArea(pointerArea) }
-            let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseMoved, .cursorUpdate],
-                                      owner: self, userInfo: nil)
+            let area = NSTrackingArea(
+                rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseMoved, .cursorUpdate],
+                owner: self, userInfo: nil)
             addTrackingArea(area)
             pointerArea = area
         }
@@ -58,7 +59,8 @@ struct ShotEditorDragInput: NSViewRepresentable {
             let image = input.viewport.imageFrame
             let point = convert(event.locationInWindow, from: nil)
             let toolCursor: NSCursor = input.annotation.tool == .text && image.contains(point) ? .iBeam : .arrow
-            let cursor = input.marks.editCursor(at: point, in: input.viewport, tool: input.annotation.tool) ?? toolCursor
+            let cursor =
+                input.marks.editCursor(at: point, in: input.viewport, tool: input.annotation.tool) ?? toolCursor
             cursor.set()
         }
 
@@ -67,8 +69,9 @@ struct ShotEditorDragInput: NSViewRepresentable {
             input.marks.finishText()
             window?.makeFirstResponder(self)
             let point = convert(event.locationInWindow, from: nil)
-            input.marks.beginGesture(at: point, clicks: event.clickCount, in: input.viewport,
-                                     session: input.annotation, captureWidth: input.captureWidth)
+            input.marks.beginGesture(
+                at: point, clicks: event.clickCount, in: input.viewport,
+                session: input.annotation, captureWidth: input.captureWidth)
         }
 
         override func mouseDragged(with event: NSEvent) {
@@ -96,15 +99,18 @@ struct ShotEditorDragInput: NSViewRepresentable {
         override func performKeyEquivalent(with event: NSEvent) -> Bool {
             if window?.firstResponder === self {
                 let marks = input.marks
-                switch ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
-                                      flags: event.modifierFlags, repeating: event.isARepeat) {
+                switch ShotKeyCommand(
+                    keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
+                    flags: event.modifierFlags, repeating: event.isARepeat)
+                {
                 case .undo:
                     marks.stepHistory(redo: false)
                     return true
                 case .redo:
                     marks.stepHistory(redo: true)
                     return true
-                case .copy where marks.draft == nil && (input.annotation.tool == .text || input.annotation.tool == .stepNumber):
+                case .copy
+                where marks.draft == nil && (input.annotation.tool == .text || input.annotation.tool == .stepNumber):
                     input.onCopy?()
                     return input.onCopy != nil
                 default: break

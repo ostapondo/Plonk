@@ -39,9 +39,11 @@ struct MeasureRow: View {
     private let shown: ClosedRange<Int>
     @StateObject private var edit: SettingsNumberEdit
 
-    init(title: LocalizedStringResource, help: LocalizedStringResource? = nil,
-         range: ClosedRange<Double>, unit: Unit = .points, value: Double,
-         commit: @escaping (Double) -> Void) {
+    init(
+        title: LocalizedStringResource, help: LocalizedStringResource? = nil,
+        range: ClosedRange<Double>, unit: Unit = .points, value: Double,
+        commit: @escaping (Double) -> Void
+    ) {
         self.title = title
         self.help = help
         self.unit = unit
@@ -50,9 +52,12 @@ struct MeasureRow: View {
         let minimum = NSDecimalNumber(decimal: unit.reading(range.lowerBound)).intValue
         let maximum = NSDecimalNumber(decimal: unit.reading(range.upperBound)).intValue
         shown = minimum...maximum
-        _edit = StateObject(wrappedValue: SettingsNumberEdit(NumberInputDraft(
-            value: unit.reading(value), minimum: Decimal(minimum), maximum: Decimal(maximum), emptyValue: Decimal(minimum)
-        )))
+        _edit = StateObject(
+            wrappedValue: SettingsNumberEdit(
+                NumberInputDraft(
+                    value: unit.reading(value), minimum: Decimal(minimum), maximum: Decimal(maximum),
+                    emptyValue: Decimal(minimum)
+                )))
     }
 
     var body: some View {
@@ -66,15 +71,18 @@ struct MeasureRow: View {
     private var line: some View {
         SettingRow(title: title) {
             HStack(alignment: .top, spacing: 9) {
-                MeasureSlider(title: title, range: shown,
-                              value: NSDecimalNumber(decimal: edit.draft.value).intValue,
-                              willClick: edit.discardTextEdit,
-                              begin: edit.beginSliderTracking,
-                              move: { edit.previewSliderReading(Decimal($0)) },
-                              end: { edit.endSliderTracking(Decimal($0), commit: save) })
-                    .frame(width: 132, height: 22)
-                SettingsNumberInput(title: title, edit: edit, value: unit.reading(value), unit: unit.suffix,
-                                    allowsStepping: true, commit: save)
+                MeasureSlider(
+                    title: title, range: shown,
+                    value: NSDecimalNumber(decimal: edit.draft.value).intValue,
+                    willClick: edit.discardTextEdit,
+                    begin: edit.beginSliderTracking,
+                    move: { edit.previewSliderReading(Decimal($0)) },
+                    end: { edit.endSliderTracking(Decimal($0), commit: save) }
+                )
+                .frame(width: 132, height: 22)
+                SettingsNumberInput(
+                    title: title, edit: edit, value: unit.reading(value), unit: unit.suffix,
+                    allowsStepping: true, commit: save)
             }
         }
     }

@@ -25,9 +25,11 @@ struct RulerPage: View {
             SettingsCard(title: .rulerDetection, note: .rulerDetectionHelp) {
                 // A count of grey levels, so no unit: "10 pt" would be a lie
                 // and "10 %" a different one.
-                MeasureRow(title: .rulerSensitivity, help: .rulerSensitivityHelp,
-                           range: Self.range, unit: .plain,
-                           value: Double(model.config.rulerEdgeTolerance)) {
+                MeasureRow(
+                    title: .rulerSensitivity, help: .rulerSensitivityHelp,
+                    range: Self.range, unit: .plain,
+                    value: Double(model.config.rulerEdgeTolerance)
+                ) {
                     model.actions?.update(\.rulerEdgeTolerance, to: Int($0))
                 }
             }

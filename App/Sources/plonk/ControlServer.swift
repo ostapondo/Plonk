@@ -84,10 +84,16 @@ final class ControlServer {
 
     private func receive(on conn: NWConnection, buffer: Data) {
         conn.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { [weak self] data, _, isComplete, error in
-            guard let self else { conn.cancel(); return }
+            guard let self else {
+                conn.cancel()
+                return
+            }
             var buf = buffer
             if let data { buf.append(data) }
-            if error != nil || buf.count > Self.maxRequestBytes { conn.cancel(); return }
+            if error != nil || buf.count > Self.maxRequestBytes {
+                conn.cancel()
+                return
+            }
 
             guard let request = Self.parseIfComplete(buf) else {
                 if isComplete { conn.cancel() } else { self.receive(on: conn, buffer: buf) }
@@ -100,8 +106,11 @@ final class ControlServer {
                 return
             }
             if let rejection = APIToken.rejection(for: request, token: self.token) {
-                self.respond(conn, HTTPResponse(status: rejection.status,
-                                                json: ["error": rejection.message]))
+                self.respond(
+                    conn,
+                    HTTPResponse(
+                        status: rejection.status,
+                        json: ["error": rejection.message]))
                 return
             }
             DispatchQueue.main.async {
@@ -126,7 +135,8 @@ final class ControlServer {
     /// Returns nil while the request is still incomplete.
     static func parseIfComplete(_ data: Data) -> HTTPRequest? {
         guard let headerEnd = data.range(of: Data("\r\n\r\n".utf8)),
-              let head = String(data: data[data.startIndex..<headerEnd.lowerBound], encoding: .utf8) else { return nil }
+            let head = String(data: data[data.startIndex..<headerEnd.lowerBound], encoding: .utf8)
+        else { return nil }
         let lines = head.components(separatedBy: "\r\n")
         let parts = (lines.first ?? "").components(separatedBy: " ")
         guard parts.count >= 2 else { return nil }
@@ -143,7 +153,8 @@ final class ControlServer {
         guard bodyData.count >= contentLength else { return nil }
         var body: [String: Any] = [:]
         if contentLength > 0,
-           let parsed = try? JSONSerialization.jsonObject(with: bodyData.prefix(contentLength)) as? [String: Any] {
+            let parsed = try? JSONSerialization.jsonObject(with: bodyData.prefix(contentLength)) as? [String: Any]
+        {
             body = parsed
         }
         return HTTPRequest(method: parts[0], path: parts[1], headers: headers, body: body)
@@ -154,8 +165,10 @@ final class ControlServer {
             handOff(conn)
             return
         }
-        let body = (try? JSONSerialization.data(withJSONObject: response.json, options: [.sortedKeys])) ?? Data("{}".utf8)
-        let head = "HTTP/1.1 \(response.status) \(Self.reason(response.status))\r\n"
+        let body =
+            (try? JSONSerialization.data(withJSONObject: response.json, options: [.sortedKeys])) ?? Data("{}".utf8)
+        let head =
+            "HTTP/1.1 \(response.status) \(Self.reason(response.status))\r\n"
             + "Content-Type: application/json\r\n"
             + "Content-Length: \(body.count)\r\n"
             + "Connection: close\r\n\r\n"

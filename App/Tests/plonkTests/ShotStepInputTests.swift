@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -14,12 +15,15 @@ struct ShotStepInputTests {
         marks.interaction.begin(.rectangle, at: CGPoint(x: 0.25, y: 0.25), color: 0, width: 0.01)
         marks.interaction.end(at: CGPoint(x: 0.5, y: 0.5))
         let shape = try #require(marks.interaction.selectedMark)
-        let badge = marks.interaction.placeStep(at: CGPoint(x: 0.5, y: 0.5), color: .red,
-                                                captureWidth: image.width, diameter: 23)
+        let badge = marks.interaction.placeStep(
+            at: CGPoint(x: 0.5, y: 0.5), color: .red,
+            captureWidth: image.width, diameter: 23)
 
         let corner = CGPoint(x: 200, y: 150)
-        try #require(marks.beginGesture(at: corner, clicks: 1, in: viewport, session: state,
-                                        captureWidth: image.width))
+        try #require(
+            marks.beginGesture(
+                at: corner, clicks: 1, in: viewport, session: state,
+                captureWidth: image.width))
         #expect(marks.interaction.dragTarget != nil)
         marks.endGesture(at: CGPoint(x: 300, y: 225), shift: false, clicks: 1)
         #expect(marks.history.annotation(id: shape.id)?.points.last == CGPoint(x: 0.75, y: 0.75))
@@ -55,18 +59,21 @@ struct ShotStepInputTests {
         window.makeFirstResponder(canvas)
 
         func key(_ code: Int, _ text: String) throws -> NSEvent {
-            try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
-                                         windowNumber: window.windowNumber, context: nil, characters: text,
-                                         charactersIgnoringModifiers: text, isARepeat: false, keyCode: UInt16(code)))
+            try #require(
+                NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                    windowNumber: window.windowNumber, context: nil, characters: text,
+                    charactersIgnoringModifiers: text, isARepeat: false, keyCode: UInt16(code)))
         }
 
         func click(at point: CGPoint, count: Int = 1) throws {
             for type: NSEvent.EventType in [.leftMouseDown, .leftMouseUp] {
-                let event = try #require(NSEvent.mouseEvent(with: type, location: canvas.convert(point, to: nil),
-                                                            modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
-                                                            context: nil, eventNumber: 0, clickCount: count, pressure: 1))
-                if type == .leftMouseDown { canvas.mouseDown(with: event) }
-                else { canvas.mouseUp(with: event) }
+                let event = try #require(
+                    NSEvent.mouseEvent(
+                        with: type, location: canvas.convert(point, to: nil),
+                        modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                        context: nil, eventNumber: 0, clickCount: count, pressure: 1))
+                if type == .leftMouseDown { canvas.mouseDown(with: event) } else { canvas.mouseUp(with: event) }
             }
         }
 
@@ -126,13 +133,17 @@ struct ShotStepInputTests {
         let start = tool == .rectangle ? corner : blank
         let end = CGPoint(x: start.x - 35, y: start.y - 35)
         func mouse(_ type: NSEvent.EventType, _ point: CGPoint) throws -> NSEvent {
-            try #require(NSEvent.mouseEvent(with: type, location: canvas.convert(point, to: nil), modifierFlags: [],
-                                             timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                             eventNumber: 0, clickCount: 1, pressure: 1))
+            try #require(
+                NSEvent.mouseEvent(
+                    with: type, location: canvas.convert(point, to: nil), modifierFlags: [],
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: 1, pressure: 1))
         }
-        let escape = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
-                                                  windowNumber: window.windowNumber, context: nil, characters: "\u{1b}",
-                                                  charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53))
+        let escape = try #require(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: "\u{1b}",
+                charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53))
         canvas.mouseDown(with: try mouse(.leftMouseDown, start))
         canvas.mouseDragged(with: try mouse(.leftMouseDragged, end))
         if tool == .rectangle { #expect(marks.interaction.live?.id == original.first?.id) }
@@ -152,26 +163,32 @@ struct ShotStepInputTests {
     }
 
     private func makeCanvas(editor: Bool, state: ShotAnnotationState)
-        throws -> (window: NSWindow, canvas: NSView, image: CGRect, marks: ShotMarkup) {
+        throws -> (window: NSWindow, canvas: NSView, image: CGRect, marks: ShotMarkup)
+    {
         let area = CGRect(x: 0, y: 0, width: 900, height: 600)
         let region = CGRect(x: 250, y: 150, width: 400, height: 250)
         if editor {
             let marks = ShotMarkup()
-            let canvas = ShotEditorDragInput.InputView(.init(
-                viewport: AnnotationViewport(image: region, pixels: CGRect(origin: .zero, size: region.size)), marks: marks, annotation: state,
-                captureWidth: region.width
-            ))
+            let canvas = ShotEditorDragInput.InputView(
+                .init(
+                    viewport: AnnotationViewport(image: region, pixels: CGRect(origin: .zero, size: region.size)),
+                    marks: marks, annotation: state,
+                    captureWidth: region.width
+                ))
             let window = NSWindow(contentRect: area, styleMask: .borderless, backing: .buffered, defer: false)
             window.contentView = canvas
             canvas.updateTextViewport()
             return (window, canvas, region, marks)
         }
-        let context = try #require(CGContext(data: nil, width: 900, height: 600, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 900, height: 600, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: area.size)
-        let window = QuickShotWindow(frame: area, visibleFrame: area, bitmap: bitmap,
-                                     model: AppModel(), annotation: state)
+        let window = QuickShotWindow(
+            frame: area, visibleFrame: area, bitmap: bitmap,
+            model: AppModel(), annotation: state)
         window.canvas.select(region)
         return (window, window.canvas, region, window.canvas.marks)
     }

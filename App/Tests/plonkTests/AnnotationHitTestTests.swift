@@ -1,18 +1,22 @@
 import CoreGraphics
 import Testing
+
 @testable import plonk
 
 struct AnnotationHitTestTests {
     private let view = CGSize(width: 256, height: 128)
     private let pixels = CGRect(x: 16, y: 32, width: 512, height: 256)
 
-    private func mark(_ kind: Annotation.Kind, width: Double, from start: CGPoint = CGPoint(x: 0.25, y: 0.25),
-                      to end: CGPoint = CGPoint(x: 0.75, y: 0.75)) -> Annotation {
+    private func mark(
+        _ kind: Annotation.Kind, width: Double, from start: CGPoint = CGPoint(x: 0.25, y: 0.25),
+        to end: CGPoint = CGPoint(x: 0.75, y: 0.75)
+    ) -> Annotation {
         Annotation(kind: kind, points: [start, end], colorIndex: 0, width: width / view.width)
     }
 
-    @Test(arguments: [Annotation.Kind.rectangle, .ellipse, .line, .arrow, .pen, .highlight],
-          [1.0, 2.0, 4.0, 8.0, 9.0, 12.0, 20.0])
+    @Test(
+        arguments: [Annotation.Kind.rectangle, .ellipse, .line, .arrow, .pen, .highlight],
+        [1.0, 2.0, 4.0, 8.0, 9.0, 12.0, 20.0])
     func strokeReachIncludesTheBoundaryOnBothSides(_ kind: Annotation.Kind, width: Double) {
         let horizontal = kind != .rectangle && kind != .ellipse
         let end = CGPoint(x: 0.75, y: horizontal ? 0.25 : 0.75)
@@ -43,14 +47,16 @@ struct AnnotationHitTestTests {
 
     @Test func artworkWinsOverToleranceAndTheFrontMarkWinsWithinEach() {
         let back = mark(.line, width: 2, to: CGPoint(x: 0.75, y: 0.25))
-        let front = mark(.line, width: 2, from: CGPoint(x: 0.25, y: 35.0 / 128),
-                         to: CGPoint(x: 0.75, y: 35.0 / 128))
+        let front = mark(
+            .line, width: 2, from: CGPoint(x: 0.25, y: 35.0 / 128),
+            to: CGPoint(x: 0.75, y: 35.0 / 128))
         let hit = AnnotationHitTest(annotations: [back, front], selected: nil)
         #expect(hit.frontMark(at: CGPoint(x: 128, y: 32), size: view, viewport: pixels) == back)
         #expect(hit.frontMark(at: CGPoint(x: 128, y: 33.5), size: view, viewport: pixels) == front)
         let overlap = mark(.line, width: 2, to: CGPoint(x: 0.75, y: 0.25))
-        #expect(AnnotationHitTest(annotations: [back, overlap], selected: nil)
-            .frontMark(at: CGPoint(x: 128, y: 32), size: view, viewport: pixels) == overlap)
+        #expect(
+            AnnotationHitTest(annotations: [back, overlap], selected: nil)
+                .frontMark(at: CGPoint(x: 128, y: 32), size: view, viewport: pixels) == overlap)
     }
 
     @Test func toleranceWinsOverTheSelectedDash() throws {
@@ -66,9 +72,11 @@ struct AnnotationHitTestTests {
     func areaReachDependsOnTheActiveTool(_ kind: Annotation.Kind) throws {
         var area = mark(kind, width: 0)
         if kind == .mosaic {
-            let context = try #require(CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 0,
-                                                 space: CGColorSpaceCreateDeviceRGB(),
-                                                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            let context = try #require(
+                CGContext(
+                    data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 0,
+                    space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
             let rect = CGRect(x: 144, y: 96, width: 256, height: 128)
             area.mosaic = ShotMosaic(rect: rect, image: try #require(context.makeImage()), sampledRect: rect)
         }
@@ -82,8 +90,9 @@ struct AnnotationHitTestTests {
         #expect(hit.frontMark(at: CGPoint(x: 128, y: 64), size: view, viewport: pixels) == area)
         #expect(hit.frontMark(at: CGPoint(x: 60, y: 64), size: view, viewport: pixels) == nil)
 
-        let line = mark(.line, width: 1, from: CGPoint(x: 67.0 / 256, y: 0.25),
-                        to: CGPoint(x: 67.0 / 256, y: 0.75))
+        let line = mark(
+            .line, width: 1, from: CGPoint(x: 67.0 / 256, y: 0.25),
+            to: CGPoint(x: 67.0 / 256, y: 0.75))
         let overlap = AnnotationHitTest(annotations: [area, line], selected: nil)
         #expect(overlap.frontMark(at: CGPoint(x: 64, y: 64), size: view, viewport: pixels, drawing: true) == area)
         #expect(overlap.frontMark(at: CGPoint(x: 67, y: 64), size: view, viewport: pixels, drawing: true) == line)

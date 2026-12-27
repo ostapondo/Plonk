@@ -1,12 +1,14 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 struct ControlServerParseTests {
 
     @Test func parsesGetWithoutBody() throws {
-        let request = try #require(ControlServer.parseIfComplete(
-            Data("GET /state HTTP/1.1\r\nHost: localhost\r\n\r\n".utf8)))
+        let request = try #require(
+            ControlServer.parseIfComplete(
+                Data("GET /state HTTP/1.1\r\nHost: localhost\r\n\r\n".utf8)))
         #expect(request.method == "GET")
         #expect(request.path == "/state")
         #expect(request.body.isEmpty)
@@ -15,8 +17,9 @@ struct ControlServerParseTests {
 
     @Test func parsesPostWithJSONBody() throws {
         let body = #"{"on":true}"#
-        let request = try #require(ControlServer.parseIfComplete(
-            Data("POST /awake HTTP/1.1\r\nContent-Length: \(body.utf8.count)\r\n\r\n\(body)".utf8)))
+        let request = try #require(
+            ControlServer.parseIfComplete(
+                Data("POST /awake HTTP/1.1\r\nContent-Length: \(body.utf8.count)\r\n\r\n\(body)".utf8)))
         #expect(request.method == "POST")
         #expect(request.path == "/awake")
         #expect(request.body["on"] as? Bool == true)
@@ -33,8 +36,9 @@ struct ControlServerParseTests {
 
     @Test func caseInsensitiveContentLength() throws {
         let body = #"{"a":1}"#
-        let request = try #require(ControlServer.parseIfComplete(
-            Data("POST /x HTTP/1.1\r\ncontent-length: \(body.utf8.count)\r\n\r\n\(body)".utf8)))
+        let request = try #require(
+            ControlServer.parseIfComplete(
+                Data("POST /x HTTP/1.1\r\ncontent-length: \(body.utf8.count)\r\n\r\n\(body)".utf8)))
         #expect(request.body["a"] as? Int == 1)
     }
 

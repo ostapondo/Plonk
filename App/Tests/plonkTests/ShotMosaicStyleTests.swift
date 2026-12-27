@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import Testing
+
 @testable import plonk
 
 struct ShotMosaicStyleTests {
@@ -9,8 +10,8 @@ struct ShotMosaicStyleTests {
     @Test func legacyConfigKeepsOtherToolsAndNewDefaultPersists() throws {
         let dir = TempDir()
         let json = """
-        {"shotAnnotationStyles":{"rectangle":{"width":11,"color":"green"}}}
-        """
+            {"shotAnnotationStyles":{"rectangle":{"width":11,"color":"green"}}}
+            """
         try Data(json.utf8).write(to: dir.url.appendingPathComponent("config.json"))
         let store = ConfigStore(directory: dir.url)
         store.load()
@@ -32,8 +33,10 @@ struct ShotMosaicStyleTests {
         DragCase(-80, 0, 4), DragCase(0, 240, 64),
     ])
     func dialUsesSignedMovementAndClampsToMosaicBounds(_ drag: DragCase) {
-        #expect(AnnotationStyle.draggedWidth(from: 16, horizontal: drag.horizontal,
-                                             vertical: drag.vertical, in: range) == drag.expected)
+        #expect(
+            AnnotationStyle.draggedWidth(
+                from: 16, horizontal: drag.horizontal,
+                vertical: drag.vertical, in: range) == drag.expected)
     }
 
     @MainActor

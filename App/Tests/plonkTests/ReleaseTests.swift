@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 struct ReleaseVersionTests {
@@ -30,17 +31,22 @@ struct ReleaseVersionTests {
 
 struct ReleaseParsingTests {
 
-    private func feed(tag: String = "v0.0.4", assets: [[String: Any]]? = nil,
-                      extra: [String: Any] = [:]) throws -> Data {
+    private func feed(
+        tag: String = "v0.0.4", assets: [[String: Any]]? = nil,
+        extra: [String: Any] = [:]
+    ) throws -> Data {
         var root: [String: Any] = [
             "tag_name": tag,
             "html_url": "https://github.com/ostapondo/Plonk/releases/tag/\(tag)",
             "body": "Fixes things.",
-            "assets": assets ?? [[
-                "name": "Plonk-0.0.4.zip",
-                "browser_download_url": "https://github.com/ostapondo/Plonk/releases/download/\(tag)/Plonk-0.0.4.zip",
-                "size": 2_400_000,
-            ]],
+            "assets": assets ?? [
+                [
+                    "name": "Plonk-0.0.4.zip",
+                    "browser_download_url":
+                        "https://github.com/ostapondo/Plonk/releases/download/\(tag)/Plonk-0.0.4.zip",
+                    "size": 2_400_000,
+                ]
+            ],
         ]
         root.merge(extra) { _, new in new }
         return try JSONSerialization.data(withJSONObject: root)
@@ -60,8 +66,12 @@ struct ReleaseParsingTests {
     }
 
     @Test func aReleaseWithoutAZipIsRejectedRatherThanGuessedAt() {
-        let assets = [["name": "Plonk-0.0.4.dmg",
-                       "browser_download_url": "https://example.invalid/Plonk.dmg"]]
+        let assets = [
+            [
+                "name": "Plonk-0.0.4.dmg",
+                "browser_download_url": "https://example.invalid/Plonk.dmg",
+            ]
+        ]
         #expect(throws: UpdateError.self) { try Release.parse(feed(assets: assets)) }
         #expect(throws: UpdateError.self) { try Release.parse(feed(assets: [])) }
     }
@@ -96,16 +106,24 @@ struct ReleaseParsingTests {
     }
 
     @Test func aMissingSizeIsZeroRatherThanAFailure() throws {
-        let assets = [["name": "Plonk-0.0.4.zip",
-                       "browser_download_url": "https://example.invalid/Plonk-0.0.4.zip"]]
+        let assets = [
+            [
+                "name": "Plonk-0.0.4.zip",
+                "browser_download_url": "https://example.invalid/Plonk-0.0.4.zip",
+            ]
+        ]
         #expect(try Release.parse(feed(assets: assets)).size == 0)
     }
 
     @Test func theAssetDigestIsCarriedThrough() throws {
         let hash = String(repeating: "ab", count: 32)
-        let assets = [["name": "Plonk-0.0.4.zip",
-                       "browser_download_url": "https://example.invalid/Plonk-0.0.4.zip",
-                       "digest": "sha256:\(hash.uppercased())"]]
+        let assets = [
+            [
+                "name": "Plonk-0.0.4.zip",
+                "browser_download_url": "https://example.invalid/Plonk-0.0.4.zip",
+                "digest": "sha256:\(hash.uppercased())",
+            ]
+        ]
         #expect(try Release.parse(feed(assets: assets)).digest == hash)
     }
 
