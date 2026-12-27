@@ -37,7 +37,7 @@ struct ZoneScreenCards: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(chosen ? .isSelected : [])
-        .help(String(localized: .zoneSetScreenWithSize(index + 1, model.screenDescription(index))))
+        .help(model.screenTitle(index))
     }
 
     private func picture(_ index: Int, chosen: Bool) -> some View {

@@ -18,7 +18,9 @@ struct ShotPage: View {
             }
             button(.shotCaptureRegion, .region).buttonStyle(.chipProminent)
         } content: {
-            Columns {
+            // The folder is a field and a button beside its name, so it needs
+            // more than a column of 780 has.
+            Columns(breakpoint: 600) {
                 capture
                 text
             } trailing: {
@@ -81,7 +83,7 @@ struct ShotPage: View {
     private var output: some View {
         SettingsSection(title: .shotOutput) {
             ToggleRow(title: .shotCopyOnSave, isOn: model.binding(\.shotCopyToClipboard))
-            SettingRow(title: .shotSaveFolder) {
+            SettingRow(title: .shotSaveFolder, titleFirst: true) {
                 HStack(spacing: 12) {
                     // Committed on Return or when focus leaves, so typing a
                     // path does not rewrite the config on every keystroke.

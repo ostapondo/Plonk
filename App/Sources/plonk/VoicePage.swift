@@ -8,7 +8,9 @@ struct VoicePage: View {
     var body: some View {
         PageShell(title: .pageVoice) {
             Columns {
-                SettingsSection(title: .voicePushToTalk, help: .voicePushToTalkHelp) {
+                SettingsSection(
+                    title: .voicePushToTalk, help: .voicePushToTalkHelp, notice: .info(.voiceOnThisMac)
+                ) {
                     ShortcutRows(model: model, actions: HotkeyAction.owned(by: "voice"))
                         .preference(
                             key: HelpTopicsKey.self,

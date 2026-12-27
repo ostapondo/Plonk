@@ -77,5 +77,6 @@ extension LocalizedStringResource {
     static let keysImportRectangleButton = Self.key("keys.importRectangleButton")
     static let keysImportRectangleHelp = Self.key("keys.importRectangleHelp")
     static let keysRectangleURLs = Self.key("keys.rectangleURLs")
+    static let keysRectangleURLsShort = Self.key("keys.rectangleURLsShort")
     static let keysRectangleURLsHelp = Self.key("keys.rectangleURLsHelp")
 }

@@ -24,6 +24,7 @@
 "numberInput.minimum %@ %@" = "%1$@ 低于最小值 %2$@。";
 "numberInput.maximum %@ %@" = "%1$@ 高于最大值 %2$@。";
 "numberInput.withUnit %@ %@" = "%1$@ %2$@";
+"numberInput.withPercent %@" = "%@%%";
 
 /* Pulse: keep the Mac awake, and optionally keep you shown as available. */
 "awake.subtitle" = "在一段时间内让 Mac 保持活跃状态，或者让聊天应用保持在线状态。";
@@ -68,6 +69,7 @@
 "awake.autoWhileCharging" = "接通电源时";
 "awake.autoWhileChargingHelp" = "Mac 接通电源时开启，拔掉电源时关闭。";
 "awake.lidClosed" = "合盖后继续运行";
+"awake.lidClosedShort" = "让整台 Mac 不再睡眠，需要输入一次密码";
 "awake.lidClosedHelp" = "启用后 Mac 不会进入睡眠，系统会要求输入一次密码。关闭此选项或退出 Plonk 后，Mac 恢复正常睡眠。";
 
 "awake.needsAccessibility" = "Plonk 需要辅助功能权限才能发送按键。未授权时，Mac 仍会保持唤醒，聊天应用会继续将你显示为离开状态。";
@@ -130,8 +132,9 @@
 "shot.saveFolder" = "保存位置";
 
 /* Voice. */
-"voice.pushToTalk" = "按住说话";
+"voice.pushToTalk" = "按键通话";
 "voice.pushToTalkHelp" = "按住快捷键说话，松开后可在本机执行常用英文指令，或将识别出的文字发给当前 Agent。你可以在 “连接”标签页选择当前 Agent。语音在本机识别，音频不会被保存，只有最终识别的文字会发给 Agent。首次使用时，macOS 会请求麦克风和语音识别权限。";
+"voice.onThisMac" = "语音在本机识别，不会录音保存";
 "voice.runCommonHere" = "无需 Agent 直接执行";
 "voice.runCommonHereHelp" = "支持离线执行，无需连接 Agent。";
 "voice.straightToPlonk" = "由 Plonk 直接执行";
@@ -156,16 +159,16 @@
 "ai.exclusive" = "只允许当前 Agent 控制";
 "ai.exclusiveHelp" = "其他 Agent 仍可读取状态和截图。";
 "ai.localApi" = "本地 API";
-"ai.anyMcpClient" = "Cursor、Zed 或其他 MCP 客户端";
+"ai.anyMcpClient" = "其他客户端的 MCP 配置";
 "ai.connect" = "连接 Agent";
-"ai.connectHelp" = "在客户端运行下方的一条命令即可。Plonk 支持多个 MCP 客户端同时连接。可在客户端的 MCP 配置中设置 PLONK_AGENT_NAME，为会话命名。";
+"ai.connectHelp" = "在终端运行一次 Claude Code 或 Codex 对应的命令即可。Cursor、Zed 等其他 MCP 客户端，请将最后一行内容填入其 MCP 配置。Plonk 支持多个 MCP 客户端同时连接。可在客户端的 MCP 配置中设置 PLONK_AGENT_NAME，为会话命名。";
 "ai.trySaying" = "可以试着这样说";
 "ai.clickToCopy" = "点击复制示例。";
 "ai.showMore %lld" = "再显示 %lld 条";
 "ai.copied" = "已复制";
 "ai.copy" = "复制";
-"ai.copyFor %@" = "复制用于 %@ 的命令";
-"ai.example1" = "浏览器放在左侧 60% 的区域，终端放右上角，备忘录放右下角。";
+"ai.copyFor %@" = "复制：%@";
+"ai.example1" = "浏览器占左侧 60%，终端放右边。";
 "ai.example2" = "把 VS Code 放到中间的分屏。";
 "ai.example3" = "把当前布局保存为名为 review 的工作区。";
 "ai.example4" = "启动我的 work 工作区。";
@@ -174,12 +177,12 @@
 "ai.example7" = "截取当前屏幕，并圈出看起来有问题的地方。";
 
 /* Pointer and clicks. */
-"mouse.pointerHelp" = "下列功能只读取鼠标输入，既不拦截鼠标点击，也不监听键盘，颜色默认会跟随分屏颜色配置。";
+"mouse.pointerHelp" = "下列功能只读取鼠标输入，既不拦截鼠标点击，也不监听键盘。未单独设置颜色时，会使用分屏页面中设置的分屏颜色；分屏颜色也未设置时，使用强调色。";
 "mouse.clicks" = "鼠标点击提示";
 "mouse.ringClicks" = "显示每次点击";
 "mouse.ringClicksHelp" = "录屏时，让观众看见鼠标点击的位置。";
 "mouse.colour" = "左键颜色";
-"mouse.colourFollowsZones" = "跟随分屏颜色";
+"mouse.colourFollowsZones" = "跟随分屏颜色，未设置时使用强调色";
 "mouse.colourCustom" = "自定义颜色";
 "mouse.useTheZoneColour" = "使用分屏颜色";
 "mouse.rightColour" = "右键颜色";
@@ -345,9 +348,11 @@
 "zones.gapHelp" = "窗口贴靠后四周保留的空间。可在编辑器中为单个布局另设间距。";
 "zones.opacity" = "不透明度";
 "zones.colour" = "颜色";
-"zones.colourFollowsAccent" = "跟随应用的强调色";
+"zones.colourFollowsAccent" = "使用外观页面中选定的强调色";
 "zones.colourCustom" = "自定义颜色";
+"zones.colourByNumber" = "每个分屏使用各自编号的颜色";
 "zones.useTheAccent" = "使用强调色";
+"zones.useZoneColors" = "使用编号颜色";
 "zones.numberTheZones" = "显示分屏编号";
 "zones.everyMonitor" = "在所有显示器上显示";
 "zones.everyMonitorDetail" = "拖动时，所有显示器都会显示分屏，而不只是鼠标所在的显示器。";
@@ -371,7 +376,7 @@
 "appearance.themeNote" = "应用于窗口、浮层提示和分屏遮罩。";
 "appearance.accent" = "强调色";
 "appearance.accentNamed %@" = "强调色 %@";
-"appearance.accentNote" = "分屏遮罩和鼠标工具会跟随强调色。如需区分遮罩和应用界面，可在分屏页面为遮罩单独设置颜色。";
+"appearance.accentNote" = "鼠标工具和标尺会跟随强调色。在这里选定颜色后，分屏遮罩也会跟随；跟随系统强调色时，每个分屏使用各自编号的颜色。如果在分屏页面为遮罩单独设置了颜色，则统一使用该颜色。";
 "appearance.matchSystemAccent" = "跟随系统强调色";
 "appearance.material" = "材质";
 "appearance.liquidGlass" = "液态玻璃";
@@ -397,6 +402,7 @@
 "home.tokenStored" = "只有所有者有权访问此文件";
 "home.reveal" = "显示";
 "home.loopbackOnly" = "本地 API 仅在回环地址上接受连接，拒绝来自浏览器的请求。所有功能都在本机运行，无需账号或云服务，也不收集遥测数据。";
+"home.loopbackShort" = "仅限本机访问，拒绝来自浏览器的请求";
 
 /* The first three steps, shown on Home until they are done. */
 "start.title" = "快速上手";
@@ -408,6 +414,7 @@
 "start.record" = "授予屏幕录制权限";
 "start.recordDetail" = "请在系统设置中授权，让截图、屏幕文字识别和屏幕标尺可以读取屏幕内容。";
 "start.neverAsked" = "Plonk 不会请求完全磁盘访问权限、自动化权限，也不会请求访问钥匙串、通讯录或网络。这里的操作仅在本机处理。";
+"start.neverAskedShort" = "Plonk 不会请求完全磁盘访问权限";
 "start.snap" = "贴靠窗口";
 "start.snapDetail" = "将任一窗口置于最前方后，按 ⌃⌥←，也可将窗口拖到屏幕边缘。";
 "start.agent" = "让 Agent 控制 Plonk";
@@ -524,7 +531,8 @@
 "update.automatically" = "自动检查更新";
 "update.automaticallyDetail" = "启动时检查，此后每天检查一次，网络恢复时也会检查。";
 "update.checks" = "检查更新";
-"update.privacy" = "检查更新是 Plonk 唯一的出站网络请求。Plonk 向 api.github.com 查询最新版本，只发送包含应用名称和版本的 User-Agent，不发送标识符、账号或遥测数据。";
+"update.privacy" = "检查更新是 Plonk 唯一的出站网络请求。Plonk 向 api.github.com 查询最新版本，User-Agent 中只包含应用名称和版本，不含标识符、账号或遥测数据。";
+"update.privacyShort" = "向 api.github.com 查询最新版本，并附上应用名称和版本。关闭后，Plonk 不会自行发起任何网络连接。";
 "update.off" = "关闭自动检查后，Plonk 拒绝 Agent 发起的检查，只有上方按钮可以触发检查。";
 "update.checking" = "正在检查更新";
 "update.upToDate %@" = "Plonk %@ 已是最新版本。";
@@ -594,7 +602,6 @@
 "zoneSet.priority" = "主次分屏";
 "zoneSet.custom" = "自定";
 "zoneSet.emptyState" = "新建布局或复制模板即可开始。";
-"zoneSet.edgeSnappingSubtitle" = "在屏幕边缘贴靠到半屏、四分之一屏或最大化。";
 "zoneSet.nameField" = "名称";
 "zoneSet.showOnScreen" = "在选定的屏幕上显示";
 "zoneSet.emptyCard" = "尚无分屏，请在编辑器中绘制。";
@@ -605,9 +612,8 @@
 "zoneSet.defaultName" = "布局";
 "zoneSet.copyName %@" = "%@ 副本";
 "zoneSet.screen %lld" = "显示器 %lld";
-"zoneSet.screenWithSize %lld %@" = "显示器 %1$lld · %2$@";
 "zoneSet.zoneFacts %@ %@ %lld" = "%1$@ · %2$@ · 间距 %3$lld pt";
-"zoneSet.edgeHint" = "将窗口拖放到靠近屏幕边缘的位置，即可填满对应的半屏。";
+"zoneSet.edgeHint" = "将窗口拖到屏幕左、右或下边缘可填满对应的半屏，拖到上边缘可最大化，拖到靠近角落处可填满四分之一屏。";
 "zoneSet.preview" = "预览";
 "zoneSet.previewHelp" = "在每台显示器上短暂显示其分屏布局。";
 "zoneSet.duplicate" = "创建副本";
@@ -626,6 +632,7 @@
 
 /* The fullscreen zone editor. */
 "zoneEditor.name" = "布局名称";
+"zoneEditor.hint" = "点按上下拆分，右键点按左右拆分，拖动边框调整大小。";
 "zoneEditor.split" = "拆分分屏：点按分成上下两部分，右键点按或按住 ⇧ 点按分成左右两部分。";
 "zoneEditor.resize" = "调整大小：拖动边框或控制点，相邻分屏会随之调整。分隔线靠近二等分、三等分或四等分的位置时会自动对齐，其余情况下停在松手的位置。";
 "zoneEditor.delete" = "删除分屏：点击 ✕，相邻分屏会填补空出的位置。";
@@ -786,6 +793,7 @@
 "keys.importRectangleButton" = "导入";
 "keys.importRectangleHelp" = "可从已安装的 Rectangle 或导出的设置中导入半屏、四角、最大化、居中和还原位置的快捷键。三等分等固定比例在 Plonk 中通过分屏布局实现，不会导入。";
 "keys.rectangleURLs" = "处理 rectangle:// URL";
+"keys.rectangleURLsShort" = "如已安装 Rectangle，会接管其 rectangle:// 链接";
 "keys.rectangleURLsHelp" = "一个 URL 方案一次只能由一个应用处理。开启后，Plonk 会接管 rectangle://，原有 URL 将不再由 Rectangle 处理。关闭时，仍可通过 plonk://execute-action 使用相同的操作名称。";
 "palette.hintNavigate" = "导航";
 "palette.hintRun" = "运行";

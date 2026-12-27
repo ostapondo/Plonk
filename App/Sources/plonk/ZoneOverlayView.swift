@@ -77,18 +77,28 @@ private final class ZoneTileView: NSView {
         didSet {
             guard paint != oldValue, let paint else { return }
             layer?.backgroundColor = paint.fill.cgColor
-            layer?.borderColor = paint.outline?.cgColor
-            layer?.borderWidth = paint.outline == nil ? 0 : ZonePaint.outlineWidth
+            layer?.borderColor = paint.edge?.cgColor
+            layer?.borderWidth = paint.edge == nil ? 0 : 1
+            outline.borderColor = paint.outline?.cgColor
+            outline.isHidden = paint.outline == nil
             labels.forEach { $0.textColor = paint.ink }
         }
     }
     private var labels: [NSTextField] = []
+    /// Under the layer's own border, which Core Animation draws over sublayers.
+    private let outline = CALayer()
 
     init(frame: NSRect, zone: ZoneRect, number: Int?) {
         super.init(frame: frame)
         wantsLayer = true
         layer?.cornerRadius = 10
         layer?.masksToBounds = true
+        outline.frame = CGRect(origin: .zero, size: frame.size)
+        outline.cornerRadius = 10
+        outline.borderWidth = ZonePaint.outlineWidth + 1
+        outline.isHidden = true
+        outline.actions = ["hidden": NSNull(), "borderColor": NSNull()]
+        layer?.addSublayer(outline)
 
         // A name is drawn whether or not the numbers are: it was asked for.
         let layout = ZoneLabels(zone: frame.size, named: zone.name != nil, numbered: number != nil)

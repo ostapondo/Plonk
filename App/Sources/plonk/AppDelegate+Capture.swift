@@ -165,6 +165,7 @@ extension AppDelegate {
     /// crop, which are floating over exactly the area being photographed.
     func hideOwnWindows() -> [NSWindow] {
         suspendCaptureOverlays()
+        statusPanel.close()
         let hidden = (presenter.visible + pinnedWindows + [guidePanel].compactMap { $0 })
             .filter { $0.isVisible }
         hidden.forEach { $0.orderOut(nil) }

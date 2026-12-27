@@ -38,6 +38,8 @@ extension AppDelegate {
     private func setupStatusPanel() {
         statusPanel.content = { [weak self] screen in
             guard let self else { return StatusPanelContent() }
+            // Accessibility granted while the panel is up: now it can be known.
+            if panelTarget.isUnresolved, windows.isTrusted { panelTarget = currentPanelTarget() }
             return StatusPanelContent(model: model, screen: screen, front: panelTarget.front)
         }
         statusPanel.onPress = { [weak self] item, screen in self?.run(item, onScreen: screen) }
@@ -46,6 +48,7 @@ extension AppDelegate {
 
     private func toggleStatusPanel(button: CGRect?, pointer: CGPoint?) {
         guard !statusPanel.isOpen else { return statusPanel.close() }
+        guard !statusPanel.wasJustClosedByIcon else { return }
         // Asked before the panel is up, while the answer is still the window
         // the user was in.
         panelTarget = currentPanelTarget()
@@ -126,4 +129,10 @@ struct PanelTarget {
     var front = StatusPanelContent.Front.none
     var app: NSRunningApplication?
     var window: AXUIElement?
+
+    /// An app is in front, but without the permission its window was not asked for.
+    var isUnresolved: Bool {
+        if case .window = front { return window == nil }
+        return false
+    }
 }

@@ -6,7 +6,7 @@ import SwiftUI
 ///
 ///     Columns { dragging } trailing: { grabMove }
 struct Columns<Leading: View, Trailing: View>: View {
-    var breakpoint: CGFloat = 510
+    var breakpoint: CGFloat = 500
     @ViewBuilder var leading: Leading
     @ViewBuilder var trailing: Trailing
 

@@ -83,6 +83,11 @@ enum PrivacySettings {
     }
 
     static func openScreenRecording() {
+        // Plonk is only on that list once it has asked. The request may wait
+        // for the user to answer.
+        if !CGPreflightScreenCaptureAccess() {
+            DispatchQueue.global(qos: .userInitiated).async { _ = CGRequestScreenCaptureAccess() }
+        }
         open("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
     }
 

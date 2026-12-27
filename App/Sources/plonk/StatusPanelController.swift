@@ -14,6 +14,8 @@ final class StatusPanelController: NSObject {
     /// The icon the panel hangs from.
     private var icon = CGRect.zero
     private(set) var screen = 0
+    /// When a press right beside the icon last closed the panel.
+    private var closedByIconPress = -TimeInterval.infinity
 
     /// What belongs on the panel, asked for again whenever something changes.
     var content: (_ screen: Int) -> StatusPanelContent = { _ in StatusPanelContent() }
@@ -25,6 +27,11 @@ final class StatusPanelController: NSObject {
     }
 
     var isOpen: Bool { window != nil }
+
+    /// Whether the click the icon is reporting is the one that just closed the
+    /// panel. On a second display the icon's place is a guess, so its far side
+    /// can count as outside; the press closes and the release would reopen.
+    var wasJustClosedByIcon: Bool { ProcessInfo.processInfo.systemUptime - closedByIconPress < 0.5 }
 
     /// False when there is nothing to put on the panel.
     func open(under icon: CGRect, screen: Int) -> Bool {
@@ -141,10 +148,10 @@ final class StatusPanelController: NSObject {
     private func watch() {
         let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
         let global = NSEvent.addGlobalMonitorForEvents(matching: clicks) { [weak self] _ in
-            self?.closeUnlessOnIcon()
+            self?.pressedOutside()
         }
         let local = NSEvent.addLocalMonitorForEvents(matching: clicks) { [weak self] event in
-            if let self, event.window !== window { closeUnlessOnIcon() }
+            if let self, event.window !== window { pressedOutside() }
             return event
         }
         monitors = [global, local].compactMap { $0 }
@@ -163,11 +170,18 @@ final class StatusPanelController: NSObject {
         observers.append(
             NotificationCenter.default.addObserver(
                 forName: NSWindow.didResignKeyNotification, object: window, queue: .main
-            ) { [weak self] _ in self?.closeUnlessOnIcon() })
+            ) { [weak self] _ in
+                // With no button down it was not the icon that took them.
+                if NSEvent.pressedMouseButtons == 0 { self?.close() } else { self?.pressedOutside() }
+            })
     }
 
-    private func closeUnlessOnIcon() {
-        guard !StatusPanelPlacement.isOnIcon(NSEvent.mouseLocation, icon: icon) else { return }
+    private func pressedOutside() {
+        let pointer = NSEvent.mouseLocation
+        guard isOpen, !StatusPanelPlacement.isOnIcon(pointer, icon: icon) else { return }
+        if StatusPanelPlacement.isBesideIcon(pointer, icon: icon) {
+            closedByIconPress = ProcessInfo.processInfo.systemUptime
+        }
         close()
     }
 }

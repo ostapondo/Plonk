@@ -91,6 +91,14 @@ struct GettingStartedCard: View {
     /// is never asked for. Two permissions is the whole of it, and this is what
     /// makes that number mean something.
     private var header: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            titleLine
+            NoticeText(.info(.startNeverAskedShort))
+        }
+        .padding(.bottom, 4)
+    }
+
+    private var titleLine: some View {
         HStack(spacing: 8) {
             Text(.startTitle)
                 .font(.system(size: 14, weight: .medium))

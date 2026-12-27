@@ -61,16 +61,20 @@ struct MeasureRow: View {
     }
 
     var body: some View {
-        // The title keeps its line; in a narrow column the slider is shorter.
-        ViewThatFits(in: .horizontal) {
-            row(slider: 110)
-            row(slider: 52)
+        // One row whatever the width and whatever is typed: a second variant of
+        // it would be a second field, without the keyboard and without what was
+        // typed. The same goes for what is wrong with the number, which is why
+        // that has a line of its own.
+        VStack(alignment: .trailing, spacing: 0) {
+            row
+            NumberInputMessage(draft: edit.draft, unit: unit.suffix).padding(.bottom, 8)
         }
     }
 
-    private func row(slider: CGFloat) -> some View {
-        SettingRow(title: title, detail: help) {
-            HStack(alignment: .top, spacing: 12) {
+    /// The title keeps its line; in a narrow column the slider is shorter.
+    private var row: some View {
+        SettingRow(title: title, detail: help, titleFirst: true) {
+            HStack(spacing: 12) {
                 MeasureSlider(
                     title: title, range: shown,
                     value: NSDecimalNumber(decimal: edit.draft.value).intValue,
@@ -79,10 +83,11 @@ struct MeasureRow: View {
                     move: { edit.previewSliderReading(Decimal($0)) },
                     end: { edit.endSliderTracking(Decimal($0), commit: save) }
                 )
-                .frame(width: slider, height: 22)
+                .frame(minWidth: 44, idealWidth: 110, maxWidth: 110)
+                .frame(height: 22)
                 SettingsNumberInput(
                     title: title, edit: edit, value: unit.reading(value), unit: unit.suffix,
-                    allowsStepping: true, commit: save
+                    allowsStepping: true, showsError: false, commit: save
                 )
                 // The same width whatever the unit, so the sliders of a section
                 // line up.

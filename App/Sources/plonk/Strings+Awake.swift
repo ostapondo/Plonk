@@ -49,6 +49,7 @@ extension LocalizedStringResource {
     static let awakeAutoWhileChargingHelp = Self.key("awake.autoWhileChargingHelp")
     static let awakeLidClosed = Self.key("awake.lidClosed")
     static let awakeLidClosedHelp = Self.key("awake.lidClosedHelp")
+    static let awakeLidClosedShort = Self.key("awake.lidClosedShort")
 
     static let awakeNeedsAccessibility = Self.key("awake.needsAccessibility")
     static let awakeOpenSettings = Self.key("awake.openSettings")

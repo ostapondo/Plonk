@@ -22,7 +22,14 @@ extension LocalizedStringResource {
         Self.key("numberInput.maximum \(value) \(maximum)")
     }
 
-    static func numberInputWithUnit(_ value: String, _ unit: String) -> Self {
-        Self.key("numberInput.withUnit \(value) \(unit)")
+    /// A number as it is read: "12 pt", and "100%" where the language writes
+    /// the percent sign without a space.
+    static func numberInputReading(_ value: String, _ unit: String) -> Self {
+        unit == String(localized: .commonPercent)
+            ? numberInputWithPercent(value) : Self.key("numberInput.withUnit \(value) \(unit)")
+    }
+
+    private static func numberInputWithPercent(_ value: String) -> Self {
+        Self.key("numberInput.withPercent \(value)")
     }
 }

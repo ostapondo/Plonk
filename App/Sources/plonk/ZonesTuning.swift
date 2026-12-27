@@ -73,16 +73,7 @@ struct ZonesTuning: View {
             ) {
                 model.actions?.update(\.zoneOpacity, to: $0)
             }
-            ColorRow(
-                title: .zonesColour,
-                fallback: model.config.appearance.accent,
-                following: .zonesColourFollowsAccent,
-                custom: .zonesColourCustom,
-                clearTitle: .zonesUseTheAccent,
-                hex: model.config.zoneColorHex
-            ) {
-                model.actions?.update(\.zoneColorHex, to: $0)
-            }
+            colour
             ToggleRow(
                 title: .zonesNumberTheZones,
                 isOn: model.binding(\.zoneNumbersVisible))
@@ -90,6 +81,23 @@ struct ZonesTuning: View {
                 title: .zonesEveryMonitor,
                 detail: .zonesEveryMonitorDetail,
                 isOn: model.binding(\.zonesOnAllMonitors))
+        }
+    }
+
+    /// What the overlay draws in: the colour set here, the accent once one is
+    /// chosen, and otherwise each zone in its own.
+    private var colour: some View {
+        let accent = ZoneAppearance.color(fromHex: model.config.appearance.accentHex)
+        return ColorRow(
+            title: .zonesColour,
+            fallback: accent ?? Ink.zoneTint(0),
+            several: accent == nil ? (0..<6).map(Ink.zoneTint) : [],
+            following: accent == nil ? .zonesColourByNumber : .zonesColourFollowsAccent,
+            custom: .zonesColourCustom,
+            clearTitle: accent == nil ? .zonesUseZoneColors : .zonesUseTheAccent,
+            hex: model.config.zoneColorHex
+        ) {
+            model.actions?.update(\.zoneColorHex, to: $0)
         }
     }
 

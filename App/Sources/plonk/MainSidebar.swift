@@ -56,7 +56,16 @@ struct MainSidebar: View {
         ) {
             model.selectedPage = navigation.page(opening: destination, from: model.currentPage?.id)
         }
-        .help(destination.id == "agents" ? model.connectedAgents.joined(separator: ", ") : "")
+        .help(help(destination.id))
+    }
+
+    /// The agents by name, and the zone set in full where the badge is cut.
+    private func help(_ id: String) -> String {
+        switch id {
+        case "zones": return fact(id)?.long ?? ""
+        case "agents": return model.connectedAgents.joined(separator: ", ")
+        default: return ""
+        }
     }
 
     /// What a destination says about itself: the set the main screen is on, how
@@ -92,8 +101,11 @@ struct MainSidebar: View {
                 .padding(.top, 10)
                 .padding(.bottom, 2)
             ForEach(model.workspaceNames.prefix(4), id: \.self) { name in
-                SidebarRow(title: name, icon: "play", rail: false) { model.selectedPage = "workspaces" }
-                    .help(String(localized: .appOpenWorkspace(name)))
+                let opens = String(localized: .appOpenWorkspace(name))
+                SidebarRow(title: name, icon: "rectangle.on.rectangle", spoken: opens, rail: false) {
+                    model.selectedPage = "workspaces"
+                }
+                .help(opens)
             }
         }
     }

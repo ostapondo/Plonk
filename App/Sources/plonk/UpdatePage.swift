@@ -55,11 +55,13 @@ struct UpdatePage: View {
                 }
             }
             if hasUpdate && !model.updateNotes.isEmpty { notes }
-            SettingsSection(title: .updateChecks, help: .updateOff, notice: .info(.updatePrivacy)) {
+            SettingsSection(title: .updateChecks, help: .updatePrivacy, notice: .info(.updatePrivacyShort)) {
                 ToggleRow(
                     title: .updateAutomatically,
                     detail: .updateAutomaticallyDetail,
-                    isOn: model.binding(\.updateCheckAutomatically))
+                    isOn: model.binding(\.updateCheckAutomatically)
+                )
+                .transformPreference(HelpTopicsKey.self) { $0.append(HelpTopic(text: .updateOff)) }
             }
         }
     }

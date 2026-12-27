@@ -29,12 +29,7 @@ struct AnnotationStyleSettingRow: View {
                 }
                 stepper
             }
-            if let message = edit.draft.message(unit: kind.sizeControl.unit) {
-                Text(message)
-                    .font(.system(size: 12))
-                    .foregroundStyle(Ink.error)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            NumberInputMessage(draft: edit.draft, unit: kind.sizeControl.unit)
         }
         .font(.system(size: 13))
         .padding(.vertical, 6)
@@ -48,7 +43,9 @@ struct AnnotationStyleSettingRow: View {
                 .disabled(edit.draft.value <= Decimal(kind.widthRange.lowerBound))
             SettingsNumberInput(
                 title: title, edit: edit, value: Decimal(width), unit: kind.sizeControl.unit,
-                allowsStepping: true, width: 34, showsError: false, commit: commit)
+                allowsStepping: true, width: fieldWidth, showsError: false, commit: commit
+            )
+            .frame(width: Self.middle, alignment: .leading)
             button("plus", .annotationIncrease(title), by: 1)
                 .disabled(edit.draft.value >= Decimal(kind.widthRange.upperBound))
         }
@@ -57,6 +54,23 @@ struct AnnotationStyleSettingRow: View {
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .strokeBorder(Ink.line).allowsHitTesting(false))
+    }
+
+    /// Between the minus and the plus.
+    private static let middle: CGFloat = 56
+
+    /// The number is set against the field's trailing edge and the unit follows
+    /// it, so the field ends where the two together stand in the middle. It
+    /// starts at the minus, which leaves the whole left half to click into.
+    private var fieldWidth: CGFloat {
+        let unit = String(localized: kind.sizeControl.unit)
+        return Self.fieldWidth(
+            digits: InputField.width(of: edit.draft.text) + 2 * InputField.inset,
+            after: InputField.gap(before: unit) + InputField.width(of: unit), in: Self.middle)
+    }
+
+    static func fieldWidth(digits: CGFloat, after: CGFloat, in middle: CGFloat) -> CGFloat {
+        min((middle + digits - after) / 2, middle - after)
     }
 
     private func button(_ symbol: String, _ label: LocalizedStringResource, by amount: Int) -> some View {

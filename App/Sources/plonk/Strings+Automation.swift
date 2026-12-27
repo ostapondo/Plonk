@@ -47,6 +47,7 @@ extension LocalizedStringResource {
 
     static let voicePushToTalk = Self.key("voice.pushToTalk")
     static let voicePushToTalkHelp = Self.key("voice.pushToTalkHelp")
+    static let voiceOnThisMac = Self.key("voice.onThisMac")
     static let voiceRunCommonHere = Self.key("voice.runCommonHere")
     static let voiceRunCommonHereHelp = Self.key("voice.runCommonHereHelp")
     static let voiceStraightToPlonk = Self.key("voice.straightToPlonk")

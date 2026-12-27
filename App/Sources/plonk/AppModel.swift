@@ -220,6 +220,12 @@ extension AppModel {
         return name.isEmpty ? String(localized: .zoneSetScreen(index + 1)) : name
     }
 
+    /// The name and the resolution, for a heading and for a name that is cut.
+    func screenTitle(_ index: Int) -> String {
+        [screenName(index), screenDescription(index)].filter { !$0.isEmpty }
+            .joined(separator: String(localized: .commonSeparator))
+    }
+
     func screenSize(_ index: Int) -> CGSize {
         screenSizes.indices.contains(index) ? screenSizes[index] : CGSize(width: 1440, height: 900)
     }

@@ -1,9 +1,8 @@
 import SwiftUI
 
 // Settings, General: one switch per module, the login item, and what macOS has
-// granted. The switches are the same list as the submenu in the menu bar; both
-// read and write Config.disabledFeatures, so neither can disagree with the
-// other.
+// granted. The switches read and write Config.disabledFeatures, which is what
+// the sidebar, the menu, the shortcuts and the API ask.
 
 struct FeaturesPage: View {
     @ObservedObject var model: AppModel
