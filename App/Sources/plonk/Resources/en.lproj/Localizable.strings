@@ -182,14 +182,14 @@
 "ai.example7" = "Screenshot the screen and circle whatever looks broken";
 
 /* Pointer and clicks. */
-"mouse.pointerHelp" = "These only ever read the mouse; nothing is intercepted, so no click or keystroke changes on their account, and no keystroke is watched at all. Anything left without a colour of its own takes the zone colour from the Zones page.";
+"mouse.pointerHelp" = "These only ever read the mouse; nothing is intercepted, so no click or keystroke changes on their account, and no keystroke is watched at all. Anything left without a color of its own takes the zone color from the Zones page.";
 "mouse.clicks" = "Click ring";
 "mouse.ringClicks" = "Ring every click";
 "mouse.ringClicksHelp" = "For screen recordings, where a click is otherwise invisible";
-"mouse.colour" = "Colour";
-"mouse.colourFollowsZones" = "Following the zone colour";
-"mouse.colourCustom" = "A colour of its own";
-"mouse.useTheZoneColour" = "Use the zone colour";
+"mouse.colour" = "Color";
+"mouse.colourFollowsZones" = "Following the zone color";
+"mouse.colourCustom" = "A color of its own";
+"mouse.useTheZoneColour" = "Use the zone color";
 "mouse.rightColour" = "Right clicks";
 "mouse.rightColourFollows" = "Drawn like a left click";
 "mouse.matchLeftClicks" = "Match left clicks";
@@ -206,7 +206,7 @@
 "mouse.crosshairsCard" = "Crosshairs";
 "mouse.crosshairs" = "Crosshairs";
 "mouse.crosshairsHelp" = "Full-width and full-height lines, for lining things up";
-"mouse.crosshairsColour" = "Colour";
+"mouse.crosshairsColour" = "Color";
 "mouse.opacity" = "Opacity";
 "mouse.finding" = "Find pointer";
 "mouse.findingHelp" = "The shortcut below dims the desk and leaves a circle round the pointer for about a second. This is that circle.";
@@ -307,7 +307,7 @@
 "home.launchAtLogin" = "Launch at login";
 "home.launchAtLoginDetail" = "Plonk starts automatically when you log in";
 "home.rectangleTitle" = "Rectangle is set up on this Mac";
-"home.rectangleDetail" = "Its halves, corners, maximize, centre, restore and window gap can come across as they are. Thirds and the rest of the fixed grid are zone sets here, so those are left alone.";
+"home.rectangleDetail" = "Its halves, corners, maximize, center, restore and window gap can come across as they are. Thirds and the rest of the fixed grid are zone sets here, so those are left alone.";
 "home.rectangleTake" = "Take its shortcuts";
 "home.rectangleNotNow" = "Not now";
 "home.rectangleMore" = "What else carries over";
@@ -315,7 +315,7 @@
 /* Zones: the page, and the tuning below it. */
 "zones.behavior" = "Behavior";
 "zones.dragging" = "Dragging";
-"zones.draggingHelp" = "Holding the modifier while dragging inverts the mode, so the other behaviour is always available. Hold ⌘ as well and the zone you started over and the one under the cursor are dropped into as one.";
+"zones.draggingHelp" = "Holding the modifier while dragging inverts the mode, so the other behavior is always available. Hold ⌘ as well and the zone you started over and the one under the cursor are dropped into as one.";
 "zones.dragToSnap" = "Drag to snap";
 "zones.dragToSnapDetail" = "Drop windows into zones or screen edges";
 "zones.showZones" = "Show zones";
@@ -330,7 +330,7 @@
 "zones.shakeToSnapDetail" = "Wiggle a window sideways while dragging it and the zones come up without the modifier";
 "zones.presets" = "Place a window";
 "zones.displaysAndSize" = "Displays and size";
-"zones.displaysAndSizeHelp" = "Throwing keeps the zone number where the other display's set has that zone, and the window's share of the screen otherwise. Larger and smaller change both sides by 30 points about the centre; a side against the screen edge stays there.";
+"zones.displaysAndSizeHelp" = "Throwing keeps the zone number where the other display's set has that zone, and the window's share of the screen otherwise. Larger and smaller change both sides by 30 points about the center; a side against the screen edge stays there.";
 "zones.cycleHalves" = "Repeat to cycle width";
 "zones.cycleHalvesDetail" = "⌃⌥← again takes the left two thirds, then the left third, then the half again. The other three halves do the same";
 "zones.numbered" = "Zones by number";
@@ -352,9 +352,9 @@
 "zones.gap" = "Gap";
 "zones.gapHelp" = "Empty space kept around every snapped window, unless the zone set has a gap of its own";
 "zones.opacity" = "Opacity";
-"zones.colour" = "Colour";
-"zones.colourFollowsAccent" = "Following the app's accent colour";
-"zones.colourCustom" = "A colour of its own";
+"zones.colour" = "Color";
+"zones.colourFollowsAccent" = "Following the app's accent color";
+"zones.colourCustom" = "A color of its own";
 "zones.useTheAccent" = "Use the accent";
 "zones.numberTheZones" = "Number the zones";
 "zones.everyMonitor" = "Show on all screens";
@@ -379,13 +379,13 @@
 "appearance.themeNote" = "Applies to the window, the HUD and the zone overlay";
 "appearance.accent" = "Accent";
 "appearance.accentNamed %@" = "Accent %@";
-"appearance.accentNote" = "The zone overlay and the pointer tools follow the accent. Give the overlay a colour of its own on the Zones page when it needs to stand out from the app.";
+"appearance.accentNote" = "The zone overlay and the pointer tools follow the accent. Give the overlay a color of its own on the Zones page when it needs to stand out from the app.";
 "appearance.matchSystemAccent" = "Match the system accent";
 "appearance.material" = "Material";
 "appearance.liquidGlass" = "Liquid Glass";
 "appearance.liquidGlassDetail" = "The sidebar, cards and buttons are glass that the desktop shows through. Off draws them as solid surfaces.";
 "appearance.liquidGlassUnavailable" = "Needs macOS 26. This Mac draws solid surfaces.";
-"appearance.followSystemAccent" = "Follow the colour chosen in System Settings";
+"appearance.followSystemAccent" = "Follow the color chosen in System Settings";
 "appearance.themeSystem" = "System";
 "appearance.themeLight" = "Light";
 "appearance.themeDark" = "Dark";
@@ -792,7 +792,7 @@
 "keys.fromRectangle" = "From Rectangle";
 "keys.importRectangle" = "Import from Rectangle";
 "keys.importRectangleButton" = "Import";
-"keys.importRectangleHelp" = "Takes the halves, corners, maximize, centre and restore bindings from Rectangle, whether it is installed or you exported its settings. Thirds and the other fixed fractions are a zone set here, so those are left alone.";
+"keys.importRectangleHelp" = "Takes the halves, corners, maximize, center and restore bindings from Rectangle, whether it is installed or you exported its settings. Thirds and the other fixed fractions are a zone set here, so those are left alone.";
 "keys.rectangleURLs" = "Answer rectangle:// URLs";
 "keys.rectangleURLsHelp" = "A URL scheme belongs to one app at a time, so turning this on takes rectangle:// from an installed Rectangle and its own URLs stop working. Off, Plonk still answers plonk://execute-action with the same action names.";
 "palette.hintNavigate" = "navigate";
@@ -818,7 +818,7 @@
    the launch panel, and handed to an agent as the reason beside "ok": false. */
 "launch.alreadyOpen" = "already open";
 "launch.notInstalled %@" = "%@ is not installed";
-"launch.cancelled" = "cancelled";
+"launch.cancelled" = "canceled";
 "launch.noWindow %lld" = "no window appeared within %llds";
 
 /* The ruler, while it is running. */
