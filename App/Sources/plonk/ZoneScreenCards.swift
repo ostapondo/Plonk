@@ -54,7 +54,7 @@ private struct CardGrid: Layout {
     private let spacing: CGFloat = 8
 
     private func card(_ count: Int, in width: CGFloat) -> (columns: Int, width: CGFloat) {
-        let columns = ZoneDrawing.columns(for: count, in: width, minimum: 180, spacing: spacing)
+        let columns = ZoneDrawing.columns(for: count, in: width, minimum: 226, spacing: spacing)
         return (columns, min((width - spacing * CGFloat(columns - 1)) / CGFloat(columns), 240))
     }
 

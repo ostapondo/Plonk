@@ -87,7 +87,7 @@
 "shot.captureRegion" = "Capture region";
 "shot.afterCapture" = "After capture";
 "shot.afterQuickActions" = "Quick Actions";
-"shot.afterEditor" = "Open Editor";
+"shot.afterEditor" = "Open editor";
 "shot.afterOpenEditor" = "Open editor";
 "shot.captureFailed" = "Could not capture the display. Check Screen Recording permission in System Settings.";
 "shot.selectDisplayHint" = "Press F to select the full screen";
@@ -97,21 +97,21 @@
 "shot.copyColorHint" = "Press C to copy the color";
 "shot.restoreRegionHint" = "Press R to restore the last selection";
 "shot.copyFailed" = "Could not copy the screenshot.";
-"shot.scroll" = "Scrolling Capture (S)";
-"shot.scrollTitle" = "Scrolling Capture";
+"shot.scroll" = "Scrolling capture (S)";
+"shot.scrollTitle" = "Scrolling capture";
 "shot.scrollMode" = "Scrolling capture";
 "shot.scrollManual" = "Manual scroll";
 "shot.scrollAutomatic" = "Automatic scroll";
-"shot.scrollStartAutomatic" = "Start Automatic Scroll (Space)";
+"shot.scrollStartAutomatic" = "Start automatic scroll (Space)";
 "shot.scrollResumeManual" = "Switch to Manual Scroll (Space)";
 "shot.scrollSave" = "Save";
-"shot.scrollAccessibility" = "Grant Plonk Accessibility access in System Settings, then start Scrolling Capture again.";
+"shot.scrollAccessibility" = "Grant Plonk Accessibility access in System Settings, then start the scrolling capture again.";
 "shot.scrollTooSmall" = "Select an area of at least 32 × 32 pixels.";
-"shot.scrollFailed" = "Could not start Scrolling Capture.";
+"shot.scrollFailed" = "Could not start the scrolling capture.";
 "shot.scrollCaptureInterrupted" = "Scrolling capture was interrupted. You can keep the captured image.";
 "shot.scrollStalled" = "The image hasn’t changed. Switched to manual scrolling; press Space to scroll automatically again.";
 "shot.scrollRecoveryNeeded" = "Could not join the new frames. Scroll back to the last matched position.";
-"shot.scrollHasMarks" = "Scrolling Capture starts from a selection without marks. Undo the marks first.";
+"shot.scrollHasMarks" = "A scrolling capture starts from a selection without marks. Undo the marks first.";
 "shot.selectionWidth" = "Selection width";
 "shot.selectionHeight" = "Selection height";
 "shot.selectionPixels" = "px";
@@ -125,10 +125,10 @@
 "shot.pinMode" = "Pin screenshot";
 "shot.pinStatic" = "Static";
 "shot.pinDynamic" = "Dynamic";
-"shot.pinStillAction" = "Pin Static";
-"shot.pinLiveAction" = "Pin Dynamic";
+"shot.pinStillAction" = "Pin static";
+"shot.pinLiveAction" = "Pin dynamic";
 "shot.pinUnpin" = "Unpin";
-"shot.pinAgain" = "Pin Again";
+"shot.pinAgain" = "Pin again";
 "shot.pinEditorOpen" = "Finish or close the open screenshot editor first";
 "shot.language" = "Language";
 "shot.languageAutomatic" = "Automatic";
@@ -246,7 +246,7 @@
 "shortcut.ruler" = "Measure the screen";
 "shortcut.guide" = "Show this app's shortcuts";
 "shortcut.commandPalette" = "Open the command palette";
-"shortcut.zoneSetPalette" = "Pick a zone set for this screen";
+"shortcut.zoneSetPalette" = "Pick a zone set for this display";
 "shortcut.nextDisplay" = "Throw to the next display";
 "shortcut.previousDisplay" = "Throw to the previous display";
 "shortcut.larger" = "Larger";
@@ -336,9 +336,9 @@
 "zones.cycleHalves" = "Repeat to cycle width";
 "zones.cycleHalvesDetail" = "⌃⌥← again takes the left two thirds, then the left third, then the half again. The other three halves do the same";
 "zones.numbered" = "Zones by number";
-"zones.numberedHelp" = "The numbers the overlay draws, on whichever screen the front window is on. Hold the first key and the zones stay up: click one, or press its digit while holding, and the front window goes there. ⌃⌥0 gives a window back the frame it had before Plonk first moved it. Click a key field and press the combination; Esc cancels, Delete unbinds.";
+"zones.numberedHelp" = "The numbers the overlay draws, on whichever display the front window is on. Hold the first key and the zones stay up: click one, or press its digit while holding, and the front window goes there. ⌃⌥0 gives a window back the frame it had before Plonk first moved it. Click a key field and press the combination; Esc cancels, Delete unbinds.";
 "zones.switching" = "Zone sets";
-"zones.switchingHelp" = "Applies the set at that place in the list of zone sets, to whichever screen the cursor is on. Windows already sitting in a numbered zone move to where that number is in the new set. The last shortcut puts the same list on screen to pick from, or to open one in the editor.";
+"zones.switchingHelp" = "Applies the set at that place in the list of zone sets, to whichever display the cursor is on. Windows already sitting in a numbered zone move to where that number is in the new set. The last shortcut puts the same list on screen to pick from, or to open one in the editor.";
 "zones.focus" = "Move between windows";
 "zones.focusHelp" = "Focus follows the layout instead of the order things were last used: step to the window that is actually to the left, or cycle through the ones stacked in a zone.";
 "zones.restoreOnDisplayChange" = "Restore on reconnect";
@@ -348,7 +348,7 @@
 "zones.placeNewWindows" = "New windows to last zone";
 "zones.placeNewWindowsDetail" = "Once an app's window has been put in a zone, its next ordinary window lands there too; dialogs and panels stay where they open. Forgotten when Plonk quits";
 "zones.autoFill" = "Fill empty zones";
-"zones.autoFillDetail" = "A window that opens on a screen with a free zone goes into the first one. A rule or a habit for its app comes first; dialogs and panels stay where they open";
+"zones.autoFillDetail" = "A window that opens on a display with a free zone goes into the first one. A rule or a habit for its app comes first; dialogs and panels stay where they open";
 "zones.shortcutsHelp" = "Click a key to change it; Delete unbinds";
 "zones.overlay" = "Look";
 "zones.gap" = "Gap";
@@ -361,8 +361,8 @@
 "zones.useTheAccent" = "Use the accent";
 "zones.useZoneColors" = "Use zone colors";
 "zones.numberTheZones" = "Number the zones";
-"zones.everyMonitor" = "Show on all screens";
-"zones.everyMonitorDetail" = "While dragging, every screen shows its zones, not only the one under the cursor";
+"zones.everyMonitor" = "Show on all displays";
+"zones.everyMonitorDetail" = "While dragging, every display shows its zones, not only the one under the cursor";
 "zones.edgeSpanning" = "Edge spanning";
 "zones.edgeSpanningHelp" = "How near the line between two zones covers both, without holding anything. 0 turns it off";
 "zones.grabAnywhere" = "Grab anywhere";
@@ -376,7 +376,7 @@
 "zones.windows" = "Windows";
 "zones.appRules" = "App rules";
 "zones.rules" = "Open in a zone";
-"zones.rulesHelp" = "An app on this list opens its windows into that zone, and onto that screen if one is named. Matched anywhere in the app's name or bundle id; a rule that names the app exactly wins over a bare word. A rule beats the habit of where the last window went, and both beat filling an empty zone. Ignored apps are left alone even with a rule, and so are dialogs and panels";
+"zones.rulesHelp" = "An app on this list opens its windows into that zone, and onto that display if one is named. Matched anywhere in the app's name or bundle id; a rule that names the app exactly wins over a bare word. A rule beats the habit of where the last window went, and both beat filling an empty zone. Ignored apps are left alone even with a rule, and so are dialogs and panels";
 
 /* Appearance. */
 "appearance.theme" = "Theme";
@@ -455,7 +455,8 @@
 "workspaces.arguments" = "Arguments";
 "workspaces.argumentsHint" = "One per line. Ignored by apps that do not read them.";
 "workspaces.placement %lld %lld %lld %lld" = "%1$lld%% × %2$lld%% at %3$lld,%4$lld";
-"workspaces.onScreen %lld %@" = "screen %1$lld · %2$@";
+"workspaces.deleteTitle %@" = "Delete “%@”?";
+"workspaces.deleteDetail" = "Its windows, links and arguments are forgotten. The apps themselves are not touched. This cannot be undone.";
 
 /* The window itself: sidebar, top bar, and the names of the pages. */
 "app.name" = "Plonk";
@@ -594,9 +595,9 @@
 /* Where apps open: the rules list on the Zones page. */
 "rules.none" = "None";
 "rules.add" = "Add rule";
-"rules.screen" = "Screen";
-"rules.thisScreen" = "The screen it opens on";
-"rules.screenAway" = "A screen that is not attached";
+"rules.screen" = "Display";
+"rules.thisScreen" = "The display it opens on";
+"rules.screenAway" = "A display that is not attached";
 "rules.zone" = "Zone";
 "rules.remove" = "Remove this rule";
 
@@ -610,7 +611,7 @@
 "zoneSet.custom" = "Custom";
 "zoneSet.emptyState" = "Make a set of your own, or duplicate a template";
 "zoneSet.nameField" = "Name";
-"zoneSet.showOnScreen" = "Show on the selected screen";
+"zoneSet.showOnScreen" = "Show on the selected display";
 "zoneSet.emptyCard" = "Empty — draw zones in the editor";
 "zoneSet.rename" = "Rename";
 "zoneSet.edgeSnapping" = "Edge snapping";
@@ -618,17 +619,19 @@
 "zoneSet.moreSets" = "More sets";
 "zoneSet.defaultName" = "Set";
 "zoneSet.copyName %@" = "%@ copy";
-"zoneSet.screen %lld" = "Screen %lld";
+"zoneSet.deleteTitle %@" = "Delete “%@”?";
+"zoneSet.deleteDetail" = "A display that uses it goes back to the default zone set. This cannot be undone.";
+"zoneSet.screen %lld" = "Display %lld";
 "zoneSet.zoneFacts %@ %@ %lld" = "%1$@ · %2$@ · gap %3$lld pt";
-"zoneSet.edgeHint" = "Drop a window at the left, right or bottom edge to fill that half, at the top to maximize it, or near a corner for a quarter.";
+"zoneSet.edgeHint" = "Drop a window at a side or the bottom for half, the top to maximize, a corner for a quarter.";
 "zoneSet.preview" = "Preview";
-"zoneSet.previewHelp" = "Flash every screen's zone set on the screens themselves";
+"zoneSet.previewHelp" = "Flash every display's zone set on the displays themselves";
 "zoneSet.duplicate" = "Duplicate";
 "zoneSet.edit" = "Edit";
 "zoneSet.manage" = "Manage";
 "zoneSet.manageHelp" = "Rename, delete and compare every set";
 "zoneSet.title" = "Zone sets";
-"zoneSet.onThisScreenNow" = "On this screen now";
+"zoneSet.onThisScreenNow" = "On this display now";
 "zoneSet.editThis" = "Edit this set";
 "zoneSet.editCopy" = "Edit a copy of this template";
 "zoneSet.hintPick" = "pick";
@@ -660,8 +663,8 @@
 "shotEditor.intensity" = "Intensity";
 "shotEditor.undo" = "Undo";
 "shotEditor.redo" = "Redo";
-"shotEditor.saveAs" = "Save As";
-"shotEditor.saveToFolder" = "Save to Folder";
+"shotEditor.saveAs" = "Save as";
+"shotEditor.saveToFolder" = "Save to folder";
 "shotEditor.copy" = "Copy";
 "shotEditor.renderFailed" = "Could not render the annotations";
 "shotEditor.writeFailed" = "Could not write the file";
@@ -671,7 +674,7 @@
 "tool.rectangle" = "Rectangle";
 "tool.ellipse" = "Ellipse";
 "tool.highlight" = "Highlight";
-"tool.regionHighlight" = "Highlight Region";
+"tool.regionHighlight" = "Highlight region";
 "tool.mosaic" = "Mosaic";
 
 /* Annotation styles: each tool's default colour and width. */
@@ -680,10 +683,10 @@
 "annotation.stepNumber" = "Step number";
 "annotation.decrease %@" = "Decrease: %@";
 "annotation.increase %@" = "Increase: %@";
-"annotation.colors" = "Annotation Colors";
+"annotation.colors" = "Annotation colors";
 "annotation.widthUnit" = "pt";
 "annotation.pixelUnit" = "px";
-"annotation.mosaicBlockSize" = "Pixel Block Size";
+"annotation.mosaicBlockSize" = "Pixel block size";
 "annotation.pixelValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthTitle %@" = "%@ line width";
@@ -714,8 +717,8 @@
 "palette.theAgent" = "the agent";
 "palette.ask %@ %@" = "Ask %1$@: “%2$@”";
 "palette.launchWorkspace %@" = "Launch workspace “%@”";
-"palette.useZoneSet %@" = "Use zone set “%@” on the main screen";
-"palette.pickZoneSet" = "Pick a zone set for this screen";
+"palette.useZoneSet %@" = "Use zone set “%@” on the main display";
+"palette.pickZoneSet" = "Pick a zone set for this display";
 "palette.editZoneSets" = "Edit zone sets";
 "palette.stopAwake" = "Stop keeping the Mac awake";
 "palette.keepAwake" = "Keep the Mac awake";
@@ -741,7 +744,7 @@
 "hud.savedTo %@" = "Saved to %@";
 "hud.noTextFound" = "No text found there";
 "hud.copied %@" = "Copied: %@";
-"hud.oneScreenOnly" = "Only one screen to jump between";
+"hud.oneScreenOnly" = "Only one display to jump between";
 "hud.listening" = "Listening…";
 "hud.guideNeedsAccessibility" = "The shortcut guide needs Accessibility";
 "hud.hotkeyTaken %@ %@" = "%1$@ taken from %2$@";
@@ -840,8 +843,8 @@
 "ruler.acrossAndDown %@ %@" = "across %1$@ · down %2$@";
 
 /* What the HUD says after a shortcut that could not do what was asked. */
-"hud.edgeSnappingScreen" = "That screen uses edge snapping, so it has no numbered zones";
-"hud.zoneRange %lld" = "That screen has zones 1–%lld";
+"hud.edgeSnappingScreen" = "That display uses edge snapping, so it has no numbered zones";
+"hud.zoneRange %lld" = "That display has zones 1–%lld";
 "hud.neverMoved" = "Plonk has not moved this window";
 "hud.nothingElseInZone" = "Nothing else is in this zone";
 "hud.noZoneSets" = "No zone sets to switch to";
@@ -866,7 +869,7 @@
 /* Stand-in for an app that will not say what it is called. */
 "guide.thisApp" = "This app";
 "editor.toolText" = "Text";
-"editor.toolStepNumber" = "Step Number";
-"editor.stepNote" = "Step Description";
+"editor.toolStepNumber" = "Step number";
+"editor.stepNote" = "Step description";
 "annotation.fontSize" = "Font size";
 "annotation.stepDiameter" = "Size";

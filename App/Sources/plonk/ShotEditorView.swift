@@ -67,7 +67,7 @@ struct ShotEditorView: View {
     private var titleBar: some View {
         Text(.windowScreenshot)
             .font(.system(size: 12, weight: .bold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Ink.secondary)
             .padding(.leading, 88)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: Self.titleHeight)
@@ -232,7 +232,7 @@ struct ShotEditorView: View {
     private var footer: some View {
         HStack(spacing: 8) {
             if let status {
-                Text(status).font(.caption).foregroundStyle(.secondary)
+                Text(status).font(.caption).foregroundStyle(Ink.secondary)
             }
             Spacer()
             ShotEditorOutputButton(title: .shotEditorSaveAs, action: saveAs)

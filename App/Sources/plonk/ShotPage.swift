@@ -18,6 +18,7 @@ struct ShotPage: View {
             }
             button(.shotCaptureRegion, .region).buttonStyle(.chipProminent)
         } content: {
+            if !model.screenRecordingGranted { PermissionNotice.screenRecording }
             // The folder is a field and a button beside its name, so it needs
             // more than a column of 780 has.
             Columns(breakpoint: 600) {

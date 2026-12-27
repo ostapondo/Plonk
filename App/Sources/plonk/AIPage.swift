@@ -78,7 +78,10 @@ struct AIPage: View {
     // MARK: - Connecting
 
     private var connect: some View {
-        SettingsSection(title: .aiConnect, help: .aiConnectHelp) {
+        SettingsSection(
+            title: .aiConnect, help: .aiConnectHelp,
+            notice: model.apiWarning.map { Notice(text: $0, tone: .warning) }
+        ) {
             SettingRow(title: .aiLocalApi) {
                 Text(verbatim: "127.0.0.1:\(ControlServer.port)")
                     .font(.system(size: 13, design: .monospaced))

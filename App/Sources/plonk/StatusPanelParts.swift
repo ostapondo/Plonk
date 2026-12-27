@@ -46,8 +46,6 @@ struct StatusPanelCanvas: View {
             }
             .padding(2)
             .background(well)
-            .opacity(enabled ? 1 : 0.4)
-            .disabled(!enabled)
         }
     }
 
@@ -60,11 +58,12 @@ struct StatusPanelCanvas: View {
         return Button {
             press(.zone(index))
         } label: {
-            ZoneTile(number: index + 1, name: zone.name, size: frame.size, numeral: 22)
+            ZoneTile(number: index + 1, name: zone.name, size: frame.size, numeral: 22, idle: !enabled)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .ringed(hovered == index || selection == .zone(index), radius: 6, colour: .white)
+        .buttonStyle(StillButtonStyle())
+        .disabled(!enabled)
+        .ringed(enabled && hovered == index || selection == .zone(index), radius: 6, colour: .white)
         .onHover { hovered = $0 ? index : hovered == index ? nil : hovered }
         .accessibilityLabel(Text(label(index)))
         .accessibilityFocused(spoken, equals: .zone(index))
@@ -75,6 +74,12 @@ struct StatusPanelCanvas: View {
         guard case .window(let app) = zones.front else { return .shortcutZone(index + 1) }
         return .menuSendToZone(app, index + 1)
     }
+}
+
+/// Draws its label as it is: the plain style fades a disabled one, and the
+/// zone numbers have to stay readable.
+private struct StillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label }
 }
 
 /// One zone set, as its shape. The one in use has its zones' colours.

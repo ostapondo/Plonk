@@ -82,9 +82,9 @@ private struct ThemePreview: View {
     }
 
     private func pane(dark: Bool) -> some View {
-        let panel = dark ? Color(red: 0.105, green: 0.111, blue: 0.108) : Color(red: 0.925, green: 0.931, blue: 0.922)
-        let raised = dark ? Color(red: 0.17, green: 0.18, blue: 0.174) : Color(red: 0.967, green: 0.971, blue: 0.962)
-        let bar = dark ? Color(red: 0.35, green: 0.37, blue: 0.35) : Color(red: 0.76, green: 0.78, blue: 0.75)
+        let panel = dark ? Color(red: 0.094, green: 0.094, blue: 0.102) : Color(red: 0.980, green: 0.980, blue: 0.976)
+        let raised = dark ? Color(red: 0.185, green: 0.185, blue: 0.193) : Color(red: 0.925, green: 0.925, blue: 0.920)
+        let bar = dark ? Color(red: 0.36, green: 0.36, blue: 0.37) : Color(red: 0.76, green: 0.76, blue: 0.755)
         return GeometryReader { geo in
             HStack(spacing: 0) {
                 VStack(spacing: 6) {

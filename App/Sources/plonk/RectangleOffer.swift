@@ -3,7 +3,7 @@ import SwiftUI
 // The one moment a Rectangle user is looking at this app and does not yet know
 // their setup can come with them.
 //
-// The import button lives on the Shortcuts page, which is where it belongs and
+// The import button lives on the Keyboard page, which is where it belongs and
 // also where nobody goes first. Somebody arriving from Rectangle lands on Home,
 // and nothing there said the button existed — so the offer comes to them, on
 // the page they are already on, and only when there is actually a Rectangle

@@ -44,3 +44,25 @@ struct NoticeText: View {
         }
     }
 }
+
+/// A permission a page cannot work without, and the way to grant it.
+struct PermissionNotice: View {
+    let text: LocalizedStringResource
+    let permission: LocalizedStringResource
+    let grant: () -> Void
+
+    static let accessibility = PermissionNotice(
+        text: .workspacesGrantAccessibility, permission: .appAccessibility, grant: PrivacySettings.openAccessibility)
+    static let screenRecording = PermissionNotice(
+        text: .startRecordDetail, permission: .appScreenRecording, grant: PrivacySettings.openScreenRecording)
+
+    var body: some View {
+        HStack(spacing: 12) {
+            NoticeText(.warning(text))
+            Spacer(minLength: 0)
+            Button(String(localized: .appGrant), action: grant)
+                .buttonStyle(.chip)
+                .accessibilityLabel(Text(.appGrantNamed(String(localized: permission))))
+        }
+    }
+}

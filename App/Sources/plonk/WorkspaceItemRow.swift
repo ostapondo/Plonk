@@ -92,8 +92,18 @@ struct WorkspaceItemRow: View {
             localized: .workspacesPlacement(
                 percent(item.w), percent(item.h),
                 percent(item.x), percent(item.y)))
-        guard let screen = item.screen else { return frame }
-        // Counted from one, as every other list of displays is.
-        return String(localized: .workspacesOnScreen(screen + 1, frame))
+        return [display, frame].compactMap { $0 }.joined(separator: String(localized: .commonSeparator))
+    }
+
+    /// Where the window goes back to, by name: a display's number changes when
+    /// another one is unplugged.
+    private var display: String? {
+        guard let saved = item.screen else { return nil }
+        var index: Int? = saved
+        if let uuid = item.screenUUID {
+            index = (0..<model.screenCount).first { ScreenIdentity.uuid(forIndex: $0) == uuid }
+        }
+        guard let index, index < model.screenCount else { return String(localized: .rulesScreenAway) }
+        return model.screenName(index)
     }
 }

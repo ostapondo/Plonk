@@ -9,11 +9,13 @@ struct ZoneTile: View {
     let size: CGSize
     /// The size the number is drawn at where there is room.
     var numeral: CGFloat = 56
+    /// Cannot be used now: the color goes, the number stays readable.
+    var idle = false
 
     var body: some View {
         let layout = ZoneDrawing.tile(size, keys: keysWidth, digits: String(number).count, numeral: numeral)
         RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(Ink.zone(number - 1))
+            .fill(idle ? Ink.control : Ink.zone(number - 1))
             .overlay(alignment: .bottomLeading) { label(layout).padding(layout.padding) }
             .overlay(alignment: .topTrailing) {
                 if layout.showsKeys { KeyCaps(parts: keys, onZone: true).padding(layout.padding) }
@@ -38,7 +40,7 @@ struct ZoneTile: View {
                 Text(name).font(.system(size: 13, weight: .medium)).lineLimit(1)
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(idle ? Ink.secondary : .white)
         // The digits stand on the padding, not on the line's descent.
         .padding(.bottom, -layout.numeral * 0.2)
     }

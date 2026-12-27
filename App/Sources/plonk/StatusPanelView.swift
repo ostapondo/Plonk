@@ -71,11 +71,11 @@ struct StatusPanelView: View {
 
     private func header(_ zones: StatusPanelContent.Zones) -> some View {
         HStack(spacing: 8) {
-            Text(zones.zones.isEmpty ? .zoneSetEdgeSnapping : headline(zones.front))
+            headline(zones)
                 .fontWeight(.medium)
                 .truncationMode(.middle)
             Spacer(minLength: 0)
-            if !zones.zones.isEmpty {
+            if !zones.zones.isEmpty, movable {
                 Text(zones.title).muted().layoutPriority(-1)
             }
         }
@@ -85,11 +85,17 @@ struct StatusPanelView: View {
         .frame(height: StatusPanelLayout.headerHeight, alignment: .top)
     }
 
-    private func headline(_ front: StatusPanelContent.Front) -> LocalizedStringResource {
-        switch front {
-        case .window(let app): return .menuSendTo(app)
-        case .none: return .menuNoWindow
-        case .excluded(let app): return .menuExcluded(app)
+    /// Without Accessibility no window can be sent, so the header only names
+    /// the set.
+    private var movable: Bool { !content.grants.contains(.accessibility) }
+
+    private func headline(_ zones: StatusPanelContent.Zones) -> Text {
+        if zones.zones.isEmpty { return Text(.zoneSetEdgeSnapping) }
+        guard movable else { return Text(zones.title) }
+        switch zones.front {
+        case .window(let app): return Text(.menuSendTo(app))
+        case .none: return Text(.menuNoWindow)
+        case .excluded(let app): return Text(.menuExcluded(app))
         }
     }
 

@@ -39,6 +39,7 @@ struct ZonesPage: View {
         PageShell(verbatim: model.displayName(forZoneSet: assigned ?? ""), subtitle: subtitle) {
             actions
         } content: {
+            if !model.accessibilityGranted { PermissionNotice.accessibility }
             VStack(alignment: .leading, spacing: narrow ? 16 : 20) {
                 let selection = Binding(get: { screen }, set: { chosen = $0 })
                 if narrow {

@@ -25,15 +25,7 @@ struct WorkspacesPage: View {
                 .buttonStyle(.chipProminent)
                 .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
         } content: {
-            if !model.accessibilityGranted {
-                HStack(spacing: 12) {
-                    NoticeText(.warning(.workspacesGrantAccessibility))
-                    Spacer(minLength: 0)
-                    Button(String(localized: .appGrant), action: PrivacySettings.openAccessibility)
-                        .buttonStyle(.chip)
-                        .accessibilityLabel(Text(.appGrantNamed(String(localized: .appAccessibility))))
-                }
-            }
+            if !model.accessibilityGranted { PermissionNotice.accessibility }
             if model.workspaceNames.isEmpty {
                 Text(.workspacesNone)
                     .font(.system(size: 13))

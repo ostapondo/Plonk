@@ -58,9 +58,10 @@ extension LocalizedStringResource {
         Self.key("workspaces.placement \(width) \(height) \(x) \(y)")
     }
 
-    static func workspacesOnScreen(_ screen: Int, _ placement: String) -> LocalizedStringResource {
-        Self.key("workspaces.onScreen \(screen) \(placement)")
+    static func workspacesDeleteTitle(_ name: String) -> LocalizedStringResource {
+        Self.key("workspaces.deleteTitle \(name)")
     }
+    static let workspacesDeleteDetail = Self.key("workspaces.deleteDetail")
 
     static let launchLaunched = Self.key("launch.launched")
     static let launchClose = Self.key("launch.close")

@@ -18,6 +18,7 @@ struct ZoneSetCard: View {
 
     @State private var renaming = false
     @State private var draftName = ""
+    @State private var deleting = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -64,7 +65,15 @@ struct ZoneSetCard: View {
                 action: onPreview)
         }
         if let onEdit { IconButton(symbol: "pencil", label: editTitle, action: onEdit) }
-        if let onDelete { IconButton(symbol: "trash", label: .commonDelete, action: onDelete) }
+        if let onDelete {
+            IconButton(symbol: "trash", label: .commonDelete) { deleting = true }
+                .alert(String(localized: .zoneSetDeleteTitle(name)), isPresented: $deleting) {
+                    Button(String(localized: .commonDelete), role: .destructive, action: onDelete)
+                    Button(String(localized: .commonCancel), role: .cancel) {}
+                } message: {
+                    Text(.zoneSetDeleteDetail)
+                }
+        }
     }
 
     private var picture: some View {

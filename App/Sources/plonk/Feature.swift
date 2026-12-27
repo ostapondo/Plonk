@@ -1,7 +1,7 @@
 import Foundation
 
-// The modules a user can switch off as a whole, from the menu bar or the
-// Features page. One id per module, matching its settings page, so the same
+// The modules a user can switch off as a whole, in Settings > General.
+// One id per module, matching its settings page, so the same
 // word names the page that disappears, the shortcuts that go quiet and the
 // routes an agent is refused.
 //

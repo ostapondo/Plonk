@@ -14,6 +14,7 @@ struct RulerPage: View {
             Button(String(localized: .rulerMeasure)) { model.actions?.startRuler() }
                 .buttonStyle(.chipProminent)
         } content: {
+            if !model.screenRecordingGranted { PermissionNotice.screenRecording }
             RulerPreview(
                 measurement: RulerSample.measurement(tolerance: model.config.rulerEdgeTolerance),
                 tint: Color(nsColor: ZoneAppearance(model.config).tint))

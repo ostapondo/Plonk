@@ -14,6 +14,6 @@ struct PageWordingTests {
         model.screenNames = ["Studio Display", ""]
         model.screenDescriptions = ["5120 × 2880", ""]
         #expect(model.screenTitle(0) == "Studio Display · 5120 × 2880")
-        #expect(model.screenTitle(1) == "Screen 2")
+        #expect(model.screenTitle(1) == "Display 2")
     }
 }

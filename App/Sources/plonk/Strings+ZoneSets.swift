@@ -19,6 +19,10 @@ extension LocalizedStringResource {
     static let zoneSetNewSet = Self.key("zoneSet.newSet")
     static let zoneSetMoreSets = Self.key("zoneSet.moreSets")
     static let zoneSetDefaultName = Self.key("zoneSet.defaultName")
+    static func zoneSetDeleteTitle(_ name: String) -> LocalizedStringResource {
+        Self.key("zoneSet.deleteTitle \(name)")
+    }
+    static let zoneSetDeleteDetail = Self.key("zoneSet.deleteDetail")
     static let zoneSetEdgeHint = Self.key("zoneSet.edgeHint")
     static let zoneSetPreview = Self.key("zoneSet.preview")
     static let zoneSetPreviewHelp = Self.key("zoneSet.previewHelp")

@@ -14,6 +14,7 @@ struct WorkspaceCard: View {
     let onRenamed: (String) -> Void
     @State private var renaming = false
     @State private var draft = ""
+    @State private var deleting = false
 
     private var items: [WorkspaceItem] { model.config.workspaces[name]?.items ?? [] }
 
@@ -25,7 +26,15 @@ struct WorkspaceCard: View {
             if expanded { windows(items) }
         }
         .padding(14)
-        .modifier(CardSurface())
+        .card()
+        .alert(String(localized: .workspacesDeleteTitle(name)), isPresented: $deleting) {
+            Button(String(localized: .commonDelete), role: .destructive) {
+                model.actions?.deleteWorkspace(named: name)
+            }
+            Button(String(localized: .commonCancel), role: .cancel) {}
+        } message: {
+            Text(.workspacesDeleteDetail)
+        }
     }
 
     private func title(_ items: [WorkspaceItem]) -> some View {
@@ -81,9 +90,7 @@ struct WorkspaceCard: View {
                     set: { model.actions?.setWorkspaceMoveExisting($0, for: name) }
                 ))
             Divider()
-            Button(String(localized: .commonDelete), role: .destructive) {
-                model.actions?.deleteWorkspace(named: name)
-            }
+            Button(String(localized: .commonDelete), role: .destructive) { deleting = true }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 14, weight: .medium))
@@ -156,14 +163,5 @@ struct WorkspaceCard: View {
         ]
         if screens > 1 { parts.append(String(localized: .workspacesMonitorCount(screens))) }
         return parts.joined(separator: String(localized: .commonSeparator))
-    }
-}
-
-private struct CardSurface: ViewModifier {
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-        content
-            .background(shape.fill(Ink.panel))
-            .overlay(shape.strokeBorder(Ink.edge).allowsHitTesting(false))
     }
 }

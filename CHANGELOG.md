@@ -38,6 +38,9 @@ What changed in each release, from a user's side. The commit log has the rest.
 - The Agents page shows each command before you copy it.
 - A command bar at the bottom of the window replaces the sidebar's search field.
   Click it or press Command-K to open the command palette.
+- Settings > General shows which permissions Plonk has, with a Grant button for
+  each one missing, and opens Plonk at login.
+- Deleting a workspace or a zone set asks first.
 - Shortcuts are on Settings > Keyboard, with numbered ones such as Zone 1 to 9
   folded into one row. Restore defaults asks before it clears your changes.
   Importing from Rectangle is at the bottom of the page.

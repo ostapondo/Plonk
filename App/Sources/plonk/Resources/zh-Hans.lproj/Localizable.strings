@@ -448,7 +448,8 @@
 "workspaces.arguments" = "启动参数";
 "workspaces.argumentsHint" = "每行一个参数。应用不读取参数时，此设置不会生效。";
 "workspaces.placement %lld %lld %lld %lld" = "%1$lld%% × %2$lld%%，位置（%3$lld, %4$lld）";
-"workspaces.onScreen %lld %@" = "显示器 %1$lld · %2$@";
+"workspaces.deleteTitle %@" = "删除“%@”？";
+"workspaces.deleteDetail" = "其中保存的窗口、链接和参数都会丢失，应用本身不受影响。此操作无法撤销。";
 
 /* The window itself: sidebar, top bar, and the names of the pages. */
 "app.name" = "Plonk";
@@ -611,9 +612,11 @@
 "zoneSet.moreSets" = "更多布局";
 "zoneSet.defaultName" = "布局";
 "zoneSet.copyName %@" = "%@ 副本";
+"zoneSet.deleteTitle %@" = "删除“%@”？";
+"zoneSet.deleteDetail" = "正在使用它的显示器会恢复为默认分屏布局。此操作无法撤销。";
 "zoneSet.screen %lld" = "显示器 %lld";
 "zoneSet.zoneFacts %@ %@ %lld" = "%1$@ · %2$@ · 间距 %3$lld pt";
-"zoneSet.edgeHint" = "将窗口拖到屏幕左、右或下边缘可填满对应的半屏，拖到上边缘可最大化，拖到靠近角落处可填满四分之一屏。";
+"zoneSet.edgeHint" = "将窗口拖到左右或下边缘填满半屏，拖到上边缘最大化，拖到角落填满四分之一屏。";
 "zoneSet.preview" = "预览";
 "zoneSet.previewHelp" = "在每台显示器上短暂显示其分屏布局。";
 "zoneSet.duplicate" = "创建副本";
