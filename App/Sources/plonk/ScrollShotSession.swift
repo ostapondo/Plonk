@@ -3,24 +3,24 @@ import os
 
 @MainActor
 final class ScrollShotSession {
-    private static let log = Logger(subsystem: "dev.plonk.app", category: "ScrollCapture")
+    static let log = Logger(subsystem: "dev.plonk.app", category: "ScrollCapture")
     let region: CGRect
     let source: CGRect
     let view: ScrollShotView
-    private var input: ScrollShotInput
+    var input: ScrollShotInput
     private var inputTap: EventTap?
     private var controls: ScrollShotControls?
-    private var progress: ScrollShotProgress
-    private let endProbe = ScrollShotEndProbe()
-    private var automaticCycle: ScrollShotAutoCycle?
-    private var automaticTarget: (point: CGPoint, windowNumber: Int, wheelSource: CGEventSource)?
-    private var automaticTimer: Timer?
+    var progress: ScrollShotProgress
+    let endProbe = ScrollShotEndProbe()
+    var automaticCycle: ScrollShotAutoCycle?
+    var automaticTarget: (point: CGPoint, windowNumber: Int, wheelSource: CGEventSource)?
+    var automaticTimer: Timer?
     private var snapshot: ScrollShotImage?
     private var capture: Task<Void, Never>?
     private var firstFrameTimeout: Task<Void, Never>?
     private var generation: Task<Void, Never>?
-    private var closed = false
-    private var frameValidAfter: UInt64 = 0
+    var closed = false
+    var frameValidAfter: UInt64 = 0
     var onCancel: (() -> Void)?
     var onRestoreSelection: (() -> Void)?
     var onFinish: ((CGImage, QuickShotOutput) -> Void)?
@@ -167,7 +167,7 @@ final class ScrollShotSession {
         return progress.isCapturing ? .keep : .stop
     }
 
-    private func interrupted(reason: String = "streamEnded") {
+    func interrupted(reason: String = "streamEnded") {
         guard !closed, progress.isCapturing else { return }
         Self.log.debug("stop=\(reason, privacy: .public)")
         stopCapture()
@@ -252,61 +252,5 @@ final class ScrollShotSession {
             stopAutomatic()
         }
         view.update(progress)
-    }
-
-    private func windowNumber(at point: CGPoint) -> Int {
-        NSWindow.windowNumber(at: CGSpace.flip(point), belowWindowWithWindowNumber: 0)
-    }
-
-    private func startAutomatic() {
-        guard let wheelSource = ScrollShotInput.makeAutomaticWheelSource(), let point = input.automaticPoint,
-            let target = CGWindowID(exactly: windowNumber(at: point)),
-            WindowServer.screenshotWindows().contains(where: { $0.id == target })
-        else {
-            automaticTargetLeft()
-            return
-        }
-        automaticTarget = (point, Int(target), wheelSource)
-        endProbe.track(point)
-        automaticCycle = ScrollShotAutoCycle(height: source.height, now: mach_absolute_time())
-        let timer = Timer(timeInterval: 1.0 / Double(ScrollShotAutoCycle.ticksPerSecond), repeats: true) {
-            [weak self] _ in
-            MainActor.assumeIsolated { self?.postAutomaticWheel() }
-        }
-        automaticTimer = timer
-        RunLoop.main.add(timer, forMode: .common)
-    }
-
-    private func postAutomaticWheel() {
-        guard !closed, progress.mode == .automatic, !view.isModeMenuOpen, let target = automaticTarget else { return }
-        guard windowNumber(at: target.point) == target.windowNumber else {
-            automaticTargetLeft()
-            return
-        }
-        if automaticCycle?.hasTimedOut(at: mach_absolute_time()) == true {
-            interrupted(reason: "frameTimeout")
-            return
-        }
-        guard progress.canPostAutomatically, let points = automaticCycle?.nextDelta(),
-            let event = ScrollShotInput.automaticWheel(delta: points, at: target.point, source: target.wheelSource)
-        else { return }
-        event.post(tap: .cgSessionEventTap)
-        automaticCycle?.didPost(points, at: mach_absolute_time())
-    }
-
-    private func automaticTargetLeft() {
-        Self.log.debug("stop=targetLeft")
-        frameValidAfter = mach_absolute_time()
-        endProbe.track(nil)
-        progress.targetLeft()
-        stopAutomatic()
-        view.update(progress)
-    }
-
-    private func stopAutomatic() {
-        automaticTimer?.invalidate()
-        automaticTimer = nil
-        automaticTarget = nil
-        automaticCycle = nil
     }
 }

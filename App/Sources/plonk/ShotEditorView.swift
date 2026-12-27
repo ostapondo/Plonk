@@ -17,18 +17,6 @@ struct ShotEditorView: View {
     @StateObject private var marks: ShotMarkup
     @State private var status: String?
     @State private var fittedWidth: CGFloat?
-    static let minimumSize = CGSize(width: 780, height: 520)
-    private static let titleHeight: CGFloat = 32
-    private static let toolbarHeight: CGFloat = 48
-    private static let footerHeight: CGFloat = 40
-    private static let sideInset: CGFloat = 16
-    private static let canvasInset: CGFloat = 40
-    static func initialSize(for image: CGSize) -> CGSize {
-        CGSize(
-            width: (image.width + 2 * sideInset).clamped(to: 800...1400),
-            height: (image.height + titleHeight + toolbarHeight + footerHeight + 2 * canvasInset).clamped(to: 600...900)
-        )
-    }
 
     init(
         model: AppModel, image: NSImage, history: AnnotationHistory, annotation: ShotAnnotationState?,
