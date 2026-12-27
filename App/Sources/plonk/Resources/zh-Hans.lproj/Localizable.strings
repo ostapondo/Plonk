@@ -247,11 +247,8 @@
 "shortcut.group.halves" = "半屏";
 "shortcut.group.quarters" = "四分之一屏";
 "shortcut.group.wholeScreen" = "整个屏幕";
-"shortcut.group.numberedZones" = "编号分屏";
-"shortcut.group.zoneSets" = "分屏布局";
 "shortcut.group.displays" = "显示器";
 "shortcut.group.size" = "大小";
-"shortcut.group.focus" = "焦点";
 "shortcut.group.pointer" = "鼠标";
 "shortcut.group.guide" = "快捷键指南";
 "shortcut.group.ruler" = "屏幕标尺";

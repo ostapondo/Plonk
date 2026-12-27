@@ -239,7 +239,7 @@
 "shortcut.focusUp" = "Focus the window above";
 "shortcut.focusDown" = "Focus the window below";
 "shortcut.findPointer" = "Find the pointer";
-"shortcut.jumpPointer" = "Jump the pointer to the next screen";
+"shortcut.jumpPointer" = "Jump the pointer to the next display";
 "shortcut.ruler" = "Measure the screen";
 "shortcut.guide" = "Show this app's shortcuts";
 "shortcut.commandPalette" = "Open the command palette";
@@ -254,11 +254,8 @@
 "shortcut.group.halves" = "Halves";
 "shortcut.group.quarters" = "Quarters";
 "shortcut.group.wholeScreen" = "Whole screen";
-"shortcut.group.numberedZones" = "Numbered zones";
-"shortcut.group.zoneSets" = "Zone sets";
 "shortcut.group.displays" = "Displays";
 "shortcut.group.size" = "Size";
-"shortcut.group.focus" = "Focus";
 "shortcut.group.pointer" = "Pointer";
 "shortcut.group.guide" = "Guide";
 "shortcut.group.ruler" = "Ruler";

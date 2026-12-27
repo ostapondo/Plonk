@@ -36,15 +36,15 @@ struct KeyboardGroup: Identifiable {
         KeyboardGroup("halves", .shortcutGroupHalves, [.leftHalf, .rightHalf, .topHalf, .bottomHalf]),
         KeyboardGroup("wholeScreen", .shortcutGroupWholeScreen, [.maximize, .center]),
         KeyboardGroup(
-            "numberedZones", .shortcutGroupNumberedZones, [.run(.zones), .action(.unsnap), .action(.showZones)]),
+            "numberedZones", .zonesNumbered, [.run(.zones), .action(.unsnap), .action(.showZones)]),
         KeyboardGroup(
-            "focus", .shortcutGroupFocus, [.run(.focus), .action(.cycleZone), .action(.cycleZoneBack)]),
+            "focus", .zonesFocus, [.run(.focus), .action(.cycleZone), .action(.cycleZoneBack)]),
     ]
 
     private static let trailing = [
         KeyboardGroup("quarters", .shortcutGroupQuarters, [.topLeft, .topRight, .bottomLeft, .bottomRight]),
         KeyboardGroup("displays", .zonesDisplaysAndSize, [.nextDisplay, .previousDisplay, .larger, .smaller]),
-        KeyboardGroup("zoneSets", .shortcutGroupZoneSets, [.run(.zoneSets), .action(.zoneSetPalette)]),
+        KeyboardGroup("zoneSets", .zonesSwitching, [.run(.zoneSets), .action(.zoneSetPalette)]),
         KeyboardGroup(
             "capture", .keysCaptureAndPointer,
             [.captureRegion, .captureText, .ruler, .findCursor, .jumpCursor, .voice]),
