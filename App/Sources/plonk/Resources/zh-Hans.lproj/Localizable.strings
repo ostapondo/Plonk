@@ -28,6 +28,7 @@
 
 /* Pulse: keep the Mac awake, and optionally keep you shown as available. */
 "awake.subtitle" = "在一段时间内让 Mac 保持活跃状态，或者让聊天应用保持在线状态。";
+"awake.now" = "当前";
 "awake.keepNow" = "保持唤醒";
 "awake.available" = "保持在线状态";
 "awake.availableHelp" = "聊天应用会根据键盘空闲时间更新状态。Plonk 每两分钟发送一次 Shift 按键，让 Slack 和 Teams 不再显示你已离线。";
@@ -53,11 +54,13 @@
 "awake.apps" = "应用列表";
 "awake.appsHelp" = "只要下列应用中有一个在运行，就保持唤醒。最后一个应用退出后关闭。";
 "awake.noApps" = "尚未添加任何应用";
+"awake.addApp" = "添加应用";
 "awake.chooseApp" = "添加应用";
-"awake.addRunning" = "添加正在运行的应用";
+"awake.addRunning" = "正在运行";
 "awake.unnamed" = "未命名";
 "awake.prompt" = "监视";
-"awake.remove" = "停止监视此应用";
+"awake.remove" = "停止监视";
+"awake.removeNamed %@" = "停止监视 %@";
 
 "awake.power" = "电源";
 "awake.keepDisplayOn" = "保持显示器开启";
@@ -130,11 +133,12 @@
 
 /* Voice. */
 "voice.pushToTalk" = "按住说话";
-"voice.pushToTalkHelp" = "按住快捷键说话，松开后可在本机执行常用英文指令，或将识别出的文字发给当前 Agent。你可以在 Agent 与 MCP 页面选择当前 Agent。语音在本机识别，音频不会被保存，只有最终识别的文字会发给 Agent。首次使用时，macOS 会请求麦克风和语音识别权限。";
-"voice.runCommonHere" = "在本机执行常用指令";
+"voice.pushToTalkHelp" = "按住快捷键说话，松开后可在本机执行常用英文指令，或将识别出的文字发给当前 Agent。你可以在 “连接”标签页选择当前 Agent。语音在本机识别，音频不会被保存，只有最终识别的文字会发给 Agent。首次使用时，macOS 会请求麦克风和语音识别权限。";
+"voice.runCommonHere" = "无需 Agent 直接执行";
 "voice.runCommonHereHelp" = "支持离线执行，无需连接 Agent。";
 "voice.straightToPlonk" = "由 Plonk 直接执行";
-"voice.straightToPlonkHelp" = "下方是本机支持的英文指令示例。Plonk 可将窗口放到半屏、四分之一屏或指定编号的分屏，也可还原窗口、切换焦点、切换分屏内的窗口、显示分屏、保持唤醒、截图或按名称启动工作区。涉及多个操作、百分比、指定应用或等待构建完成等请求会交给 Agent。";
+"voice.straightToPlonkHelp" = "“Plonk 能听懂”列出了本机支持的英文指令示例。Plonk 可将窗口放到半屏、四分之一屏或指定编号的分屏，也可还原窗口、切换焦点、切换分屏内的窗口、显示分屏、保持唤醒、截图或按名称启动工作区。涉及多个操作、百分比、指定应用或等待构建完成等请求会交给 Agent。";
+"voice.plonkUnderstands" = "Plonk 能听懂";
 "voice.example1" = "snap this left";
 "voice.example2" = "zone three";
 "voice.example3" = "put it back";
@@ -159,7 +163,10 @@
 "ai.connectHelp" = "在客户端运行下方的一条命令即可。Plonk 支持多个 MCP 客户端同时连接。可在客户端的 MCP 配置中设置 PLONK_AGENT_NAME，为会话命名。";
 "ai.trySaying" = "可以试着这样说";
 "ai.clickToCopy" = "点击复制示例。";
-"ai.copied" = "已复制到剪贴板。";
+"ai.showMore %lld" = "再显示 %lld 条";
+"ai.copied" = "已复制";
+"ai.copy" = "复制";
+"ai.copyFor %@" = "复制用于 %@ 的命令";
 "ai.example1" = "浏览器放在左侧 60% 的区域，终端放右上角，备忘录放右下角。";
 "ai.example2" = "把 VS Code 放到中间的分屏。";
 "ai.example3" = "把当前布局保存为名为 review 的工作区。";
@@ -215,7 +222,7 @@
 "shortcut.bottomRight" = "右下角";
 "shortcut.maximize" = "最大化";
 "shortcut.center" = "居中";
-"shortcut.flashZones" = "显示工作区，按住时可点击分屏";
+"shortcut.flashZones" = "显示分屏，按住时可点击选择";
 "shortcut.captureRegion" = "区域截图";
 "shortcut.captureText" = "复制区域内的文字";
 "shortcut.pushToTalk" = "按住说话";
@@ -370,10 +377,10 @@
 "zones.rulesHelp" = "列表中的应用会将新窗口放入指定分屏。如果规则指定了显示器，也会将窗口移到该显示器。规则可匹配应用名称或包标识符中的任意部分，完全匹配应用名称的规则优先。放置时依次采用应用规则、上次使用的分屏和空分屏。排除列表中的应用、对话框和面板不受规则影响。";
 
 /* Appearance. */
-"appearance.pageHelp" = "主题决定所有面板的外观，强调色也会应用到分屏遮罩和浮层提示。";
 "appearance.theme" = "主题";
 "appearance.themeNote" = "应用于窗口、浮层提示和分屏遮罩。";
 "appearance.accent" = "强调色";
+"appearance.accentNamed %@" = "强调色 %@";
 "appearance.accentNote" = "分屏遮罩和鼠标工具会跟随强调色。如需区分遮罩和应用界面，可在分屏页面为遮罩单独设置颜色。";
 "appearance.matchSystemAccent" = "跟随系统强调色";
 "appearance.material" = "材质";
@@ -485,8 +492,14 @@
 
 /* The Tools page and the menu bar menu of the same name: one switch per
    module. The detail lines say what goes quiet when a switch is off. */
-"features.help" = "关闭不需要的工具。关闭后，工具会从边栏和菜单栏中隐藏，快捷键也会停用。Agent 调用时会收到停用提示。再次开启时可继续使用原来的设置。";
-"features.switches" = "工具";
+"features.help" = "关闭不需要的功能。关闭后，功能会从边栏和菜单栏中隐藏，快捷键也会停用。Agent 调用时会收到停用提示。再次开启时可继续使用原来的设置。";
+"features.switches" = "功能";
+"features.startup" = "启动";
+"features.permissions" = "权限";
+"features.granted" = "已授权";
+"features.notGranted" = "未授权";
+"features.accessibilityDetail" = "移动窗口和调整窗口大小";
+"features.screenRecordingDetail" = "截图、复制文字和屏幕标尺";
 "feature.zonesDetail" = "拖动贴靠、窗口排布快捷键和分屏布局，也可以由 Agent 排布窗口。";
 "feature.workspacesDetail" = "保存并启动一组应用和窗口。";
 "feature.shotDetail" = "截图、标注、文字识别和区域置顶。";
@@ -521,10 +534,13 @@
 "update.checkNow" = "立即检查";
 "update.releaseNotes" = "发布说明";
 "update.installHelp" = "安装更新时，Plonk 会从 GitHub 下载新版本，验证签名证书与当前版本一致后再替换，以保留已授予的权限。验证失败时会丢弃下载的版本。";
+"update.version" = "版本";
 "update.whatsNew %@" = "%@ 版的新功能";
 "update.automatically" = "自动检查更新";
 "update.automaticallyDetail" = "启动时检查，此后每天检查一次，网络恢复时也会检查。";
-"update.privacy" = "检查更新是 Plonk 唯一的出站网络请求。Plonk 向 api.github.com 查询最新版本，只发送包含应用名称和版本的 User-Agent，不发送标识符、账号或遥测数据。关闭自动检查后，Plonk 拒绝 Agent 发起的检查，只有上方按钮可以触发检查。";
+"update.checks" = "检查更新";
+"update.privacy" = "检查更新是 Plonk 唯一的出站网络请求。Plonk 向 api.github.com 查询最新版本，只发送包含应用名称和版本的 User-Agent，不发送标识符、账号或遥测数据。";
+"update.off" = "关闭自动检查后，Plonk 拒绝 Agent 发起的检查，只有上方按钮可以触发检查。";
 "update.checking" = "正在检查更新";
 "update.upToDate %@" = "Plonk %@ 已是最新版本。";
 "update.isAvailable %@" = "Plonk %@ 已发布。";
@@ -769,19 +785,22 @@
 
 /* The Keyboard page, which lists every binding in one place. */
 "keys.hotkeys" = "快捷键";
-"keys.hotkeysDetail" = "点击快捷键可打开对应的设置页面。";
-"keys.guide" = "快捷键指南";
+"keys.hotkeysDetail" = "点击快捷键，然后按下新的组合键。按 Esc 保持不变，按 Delete 清除。";
 "keys.guideHelp" = "从最前方应用的菜单读取快捷键，即使该应用没有帮助文档也可以使用。再次按下可关闭。";
-"keys.palette" = "命令面板";
 "keys.paletteHelp" = "输入名称即可运行 Plonk 命令。其他请求可按 ⌘Return 发送给当前 Agent。再次按下快捷键可关闭面板。";
 "keys.restoreDefaults" = "恢复默认设置";
+"keys.zoneRun" = "分屏 1 至 9";
+"keys.zoneSetRun" = "分屏布局 1 至 9";
+"keys.focusRun" = "聚焦该方向的窗口";
+"keys.custom" = "自定义";
+"keys.displaysAndSize" = "显示器与大小";
+"keys.captureAndPointer" = "截取与鼠标";
 "keys.fromRectangle" = "来自 Rectangle";
 "keys.importRectangle" = "从 Rectangle 导入";
 "keys.importRectangleButton" = "导入";
 "keys.importRectangleHelp" = "可从已安装的 Rectangle 或导出的设置中导入半屏、四角、最大化、居中和还原位置的快捷键。三等分等固定比例在 Plonk 中通过分屏布局实现，不会导入。";
-"keys.rectangleURLs" = "同时处理 rectangle:// URL";
+"keys.rectangleURLs" = "处理 rectangle:// URL";
 "keys.rectangleURLsHelp" = "一个 URL 方案一次只能由一个应用处理。开启后，Plonk 会接管 rectangle://，原有 URL 将不再由 Rectangle 处理。关闭时，仍可通过 plonk://execute-action 使用相同的操作名称。";
-"keys.setOnPage %@" = "在 %@ 页面中设置";
 "palette.askTheAgent" = "询问 Agent";
 "palette.hintNavigate" = "导航";
 "palette.hintRun" = "运行";

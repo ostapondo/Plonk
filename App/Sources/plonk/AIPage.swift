@@ -5,7 +5,9 @@ import SwiftUI
 
 struct AIPage: View {
     @ObservedObject var model: AppModel
+    /// What was last copied, for as long as its button says so.
     @State private var copied: String?
+    @State private var showsEveryExample = false
 
     /// Everything the picker can offer: whoever is online, plus the current
     /// pick even when its session is gone, so it can still be cleared.
@@ -23,32 +25,33 @@ struct AIPage: View {
     }
 
     var body: some View {
-        PageShell(title: .pageAI, help: .aiAgentsHelp) {
-            // With nothing connected there is no picker worth showing, and the
-            // useful card is the command that connects something — so that goes
-            // first until it has been run.
-            if agentChoices.isEmpty {
-                connect
-                agents
-            } else {
-                agents
-                connect
+        PageShell(title: .pageAI) {
+            Columns {
+                // With nothing connected there is no picker worth showing, and
+                // the useful section is the one that connects something, so
+                // that goes first until it has been run.
+                if agentChoices.isEmpty {
+                    connect
+                    agents
+                } else {
+                    agents
+                    connect
+                }
+            } trailing: {
+                examples
             }
-            examples
+        }
+        .task(id: copied) {
+            guard copied != nil, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+            copied = nil
         }
     }
 
-    @ViewBuilder
     private var agents: some View {
-        SettingsSection(title: .aiAgents) {
-            if agentChoices.isEmpty {
-                SettingBlock {
-                    Text(.aiNoAgents)
-                        .font(.system(size: 12))
-                        .foregroundStyle(Ink.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } else {
+        SettingsSection(
+            title: .aiAgents, help: .aiAgentsHelp, notice: agentChoices.isEmpty ? .info(.aiNoAgents) : nil
+        ) {
+            if !agentChoices.isEmpty {
                 SettingRow(title: .aiActiveAgent) {
                     SelectMenu(
                         title: .aiActiveAgent, selection: selectedAgent,
@@ -71,62 +74,90 @@ struct AIPage: View {
         }
     }
 
+    // MARK: - Connecting
+
     private var connect: some View {
         SettingsSection(title: .aiConnect, help: .aiConnectHelp) {
             SettingRow(title: .aiLocalApi) {
                 Text(verbatim: "127.0.0.1:\(ControlServer.port)")
-                    .font(.system(size: 11.5, design: .monospaced))
+                    .font(.system(size: 13, design: .monospaced))
                     .foregroundStyle(Ink.secondary)
+                    .textSelection(.enabled)
             }
             command("Claude Code", "claude mcp add plonk -- npx -y plonk-mcp")
             command("Codex CLI", "codex mcp add plonk -- npx -y plonk-mcp")
-            command(
-                String(localized: .aiAnyMcpClient),
-                "command: npx, args: [\"-y\", \"plonk-mcp\"]")
+            command(.aiAnyMcpClient, "command: npx, args: [\"-y\", \"plonk-mcp\"]")
         }
     }
 
-    private func command(_ client: String, _ line: String) -> some View {
-        SettingBlock {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(client).font(.system(size: 12.5))
-                Text(line)
-                    .font(.system(size: 11.5, design: .monospaced))
-                    .textSelection(.enabled)
-                    .foregroundStyle(Ink.secondary)
-            }
+    /// The command itself is in the "?" and on hover: it is worth reading
+    /// before it goes into a terminal, and too long to print on the row.
+    private func command(_ client: LocalizedStringResource, _ line: String) -> some View {
+        SettingRow(title: client, detail: LocalizedStringResource(stringLiteral: line)) {
+            Button(String(localized: copied == line ? .aiCopied : .aiCopy)) { copy(line) }
+                .buttonStyle(.chip)
+                .help(line)
+                .accessibilityLabel(Text(.aiCopyFor(String(localized: client))))
         }
     }
 
-    private var examples: some View {
-        SettingsSection(
-            title: .aiTrySaying,
-            help: .aiClickToCopy,
-            notice: copied == nil ? nil : .info(.aiCopied)
-        ) {
-            ForEach(Array(LocalizedStringResource.aiExamples.enumerated()), id: \.offset) { _, example in
-                SettingBlock {
-                    Button {
-                        let sentence = String(localized: example)
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(sentence, forType: .string)
-                        copied = sentence
-                    } label: {
-                        HStack(spacing: 9) {
-                            Image(systemName: "quote.bubble")
-                                .font(.system(size: 12))
-                                .foregroundStyle(Color.accentColor)
-                            Text(example).font(.system(size: 12.5))
-                            Spacer(minLength: 8)
-                            Image(systemName: "doc.on.doc")
-                                .font(.system(size: 11))
-                                .muted()
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+    private func copy(_ text: String) {
+        NSPasteboard.general.replaceContents(with: text)
+        copied = text
+        AccessibilityNotification.Announcement(String(localized: .aiCopied)).post()
+    }
+
+    // MARK: - Examples
+
+    private static let firstExamples = 4
+
+    @ViewBuilder private var examples: some View {
+        let all = LocalizedStringResource.aiExamples
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsSection(title: .aiTrySaying, help: .aiClickToCopy) {
+                ForEach(
+                    Array(all.prefix(showsEveryExample ? all.count : Self.firstExamples).enumerated()), id: \.offset
+                ) { _, example in
+                    let sentence = String(localized: example)
+                    ExampleRow(sentence: sentence, copied: copied == sentence) { copy(sentence) }
                 }
             }
+            if !showsEveryExample {
+                Button(String(localized: .aiShowMore(all.count - Self.firstExamples))) { showsEveryExample = true }
+                    .buttonStyle(.chip)
+            }
         }
+    }
+}
+
+/// A sentence to say to an agent. The whole row copies it.
+private struct ExampleRow: View {
+    let sentence: String
+    let copied: Bool
+    let copy: () -> Void
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: copy) {
+            HStack(spacing: 8) {
+                Text(sentence)
+                    .font(.system(size: 13))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                ZStack(alignment: .trailing) {
+                    Text(.aiCopied).font(.system(size: 12)).opacity(copied ? 1 : 0)
+                    Image(systemName: "doc.on.doc").font(.system(size: 11)).opacity(hovered && !copied ? 1 : 0)
+                }
+                .muted()
+                .accessibilityHidden(true)
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 40)
+            .contentShape([.interaction, .focusEffect], Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+        .accessibilityHint(Text(.aiClickToCopy))
     }
 }

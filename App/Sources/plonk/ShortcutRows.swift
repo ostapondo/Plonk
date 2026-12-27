@@ -12,6 +12,8 @@ import SwiftUI
 struct ShortcutRows: View {
     @ObservedObject var model: AppModel
     let actions: [HotkeyAction]
+    /// Off for a long list of every shortcut, where the names are enough.
+    var pictured = true
     @State private var recording: HotkeyAction?
 
     var body: some View {
@@ -21,16 +23,10 @@ struct ShortcutRows: View {
     private func row(_ action: HotkeyAction) -> some View {
         let name = name(action)
         return HStack(spacing: 10) {
-            thumbnail(action)
+            if pictured { thumbnail(action) }
             Text(name).font(.system(size: 13)).lineLimit(2)
             Spacer(minLength: 12)
-            if model.unavailableHotkeys.contains(action.rawValue) {
-                Image(systemName: "exclamationmark.triangle")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Ink.warning)
-                    .help(String(localized: .shortcutAlreadyTaken))
-                    .accessibilityLabel(Text(.shortcutAlreadyTaken))
-            }
+            if model.unavailableHotkeys.contains(action.rawValue) { TakenMark() }
             ShortcutField(
                 title: name,
                 parts: model.hotkeyParts[action.rawValue] ?? [],

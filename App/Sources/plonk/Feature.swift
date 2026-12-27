@@ -45,9 +45,9 @@ enum Feature: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .zones: return "square.grid.2x2"
-        case .workspaces: return "rectangle.3.group"
-        case .shot: return "camera.viewfinder"
+        case .zones: return "rectangle.split.2x1"
+        case .workspaces: return "rectangle.on.rectangle"
+        case .shot: return "dot.viewfinder"
         case .mouse: return "cursorarrow.rays"
         case .ruler: return "ruler"
         case .voice: return "mic"

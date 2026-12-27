@@ -35,8 +35,9 @@
 
 /* Pulse: keep the Mac awake, and optionally keep you shown as available. */
 "awake.subtitle" = "One session: hold the Mac up, and optionally hold your chat status at available.";
+"awake.now" = "Now";
 "awake.keepNow" = "Keep awake now";
-"awake.available" = "Also show me as available";
+"awake.available" = "Show me as available";
 "awake.availableHelp" = "Chat apps read how long it is since you last touched the keyboard. This resets that clock with a Shift keypress every two minutes, so Slack and Teams stop showing you as Away";
 "awake.turnOffAfter" = "Turn off after";
 "awake.never" = "Never";
@@ -60,11 +61,13 @@
 "awake.apps" = "Apps";
 "awake.appsHelp" = "Runs while any of the apps below is open, and stops when the last one quits";
 "awake.noApps" = "No apps yet";
+"awake.addApp" = "Add an app";
 "awake.chooseApp" = "Choose app";
-"awake.addRunning" = "Add running app";
+"awake.addRunning" = "Running";
 "awake.unnamed" = "Unnamed";
 "awake.prompt" = "Watch";
-"awake.remove" = "Stop watching this app";
+"awake.remove" = "Stop watching";
+"awake.removeNamed %@" = "Stop watching %@";
 
 "awake.power" = "Power";
 "awake.keepDisplayOn" = "Keep the display on";
@@ -74,7 +77,7 @@
 "awake.autoWhileCharging" = "While charging";
 "awake.autoWhileChargingHelp" = "Runs whenever the Mac is plugged in, and stops when it is unplugged";
 "awake.lidClosed" = "Keep running with the lid closed";
-"awake.lidClosedHelp" = "Stops the Mac sleeping at all, so it asks for your password once. Sleep comes back when you switch this off, or when Plonk quits";
+"awake.lidClosedHelp" = "Stops the Mac sleeping at all, so it asks for your password once. Sleep comes back when you switch this off, or when Plonk quits.";
 
 "awake.needsAccessibility" = "Plonk needs Accessibility to post the keypress. Without it the Mac still stays awake, but nothing is sent and chat apps go on showing you as Away.";
 "awake.openSettings" = "Open Settings";
@@ -136,19 +139,20 @@
 "shot.saveFolder" = "Save folder";
 
 /* Voice. */
-"voice.pushToTalk" = "Push to Talk";
-"voice.pushToTalkHelp" = "Hold the key, say it, let go — the words go to the active agent from the Agents list on the AI page. Recognition runs on this Mac and nothing is recorded; only the finished sentence reaches the agent. macOS asks for Microphone and Speech Recognition on first use.";
-"voice.runCommonHere" = "Run the common ones here";
+"voice.pushToTalk" = "Push to talk";
+"voice.pushToTalkHelp" = "Hold the key, say it, let go — the words go to the active agent chosen on the Connect tab. Recognition runs on this Mac and nothing is recorded; only the finished sentence reaches the agent. macOS asks for Microphone and Speech Recognition on first use.";
+"voice.runCommonHere" = "Run without an agent";
 "voice.runCommonHereHelp" = "No agent, no round trip, works offline";
 "voice.straightToPlonk" = "Straight to Plonk";
 "voice.straightToPlonkHelp" = "Halves and quarters, numbered zones, put back, focus, next window in a zone, show zones, keep-awake, screenshots, and launching a workspace by name. Anything less clear-cut — two things at once, a percentage, an app by name, awake until a build finishes — goes to the agent instead, so nothing is guessed at.";
+"voice.plonkUnderstands" = "Plonk understands";
 "voice.example1" = "“snap this left”";
 "voice.example2" = "“zone three”";
 "voice.example3" = "“put it back”";
 "voice.example4" = "“next window”";
 "voice.example5" = "“keep awake for an hour”";
 "voice.example6" = "“launch my review workspace”";
-"voice.toTheAgent" = "What to Say to the Agent";
+"voice.toTheAgent" = "What to say to the agent";
 "voice.toTheAgentHelp" = "\"Browser on the left, terminal right\" — the agent arranges it. \"Save this as a workspace called review\", \"screenshot the screen and circle what looks broken\" — same. Anything you could type to the agent, you can say.";
 
 /* Agents and MCP. */
@@ -158,15 +162,18 @@
 "ai.activeAgent" = "Active agent";
 "ai.anyAgent" = "Any agent";
 "ai.agentOffline %@" = "%@ (offline)";
-"ai.exclusive" = "Only the active agent controls";
+"ai.exclusive" = "Active agent only";
 "ai.exclusiveHelp" = "Other agents can still read state and take screenshots";
 "ai.localApi" = "Local API";
 "ai.anyMcpClient" = "Cursor, Zed, anything MCP";
-"ai.connect" = "Connect an Agent";
+"ai.connect" = "Connect an agent";
 "ai.connectHelp" = "Run one of these once, in the client. Plonk is not tied to one assistant — any MCP client can drive it, several at once. Set PLONK_AGENT_NAME in the client's MCP config to name a session by hand.";
-"ai.trySaying" = "Try Saying";
+"ai.trySaying" = "Try saying";
 "ai.clickToCopy" = "Click one to copy it.";
-"ai.copied" = "Copied to clipboard.";
+"ai.showMore %lld" = "Show %lld more";
+"ai.copied" = "Copied";
+"ai.copy" = "Copy";
+"ai.copyFor %@" = "Copy the command for %@";
 "ai.example1" = "Browser on the left 60%, terminal top right, notes bottom right";
 "ai.example2" = "Put VS Code in the middle zone";
 "ai.example3" = "Save this as a workspace called \"review\"";
@@ -212,14 +219,14 @@
 
 /* Shortcuts: what each bindable action is called, and the headings they are
    filed under. The group headings double as palette sections. */
-"shortcut.leftHalf" = "Left Half";
-"shortcut.rightHalf" = "Right Half";
-"shortcut.topHalf" = "Top Half";
-"shortcut.bottomHalf" = "Bottom Half";
-"shortcut.topLeft" = "Top Left";
-"shortcut.topRight" = "Top Right";
-"shortcut.bottomLeft" = "Bottom Left";
-"shortcut.bottomRight" = "Bottom Right";
+"shortcut.leftHalf" = "Left half";
+"shortcut.rightHalf" = "Right half";
+"shortcut.topHalf" = "Top half";
+"shortcut.bottomHalf" = "Bottom half";
+"shortcut.topLeft" = "Top left";
+"shortcut.topRight" = "Top right";
+"shortcut.bottomLeft" = "Bottom left";
+"shortcut.bottomRight" = "Bottom right";
 "shortcut.maximize" = "Maximize";
 "shortcut.center" = "Center";
 "shortcut.flashZones" = "Show the zones, and hold to click one";
@@ -377,10 +384,10 @@
 "zones.rulesHelp" = "An app on this list opens its windows into that zone from then on, and onto that screen if one is named. Matched anywhere in the app's name or bundle id, the way an exclusion is; a rule that names the app exactly wins over a bare word. A rule beats the habit of where the last window went, and both beat filling an empty zone. An app on the exceptions list is left alone even with a rule, and so are dialogs and panels.";
 
 /* Appearance. */
-"appearance.pageHelp" = "Both of these reach past this window: the theme decides how every panel is drawn, and the accent is what the zone overlay and the HUD tint themselves with.";
 "appearance.theme" = "Theme";
 "appearance.themeNote" = "Applies to the window, the HUD and the zone overlay";
 "appearance.accent" = "Accent";
+"appearance.accentNamed %@" = "Accent %@";
 "appearance.accentNote" = "The zone overlay and the pointer tools follow the accent. Give the overlay a colour of its own on the Zones page when it needs to stand out from the app.";
 "appearance.matchSystemAccent" = "Match the system accent";
 "appearance.material" = "Material";
@@ -492,8 +499,14 @@
 
 /* The Tools page and the menu bar menu of the same name: one switch per
    module. The detail lines say what goes quiet when a switch is off. */
-"features.help" = "Switch off whatever you do not use. A tool that is off leaves the sidebar and the menu bar, its shortcuts stop, and agents are told it is off. Its settings are kept for when it comes back.";
-"features.switches" = "Tools";
+"features.help" = "Switch off whatever you do not use. A feature that is off leaves the sidebar and the menu bar, its shortcuts stop, and agents are told it is off. Its settings are kept for when it comes back.";
+"features.switches" = "Features";
+"features.startup" = "Startup";
+"features.permissions" = "Permissions";
+"features.granted" = "Granted";
+"features.notGranted" = "Not granted";
+"features.accessibilityDetail" = "Moving and resizing windows";
+"features.screenRecordingDetail" = "Screenshots, copying text and the ruler";
 "feature.zonesDetail" = "Drag to snap, the placement shortcuts and zone sets, and placing windows for agents.";
 "feature.workspacesDetail" = "Saving and launching a set of apps and windows.";
 "feature.shotDetail" = "Screenshots, annotation, text capture and crops.";
@@ -524,21 +537,24 @@
 "update.installed" = "Installed";
 "update.unbundled" = "unbundled";
 "update.available" = "Available";
-"update.installAndRelaunch" = "Install and Relaunch";
-"update.checkNow" = "Check Now";
-"update.releaseNotes" = "Release Notes";
+"update.installAndRelaunch" = "Install and relaunch";
+"update.checkNow" = "Check now";
+"update.releaseNotes" = "Release notes";
 "update.installHelp" = "Installing downloads the release from GitHub, checks it is signed with the same certificate as this copy, and swaps it in — so the permissions you have already granted carry over. A build that fails that check is discarded and nothing is replaced.";
-"update.whatsNew %@" = "What's New in %@";
-"update.automatically" = "Check for updates automatically";
+"update.version" = "Version";
+"update.whatsNew %@" = "What's new in %@";
+"update.automatically" = "Check automatically";
 "update.automaticallyDetail" = "On launch, once a day, and when the network comes back";
-"update.privacy" = "This is the only thing Plonk connects out for. The check asks api.github.com for the latest release and sends nothing but a User-Agent naming the app and its version — no identifier, no account, no telemetry. Turn it off and nothing here reaches the network on its own, and an agent asking for a check is refused: the buttons above are the only way one happens.";
-"update.checking" = "Checking for updates…";
+"update.checks" = "Checking";
+"update.privacy" = "This is the only thing Plonk connects out for. The check asks api.github.com for the latest release and sends nothing but a User-Agent naming the app and its version — no identifier, no account, no telemetry.";
+"update.off" = "Turn it off and nothing here reaches the network on its own, and an agent asking for a check is refused: the buttons above are the only way one happens.";
+"update.checking" = "Checking for updates";
 "update.upToDate %@" = "Plonk %@ is the latest release.";
 "update.isAvailable %@" = "Plonk %@ is available.";
 "update.checkRunning" = "A check is still running. Try again in a moment.";
-"update.downloading %@" = "Downloading Plonk %@…";
-"update.verifying" = "Checking the download…";
-"update.installing" = "Installing…";
+"update.downloading %@" = "Downloading Plonk %@";
+"update.verifying" = "Checking the download";
+"update.installing" = "Installing";
 
 /* Why an update stopped. Every one of these ends up on the Updates page. */
 "updateError.malformedFeed %@" = "The update feed could not be read: %@.";
@@ -776,19 +792,22 @@
 
 /* The Keyboard page, which lists every binding in one place. */
 "keys.hotkeys" = "Hotkeys";
-"keys.hotkeysDetail" = "Click a shortcut to open the page where it is set.";
-"keys.guide" = "Guide";
+"keys.hotkeysDetail" = "Click a shortcut, then press the new keys. Escape leaves it as it was, Delete clears it.";
 "keys.guideHelp" = "Opens every shortcut the app in front actually has, read from its own menus — so it is never out of date, and it works for software with no documentation at all. Press it again to close.";
-"keys.palette" = "Palette";
 "keys.paletteHelp" = "Run anything in Plonk by name, over whatever you are looking at. What is not a command can be sent to the active agent as a sentence, with ⌘return. Press the key again to close it.";
-"keys.restoreDefaults" = "Restore Defaults";
+"keys.restoreDefaults" = "Restore defaults";
+"keys.zoneRun" = "Zone 1 to 9";
+"keys.zoneSetRun" = "Zone set 1 to 9";
+"keys.focusRun" = "Window in that direction";
+"keys.custom" = "Custom";
+"keys.displaysAndSize" = "Displays and size";
+"keys.captureAndPointer" = "Capture and pointer";
 "keys.fromRectangle" = "From Rectangle";
 "keys.importRectangle" = "Import from Rectangle";
 "keys.importRectangleButton" = "Import";
 "keys.importRectangleHelp" = "Takes the halves, corners, maximize, centre and restore bindings from Rectangle, whether it is installed or you exported its settings. Thirds and the other fixed fractions are a zone set here, so those are left alone.";
-"keys.rectangleURLs" = "Answer rectangle:// URLs too";
+"keys.rectangleURLs" = "Answer rectangle:// URLs";
 "keys.rectangleURLsHelp" = "A URL scheme belongs to one app at a time, so turning this on takes rectangle:// from an installed Rectangle and its own URLs stop working. Off, Plonk still answers plonk://execute-action with the same action names.";
-"keys.setOnPage %@" = "Set on the %@ page";
 "palette.askTheAgent" = "ask the agent";
 "palette.hintNavigate" = "navigate";
 "palette.hintRun" = "run";
