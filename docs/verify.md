@@ -35,8 +35,8 @@ plonk  …  TCP 127.0.0.1:43917 (LISTEN)
 
 One listener on loopback. The only outbound connection Plonk makes is the update
 check: on launch and once a day it asks `api.github.com` for the latest release,
-and sends nothing but a User-Agent naming the app and its version — no
-identifier, no account, no analytics, no crash reporter. Installing an update
+and says nothing about you or this Mac beyond a User-Agent naming the app and
+its version — no identifier, no account, no analytics, no crash reporter. Installing an update
 then downloads the archive that answer names, from GitHub. A check that failed
 for want of a network runs again when one comes back, which is the only thing
 the app watches the network path for. Turn off **Check automatically** in

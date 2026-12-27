@@ -538,7 +538,7 @@
 "update.automatically" = "Check automatically";
 "update.automaticallyDetail" = "On launch, once a day, and when the network comes back";
 "update.checks" = "Checking";
-"update.privacy" = "This is the only thing Plonk connects out for. The check asks api.github.com for the latest release, and its User-Agent names the app and its version — no identifier, no account, no telemetry.";
+"update.privacy" = "The check, and downloading an update you install, are the only times Plonk connects out. It asks api.github.com for the latest release, and its User-Agent names the app and its version — no identifier, no account, no telemetry.";
 "update.privacyShort" = "Asks api.github.com for the latest release and names the app and its version. Off, Plonk connects to nothing on its own.";
 "update.off" = "Turn it off and nothing here reaches the network on its own, and an agent asking for a check is refused: the buttons above are the only way one happens.";
 "update.checking" = "Checking for updates";

@@ -159,7 +159,8 @@ one.
 This is the part of the app with the most reach, so here is every step it takes:
 
 1. On launch and once a day it asks `api.github.com` for the latest release, and
-   sends nothing but a `User-Agent` naming the app and its version. No
+   says nothing about you or this Mac beyond a `User-Agent` naming the app and
+   its version; the language header is always English. No
    identifier, no account, no analytics. A check that failed because there was
    no network is retried once the network is back, and nothing else about the
    path is acted on. Turn off **Check automatically** in Settings > Updates

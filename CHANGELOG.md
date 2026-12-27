@@ -30,10 +30,12 @@ What changed in each release, from a user's side. The commit log has the rest.
 - The menu bar icon turns gold while Plonk keeps the Mac awake and faint while
   that is on hold. A dot beside it means an update is ready or a permission is
   missing.
-- The app icon is the same cube in the new colours, on graphite.
-- **Each zone has its own muted colour**, the same in the overlay, the editor, the
+- The app icon is the same cube in the new colors, on graphite.
+- **Each zone has its own muted color**, the same in the overlay, the editor, the
   panel and every picture of a set. The overlay draws the number large at the
-  lower left and outlines the zone that will take the window in white.
+  lower left and outlines the zone that will take the window. Its labels stay
+  readable over a white desktop.
+- The Agents page shows each command before you copy it.
 - A command bar at the bottom of the window replaces the sidebar's search field.
   Click it or press Command-K to open the command palette.
 - Shortcuts are on Settings > Keyboard, with numbered ones such as Zone 1 to 9
@@ -68,6 +70,11 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Fixed
 
+- Typing a number that is out of range no longer takes the keyboard away from the
+  field, which could save only the first digit of the correction.
+- The update check no longer sends the languages your Mac is set to. It names the
+  app and its version, and nothing else about you.
+- The color row on Zones shows the colors the overlay really uses.
 - **Scrolling capture stops sending wheel events when scrolling stalls.**
   If neither the image nor the reported scroll position changes for three
   seconds, Plonk switches to manual scrolling and keeps the preview. Press

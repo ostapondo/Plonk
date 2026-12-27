@@ -531,7 +531,7 @@
 "update.automatically" = "自动检查更新";
 "update.automaticallyDetail" = "启动时检查，此后每天检查一次，网络恢复时也会检查。";
 "update.checks" = "检查更新";
-"update.privacy" = "检查更新是 Plonk 唯一的出站网络请求。Plonk 向 api.github.com 查询最新版本，User-Agent 中只包含应用名称和版本，不含标识符、账号或遥测数据。";
+"update.privacy" = "检查更新，以及下载你选择安装的更新，是 Plonk 仅有的出站网络请求。Plonk 向 api.github.com 查询最新版本，User-Agent 中只包含应用名称和版本，不含标识符、账号或遥测数据。";
 "update.privacyShort" = "向 api.github.com 查询最新版本，并附上应用名称和版本。关闭后，Plonk 不会自行发起任何网络连接。";
 "update.off" = "关闭自动检查后，Plonk 拒绝 Agent 发起的检查，只有上方按钮可以触发检查。";
 "update.checking" = "正在检查更新";
