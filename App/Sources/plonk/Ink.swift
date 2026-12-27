@@ -59,6 +59,9 @@ enum Ink {
     /// The one button to press on a page, and the text on it.
     static let prominent = adaptive(dark: rgb(0xEDEDEB), light: rgb(0x1F211F))
     static let onProminent = adaptive(dark: rgb(0x161617), light: rgb(0xFFFFFF))
+    /// Something running until it is told to stop: the Awake icon. Colour only
+    /// repeats what the words beside it say.
+    static let lit = adaptive(dark: rgb(0xFCA829), light: rgb(0xB87400))
     static let switchOff = adaptive(dark: rgb(0x77777A), light: rgb(0xA9ADA9))
     static let knobOff = adaptive(dark: rgb(0xD6D6D3), light: rgb(0xFFFFFF))
 

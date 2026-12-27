@@ -488,10 +488,9 @@
 "page.update" = "更新";
 "page.features" = "工具";
 
-/* The Tools page and the menu bar menu of the same name: one switch per
-   module. The detail lines say what goes quiet when a switch is off. */
-"features.help" = "关闭不需要的功能。关闭后，功能会从边栏和菜单栏中隐藏，快捷键也会停用。Agent 调用时会收到停用提示。再次开启时可继续使用原来的设置。";
-"features.switches" = "功能";
+/* The Tools page: one switch per module. The detail lines say what goes quiet when a switch is off. */
+"features.help" = "关闭不需要的工具。关闭后，工具会从边栏和菜单栏中隐藏，快捷键也会停用。Agent 调用时会收到停用提示。再次开启时可继续使用原来的设置。";
+"features.switches" = "工具";
 "features.startup" = "启动";
 "features.permissions" = "权限";
 "features.granted" = "已授权";
@@ -508,19 +507,22 @@
 
 /* The menu bar item. */
 "menu.openPlonk" = "打开 Plonk";
-"menu.launchWorkspace" = "启动工作区";
-"menu.noWorkspaces" = "尚未保存工作区";
 "menu.activeAgent" = "当前 Agent";
 "menu.noAgents" = "尚未连接 Agent";
-"menu.anyAgent" = "任意 Agent";
+"menu.anyAgent" = "任意";
 "menu.onlySelectedAgent" = "只允许选定的 Agent 控制";
-"menu.captureRegion" = "区域截图";
-"menu.keepAwake" = "保持屏幕唤醒";
-"menu.updateAvailable" = "有可用更新";
 "menu.updateTo %@" = "更新至 %@";
-"menu.reportBug" = "报告问题";
 "menu.quit" = "退出";
-"menu.tools" = "工具";
+"menu.show" = "显示菜单";
+"menu.sendTo %@" = "将 %@ 发送到";
+"menu.sendToZone %@ %lld" = "将 %1$@ 发送到分屏 %2$lld";
+"menu.noWindow" = "前台没有窗口";
+"menu.excluded %@" = "%@ 已排除";
+"menu.text" = "文本";
+"menu.awake" = "保持唤醒";
+"menu.on" = "开";
+"menu.off" = "关";
+"menu.onHold" = "等待中";
 
 /* Updates. The status line is shown on the page and also handed to an agent
    asking about /update/state; the machine-readable half of that answer is the
@@ -801,7 +803,6 @@
 "keys.importRectangleHelp" = "可从已安装的 Rectangle 或导出的设置中导入半屏、四角、最大化、居中和还原位置的快捷键。三等分等固定比例在 Plonk 中通过分屏布局实现，不会导入。";
 "keys.rectangleURLs" = "处理 rectangle:// URL";
 "keys.rectangleURLsHelp" = "一个 URL 方案一次只能由一个应用处理。开启后，Plonk 会接管 rectangle://，原有 URL 将不再由 Rectangle 处理。关闭时，仍可通过 plonk://execute-action 使用相同的操作名称。";
-"palette.askTheAgent" = "询问 Agent";
 "palette.hintNavigate" = "导航";
 "palette.hintRun" = "运行";
 "palette.hintClose" = "关闭";

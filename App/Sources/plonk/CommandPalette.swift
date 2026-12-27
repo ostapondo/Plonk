@@ -13,6 +13,10 @@ struct PlonkCommand: Identifiable {
     let group: String
     /// The shortcut, already split into caps, or empty when it has none.
     var keys: [String] = []
+    var icon = "command"
+    /// What the command would put on the screen, drawn under it while it is
+    /// the one Return runs.
+    var zones: [ZoneRect] = []
     let run: () -> Void
 }
 
@@ -34,7 +38,8 @@ extension PlonkCommand {
         let who = named.isEmpty ? String(localized: .paletteTheAgent) : named
         return PlonkCommand(
             id: "agent.ask", title: String(localized: .paletteAsk(who, prompt)),
-            group: String(localized: .paletteGroupAgent), keys: ["⌘", "return"], run: run)
+            group: String(localized: .paletteGroupAgent), keys: ["⌘", "↩"],
+            icon: "server.rack", run: run)
     }
 }
 

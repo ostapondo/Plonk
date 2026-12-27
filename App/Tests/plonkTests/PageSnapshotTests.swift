@@ -23,9 +23,13 @@ import Testing
 /// are composited by the window server, so a flat colour stands in for them.
 @MainActor
 struct PageSnapshotTests {
-    nonisolated private static let environment = ProcessInfo.processInfo.environment
+    nonisolated static let environment = ProcessInfo.processInfo.environment
 
-    @Test(.enabled(if: PageSnapshotTests.environment["PLONK_SNAPSHOT"] != nil))
+    @Test(
+        .enabled(
+            if:
+                PageSnapshotTests.environment["PLONK_SNAPSHOT"] != nil
+                && PageSnapshotTests.environment["PLONK_SURFACE"] == nil))
     func draw() async throws {
         let environment = Self.environment
         let path = try #require(environment["PLONK_SNAPSHOT"])

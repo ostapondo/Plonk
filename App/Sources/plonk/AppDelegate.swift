@@ -23,6 +23,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     lazy var launcher = WorkspaceLauncher(windows: windows)
     lazy var presenter = WindowPresenter(model: model)
     var statusMenu: StatusMenuController!
+    lazy var statusPanel = StatusPanelController(model: model)
+    let frontApp = FrontApp()
+    var panelTarget = PanelTarget()
     var dragSnap: DragSnapManager!
     var grabMove: GrabMove!
     var newWindows: NewWindowWatcher!
