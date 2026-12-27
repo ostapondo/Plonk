@@ -1,59 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 214" width="720" height="214" role="img" aria-label="Ten mini screens showing where each hotkey puts the front window">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 722 218" width="722" height="218" role="img" aria-label="Where each hotkey puts the front window">
   <style>
-    .scr { fill: none; stroke: #8b949e; stroke-opacity: 0.45; stroke-width: 1.5; }
-    .win { fill: #8b7cf6; fill-opacity: 0.28; stroke: #8b7cf6; stroke-opacity: 0.9; stroke-width: 1.5; }
-    .k { font: 600 15px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #8b949e; text-anchor: middle; }
+    text { font: 500 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #787875 }
+    .mono { font: 400 14px ui-monospace, 'SF Mono', Menlo, Consolas, monospace }
+    .on { fill: #ffffff }
+    .screen { fill: none; stroke: #787875; stroke-width: 1.5 }
+    .gone { fill: none; stroke: #787875; stroke-width: 1.5; stroke-dasharray: 5 5 }
+    .line { fill: none; stroke: #787875; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
   </style>
-
-  <g>
-    <rect class="scr" x="12" y="12" width="100" height="62" rx="5"/>
-    <rect class="win" x="14" y="14" width="47" height="58" rx="3"/>
-    <text class="k" x="62" y="94">&#8592;</text>
-  </g>
-  <g>
-    <rect class="scr" x="161" y="12" width="100" height="62" rx="5"/>
-    <rect class="win" x="212" y="14" width="47" height="58" rx="3"/>
-    <text class="k" x="211" y="94">&#8594;</text>
-  </g>
-  <g>
-    <rect class="scr" x="310" y="12" width="100" height="62" rx="5"/>
-    <rect class="win" x="312" y="14" width="96" height="28" rx="3"/>
-    <text class="k" x="360" y="94">&#8593;</text>
-  </g>
-  <g>
-    <rect class="scr" x="459" y="12" width="100" height="62" rx="5"/>
-    <rect class="win" x="461" y="44" width="96" height="28" rx="3"/>
-    <text class="k" x="509" y="94">&#8595;</text>
-  </g>
-  <g>
-    <rect class="scr" x="608" y="12" width="100" height="62" rx="5"/>
-    <rect class="win" x="610" y="14" width="96" height="58" rx="3"/>
-    <text class="k" x="658" y="94">&#8617;</text>
-  </g>
-
-  <g>
-    <rect class="scr" x="12" y="118" width="100" height="62" rx="5"/>
-    <rect class="win" x="14" y="120" width="47" height="28" rx="3"/>
-    <text class="k" x="62" y="200">U</text>
-  </g>
-  <g>
-    <rect class="scr" x="161" y="118" width="100" height="62" rx="5"/>
-    <rect class="win" x="212" y="120" width="47" height="28" rx="3"/>
-    <text class="k" x="211" y="200">I</text>
-  </g>
-  <g>
-    <rect class="scr" x="310" y="118" width="100" height="62" rx="5"/>
-    <rect class="win" x="312" y="150" width="47" height="28" rx="3"/>
-    <text class="k" x="360" y="200">J</text>
-  </g>
-  <g>
-    <rect class="scr" x="459" y="118" width="100" height="62" rx="5"/>
-    <rect class="win" x="510" y="150" width="47" height="28" rx="3"/>
-    <text class="k" x="509" y="200">K</text>
-  </g>
-  <g>
-    <rect class="scr" x="608" y="118" width="100" height="62" rx="5"/>
-    <rect class="win" x="628" y="127" width="60" height="43" rx="3"/>
-    <text class="k" x="658" y="200">C</text>
-  </g>
+  <rect class="screen" x="1" y="1" width="112" height="70" rx="10"/>
+  <rect fill="#397768" x="7" y="7" width="48" height="58" rx="5"/>
+  <text x="57" y="95" text-anchor="middle">⌃⌥←</text>
+  <rect class="screen" x="153" y="1" width="112" height="70" rx="10"/>
+  <rect fill="#397768" x="211" y="7" width="48" height="58" rx="5"/>
+  <text x="209" y="95" text-anchor="middle">⌃⌥→</text>
+  <rect class="screen" x="305" y="1" width="112" height="70" rx="10"/>
+  <rect fill="#397768" x="311" y="7" width="100" height="27" rx="5"/>
+  <text x="361" y="95" text-anchor="middle">⌃⌥↑</text>
+  <rect class="screen" x="457" y="1" width="112" height="70" rx="10"/>
+  <rect fill="#397768" x="463" y="38" width="100" height="27" rx="5"/>
+  <text x="513" y="95" text-anchor="middle">⌃⌥↓</text>
+  <rect class="screen" x="609" y="1" width="112" height="70" rx="10"/>
+  <rect fill="#397768" x="615" y="7" width="100" height="58" rx="5"/>
+  <text x="665" y="95" text-anchor="middle">⌃⌥↩</text>
+  <rect class="screen" x="1" y="117" width="112" height="70" rx="10"/>
+  <rect fill="#397768" x="7" y="123" width="48" height="27" rx="5"/>
+  <text x="57" y="211" text-anchor="middle">⌃⌥U</text>
+  <rect class="screen" x="153" y="117" width="112" height="70" rx="10"/>
+  <rect fill="#397768" x="211" y="123" width="48" height="27" rx="5"/>
+  <text x="209" y="211" text-anchor="middle">⌃⌥I</text>
+  <rect class="screen" x="305" y="117" width="112" height="70" rx="10"/>
+  <rect fill="#397768" x="311" y="154" width="48" height="27" rx="5"/>
+  <text x="361" y="211" text-anchor="middle">⌃⌥J</text>
+  <rect class="screen" x="457" y="117" width="112" height="70" rx="10"/>
+  <rect fill="#397768" x="515" y="154" width="48" height="27" rx="5"/>
+  <text x="513" y="211" text-anchor="middle">⌃⌥K</text>
+  <rect class="screen" x="609" y="117" width="112" height="70" rx="10"/>
+  <rect fill="#397768" x="635.8" y="132.3" width="58.4" height="39.4" rx="5"/>
+  <text x="665" y="211" text-anchor="middle">⌃⌥C</text>
 </svg>

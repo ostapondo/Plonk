@@ -16,3 +16,5 @@ mcp/.mcpb-build/
 mcp/*.mcpb
 Plonk-*.zip
 *.p12
+# Worktrees made by Claude Code. .claude/rules/ is committed.
+.claude/worktrees/

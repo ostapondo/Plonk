@@ -37,12 +37,10 @@ already done.
 
 ## Pick something
 
-If you want one handed to you: [issue #15][15]. `plonk` answers `--help` but not
-`--version`, which is the first thing you type when a bug report asks which one
-you are on, and the same missing value makes a shell session register with a
-blank version. The fix is reading `version` out of `package.json` in
-`mcp/src/cli.ts`, a test in `mcp/test/`, and `npm test`. Nothing else. That is
-the shape of most of the work here: one file, one seam, one test.
+If you want one handed to you, take a **[good first issue][gfi]**. Each names the
+file to open, what done looks like, and the command that proves it. Comment on
+one to claim it. That is the shape of most of the work here: one file, one seam,
+one test.
 
 The rest, roughly in order of how much of the repo you have to hold in your head.
 The first two need no Swift at all. The third needs no Swift on your machine.
@@ -67,9 +65,6 @@ The first two need no Swift at all. The third needs no Swift on your machine.
 - **A new module.** The seam is under "Adding a module" in [AGENTS.md](AGENTS.md).
   Open an issue first so two people do not build the same thing.
 
-Issues tagged **[good first issue][gfi]** name the file to open, what done looks
-like, and the command that proves it. Comment on one to claim it.
-
 Issues tagged **[reserved][res]**, when there are any, are deliberately left
 alone: the maintainer is not working on them and will not start. Say so on the
 thread and it is yours.
@@ -77,7 +72,6 @@ thread and it is yours.
 [gfi]: https://github.com/ostapondo/plonk/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22
 [res]: https://github.com/ostapondo/plonk/issues?q=is%3Aissue+is%3Aopen+label%3Areserved-for-contributors
 [hw]: https://github.com/ostapondo/plonk/issues?q=is%3Aissue+is%3Aopen+label%3Aneeds-hardware
-[15]: https://github.com/ostapondo/plonk/issues/15
 
 ## Hardware nobody here has
 
@@ -150,6 +144,9 @@ window.
   constraints the code does not show, no emoji anywhere including user-facing
   strings. `./scripts/lint.sh` checks the part a script can check,
   and `./scripts/format.sh` lays the Swift out for you.
+- Anything you can see follows [docs/design/rules.md](docs/design/rules.md):
+  colours, spacing, which component to use, and how to render a page to a picture
+  without launching the app.
 - Text the user reads goes in `App/Sources/plonk/Resources/en.lproj/`, never in
   a view. `node scripts/check-strings.mjs` says so if you forget, and AGENTS.md
   has the two-edit recipe.

@@ -82,10 +82,12 @@ fi
 # "One host - api.github.com, for the update check - and one loopback listener
 # on 127.0.0.1:43917."
 #
-# github.com is allowed here because it is a link the app opens in your
-# browser, not a connection the app makes. The point of the list is that a host
-# nobody decided to add cannot arrive unnoticed; anything new fails and someone
-# has to either justify it or update the page.
+# github.com is allowed here because it is written in the sources only as a link
+# the app opens in your browser. Installing an update does download from GitHub,
+# at the address the check returned, so that host never appears as a literal and
+# this list cannot see it; SECURITY.md says so. The point of the list is that a
+# host nobody decided to add cannot arrive unnoticed; anything new fails and
+# someone has to either justify it or update the page.
 
 for host in $(find App/Sources -type f -name '*.swift' | sort | xargs grep -hoE 'https?://[a-zA-Z0-9._-]+' | sed 's|https\{0,1\}://||' | sort -u); do
 	case "$host" in

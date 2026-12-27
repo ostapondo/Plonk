@@ -30,7 +30,9 @@ Panel settings, plonk should show a green "Server is active" dot.
 
 > browser on the left 60%, terminal top right, notes bottom right
 
-> save this as a workspace called "review", then launch it tomorrow morning
+> save this as a workspace called "review"
+
+> launch my review workspace
 
 > keep the screen awake for the next hour
 

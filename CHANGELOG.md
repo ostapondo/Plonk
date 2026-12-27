@@ -13,13 +13,37 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Changed
 
-- **The main window has a new layout.** The sidebar lists Home, Zones,
-  Workspaces, Capture, Agents and Settings; the other pages are tabs inside
-  Capture, Agents and Settings. In a narrow window it shrinks to icons that show
-  their name under the pointer. Explanations moved behind a "?" beside each
-  heading, while warnings and errors stay on the page.
-- A command bar at the bottom of the window replaces the sidebar's search
-  field. Click it or press Command-K to open the command palette.
+- **Plonk has a new look, and the main window a new layout.** The sidebar lists
+  Home, Zones, Workspaces, Capture and Agents, then your saved workspaces, with
+  Settings at the bottom. The other pages are tabs inside Capture, Agents and
+  Settings. Explanations moved behind a "?" beside each heading; warnings, errors
+  and missing permissions stay on the page and in the sidebar. In a narrow window
+  the sidebar shrinks to icons that show their name under the pointer.
+- **Clicking the menu bar icon opens a panel.** Click a zone in it to send the
+  front window there, change the zone set, launch a workspace, capture, copy
+  text, measure, or keep the Mac awake. The arrow keys work in it, and a missing
+  permission shows there with a Grant button.
+- **Right-click the menu bar icon for the menu**, or Control-click it. It is
+  shorter: Open Plonk, Settings, the active agent, an update when there is one,
+  and Quit. The switches for the tools moved to Settings > General, and Report a
+  bug to the bottom of the sidebar.
+- The menu bar icon turns gold while Plonk keeps the Mac awake and faint while
+  that is on hold. A dot beside it means an update is ready or a permission is
+  missing.
+- The app icon is the same cube in the new colours, on graphite.
+- **Each zone has its own muted colour**, the same in the overlay, the editor, the
+  panel and every picture of a set. The overlay draws the number large at the
+  lower left and outlines the zone that will take the window in white.
+- A command bar at the bottom of the window replaces the sidebar's search field.
+  Click it or press Command-K to open the command palette.
+- Shortcuts are on Settings > Keyboard, with numbered ones such as Zone 1 to 9
+  folded into one row. Restore defaults asks before it clears your changes.
+  Importing from Rectangle is at the bottom of the page.
+- Names are shorter and the same everywhere. "Leave these alone" is now Ignored
+  apps, "Where apps open" is Open in a zone, "Grab windows anywhere" is Grab
+  anywhere, "Overlay" is Look, "Only the active agent controls" is Active agent
+  only, and "layout" is now zone set. No setting or shortcut was removed, and
+  your config is unchanged.
 - **Plonk now needs macOS 15 or newer**, the oldest version it is tested on. It
   no longer opens on macOS 13 or 14. On those, stay on 0.4.4 and turn off the
   automatic update check: 0.4.4 would offer this version and install it.

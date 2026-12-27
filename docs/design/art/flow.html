@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>How a request reaches Plonk</title>
+<style>
+:root{--sans:-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;--mono:ui-monospace, 'SF Mono', Menlo, monospace}
+body{margin:0}
+</style>
+<div style="width: 1200px; height: 280px; box-sizing: border-box; padding: 0 48px; display: flex; align-items: center; background: #161617; color: #ededeb; font-family: var(--sans)">
+<div style="flex: none; width: 232px; height: 104px; box-sizing: border-box; padding: 22px 24px; border: 1px solid rgba(255,255,255,0.20); border-radius: 18px; background: rgba(255,255,255,0.07)">
+<div style="font: 500 22px/30px var(--sans)">Your agent</div>
+<div style="padding-top: 2px; font: 400 16px/24px var(--mono); color: #ededeb">any MCP client</div>
+</div>
+<div style="flex: 1; text-align: center; font: 400 16px/24px var(--mono); color: #cacac7">stdio<div style="height: 2px; margin: 4px 12px 24px; background: #b2b2af">
+</div>
+</div>
+<div style="flex: none; width: 232px; height: 104px; box-sizing: border-box; padding: 22px 24px; border: 1px solid rgba(255,255,255,0.20); border-radius: 18px; background: rgba(255,255,255,0.07)">
+<div style="font: 500 22px/30px var(--sans)">MCP server</div>
+<div style="padding-top: 2px; font: 400 16px/24px var(--mono); color: #ededeb">plonk-mcp</div>
+</div>
+<div style="flex: 1; text-align: center; font: 400 16px/24px var(--mono); color: #cacac7">loopback<div style="height: 2px; margin: 4px 12px 24px; background: #b2b2af">
+</div>
+</div>
+<div style="flex: none; width: 232px; height: 104px; box-sizing: border-box; padding: 22px 24px; border: 1px solid rgba(255,255,255,0.20); border-radius: 18px; background: #29544a">
+<div style="font: 500 22px/30px var(--sans)">Plonk</div>
+<div style="padding-top: 2px; font: 400 16px/24px var(--mono); color: #ededeb">127.0.0.1:43917</div>
+</div>
+</div>
+</html>

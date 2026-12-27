@@ -12,12 +12,14 @@ prove, and where they stop.
 
 | | |
 | --- | --- |
-| **Accessibility** | Move and resize windows of other apps, and read their titles, frames and menu shortcuts. It is also what lets the optional grab-and-move intercept a modifier-drag, and what the pointer tools use to watch the mouse without touching it. During a scrolling capture, Plonk filters mouse input so manual scrolling in the selected area reaches the underlying app through macOS. In automatic mode it posts vertical scroll events to the macOS event stream. It reads the target's vertical scrollbar position and maximum, when available, to detect the end of the content. Granted by you, revocable in System Settings > Privacy & Security |
+| **Accessibility** | Move and resize windows of other apps, and read their titles, frames and menu shortcuts. It is also what lets the optional grab-and-move intercept a modifier-drag, and what the pointer tools use to watch the mouse without touching it. During a scrolling capture, Plonk filters mouse input so manual scrolling in the selected area reaches the underlying app through macOS. In automatic mode it posts vertical scroll events to the macOS event stream. It reads the target's vertical scrollbar position and maximum, when available, to detect the end of the content. Pulse's **Show me as available** posts a Shift keypress every two minutes, and grab-and-move posts back a click it intercepted that turned out not to be a drag; both are off until you turn them on. Granted by you, revocable in System Settings > Privacy & Security |
 | **Screen Recording** | Capture a region, a window or a screen, when a capture is asked for. A region capture takes a snapshot of each display to show the interactive picker, whether it ends in Quick Actions, the editor or text recognition. Capture Window shows the same picker, then captures each window you choose with `screencapture -l`. Full-screen Quick Actions take a snapshot of the display under the pointer. macOS shows its own indicator every time. Reading text off a capture uses the same permission and no other — recognition is Apple's Vision framework, running on this Mac — and so does a live pin, which streams a region to a floating window and writes nothing anywhere. Scrolling Capture streams the selected region during the scrolling capture session, excludes Plonk’s windows and keeps the accepted image in memory until you choose an output |
 | **Microphone / Speech** | Only while a push-to-talk key is held. Transcription happens on this Mac |
-| **Disk** | One directory: `~/Library/Application Support/Plonk/`, plus wherever you save a screenshot, plus a temporary folder while an update is being unpacked |
+| **Disk** | One directory: `~/Library/Application Support/Plonk/`, plus wherever you save a screenshot, plus the system's temporary folder: a capture on its way to you, the error output of an agent command you configured, and an update while it is unpacked |
 | **Login item** | Registered on first launch, through `SMAppService` — see below |
-| **Network** | One host — `api.github.com`, for the update check — and one loopback listener on `127.0.0.1:43917` |
+| **Administrator** | Never, with one exception you start yourself: **Keep running with the lid closed** in Settings > Pulse — see below |
+| **Agent commands** | None ship with the app. If you add an `agentAdapters` entry to `config.json`, Plonk runs that command in your shell when the agent it names is asked something; what it connects to is that tool's business, not Plonk's |
+| **Network** | One host for the update check, `api.github.com`; when an update is installed, the release archive from the download address that check returned, which is GitHub's; and one loopback listener on `127.0.0.1:43917` |
 
 ## What it cannot do
 
@@ -30,8 +32,24 @@ codesign -dv --verbose=2 /Applications/Plonk.app 2>&1 | grep flags   # flags=0x1
 ```
 
 There is no Full Disk Access, no Automation (it cannot script other apps), no
-Keychain access, no helper daemon, no privileged tool, no installer script. It
-is one binary in one bundle.
+Keychain access, no installer package, and no helper daemon or privileged tool
+installed on your Mac. It is one binary in one bundle.
+
+**One switch runs something as root, and only while it is on.** Closing the lid
+forces sleep, and the only setting macOS has against that is `pmset`'s
+system-wide `disablesleep`, which needs an administrator. **Keep running with
+the lid closed**, off by default, asks for your password in macOS's own dialog;
+Plonk never sees it. The prompt authorizes one command: it turns `disablesleep`
+on and leaves a short shell loop running as root. Every two seconds the loop
+checks that a flag file in Plonk's support folder is still there and that a
+process called `plonk` is running. When the file goes, or no such process has
+been seen for a minute, it turns `disablesleep` back off, deletes the file and
+exits. It reads nothing else and takes no input. Nothing is written outside the
+support folder and it does not survive a restart, but `disablesleep` is a system
+setting: a Mac that loses power while the switch is on may come back with it
+still set, and `sudo pmset -a disablesleep 0` clears it. The whole script is
+`guardScript` in
+[LidSleep.swift](App/Sources/plonk/LidSleep.swift).
 
 **The checkable half of this page is checked.** A claim nobody verifies goes
 stale on its own: not by anyone lying, but by a later commit adding a host, a
@@ -51,10 +69,10 @@ is not there after a reboot is not much of a menu bar app, so the first launch
 registers Plonk as a login item. It does that the supported way —
 `SMAppService.mainApp`, the API that puts a visible entry in System Settings >
 General > Login Items, which you can revoke there — and nothing outside the
-bundle is written to do it. The toggle is on Plonk's own Home page, and turning
-it off unregisters immediately. It is called out here because a login item you
-did not ask for is a fair thing to be annoyed about, not because it hides
-anywhere.
+bundle is written to do it. The toggle, **Launch at login**, is on Plonk's own
+Home page and in Settings > General, and turning it off unregisters immediately.
+It is called out here because a login item you did not ask for is a fair thing
+to be annoyed about, not because it hides anywhere.
 
 Uninstalling is quitting Plonk, dragging it to the trash, and deleting
 `~/Library/Application Support/Plonk/`. Nothing survives that.
@@ -95,7 +113,7 @@ that would let someone else publish under that name does not exist.
 
 **What this does not cover.** Attestations say where a binary came from, not
 that its source is harmless — that part is still reading the code, and there is
-not much of it: ~20,000 lines of Swift and ~1,400 of TypeScript, with no
+not much of it: ~36,000 lines of Swift and ~1,500 of TypeScript, with no
 third-party Swift dependencies at all
 ([Package.swift](App/Package.swift)) and two on the npm side, the official MCP
 SDK and zod. A Homebrew install checks the cask's sha256 but carries no
@@ -144,10 +162,14 @@ This is the part of the app with the most reach, so here is every step it takes:
    sends nothing but a `User-Agent` naming the app and its version. No
    identifier, no account, no analytics. A check that failed because there was
    no network is retried once the network is back, and nothing else about the
-   path is acted on. Turn the check off under Updates and all of this stops
-   happening, agents included — they get a 409 rather than a connection opened
+   path is acted on. Turn off **Check automatically** in Settings > Updates
+   and all of this stops happening unless you press **Check now**, agents
+   included — they get a 409 rather than a connection opened
    on your behalf.
-2. Nothing downloads until you press Install.
+2. Nothing downloads until you press **Install and relaunch** there, or an agent
+   calls `install_update`. The agent route needs the API token, and answers 409
+   while the automatic check is off. The archive comes from the address in the
+   answer to step 1, on GitHub's download hosts.
 3. The archive's SHA-256 is checked against the digest GitHub published for that
    asset, before it is unpacked. This catches a download that arrived damaged or
    stale; it is not a defence against the feed itself lying, because both
@@ -242,7 +264,7 @@ What it cannot reach:
 
 The scheme is `plonk`. `rectangle` is also declared, so the app can answer the
 URLs of the window manager many people are arriving from, but it does not take
-that scheme unless you turn on **Shortcuts → Answer rectangle:// URLs too**,
+that scheme unless you turn on **Answer rectangle:// URLs** in Settings > Keyboard,
 and it hands it back to an installed Rectangle if it is ever handed it without
 being asked. See [docs/from-rectangle.md](docs/from-rectangle.md).
 
@@ -270,9 +292,9 @@ If something hostile is already running locally with your privileges, Plonk is
 not the weakest thing it has access to. The token is there so it is not the
 easiest, either.
 
-Optional strict mode narrows it further: only the agent you have made active can
-change anything, and everyone else gets a 409 on any call that moves a window or
-edits config.
+**Active agent only**, on the Agents page, narrows it further: only the agent
+you have made active can change anything, and everyone else gets a 409 on any
+call that moves a window or edits config.
 
 ## Reporting a problem
 
