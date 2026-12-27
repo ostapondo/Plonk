@@ -29,8 +29,8 @@ export interface Outcome {
   logs: string[];
   /** Every call Plonk refused, whether or not the script noticed. */
   refused: string[];
-  /** One of those came after the script had returned, so it cannot have. */
-  late: boolean;
+  /** One of those failed where nothing in the script could have dealt with it. */
+  unawaited: boolean;
 }
 
 export interface Start {

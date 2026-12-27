@@ -9,6 +9,7 @@
 // (or PLONK_MCP_MODE=tools) offers every function as a tool of its own.
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { BASE, isAppReachable, processIdentityHolder } from "./api.js";
+import { cancelAll } from "./codemode/sandbox.js";
 import { bindClient, createPlonkServer } from "./factory.js";
 import { serveHttp } from "./http.js";
 
@@ -27,7 +28,7 @@ if (args.includes("--http")) {
   bindClient(server, processIdentityHolder(), () => process.pid);
   await server.connect(new StdioServerTransport());
   // The client is gone, so a script it started must not go on moving windows.
-  process.stdin.once("end", () => void server.close());
+  process.stdin.once("end", () => cancelAll());
 }
 
 // stdout carries the stdio protocol, so this goes to stderr. Not fatal: the

@@ -113,7 +113,7 @@ that would let someone else publish under that name does not exist.
 
 **What this does not cover.** Attestations say where a binary came from, not
 that its source is harmless — that part is still reading the code, and there is
-not much of it: ~36,000 lines of Swift and ~2,200 of TypeScript, with no
+not much of it: ~36,000 lines of Swift and ~2,300 of TypeScript, with no
 third-party Swift dependencies at all
 ([Package.swift](App/Package.swift)) and four on the npm side: the official MCP
 SDK, zod, and the two halves of QuickJS, `quickjs-emscripten-core` and
@@ -294,7 +294,7 @@ An agent drives Plonk by sending the MCP server a short script. The script runs
 in QuickJS, a separate JavaScript engine compiled to WebAssembly, on a thread of
 its own in the server's process. It is given the `plonk` functions and
 `console`: no Node, no files, no network and no imports of its own. It is stopped
-after 2 seconds of computing, or up to a second later when the engine has to be
+after 2 seconds of computing, or about a second later when the engine has to be
 ended from outside. Its memory is capped at 64 MB and it can make 100 calls
 ([limits.ts](mcp/src/codemode/limits.ts)). That keeps a script from doing
 anything Plonk itself cannot. It does not make what Plonk can do harmless: an

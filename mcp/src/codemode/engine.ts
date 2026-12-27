@@ -25,8 +25,8 @@ const PAGES = 256;
 // Runs first, inside the sandbox. Everything crosses as JSON strings, so no
 // object of ours is ever reachable from there.
 const PRELUDE = `(names) => {
-  const call = globalThis.__call, log = globalThis.__log, plonk = {};
-  delete globalThis.__call; delete globalThis.__log;
+  const call = globalThis.__call, log = globalThis.__log, lose = globalThis.__lost, plonk = {};
+  delete globalThis.__call; delete globalThis.__log; delete globalThis.__lost;
   for (const name of names)
     plonk[name] = async (args = {}) => JSON.parse(await call(name, JSON.stringify(args)));
   const show = (v) => {
@@ -37,9 +37,19 @@ const PRELUDE = `(names) => {
   globalThis.plonk = new Proxy(Object.freeze(plonk), {
     get(target, name) {
       if (name in target || typeof name === "symbol" || name === "then") return target[name];
-      throw new TypeError("plonk." + name + " does not exist in a script");
+      const error = new TypeError("plonk." + name + " does not exist in a script");
+      lose(String(error), false);
+      throw error;
     },
   });
+  // forEach drops the promises an async callback returns, and their errors.
+  const each = Array.prototype.forEach;
+  Array.prototype.forEach = function (visit, self) {
+    each.call(this, (...args) => {
+      const result = visit.apply(self, args);
+      if (result instanceof Promise) result.catch((e) => lose(e?.name === "Error" ? e.message : String(e), true));
+    });
+  };
   globalThis.console = { log: print, info: print, warn: print, error: print, debug: print };
 }`;
 
@@ -68,7 +78,7 @@ class Engine {
   private deadline = Infinity;
   private stopped = false;
   private finished = false;
-  private late = false;
+  private unawaited = false;
   private outcome?: { json?: string; error?: string };
 
   constructor(
@@ -96,11 +106,7 @@ class Engine {
     const promise = this.pending.get(reply.id);
     this.pending.delete(reply.id);
     if (this.finished || !promise) return;
-    if (reply.error !== undefined) {
-      this.refused.push(cut(reply.error, this.limits.errorChars));
-      // The script has returned, so nothing in it can have dealt with this.
-      if (this.outcome) this.late = true;
-    }
+    if (reply.error !== undefined) this.refuse(reply.error);
     this.turn(() => {
       const { context } = this;
       const handle = reply.error === undefined ? context.newString(reply.json ?? "null") : context.newError(reply.error);
@@ -109,6 +115,13 @@ class Engine {
       handle.dispose();
       return this.drain();
     });
+  }
+
+  private refuse(error: string, dropped = false): void {
+    // The script has returned, so nothing in it can have dealt with this.
+    if (this.outcome || dropped) this.unawaited = true;
+    const line = cut(error, this.limits.errorChars);
+    if (this.refused.length < this.limits.calls && !this.refused.includes(line)) this.refused.push(line);
   }
 
   /** Runs engine work against what is left of the CPU budget, then either
@@ -125,7 +138,8 @@ class Engine {
     }
     this.spentMs += Date.now() - began;
     this.deadline = Infinity;
-    if (this.stopped) failure = tooLong(this.limits);
+    // A built-in that never yields can overrun without being interrupted.
+    if (this.stopped || this.spentMs > this.limits.cpuMs) failure = tooLong(this.limits);
     if (failure !== undefined) this.finish({ error: cut(failure, this.limits.errorChars) });
     else if (this.pending.size > 0) this.send({ waiting: this.replies });
     else this.finish(this.outcome ?? { error: "the code waits for something that never finishes" });
@@ -133,8 +147,8 @@ class Engine {
 
   private finish(outcome: { json?: string; error?: string }): void {
     this.finished = true;
-    const { logs, refused, late } = this;
-    this.send({ outcome: { ...outcome, logs, refused, late } satisfies Outcome });
+    const { logs, refused, unawaited } = this;
+    this.send({ outcome: { ...outcome, logs, refused, unawaited } satisfies Outcome });
   }
 
   private evaluate(source: string, file = "plonk.js"): string | undefined {
@@ -149,7 +163,10 @@ class Engine {
    * without a `return`; as a body those would drop their answer and look like
    * a success that did nothing. Nothing precedes the code on a line of its
    * own, so line numbers in errors are the model's. */
-  private wrap(code: string): string {
+  private wrap(source: string): string {
+    // A script that ends by calling its own main() means its answer.
+    const called = source.replace(/\n[ \t]*([\w$]+\(\))$/, "\nreturn $1");
+    const code = called !== source && this.evaluate(`async () => {${called}\n}`) === undefined ? called : source;
     const whole = this.evaluate(`async () => (${code}\n)`) === undefined;
     const main = whole
       ? `async () => { const v = await (${code}\n); return typeof v === "function" ? v(plonk) : v; }`
@@ -185,6 +202,7 @@ class Engine {
     const string = (handle: QuickJSHandle) =>
       context.typeof(handle) === "string" ? context.getString(handle) : undefined;
     define("__log", (line) => this.log(string(line) ?? ""));
+    define("__lost", (error, dropped) => this.refuse(string(error) ?? "", context.dump(dropped) === true));
     define("__done", (ok, value, stack) => {
       const text = string(value);
       this.outcome =
@@ -210,6 +228,7 @@ class Engine {
           ? `plonk.${name}: arguments over ${this.limits.argumentChars} characters`
           : undefined;
     if (refusal) {
+      this.refuse(refusal);
       const handle = this.context.newError(refusal);
       promise.reject(handle);
       handle.dispose();

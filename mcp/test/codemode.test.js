@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runInSandbox } from "../dist/codemode/sandbox.js";
+import { cancelAll, runInSandbox } from "../dist/codemode/sandbox.js";
 
 async function run(code, functions = {}, limits = {}, signal = undefined) {
   const json = ([name, fn]) => [name, async (args) => JSON.stringify((await fn(args)) ?? null)];
@@ -51,7 +51,7 @@ test("the forms a model sends all return their answer", async () => {
 test("nothing of Node is reachable from a script", async () => {
   const names = [
     "process", "require", "module", "fetch", "WebSocket", "XMLHttpRequest", "Buffer", "global", "setTimeout",
-    "WebAssembly", "Deno", "Bun", "navigator", "std", "os", "__call", "__log", "__done",
+    "WebAssembly", "Deno", "Bun", "navigator", "std", "os", "__call", "__log", "__lost", "__done",
   ];
   const { value } = await run(`return ${JSON.stringify(names)}.filter(n => n in globalThis)`);
   assert.deepEqual(value, []);
@@ -146,9 +146,22 @@ test("cancelling stops the calls", async () => {
 test("a refusal nobody awaited is still told", async () => {
   const f = async () => { throw new Error("switched off"); };
   const forgotten = await run("[1, 2].forEach(async () => { await plonk.f() }); return 'done'", { f });
-  assert.deepEqual([forgotten.value, forgotten.refused.length, forgotten.late], ["done", 2, true]);
+  assert.deepEqual([forgotten.value, forgotten.refused, forgotten.unawaited], ["done", ["switched off"], true]);
+  for (const code of [
+    "[1].forEach(async () => { await plonk.typo() }); return 'done'",
+    "[1].forEach(async (w) => { w.frame.x }); return 'done'",
+    "Array.from({length: 150}).forEach(async () => { await plonk.ok() }); return 'done'",
+    "[1].forEach(async () => { await plonk.ok({s: 'x'.repeat(3e5)}) }); return 'done'",
+  ]) {
+    const lost = await run(code, { ok: async () => 1 });
+    assert.equal(lost.refused.length, 1, code);
+    assert.equal(lost.unawaited, true, code);
+  }
+  const main = "async function main() { await plonk.f(); return 7 }\nmain();";
+  assert.match((await run(main, { f })).error, /switched off/);
+  assert.equal((await run(main, { f: async () => 1 })).value, 7);
   const handled = await run("try { await plonk.f() } catch { return 'handled' }", { f });
-  assert.deepEqual([handled.value, handled.refused.length, handled.late], ["handled", 1, false]);
+  assert.deepEqual([handled.value, handled.refused.length, handled.unawaited], ["handled", 1, false]);
 });
 
 test("what a script sends out is bounded", async () => {
@@ -165,4 +178,19 @@ test("what a script sends out is bounded", async () => {
 test("logging never ends a script", async () => {
   const outcome = await run("const a = {}; a.a = a; console.log(a, 1n); console.debug('x'); return 1");
   assert.equal(outcome.value, 1);
+});
+
+test("built-ins that overrun count towards the limit even when they end", async () => {
+  const slow = "for (let i = 0; i < 30; i++) { await plonk.f(); new Array(6e7).indexOf(1) } return 1";
+  assert.match((await run(slow, { f: async () => 1 }, { cpuMs: 300 })).error, /stopped after/);
+});
+
+test("many runs at once take turns, and all can be cancelled", async () => {
+  const many = await Promise.all(Array.from({ length: 40 }, (_, i) => run(`return ${i}`)));
+  assert.deepEqual(many.map((o) => o.value), Array.from({ length: 40 }, (_, i) => i));
+  const f = () => new Promise((resolve) => setTimeout(resolve, 5));
+  const going = run("for (;;) await plonk.f()", { f });
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  cancelAll();
+  assert.equal((await going).error, "cancelled");
 });

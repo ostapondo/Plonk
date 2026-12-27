@@ -130,7 +130,7 @@ async function runCode(functions: PlonkTool[], code: string, signal: AbortSignal
     return text;
   };
 
-  const { json, error, logs, refused, late } = await runInSandbox(
+  const { json, error, logs, refused, unawaited } = await runInSandbox(
     code,
     new Map(functions.map((tool) => [tool.name, bind(tool)])),
     { signal }
@@ -139,12 +139,12 @@ async function runCode(functions: PlonkTool[], code: string, signal: AbortSignal
   if (error !== undefined) parts.push(`Error: ${error}`);
   else if (json !== undefined) parts.push(json);
   else if (logs.length === 0) parts.push("Finished; the code returned nothing.");
-  const unsaid = [...new Set(refused)].filter((refusal) => !error?.includes(refusal));
-  if (unsaid.length > 0) parts.push(`${late ? "Refused after the code returned; await every call" : "Refused"}:`);
+  const unsaid = refused.filter((refusal) => !error?.includes(refusal));
+  if (unsaid.length > 0) parts.push(`${unawaited ? "Failed without being awaited; await every call" : "Refused"}:`);
   parts.push(...unsaid.slice(0, 5));
   if (unsaid.length > 5) parts.push(`and ${unsaid.length - 5} more`);
   // Nothing is rolled back, so say what already happened before a retry repeats it.
-  if ((error !== undefined || late) && done.size > 0) {
+  if ((error !== undefined || unawaited) && done.size > 0) {
     const counted = [...done].map(([name, count]) => (count > 1 ? `${name} x${count}` : name));
     parts.push(`Already done, not undone: ${counted.join(", ")}`);
   }
@@ -152,6 +152,6 @@ async function runCode(functions: PlonkTool[], code: string, signal: AbortSignal
   if (logs.length > 0) parts.push(`Logs:\n${logs.join("\n")}`);
   return {
     content: [{ type: "text", text: parts.join("\n") }, ...images],
-    ...(error !== undefined || late ? { isError: true } : {}),
+    ...(error !== undefined || unawaited ? { isError: true } : {}),
   };
 }

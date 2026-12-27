@@ -93,7 +93,7 @@ test("a refusal throws, and the reply says what had already happened", async () 
   assert.equal(handled.content[0].text, '"handled"\nRefused:\nplonk.refuse: zones is switched off');
   const forgotten = await run("plonk.refuse(); return 'done'");
   assert.equal(forgotten.isError, true);
-  assert.match(forgotten.content[0].text, /"done"\nRefused after the code returned; await every call:/);
+  assert.match(forgotten.content[0].text, /"done"\nFailed without being awaited; await every call:/);
   const long = await run("await plonk.snap_window({app: 'A'}); await plonk.snap_window({app: 'A'}); throw new Error('x'.repeat(30000))");
   assert.match(long.content[0].text, /Already done, not undone: snap_window x2/);
 });
