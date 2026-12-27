@@ -41,7 +41,7 @@ With the screenshot canvas focused:
 
 These follow the letter a key types, so on AZERTY or Dvorak `⌘Z` is the key
 labelled Z. On a non-Latin layout they fall back to where S, T and Z sit on a US
-keyboard. Save As uses the standard macOS save panel shortcuts while that panel
+keyboard. Save as uses the standard macOS save panel shortcuts while that panel
 has focus.
 
 `T` pins only while "After capture" is set to Quick Actions, and does nothing

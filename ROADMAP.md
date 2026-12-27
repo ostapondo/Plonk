@@ -28,7 +28,7 @@ Plonk speaks MCP, so it already isn't married to Claude. Shipped so far:
 several clients connected at once, an agent registry with per-client identity,
 an active-agent selector (the menu bar icon's menu, the Agents page, or the
 `select_agent` tool), an
-optional "only the active agent controls" mode, and a Streamable HTTP
+optional **Active agent only** switch, and a Streamable HTTP
 transport (`plonk-mcp --http`) for clients that can't spawn a process.
 
 Also shipped: a channel from Plonk to the active agent (`/agents/ask` →
@@ -41,7 +41,7 @@ rides in `/state`, so agents notice what the user and other agents just did.
 Borrowed from PowerToys, where a decade of Windows power users have already
 argued about what a window manager owes them, and rebuilt for the Mac:
 
-- **Excluded apps** — a list Plonk keeps its hands off. Every PowerToys module
+- **Ignored apps** — a list Plonk keeps its hands off. Every PowerToys module
   has one; Plonk had none, which made drag snapping all-or-nothing.
 - **Zones by number** (`⌃⌥1`–`⌃⌥9`) and **put it back** (`⌃⌥0`), which restores
   the frame a window had before Plonk first moved it.

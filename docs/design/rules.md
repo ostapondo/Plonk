@@ -72,8 +72,8 @@ decides between them.
 ## Space and shape
 
 - Distances are multiples of 4. A row that lines up with its neighbour may take 2.
-- `PageScroll` has the margins: 32 at the sides, 20 in a narrow window, and room
-  at the bottom to clear the command bar. A page adds none of its own.
+- `PageScroll` has the margins: 32 at the sides, 20 in a narrow window. The window
+  itself leaves room at the bottom for the command bar. A page adds none of its own.
 - Between sections 24, or 28 inside `Columns`. The gutter between columns is 40.
 - A settings row is at least 44 high.
 - Corners: `Ink.radius` 12 for a card or tile, `Ink.panelRadius` 14 for the
@@ -112,7 +112,8 @@ spaced apart.
 - No ellipsis at the end, whatever the button opens.
 - A label is never cut. Let a row of buttons wrap (`FlowLayout`), or fold the
   lesser ones into `MoreMenu`.
-- Ask before something that cannot be undone, and say what will be lost.
+- Ask before something that cannot be undone, and say what will be lost: deleting a
+  workspace or a zone set, restoring every shortcut.
 
 ## Words
 
@@ -162,7 +163,8 @@ and `\.narrowWindow` is set.
 - With one display there is no display picker. With two or more, `ZoneScreenCards`
   shows each with its name and its set, and becomes a menu in a narrow window.
 - Draw a display in its own proportions, portrait ones too.
-- Say "display" or its name. The number of a display changes when one is unplugged,
+- Say "display" for the thing you plug in, or its name. "Screen" is what is on it:
+  "screen edges", "keep the screen awake". The number of a display changes when one is unplugged,
   so nothing is stored or explained by it.
 - A panel belongs to the display it was opened on.
 
@@ -267,6 +269,8 @@ PLONK_SNAPSHOT=/tmp/home.png PLONK_STATE=attention ./scripts/test.sh --filter Ho
 | `PLONK_SCREENS` | `1` to `4`, or `portrait` |
 | `PLONK_WARN=1`, `PLONK_FULL=1` | With every warning, and with lists filled |
 | `PLONK_OFF` | Tools to switch off, with commas |
+| `PLONK_SET`, `PLONK_TAB=shortcuts` | The zone set on the first display, `edge` for none; the second tab of Zones |
+| `PLONK_STATE` | For the panel: `awake`, `held`, `edge`, `nowindow`, `excluded`, `many`, `keys` |
 
 A change to a page is checked at 1040 and 620, dark and light. The pictures leave
 out glass and the blur of the desktop, which the window server draws, so look at

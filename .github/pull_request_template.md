@@ -63,10 +63,10 @@ blank, and it is what the `needs-hardware` label is for.
 
 - [ ] **One screen.** Snap into a zone by drag and by `⌃⌥1`–`⌃⌥9`. Both land in the same place.
 - [ ] **Put it back.** `⌃⌥0` returns the window to the frame it had before Plonk first touched it.
-- [ ] **A second monitor.** A window snapped on each screen stays on its own, and the zone numbers follow the screen the cursor is on.
+- [ ] **A second monitor.** A window snapped on each screen stays on its own, and the zone numbers follow the screen the front window is on.
 - [ ] **Mixed scale factors.** A Retina screen beside a 1x one, a window snapped on each. Nothing is half-size or double-size.
 - [ ] **Unplug and plug back in.** Windows return to the monitor they were on, not to index 0.
-- [ ] **An excluded app.** A window of an app on the exclusions list is left alone by drag and by shortcut, and still moves when an agent names it on purpose.
+- [ ] **An ignored app.** A window of an app under Ignored apps is left alone by drag and by shortcut, and still moves when an agent names it on purpose.
 
 <details>
 <summary>Before / after from <code>testbench.sh state</code></summary>

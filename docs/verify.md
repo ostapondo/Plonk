@@ -49,7 +49,7 @@ Report a bug in the sidebar. The first two are in
 [Release.swift](../App/Sources/plonk/Release.swift), the third at the top of
 [AppDelegate.swift](../App/Sources/plonk/AppDelegate.swift), and
 [check-security-claims.sh](../scripts/check-security-claims.sh) fails the build
-if a fourth ever appears.
+if any other host appears.
 
 ## A web page cannot drive it
 

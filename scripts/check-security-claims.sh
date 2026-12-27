@@ -55,7 +55,7 @@ fi
 #
 # This is the claim most likely to go stale, because adding a dependency is
 # routine and feels like nothing. It is also the one that most changes what a
-# reader has to audit: the line about ~7,600 lines of Swift being readable
+# reader has to audit: the line in SECURITY.md about how much Swift there is to read
 # holds only while that is all the code there is.
 
 if grep -q '\.package(' App/Package.swift; then
