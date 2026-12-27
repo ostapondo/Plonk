@@ -42,12 +42,10 @@ struct ZoneScreenCards: View {
 
     private func picture(_ index: Int, chosen: Bool) -> some View {
         let size = ZoneDrawing.fit(model.screenSize(index), in: CGSize(width: 42, height: 30))
-        return ZoneThumbnail(
-            zones: model.zones(onScreen: index), size: CGSize(width: size.width - 2, height: size.height - 2),
-            coloured: chosen, radius: 1
-        )
-        .padding(1)
-        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Ink.tertiary))
+        return ZoneShape(zones: model.zones(onScreen: index), coloured: chosen, radius: 1)
+            .padding(1)
+            .frame(width: size.width, height: size.height)
+            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Ink.tertiary))
     }
 }
 

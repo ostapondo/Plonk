@@ -67,7 +67,8 @@ struct ZoneSetStrip: View {
         } label: {
             HStack(spacing: 6) {
                 if !name.isEmpty {
-                    ZoneThumbnail(zones: model.zoneSets[name] ?? [], size: picture, coloured: chosen)
+                    ZoneShape(zones: model.zoneSets[name] ?? [], coloured: chosen)
+                        .frame(width: picture.width, height: picture.height)
                 }
                 Text(model.displayName(forZoneSet: name)).frame(width: nameWidth(name), alignment: .leading)
             }

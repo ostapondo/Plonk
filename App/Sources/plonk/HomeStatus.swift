@@ -22,7 +22,7 @@ struct HomeStatus: View {
                         .foregroundStyle(Ink.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    Button(String(localized: .homeSetOneUp)) { model.selectedPage = "ai" }.buttonStyle(.homeLink)
+                    Button(String(localized: .homeSetOneUp)) { model.selectedPage = "ai" }.buttonStyle(.textLink)
                 }
             }
             ForEach(model.connectedAgents, id: \.self) { name in
@@ -70,7 +70,7 @@ struct HomeStatus: View {
                 Button(String(localized: .homeReveal)) {
                     NSWorkspace.shared.activateFileViewerSelecting([APIToken.url()])
                 }
-                .buttonStyle(.homeLink)
+                .buttonStyle(.textLink)
             }
         }
     }

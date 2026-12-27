@@ -65,6 +65,14 @@ enum ZoneDrawing {
 
     // MARK: - A zone
 
+    /// Where a zone goes in a picture of its screen, drawn in by `edge` on every
+    /// side and never so small that it disappears.
+    static func frame(_ zone: ZoneRect, in size: CGSize, edge: CGFloat) -> CGRect {
+        CGRect(
+            x: zone.x * size.width + edge, y: zone.y * size.height + edge,
+            width: max(zone.w * size.width - 2 * edge, 1), height: max(zone.h * size.height - 2 * edge, 1))
+    }
+
     struct Tile: Equatable {
         let padding: CGFloat
         let numeral: CGFloat
@@ -74,11 +82,11 @@ enum ZoneDrawing {
     /// The numeral shrinks with the zone, and further to make room for the keys
     /// above it, down to where it would stop being the first thing read. In a
     /// zone smaller than that the keys are left out.
-    static func tile(_ size: CGSize, keys: CGFloat, digits: Int = 1) -> Tile {
+    static func tile(_ size: CGSize, keys: CGFloat, digits: Int = 1, numeral: CGFloat = 56) -> Tile {
         let padding: CGFloat = min(size.width, size.height) < 72 ? 6 : 13
         let digit = 0.62 * CGFloat(max(digits, 1))
         let inner = CGSize(width: size.width - 2 * padding, height: size.height - 2 * padding)
-        let largest = min(56, inner.height, inner.width / digit).clamped(to: 11...56)
+        let largest = max(min(numeral, inner.height, inner.width / digit), 11)
         guard keys > 0, inner.width >= keys, inner.height >= capHeight else {
             return Tile(padding: padding, numeral: largest, showsKeys: false)
         }

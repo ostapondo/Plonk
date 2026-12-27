@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A quiet action beside the one that matters: underlined words, no capsule.
-struct HomeLinkStyle: ButtonStyle {
+struct LinkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 13))
@@ -15,6 +15,6 @@ struct HomeLinkStyle: ButtonStyle {
     }
 }
 
-extension ButtonStyle where Self == HomeLinkStyle {
-    static var homeLink: HomeLinkStyle { HomeLinkStyle() }
+extension ButtonStyle where Self == LinkButtonStyle {
+    static var textLink: LinkButtonStyle { LinkButtonStyle() }
 }

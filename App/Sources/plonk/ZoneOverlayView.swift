@@ -95,7 +95,7 @@ private final class ZoneTileView: NSView {
         var free = frame.width - 2 * layout.inset
         if layout.showsFraction {
             let field = label(
-                ZoneLabels.fraction(zone),
+                ZoneDrawing.fraction(zone),
                 .monospacedSystemFont(ofSize: 13, weight: .regular), baseline: layout.nameBaseline)
             field.frame.origin.x = frame.width - layout.inset - field.frame.width
             free -= field.frame.width + layout.inset

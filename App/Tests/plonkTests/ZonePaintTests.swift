@@ -32,6 +32,5 @@ import Testing
         #expect(column.numberSize < 45)
         #expect(!column.showsFraction)
         #expect(column.numberBaseline > column.nameBaseline)
-        #expect(ZoneLabels.fraction(ZoneRect(0, 0, 1.0 / 3, 0.5)) == "0.33 × 0.5")
     }
 }

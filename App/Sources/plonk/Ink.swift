@@ -79,23 +79,6 @@ enum Ink {
             srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
             blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
     }
-
-    /// `color` taken apart into HSB, changed by `adjust`, and put back
-    /// together in device RGB. Unchanged when it has no RGB form.
-    static func rebuilt(
-        _ color: Color,
-        _ adjust: (inout CGFloat, inout CGFloat, inout CGFloat) -> Void
-    ) -> Color {
-        guard let base = NSColor(color).usingColorSpace(.deviceRGB) else { return color }
-        var hue = base.hueComponent
-        var saturation = base.saturationComponent
-        var brightness = base.brightnessComponent
-        adjust(&hue, &saturation, &brightness)
-        return Color(
-            nsColor: NSColor(
-                deviceHue: hue, saturation: saturation,
-                brightness: brightness, alpha: base.alphaComponent))
-    }
 }
 
 extension View {

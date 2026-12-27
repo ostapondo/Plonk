@@ -29,11 +29,11 @@ struct RectangleOffer: View {
                 Button(String(localized: .homeRectangleTake)) { model.actions?.importFromRectangle() }
                     .buttonStyle(.chip)
                 Button(String(localized: .homeRectangleNotNow)) { model.actions?.dismissRectangleOffer() }
-                    .buttonStyle(.homeLink)
+                    .buttonStyle(.textLink)
                 // The rest of the story: the URL scheme, and which keys are
                 // deliberately not taken.
                 Button(String(localized: .homeRectangleMore)) { model.selectedPage = "shortcuts" }
-                    .buttonStyle(.homeLink)
+                    .buttonStyle(.textLink)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -312,7 +312,6 @@
 "home.keepAwakePaused" = "Paused: on battery";
 "home.launchAtLogin" = "Launch at login";
 "home.launchAtLoginDetail" = "Plonk starts automatically when you log in";
-"home.edgeSnapping" = "Edge snapping";
 "home.rectangleTitle" = "Rectangle is set up on this Mac";
 "home.rectangleDetail" = "Its halves, corners, maximize, centre, restore and window gap can come across as they are. Thirds and the rest of the fixed grid are zone sets here, so those are left alone.";
 "home.rectangleTake" = "Take its shortcuts";

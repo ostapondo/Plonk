@@ -101,7 +101,7 @@ struct GettingStartedCard: View {
             HelpButton(subject: String(localized: .startTitle), topics: [HelpTopic(text: .startNeverAsked)])
             Spacer(minLength: 0)
             Button(String(localized: .startHide)) { model.actions?.update(\.gettingStartedHidden, to: true) }
-                .buttonStyle(.homeLink)
+                .buttonStyle(.textLink)
                 .help(String(localized: .startHideHelp))
         }
     }
@@ -143,7 +143,7 @@ struct GettingStartedCard: View {
         default:
             HStack(spacing: 12) {
                 Button(String(localized: .startHow)) { model.selectedPage = "ai" }
-                    .buttonStyle(.homeLink)
+                    .buttonStyle(.textLink)
                 Button(String(localized: copied ? LocalizedStringResource.startCopied : .startCopyCommand)) {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(Self.connectCommand, forType: .string)

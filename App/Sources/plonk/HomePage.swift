@@ -55,7 +55,11 @@ struct HomePage: View {
     /// The set on the main screen, so the picture is of this Mac and not of a
     /// layout nobody chose.
     private var board: some View {
-        HomeBoard(zones: model.zones(onScreen: 0), width: model.screenSize(0).width)
+        ZoneBoard(
+            zones: model.zones(onScreen: 0), screen: model.screenSize(0), height: 200, portraitHeight: 280,
+            empty: .zoneSetEdgeSnapping, numeral: 40
+        )
+        .accessibilityHidden(true)
     }
 
     // MARK: - Quick actions

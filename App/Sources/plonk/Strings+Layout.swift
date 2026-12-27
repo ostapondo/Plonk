@@ -20,7 +20,6 @@ extension LocalizedStringResource {
     static let homeKeepAwakePaused = Self.key("home.keepAwakePaused")
     static let homeLaunchAtLogin = Self.key("home.launchAtLogin")
     static let homeLaunchAtLoginDetail = Self.key("home.launchAtLoginDetail")
-    static let homeEdgeSnapping = Self.key("home.edgeSnapping")
     static let homeRectangleTitle = Self.key("home.rectangleTitle")
     static let homeRectangleDetail = Self.key("home.rectangleDetail")
     static let homeRectangleTake = Self.key("home.rectangleTake")

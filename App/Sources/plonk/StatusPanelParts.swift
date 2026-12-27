@@ -56,32 +56,19 @@ struct StatusPanelCanvas: View {
     }
 
     private func button(_ index: Int, _ zone: ZoneRect, in size: CGSize) -> some View {
-        let width = max(zone.w * size.width - 4, 6)
-        let height = max(zone.h * size.height - 4, 6)
-        let number = min(22, max(9, min(width, height) * 0.5))
+        let frame = ZoneDrawing.frame(zone, in: size, edge: 2)
         return Button {
             press(.zone(index))
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(verbatim: "\(index + 1)").font(.system(size: number, weight: .medium)).fixedSize()
-                if let name = zone.name, height > 20 {
-                    Text(name).font(.system(size: 12)).lineLimit(1)
-                }
-            }
-            .foregroundStyle(Ink.zoneInk(index))
-            .padding(.horizontal, min(10, width / 6))
-            .padding(.vertical, min(7, height / 8))
-            .frame(width: width, height: height, alignment: .bottomLeading)
-            .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Ink.zone(index)))
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .contentShape(Rectangle())
+            ZoneTile(number: index + 1, name: zone.name, size: frame.size, numeral: 22)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .ringed(hovered == index || selection == .zone(index), radius: 6, colour: .white)
         .onHover { hovered = $0 ? index : hovered == index ? nil : hovered }
         .accessibilityLabel(Text(label(index)))
         .accessibilityFocused(spoken, equals: .zone(index))
-        .offset(x: zone.x * size.width + 2, y: zone.y * size.height + 2)
+        .offset(x: frame.minX, y: frame.minY)
     }
 
     private func label(_ index: Int) -> LocalizedStringResource {

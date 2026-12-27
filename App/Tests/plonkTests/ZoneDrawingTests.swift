@@ -58,6 +58,19 @@ struct ZoneDrawingTests {
 
     // MARK: - A zone
 
+    @Test func aZoneIsDrawnInFromItsEdgeAndNeverVanishes() {
+        let size = CGSize(width: 100, height: 50)
+        #expect(
+            ZoneDrawing.frame(ZoneRect(0.5, 0, 0.5, 1), in: size, edge: 2)
+                == CGRect(x: 52, y: 2, width: 46, height: 46))
+        #expect(ZoneDrawing.frame(ZoneRect(0, 0, 0.01, 1), in: size, edge: 2).width == 1)
+    }
+
+    @Test func aSmallPictureHasSmallerNumerals() {
+        #expect(ZoneDrawing.tile(CGSize(width: 446, height: 232), keys: 0, numeral: 22).numeral == 22)
+        #expect(ZoneDrawing.tile(CGSize(width: 8, height: 8), keys: 0, numeral: 22).numeral == 11)
+    }
+
     @Test func theNumeralShrinksWithTheZoneAndTheKeysGiveWayToIt() {
         let large = ZoneDrawing.tile(CGSize(width: 446, height: 232), keys: 60)
         #expect(large.numeral == 56)

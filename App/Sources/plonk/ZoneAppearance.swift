@@ -115,12 +115,4 @@ struct ZoneLabels: Equatable {
         numberBaseline = named ? nameBaseline + nameSize + inset * 0.6 : inset + 4
         showsFraction = numbered && zone.width >= 260 && zone.height >= 90
     }
-
-    /// "0.4 × 0.5", the share of the screen as an agent would send it.
-    static func fraction(_ zone: ZoneRect) -> String {
-        [zone.w, zone.h].map {
-            $0.formatted(
-                .number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en_US_POSIX")))
-        }.joined(separator: " × ")
-    }
 }

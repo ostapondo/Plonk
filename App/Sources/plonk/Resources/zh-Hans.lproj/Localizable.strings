@@ -305,7 +305,6 @@
 "home.keepAwakePaused" = "已暂停（使用电池）";
 "home.launchAtLogin" = "登录时启动";
 "home.launchAtLoginDetail" = "登录 Mac 时自动启动 Plonk。";
-"home.edgeSnapping" = "边缘贴靠";
 "home.rectangleTitle" = "此 Mac 已安装 Rectangle";
 "home.rectangleDetail" = "可以直接导入半屏、四角、最大化、居中、还原位置的快捷键和窗口间距。不会导入等分及其他固定网格在 Plonk 中由分屏布局实现。";
 "home.rectangleTake" = "导入快捷键";
