@@ -97,3 +97,5 @@ plonk shot [--mode region|window|screen] [--path FILE]
 ---
 
 [README](../README.md) · [Check it yourself](verify.md)
+
+<!-- probe -->
