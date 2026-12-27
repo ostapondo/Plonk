@@ -9,8 +9,8 @@ import Testing
 ///
 ///     PLONK_SNAPSHOT=/tmp/panel.png PLONK_SURFACE=panel ./scripts/test.sh --filter SurfaceSnapshotTests
 ///
-/// `PLONK_SURFACE` is one or more of panel, icons, overlay, palette and
-/// zonesets. `PLONK_STATE` changes the panel: a comma-separated list of awake,
+/// `PLONK_SURFACE` is one or more of panel, icons, overlay, palette, zonesets
+/// and those in `WindowSurfaces`. `PLONK_STATE` changes the panel: a comma-separated list of awake,
 /// held, edge, nowindow, excluded, many, keys. No window is ever ordered in.
 @MainActor
 struct SurfaceSnapshotTests {
@@ -59,7 +59,7 @@ struct SurfaceSnapshotTests {
         case "zonesets":
             let view = ZoneSetPaletteView(model: model, screenIndex: 0) {}
             return (AnyView(view.glass(from: model).padding(20)), CGSize(width: 600, height: 502))
-        default: return nil
+        default: return WindowSurfaces.surface(name, model: model)
         }
     }
 
