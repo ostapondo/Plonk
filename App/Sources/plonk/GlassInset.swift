@@ -23,6 +23,10 @@ private struct FloatingPanelSurface: ViewModifier {
             // stop a scrolled row from running out past the corners.
             content.clipShape(shape)
                 .glassSurface(radius: radius, style: GlassStyle(tint: Ink.wash))
+                // The glass casts a soft shadow of its own. The window's shadow
+                // is drawn round everything that is not clear, so it traced that
+                // one, out to the square corners of the window.
+                .clipShape(shape)
         } else {
             content
                 .background(Ink.wash)

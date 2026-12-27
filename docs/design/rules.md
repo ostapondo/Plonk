@@ -205,6 +205,8 @@ a fill, and an `Ink.edge` outline.
 - Glass is for what floats or can be pressed. Text sits on the page.
 - Glass keeps the fill and the outline. Over a plain page it has nothing to bend and
   disappears without them. A caller adds neither; `GlassSurface` draws both.
+- Glass casts a shadow of its own. A window that is one piece of glass uses
+  `floatingPanel`, which clips it, or the window's shadow draws a square frame.
 - The main window stands on glass, so the desktop's colors show through. A system
   material there turns them grey.
 - Check both. Without glass, in the light theme, a control still needs a visible

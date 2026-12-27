@@ -36,11 +36,18 @@ struct SurfaceSnapshotTests {
         }
     }
 
+    /// None with real glass: there the panel fills its window, as it does in the
+    /// app, or a fault at the window's corners would not show.
+    private static var margin: CGFloat { environment["PLONK_GLASS"] == "1" ? 0 : 20 }
+
     private static func surface(_ name: String, model: AppModel, states: Set<String>) -> (AnyView, CGSize)? {
         switch name {
         case "panel":
             let view = panel(model, states)
-            return (AnyView(view.0.padding(20)), CGSize(width: view.1.width + 40, height: view.1.height + 40))
+            return (
+                AnyView(view.0.padding(margin)),
+                CGSize(width: view.1.width + margin * 2, height: view.1.height + margin * 2)
+            )
         case "icons": return (AnyView(IconSheet()), CGSize(width: 400, height: 120))
         case "overlay":
             return (AnyView(OverlaySheet(config: model.config)), CGSize(width: 1440, height: 864))
@@ -55,10 +62,16 @@ struct SurfaceSnapshotTests {
             ]
             let view = CommandPaletteView(
                 commands: commands, agent: "Claude Code", query: "priority", onAsk: { _ in }, onClose: {})
-            return (AnyView(view.glass(from: model).padding(20)), CGSize(width: 720, height: 502))
+            return (
+                AnyView(view.glass(from: model).padding(margin)),
+                CGSize(width: 680 + margin * 2, height: 462 + margin * 2)
+            )
         case "zonesets":
             let view = ZoneSetPaletteView(model: model, screenIndex: 0) {}
-            return (AnyView(view.glass(from: model).padding(20)), CGSize(width: 600, height: 502))
+            return (
+                AnyView(view.glass(from: model).padding(margin)),
+                CGSize(width: 560 + margin * 2, height: 462 + margin * 2)
+            )
         default: return WindowSurfaces.surface(name, model: model)
         }
     }

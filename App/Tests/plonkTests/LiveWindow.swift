@@ -28,6 +28,8 @@ enum LiveWindow {
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
             TrafficLights.inset(in: window)
+        } else {
+            window.hasShadow = true
         }
         let desk = NSWindow(
             contentRect: window.frame.insetBy(dx: -40, dy: -40), styleMask: .borderless, backing: .buffered,
