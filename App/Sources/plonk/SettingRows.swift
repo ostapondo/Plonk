@@ -17,6 +17,9 @@ struct SettingRow<Trailing: View>: View {
     var icon: String?
     /// Rows that hold a wide control put it under the title instead of beside it.
     var stacked = false
+    /// For a control that can give up some of its width: the title takes its
+    /// line first. Otherwise the control does, and the title wraps.
+    var titleFirst = false
     @ViewBuilder var trailing: Trailing
     @Environment(\.headingTakesHelp) private var headingTakesHelp
 
@@ -30,9 +33,9 @@ struct SettingRow<Trailing: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 HStack(spacing: 12) {
-                    labels
+                    labels.layoutPriority(titleFirst ? 1 : 0)
                     Spacer(minLength: 0)
-                    trailing.layoutPriority(1)
+                    trailing.layoutPriority(titleFirst ? 0 : 1)
                 }
             }
         }

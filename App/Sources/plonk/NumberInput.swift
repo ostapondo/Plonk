@@ -48,6 +48,21 @@ struct NumberInput: View {
     }
 }
 
+/// What is wrong with a number, for a row that keeps it off the field's line.
+struct NumberInputMessage: View {
+    let draft: NumberInputDraft
+    var unit: LocalizedStringResource?
+
+    var body: some View {
+        if let message = draft.message(unit: unit) {
+            Text(message)
+                .font(.system(size: 12))
+                .foregroundStyle(Ink.error)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 extension NumberInputDraft {
     /// Why the draft cannot be taken, in words, or nil when it can.
     func message(unit: LocalizedStringResource?) -> LocalizedStringResource? {
@@ -74,6 +89,6 @@ extension NumberInputDraft {
     private func reading(_ value: Decimal, _ unit: LocalizedStringResource?) -> String {
         let number = NSDecimalNumber(decimal: value).stringValue
         guard let unit else { return number }
-        return String(localized: .numberInputWithUnit(number, String(localized: unit)))
+        return String(localized: .numberInputReading(number, String(localized: unit)))
     }
 }

@@ -24,6 +24,7 @@
 "numberInput.minimum %@ %@" = "%1$@ 低于最小值 %2$@。";
 "numberInput.maximum %@ %@" = "%1$@ 高于最大值 %2$@。";
 "numberInput.withUnit %@ %@" = "%1$@ %2$@";
+"numberInput.withPercent %@" = "%@%%";
 
 /* Pulse: keep the Mac awake, and optionally keep you shown as available. */
 "awake.subtitle" = "在一段时间内让 Mac 保持活跃状态，或者让聊天应用保持在线状态。";

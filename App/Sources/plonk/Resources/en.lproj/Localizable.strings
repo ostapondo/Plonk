@@ -31,6 +31,7 @@
 "numberInput.minimum %@ %@" = "%1$@ is below the minimum of %2$@.";
 "numberInput.maximum %@ %@" = "%1$@ is above the maximum of %2$@.";
 "numberInput.withUnit %@ %@" = "%1$@ %2$@";
+"numberInput.withPercent %@" = "%@%%";
 
 /* Pulse: keep the Mac awake, and optionally keep you shown as available. */
 "awake.subtitle" = "One session: hold the Mac up, and optionally hold your chat status at available.";

@@ -18,7 +18,7 @@ struct Input<Trailing: View>: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 3) {
-            HStack(spacing: 4) {
+            HStack(spacing: InputField.gap(before: unit.map { String(localized: $0) })) {
                 NativeInput(input: self)
                     .frame(width: width, height: 22)
                     .background(shape.fill(quiet ? .clear : Ink.well))
