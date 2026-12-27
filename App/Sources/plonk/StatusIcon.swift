@@ -1,171 +1,87 @@
 import AppKit
 
-// Menu bar glyph: an isometric Rubik's cube. Three variants — a monochrome
-// template for the idle state, a warm one lit from behind (sun glow) for the
-// keep-awake state, and that one split down the middle with a red half while
-// the lid-closed hold is on. The lit ones must keep their color, so they are
-// not templates.
+// Menu bar glyph: a cube, seen from a corner. At rest it is a template, so the
+// menu bar inks it for light, dark and pressed on its own. Awake it has colour
+// and cannot be one; the dark lines around its faces are what keep it readable
+// on either bar.
 enum StatusIcon {
+    static let size = NSSize(width: 18, height: 20)
 
-    /// One lit cube's worth of color: the three faces, what the sticker gaps
-    /// and the silhouette are drawn in, and the halo behind it.
-    private struct Palette {
-        let faces: [NSColor]
-        let sticker: NSColor
-        let outline: NSColor
-        let glow: NSColor
+    static func image(for cube: StatusIconState.Cube) -> NSImage {
+        switch cube {
+        case .ready: return ready
+        case .held: return held
+        case .awake: return awake
+        case .lidClosed: return awakeLidClosed
+        }
     }
 
-    private static let amber = Palette(
-        faces: [
-            NSColor(calibratedRed: 1.0, green: 0.86, blue: 0.30, alpha: 1),
-            NSColor(calibratedRed: 0.95, green: 0.45, blue: 0.10, alpha: 1),
-            NSColor(calibratedRed: 0.99, green: 0.66, blue: 0.16, alpha: 1),
-        ],
-        sticker: NSColor(calibratedRed: 0.35, green: 0.14, blue: 0.0, alpha: 0.55),
-        outline: NSColor(calibratedRed: 0.45, green: 0.18, blue: 0.0, alpha: 0.7),
-        glow: NSColor(calibratedRed: 1.0, green: 0.78, blue: 0.25, alpha: 1)
-    )
+    static let ready = template(strength: 1)
+    /// Faint rather than coloured: asked for, and not happening.
+    static let held = template(strength: 0.4)
+    static let awake = lit([rgb(0xFFDB4D), rgb(0xF2731A), rgb(0xFCA829)])
+    /// Red on the two faces to the left: another state at a glance, not
+    /// another shade of the same one.
+    static let awakeLidClosed = lit([rgb(0xCC2933), rgb(0x6B0819), rgb(0xFCA829)])
 
-    /// Deep red rather than a brighter one: at menu bar size the half has to
-    /// read as a different state at a glance, not as a second shade of amber.
-    private static let ember = Palette(
-        faces: [
-            NSColor(calibratedRed: 0.80, green: 0.16, blue: 0.20, alpha: 1),
-            NSColor(calibratedRed: 0.42, green: 0.03, blue: 0.10, alpha: 1),
-            NSColor(calibratedRed: 0.60, green: 0.08, blue: 0.15, alpha: 1),
-        ],
-        sticker: NSColor(calibratedRed: 0.20, green: 0.0, blue: 0.04, alpha: 0.6),
-        outline: NSColor(calibratedRed: 0.26, green: 0.0, blue: 0.05, alpha: 0.75),
-        glow: NSColor(calibratedRed: 0.85, green: 0.16, blue: 0.20, alpha: 1)
-    )
-
-    static let idle: NSImage = {
-        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
-            drawCube(
-                faceColors: [
-                    NSColor.black.withAlphaComponent(0.5),
-                    NSColor.black.withAlphaComponent(1.0),
-                    NSColor.black.withAlphaComponent(0.8),
-                ], stickerColor: .black, outlineColor: .black, punchOut: true)
+    private static func template(strength: CGFloat) -> NSImage {
+        let image = NSImage(size: size, flipped: true) { _ in
+            for (path, share) in zip(faces(), [0.55, 1, 0.8] as [CGFloat]) {
+                NSColor.black.withAlphaComponent(share * strength).setFill()
+                path.fill()
+            }
+            // The gaps between the faces are cut out, so the bar shows there.
+            NSGraphicsContext.current?.compositingOperation = .destinationOut
+            NSColor.black.setStroke()
+            for path in faces() {
+                path.lineWidth = 6 * scale
+                path.stroke()
+            }
             return true
         }
         image.isTemplate = true
         return image
-    }()
-
-    static let awake: NSImage = lit { drawLit(amber) }
-
-    /// Keep-awake and the lid-closed hold at once: the same cube, split down
-    /// the middle. Each half is drawn whole and clipped, so the halo halves
-    /// meet instead of one being laid over the other.
-    static let awakeLidClosed: NSImage = lit {
-        clipped(to: NSRect(x: 0, y: 0, width: 9, height: 18)) { drawLit(ember) }
-        clipped(to: NSRect(x: 9, y: 0, width: 9, height: 18)) { drawLit(amber) }
     }
 
-    /// A colored variant: 18 points square and never a template, or the menu
-    /// bar would flatten it back to one ink.
-    private static func lit(_ draw: @escaping () -> Void) -> NSImage {
-        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
-            draw()
+    /// Never a template, or the menu bar would flatten it back to one ink.
+    private static func lit(_ colours: [NSColor]) -> NSImage {
+        let image = NSImage(size: size, flipped: true) { _ in
+            for (path, colour) in zip(faces(), colours) {
+                colour.setFill()
+                path.fill()
+                rgb(0x2A1204).setStroke()
+                path.lineWidth = 5 * scale
+                path.stroke()
+            }
             return true
         }
         image.isTemplate = false
         return image
     }
 
-    private static func clipped(to rect: NSRect, _ draw: () -> Void) {
-        NSGraphicsContext.saveGraphicsState()
-        NSBezierPath(rect: rect).setClip()
-        draw()
-        NSGraphicsContext.restoreGraphicsState()
-    }
+    /// The cube is drawn on a 100 by 112 grid.
+    private static let scale = size.width / 100
 
-    private static func drawLit(_ palette: Palette) {
-        drawGlow(palette.glow)
-        drawCube(
-            faceColors: palette.faces, stickerColor: palette.sticker,
-            outlineColor: palette.outline, punchOut: false)
-    }
-
-    // Cube coordinates: du along the right edge, dv along the left edge,
-    // dk straight down. Each in [0, 1].
-    private static let side: CGFloat = 5.4
-    private static let apex = NSPoint(x: 9, y: 15.0)
-
-    private static func pt(_ du: CGFloat, _ dv: CGFloat, _ dk: CGFloat) -> NSPoint {
-        NSPoint(
-            x: apex.x + 0.866 * side * du - 0.866 * side * dv,
-            y: apex.y - 0.5 * side * du - 0.5 * side * dv - side * dk
-        )
-    }
-
-    /// Radial halo behind the cube.
-    private static func drawGlow(_ color: NSColor) {
-        let center = NSPoint(x: 9, y: 9)
-        for step in stride(from: 9.0, to: 4.0, by: -1.0) {
-            let alpha = 0.055 * (10.0 - step)
-            color.withAlphaComponent(alpha).setFill()
-            NSBezierPath(
-                ovalIn: NSRect(
-                    x: center.x - step, y: center.y - step,
-                    width: step * 2, height: step * 2)
-            ).fill()
-        }
-    }
-
-    /// faceColors: top, left, right.
-    private static func drawCube(
-        faceColors: [NSColor], stickerColor: NSColor,
-        outlineColor: NSColor, punchOut: Bool
-    ) {
-        func face(_ points: [NSPoint], _ color: NSColor) {
+    /// Top, left, right.
+    private static func faces() -> [NSBezierPath] {
+        [
+            [(12, 34), (50, 12), (88, 34), (50, 56)],
+            [(12, 34), (50, 56), (50, 100), (12, 78)],
+            [(88, 34), (50, 56), (50, 100), (88, 78)],
+        ].map { (corners: [(CGFloat, CGFloat)]) in
             let path = NSBezierPath()
+            let points = corners.map { NSPoint(x: $0.0 * scale, y: $0.1 * scale) }
             path.move(to: points[0])
             points.dropFirst().forEach { path.line(to: $0) }
             path.close()
-            color.setFill()
-            path.fill()
+            path.lineJoinStyle = .round
+            return path
         }
-        face([pt(0, 0, 0), pt(1, 0, 0), pt(1, 1, 0), pt(0, 1, 0)], faceColors[0])
-        face([pt(0, 1, 0), pt(1, 1, 0), pt(1, 1, 1), pt(0, 1, 1)], faceColors[1])
-        face([pt(1, 0, 0), pt(1, 1, 0), pt(1, 1, 1), pt(1, 0, 1)], faceColors[2])
+    }
 
-        // Sticker gaps: thirds of each face. The template variant punches them
-        // out so the menu bar shows through; the colored one draws them dark.
-        if punchOut { NSGraphicsContext.current?.compositingOperation = .destinationOut }
-        let cut = NSBezierPath()
-        cut.lineWidth = 0.9
-        for t: CGFloat in [1.0 / 3.0, 2.0 / 3.0] {
-            cut.move(to: pt(t, 0, 0))
-            cut.line(to: pt(t, 1, 0))
-            cut.move(to: pt(0, t, 0))
-            cut.line(to: pt(1, t, 0))
-            cut.move(to: pt(t, 1, 0))
-            cut.line(to: pt(t, 1, 1))
-            cut.move(to: pt(0, 1, t))
-            cut.line(to: pt(1, 1, t))
-            cut.move(to: pt(1, t, 0))
-            cut.line(to: pt(1, t, 1))
-            cut.move(to: pt(1, 0, t))
-            cut.line(to: pt(1, 1, t))
-        }
-        stickerColor.setStroke()
-        cut.stroke()
-        if punchOut { NSGraphicsContext.current?.compositingOperation = .sourceOver }
-
-        // Crisp silhouette so the glyph reads at menu bar size.
-        let outline = NSBezierPath()
-        outline.move(to: pt(0, 0, 0))
-        outline.line(to: pt(1, 0, 0))
-        outline.line(to: pt(1, 0, 1))
-        outline.line(to: pt(1, 1, 1))
-        outline.line(to: pt(0, 1, 1))
-        outline.line(to: pt(0, 1, 0))
-        outline.close()
-        outline.lineWidth = 1.3
-        outlineColor.setStroke()
-        outline.stroke()
+    private static func rgb(_ hex: Int) -> NSColor {
+        NSColor(
+            srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
     }
 }

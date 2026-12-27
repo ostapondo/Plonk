@@ -489,8 +489,7 @@
 "page.update" = "Updates";
 "page.features" = "Tools";
 
-/* The Tools page and the menu bar menu of the same name: one switch per
-   module. The detail lines say what goes quiet when a switch is off. */
+/* The Tools page: one switch per module. The detail lines say what goes quiet when a switch is off. */
 "features.help" = "Switch off whatever you do not use. A tool that is off leaves the sidebar and the menu bar, its shortcuts stop, and agents are told it is off. Its settings are kept for when it comes back.";
 "features.switches" = "Tools";
 "feature.zonesDetail" = "Drag to snap, the placement shortcuts and zone sets, and placing windows for agents.";
@@ -503,19 +502,22 @@
 
 /* The menu bar item. */
 "menu.openPlonk" = "Open Plonk";
-"menu.launchWorkspace" = "Launch Workspace";
-"menu.noWorkspaces" = "No workspaces saved yet";
-"menu.activeAgent" = "Active Agent";
+"menu.activeAgent" = "Active agent";
 "menu.noAgents" = "No agents connected";
-"menu.anyAgent" = "Any Agent";
-"menu.onlySelectedAgent" = "Only Selected Agent Controls";
-"menu.captureRegion" = "Capture Region";
-"menu.keepAwake" = "Keep Screen Awake";
-"menu.updateAvailable" = "Update Available";
-"menu.updateTo %@" = "Update to %@…";
-"menu.reportBug" = "Report a Bug";
+"menu.anyAgent" = "Any";
+"menu.onlySelectedAgent" = "Only the selected agent controls";
+"menu.updateTo %@" = "Update to %@";
 "menu.quit" = "Quit";
-"menu.tools" = "Tools";
+"menu.show" = "Show the menu";
+"menu.sendTo %@" = "Send %@ to";
+"menu.sendToZone %@ %lld" = "Send %1$@ to zone %2$lld";
+"menu.noWindow" = "No window in front";
+"menu.excluded %@" = "%@ is excluded";
+"menu.text" = "Text";
+"menu.awake" = "Awake";
+"menu.on" = "On";
+"menu.off" = "Off";
+"menu.onHold" = "On hold";
 
 /* Updates. The status line is shown on the page and also handed to an agent
    asking about /update/state; the machine-readable half of that answer is the
