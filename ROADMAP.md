@@ -13,9 +13,9 @@ awake for an hour", "launch my review workspace" run in the app, with no agent,
 no round trip and no network. Anything less clear-cut — two clauses, a
 percentage, an app named by hand, awake *until* a build finishes — still goes to
 the agent, because guessing at those is worse than the round trip. Off with one
-toggle on the Voice page.
+toggle in Agents > Voice.
 
-Auto-updates shipped, without Sparkle: the Updates page checks GitHub, and
+Auto-updates shipped, without Sparkle: Settings > Updates checks GitHub, and
 installing swaps in a build only when it is signed with the same certificate as
 the running copy. That check is what macOS uses for Accessibility and Screen
 Recording too, so an update keeps the permissions the user already granted. The
@@ -26,8 +26,9 @@ off.
 
 Plonk speaks MCP, so it already isn't married to Claude. Shipped so far:
 several clients connected at once, an agent registry with per-client identity,
-an active-agent selector (menu bar, settings, or the `select_agent` tool), an
-optional "only the active agent controls" mode, and a Streamable HTTP
+an active-agent selector (the menu bar icon's menu, the Agents page, or the
+`select_agent` tool), an
+optional **Active agent only** switch, and a Streamable HTTP
 transport (`plonk-mcp --http`) for clients that can't spawn a process.
 
 Also shipped: a channel from Plonk to the active agent (`/agents/ask` →
@@ -40,7 +41,7 @@ rides in `/state`, so agents notice what the user and other agents just did.
 Borrowed from PowerToys, where a decade of Windows power users have already
 argued about what a window manager owes them, and rebuilt for the Mac:
 
-- **Excluded apps** — a list Plonk keeps its hands off. Every PowerToys module
+- **Ignored apps** — a list Plonk keeps its hands off. Every PowerToys module
   has one; Plonk had none, which made drag snapping all-or-nothing.
 - **Zones by number** (`⌃⌥1`–`⌃⌥9`) and **put it back** (`⌃⌥0`), which restores
   the frame a window had before Plonk first moved it.
@@ -81,7 +82,7 @@ half-private IOKit and breaks per hub).
 
 ## Voice
 
-Push-to-talk shipped: hold `⌃⌥V` (rebindable on the Voice page), say it, let
+Push-to-talk shipped: hold `⌃⌥V` (rebindable in Agents > Voice), say it, let
 go. Recognition runs on the Mac — nothing leaves it — and the transcript goes
 to the active agent over the agents channel: "browser left, terminal right,
 save it as review" — unless it is one of the common commands, which run in the

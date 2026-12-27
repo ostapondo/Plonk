@@ -1,20 +1,17 @@
 import SwiftUI
 
-// Draws a zone set, and in editable mode handles splitting, resizing and
+// Draws a zone set over the whole screen and handles splitting, resizing and
 // deleting. Zones cannot overlap: an edit that would overlap is dropped and
 // the last valid arrangement stays on screen.
 
 struct ZoneCanvas: View {
     let zones: [ZoneRect]
-    var editable = false
-    var fullscreen = false
     /// Ringed while the keyboard is editing it.
     var selected: Int?
-    /// Fullscreen only: the set's gap in points, drawn as the inset a window
-    /// gets, so the editor shows the layout the way it will land. Nil keeps
-    /// the hairline gutter the thumbnails use.
-    var gap: Double?
-    var onChange: (([ZoneRect]) -> Void)?
+    /// The set's gap in points, drawn as the inset a window gets, so the editor
+    /// shows the layout the way it will land.
+    let gap: Double
+    let onChange: ([ZoneRect]) -> Void
 
     private struct Edges: OptionSet {
         let rawValue: Int
@@ -45,11 +42,7 @@ struct ZoneCanvas: View {
         GeometryReader { geo in
             let shown = liveZones ?? zones
             ZStack(alignment: .topLeading) {
-                if !fullscreen {
-                    RoundedRectangle(cornerRadius: 6).fill(Color.gray.opacity(0.12))
-                    RoundedRectangle(cornerRadius: 6).strokeBorder(Color.gray.opacity(0.35))
-                }
-                let inset = gap.map { CGFloat($0) } ?? 2
+                let inset = CGFloat(gap)
                 ForEach(Array(shown.enumerated()), id: \.offset) { index, z in
                     zoneView(z, index: index, shown: shown, size: geo.size)
                         .frame(
@@ -61,25 +54,19 @@ struct ZoneCanvas: View {
                         // only has to fill what it is drawn over.
                         .overlay {
                             if index == selected {
-                                RoundedRectangle(cornerRadius: fullscreen ? 8 : 3)
-                                    .strokeBorder(Color.accentColor, lineWidth: 3)
+                                Self.tile
+                                    .strokeBorder(.white, lineWidth: 3)
                                     .allowsHitTesting(false)
                             }
                         }
                 }
-                if editable && fullscreen {
-                    ForEach(Array(dividerHandles(in: shown, size: geo.size).enumerated()), id: \.offset) { _, handle in
-                        dividerHandle(handle)
-                    }
+                ForEach(Array(dividerHandles(in: shown, size: geo.size).enumerated()), id: \.offset) { _, handle in
+                    dividerHandle(handle)
                 }
             }
             .contentShape(Rectangle())
-            .gesture(editable ? drag(in: geo.size) : nil)
-            .overlay {
-                if editable {
-                    RightClickCatcher { splitZone(at: $0, in: geo.size) }
-                }
-            }
+            .gesture(drag(in: geo.size))
+            .overlay { RightClickCatcher { splitZone(at: $0, in: geo.size) } }
         }
     }
 
@@ -114,7 +101,7 @@ struct ZoneCanvas: View {
                     // What was drawn is what is kept: the magnet has already
                     // done its pulling while the divider was under the pointer.
                     guard let result = lastValid else { return }
-                    onChange?(result)
+                    onChange(result)
                 case .split(let index, let point):
                     let moved = abs(value.translation.width) > 4 || abs(value.translation.height) > 4
                     guard !moved else { return }
@@ -202,7 +189,7 @@ struct ZoneCanvas: View {
     private func split(_ index: Int, at point: CGPoint, vertical: Bool, in size: CGSize) {
         let fraction = vertical ? Double(point.x / size.width) : Double(point.y / size.height)
         if let result = ZoneGeometry.split(zones, at: index, fraction: fraction, vertical: vertical) {
-            onChange?(result)
+            onChange(result)
         }
     }
 

@@ -141,11 +141,11 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
             case .halves: return .shortcutGroupHalves
             case .quarters: return .shortcutGroupQuarters
             case .wholeScreen: return .shortcutGroupWholeScreen
-            case .numberedZones: return .shortcutGroupNumberedZones
-            case .zoneSets: return .shortcutGroupZoneSets
+            case .numberedZones: return .zonesNumbered
+            case .zoneSets: return .zonesSwitching
             case .displays: return .shortcutGroupDisplays
             case .size: return .shortcutGroupSize
-            case .focus: return .shortcutGroupFocus
+            case .focus: return .zonesFocus
             case .pointer: return .shortcutGroupPointer
             case .guide: return .shortcutGroupGuide
             case .ruler: return .shortcutGroupRuler

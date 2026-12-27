@@ -1,55 +1,30 @@
+<p align="center">
+  <img src="docs/brand-hero.png" width="800"
+       alt="Plonk, a toolbox for your Mac, behind one icon. Beside the name, the Zones page of the app: a set called Priority with one large zone on the left and two smaller ones stacked on the right.">
+</p>
+
 <h1 align="center">Plonk</h1>
 
-<p align="center"><strong>A toolbox for your Mac, behind one menu bar icon.</strong><br>
-Windows, workspaces, screenshots, OCR, a ruler, keep-awake, pointer tools,
-shortcuts, voice and agents — native, local and modular.<br>
-<sub>To plonk is to set a thing down exactly where it belongs.</sub></p>
+<p align="center">Zones, workspaces, screenshots, OCR, a ruler and keep-awake.<br>
+Native, local, and open to your agent.</p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/github/v/release/ostapondo/Plonk?style=flat-square&color=8b5cf6&label=version">
-  <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-3a6bff?style=flat-square">
-  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-ff4f81?style=flat-square">
-  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-0-12d3a4?style=flat-square">
-  <img alt="MIT" src="https://img.shields.io/badge/license-MIT-ffc531?style=flat-square">
-  <img alt="MCP" src="https://img.shields.io/badge/MCP-22_tools-8b5cf6?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/github/v/release/ostapondo/Plonk?style=flat-square&color=397768&label=version">
+  <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-476983?style=flat-square">
+  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-a6533f?style=flat-square">
+  <img alt="No dependencies in the app" src="https://img.shields.io/badge/dependencies-0-637438?style=flat-square">
+  <img alt="MIT" src="https://img.shields.io/badge/license-MIT-8c6929?style=flat-square">
+  <img alt="MCP" src="https://img.shields.io/badge/MCP-22_tools-a04e57?style=flat-square">
   <img alt="CodeQL" src="https://img.shields.io/github/actions/workflow/status/ostapondo/Plonk/codeql.yml?style=flat-square&label=CodeQL">
   <img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/ostapondo/Plonk?style=flat-square&label=OpenSSF%20Scorecard">
 </p>
 
 <p align="center">
-  <img src="docs/brand-hero.png" width="800"
-       alt="A printed Plonk composition: eight coloured modules arranged around the cube as one system">
+  <a href="https://ostapondo.github.io/Plonk/">Website</a> ·
+  <a href="docs/features.md">Features</a> ·
+  <a href="docs/agents.md">For agents</a> ·
+  <a href="docs/verify.md">Check it yourself</a>
 </p>
-
-<p align="center">
-  <a href="https://ostapondo.github.io/Plonk/"><strong>ostapondo.github.io/Plonk</strong></a>
-</p>
-
-## One app instead of eight menu bar icons
-
-Plonk is a small suite of macOS tools that share one interface, one command
-palette and one automation surface. Use all of it, or switch off every module
-you do not need.
-
-**Capture and understand the screen.** Take a region, window or full-screen
-screenshot, annotate it, pin a static screenshot or live region, copy otherwise
-unselectable text with on-device OCR, or measure an interface in points and pixels.
-
-**Keep the Mac and your workflow moving.** Hold sleep off until a timer, time of
-day or process exit; find the pointer, add crosshairs or click rings; inspect the
-front app's real shortcuts; and run anything by name from one palette.
-
-**Arrange the desk.** Draw snap zones, save workspaces that remember each
-monitor, move windows by drag, shortcut or voice, and let app rules put new
-windows where they belong.
-
-**Let an agent use the same tools.** Plonk ships an MCP server and CLI for
-layouts, workspaces, screenshots, OCR, measuring, keep-awake and the rest. The
-app stays the source of truth, and the whole surface remains on your Mac.
-
-**It is early.** Version 0.4.x, one author. Shortcuts, zone files and workspaces
-are settled. The MCP tool names and the HTTP API are not, and can still change
-between minor versions. [CHANGELOG.md](CHANGELOG.md) says what moved.
 
 ## Install
 
@@ -60,42 +35,23 @@ brew install --cask ostapondo/plonk/plonk
 ```
 
 Grant Accessibility when it asks, then relaunch. Screen Recording is asked for
-separately, the first time you capture, and can also be granted in System
-Settings. Nothing else: no Full Disk Access, no Automation, no Keychain.
+separately, the first time you capture. Nothing else: no Full Disk Access, no
+Automation, no Keychain.
 
-Plonk is signed but not notarized, so macOS holds a copy you download by hand.
-The cask takes care of that for you.
-
-Running it alongside Rectangle or Magnet is fine, as long as their shortcuts do
-not collide.
-
-**Checking what you downloaded.** Notarizing an app means paying Apple for a
-developer account, and this project does not have one, so Plonk is signed with
-a certificate it made itself. That means macOS cannot tell you who built the
-app. There is a check that answers a more useful question, and you can run it
-yourself: was this exact file built by GitHub from the source in this
-repository?
+Plonk is signed but not notarized, so macOS holds a copy you download by hand;
+the cask takes care of that for you. To check that the file you got was built by
+GitHub from the source in this repository, use the
+[GitHub CLI](https://cli.github.com):
 
 ```sh
-gh attestation verify Plonk-<version>.zip --repo ostapondo/Plonk
+gh attestation verify Plonk-<version>.zip -R ostapondo/plonk
 ```
 
-Put the number from the file name in place of `<version>`. The command comes
-with the [GitHub CLI](https://cli.github.com), which is `brew install gh`. It
-prints the commit and the workflow run that built the archive. If the file was
-altered after it was built, or was not built from this repository at all, the
-command fails and tells you so.
-
-Every release also carries a small `Plonk-<version>.zip.sha256` file. Put it
-beside the zip and run `shasum -a 256 -c Plonk-<version>.zip.sha256` to confirm
-the download arrived complete and unchanged. That file is signed the same way
-as the zip, so `gh attestation verify` works on it too. The attestation itself
-is also on the release as `Plonk-<version>.zip.sigstore.json`, for anyone who
-wants to check it offline with `gh attestation verify --bundle` or with
-[cosign](https://github.com/sigstore/cosign) instead of asking GitHub.
+It prints the commit and the workflow run that built the archive, and fails if
+the file was altered or built anywhere else.
 
 <details>
-<summary>Installing by hand, Intel Macs, tiling managers, and removing it</summary>
+<summary>Installing by hand, checksums, Intel Macs, other window managers, and removing it</summary>
 
 <br>
 
@@ -116,6 +72,15 @@ It prints the commit and the GitHub Actions run that built this exact archive.
 Apple's stamp would tell you a build passed a malware scan. This tells you the
 binary came from the source in this repository, with no laptop in between.
 
+**Checksums and offline checks.** Every release carries a
+`Plonk-<version>.zip.sha256` file. Put it beside the zip and run
+`shasum -a 256 -c Plonk-<version>.zip.sha256` to confirm the download arrived
+complete and unchanged. That file is signed the same way as the zip, so
+`gh attestation verify` works on it too. The attestation itself is on the
+release as `Plonk-<version>.zip.sigstore.json`, for checking offline with
+`gh attestation verify --bundle` or with
+[cosign](https://github.com/sigstore/cosign).
+
 **Without Homebrew.** Download [the latest release][rel], unzip, drop Plonk.app
 into Applications, then clear the flag yourself, which is all the cask does:
 
@@ -134,7 +99,8 @@ Privacy & Security, Accessibility, and grant it again.
 will not run. Building from source ought to work, see [Build](#build), but
 nobody has tried it and a report either way is welcome in [issues][hw].
 
-**Next to a tiling manager.** yabai and Amethyst own every window on screen and
+**Next to another window manager.** Rectangle and Magnet are fine, as long as their
+shortcuts do not collide. yabai and Amethyst own every window on screen and
 will pull windows straight back out of a zone. Run one or the other.
 
 **Removing it.** `brew uninstall --cask plonk`, or quit Plonk and drag it to the
@@ -143,133 +109,121 @@ with the app, and nothing was written anywhere else.
 
 </details>
 
-## The tools
+## What it does
 
-The modules share settings, shortcuts, the menu bar, the command palette and the
-same local API. Turning one off removes its page, menu items, shortcuts, manager
-and agent routes while keeping its settings for later.
+Left click the menu bar icon for the panel, right click it for the menu.
+Everything else is in the window.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/card-zones.png" alt="A Terminal window dragged over three zones numbered 1 to 3. The zone it will land in, the second, is outlined in white."><br><b>Zones</b><br>Hold <code>⇧</code> and drag a window, or press <code>⌃⌥</code> and a number</td>
+    <td width="50%"><img src="docs/card-capture.png" alt="A region of a window selected for a screenshot, with its size shown, a red arrow drawn on it, and a toolbar with arrow, pen, text and copy buttons."><br><b>Capture</b><br>Mark it up, pin it, or copy the text out of it</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/card-menu.png" alt="The panel under the menu bar icon: the zones of this screen, the zone sets, three saved workspaces, and Capture, Text, Ruler and Awake."><br><b>One icon</b><br>Zones, sets, workspaces and four tools, a click away</td>
+    <td width="50%"><img src="docs/card-agents.png" alt="The sentence browser left, terminal right typed into a field, and under it Safari on the left of the screen and Terminal on the right."><br><b>Agents</b><br>Say it, and the desk is arranged</td>
+  </tr>
+</table>
 
 | | |
 | --- | --- |
-| **Screenshots and annotation** | Capture a region, window or full screen at native resolution, then add text, numbered steps with descriptions, pen strokes, lines, arrows, shapes, highlights or mosaics before saving |
-| **On-device OCR** | `⌃⌥T` copies words from a screenshot, paused video, dialog or locked PDF without uploading a pixel |
-| **Screen ruler** | `⌃⌥R` reads clearances and dragged distances in both macOS points and physical pixels |
-| **Pinned screenshots** | Pin a region from Quick Actions as a static screenshot or live view. Unpin either into the editor to continue annotating; a live pin freezes its current frame |
-| **Pulse** | Keep the Mac awake by timer, schedule, open app, charging state or process lifetime. It uses real power assertions and hands sleep back when the session ends |
-| **Pointer tools** | Find the cursor, add configurable crosshairs or click rings, and jump the pointer to the next display |
-| **Shortcut guide** | Read every shortcut the front app actually exposes through its menus instead of relying on a stale cheat sheet |
-| **[Zones and workspaces](docs/zones.md)** | Draw window places, save apps and documents as a desk, and return everything to the correct displays. [Workspace details](docs/workspaces.md) |
-| **Voice, CLI and agents** | Run the same tools by name, from speech, the `plonk` command or twenty-two MCP tools. Recognition for common voice commands stays on-device |
+| **[Zones](docs/zones.md)** | Draw the places windows go, a set per monitor. Drop windows in by drag, key, voice or the panel |
+| **[Workspaces](docs/workspaces.md)** | Save the apps, documents and frames on your desk, and bring them back to the right displays |
+| **[Screenshots](docs/features.md)** | A region, a window, a full screen or a scrolling page, at native resolution, with annotations. Pin one on top, static or live |
+| **[Text and ruler](docs/features.md)** | `⌃⌥T` copies words out of pixels, on this Mac. `⌃⌥R` measures in points and pixels |
+| **[Pulse](docs/features.md)** | Keeps the Mac awake by timer, schedule, open app, charging state or process, then hands sleep back |
+| **[Pointer and shortcuts](docs/hotkeys.md)** | Find the cursor, ring clicks, jump displays, list the front app's own shortcuts, run any command by name |
+| **[Voice, CLI and agents](docs/agents.md)** | The same tools from speech, a shell, or twenty-two MCP tools |
 
-All but the shortcut guide can be switched off, from Tools in the menu bar
-dropdown or the Tools page. Off means gone: out of the sidebar, out of the
-menu, its shortcuts released, and its tools refused to agents until it is back
-on. The same switches cover zones, workspaces and voice, so desk arrangement
-can stand down while the rest of Plonk keeps running.
+Switch off what you do not use in **Settings > General**, under Tools. Off means
+off: its page and its part of the panel go, its shortcuts are released, and
+agents are refused, while its settings are kept. There is one switch each for
+zones, workspaces, screenshots, pointer tools, the ruler, voice and Pulse.
 
-If you are coming from Rectangle, Magnet, Loop or Raycast, the familiar window
-shortcuts can come with you. One button imports Rectangle bindings and existing
-`rectangle://` scripts need one substitution. [Coming from Rectangle](docs/from-rectangle.md)
-has the details.
+Coming from Rectangle, most of your shortcuts already work, one button imports
+the ones you changed, and `rectangle://` scripts need one substitution.
+[The details](docs/from-rectangle.md).
 
-Longer versions: [Zones](docs/zones.md) · [Workspaces](docs/workspaces.md) ·
-[Hotkeys](docs/hotkeys.md) · [Everything else](docs/features.md) ·
-[Coming from Rectangle](docs/from-rectangle.md)
+**It is early.** Version 0.4.x, one author. Shortcuts, zone files and workspaces
+are settled. The MCP tool names and the HTTP API are not, and can still change
+between minor versions. [CHANGELOG.md](CHANGELOG.md) says what moved. If
+something breaks, **Report a bug** is in the sidebar's bottom corner.
 
 ## For agents
-
-An agent gets the same toolbox as the menu bar: capture or read the screen,
-measure an interface, control an awake session, inspect the desk, arrange it and
-save the result.
-
-```
-keep the Mac awake until this build finishes
-read the error out of that dialog and tell me what it says
-how tall is that toolbar, in points and in pixels
-capture this window and highlight the warning
-put the browser on the left, then save this desk as "review"
-```
-
-Twenty-two tools cover state, capture, OCR, measuring, keep-awake, layouts,
-workspaces and zones. Several agents can connect at once, each registering
-itself, with an optional mode that locks changes to the active one.
-
-Setup, if you want the `plonk` CLI or an agent driving it (Node 18+):
 
 ```sh
 claude mcp add plonk -- npx -y plonk-mcp   # Claude Code
 codex mcp add plonk -- npx -y plonk-mcp    # Codex CLI
 ```
 
-In Claude Code it can also be a plugin: same server, pinned to the release it
-shipped with rather than to whatever npm serves as latest.
+Any MCP client works, over stdio or HTTP, with Node 18 or newer. One-pagers for
+[Cursor](docs/clients/cursor.md), [Zed](docs/clients/zed.md) and
+[Cline](docs/clients/cline.md). For Claude Desktop, download
+`plonk-<version>.mcpb` from the [latest release][rel] and open it: the bundle
+carries the server and its dependencies, so nothing is fetched at launch. In
+Claude Code it can also be a plugin, pinned to the release it shipped with:
 
 ```
 /plugin marketplace add ostapondo/plonk
 /plugin install plonk@plonk
 ```
 
-For Claude Desktop there is nothing to type. Download `plonk-<version>.mcpb`
-from the [latest release][rel] and open it. The bundle carries the server and
-its dependencies, so no config file is edited and nothing is fetched at launch.
+Then ask for things in a sentence:
 
-Any MCP client works, over stdio or HTTP. One-pagers for
-[Cursor](docs/clients/cursor.md), [Zed](docs/clients/zed.md) and
-[Cline](docs/clients/cline.md).
+```
+keep the Mac awake until this build finishes
+read the error out of that dialog and tell me what it says
+put the browser on the left, then save this desk as "review"
+```
 
-The same package carries a `plonk` command, for the things that are neither an
-agent nor a settings window:
+Several agents can connect at once, with an optional mode that locks changes to
+the active one. The same package carries a `plonk` command:
 
 ```sh
-plonk state                      # screens, zone sets, workspaces, windows
 plonk launch review              # a saved workspace
 plonk awake while npm run build  # awake for exactly as long as the build
 plonk text | pbcopy              # OCR a region into the clipboard
-plonk measure 0.5 0.5            # size of what is mid-screen, in points and pixels
 ```
 
-**[For agents](docs/agents.md)** has every tool, the multi-agent rules, the HTTP
+[For agents](docs/agents.md) has every tool, the multi-agent rules, the HTTP
 transport and the rest of the CLI.
 
 ## Privacy
 
 No account, no cloud, no telemetry. The API binds to `127.0.0.1`, refuses
 anything carrying headers a browser cannot suppress, and is gated on a token
-only you can read. The one outbound connection is the update check, which
-carries no identifier and can be switched off.
+only you can read. The one thing Plonk goes online for is updates: a check that
+carries no identifier and can be switched off, and the download from GitHub when
+one is installed.
 
 None of that is a claim you have to take on trust. Releases are built and signed
 on GitHub's runners and ship with an attestation, so the binary on your Mac ties
-back to the commit it came from:
-
-```sh
-gh attestation verify Plonk-<version>.zip -R ostapondo/plonk
-```
-
-**[Check it yourself](docs/verify.md)** is every claim above with the command
-that tests it. [SECURITY.md](SECURITY.md) says where each promise stops.
+back to the commit it came from. **[Check it yourself](docs/verify.md)** has the
+command that tests each claim, and [SECURITY.md](SECURITY.md) says where each
+promise stops.
 
 ## Under the hood
 
 <p align="center">
-  <img src="docs/architecture.svg" width="760"
-       alt="Claude talks to the MCP server over stdio, which calls the app's loopback HTTP API">
+  <img src="docs/flow.png" width="760"
+       alt="Your agent, any MCP client, talks to the MCP server plonk-mcp over stdio, which talks to Plonk at 127.0.0.1:43917 over loopback.">
 </p>
 
-- The app is the single source of truth. The MCP server is a stateless bridge.
+- The app is the single source of truth. The MCP server is a stateless bridge,
+  and the `plonk` command calls the app directly.
 - `App/` is the Swift menu bar app, `mcp/` the TypeScript MCP server.
 - Config is plain JSON at `~/Library/Application Support/Plonk/config.json`.
 
 ## Build
 
-Seven commands, and they are what CI runs on every pull request. Each line is a
+Eight commands, and they are what CI runs on every pull request. Each line is a
 subshell, so paste the block from the repository root.
 
 ```sh
 (cd App && swift build)                    # the app compiles
 ./scripts/test.sh                          # the unit suite
 ./scripts/lint.sh                          # style rules, no dependencies
-./scripts/format.sh                        # formats the Swift; ships with Swift itself
+./scripts/format.sh --check                # Swift formatting; drop --check to fix it
 (cd mcp && npm ci && npm test)             # the MCP server
 node scripts/check-zone-sets.mjs           # the layouts in zone-sets/
 node scripts/check-strings.mjs             # every word the user reads
@@ -291,22 +245,18 @@ resetting permissions.
 Bug reports, zone sets, client one-pagers and code are all welcome. None of them
 need a signing certificate.
 
-- **The smallest useful change is one JSON file.** [`zone-sets/`](zone-sets/) is
-  a gallery of layouts worth copying: an ultrawide split, a rotated monitor, the
-  one built around a recurring meeting. Draw it in the app, read the numbers out
-  of `plonk state --json`, open a pull request. That folder has its own CI job
-  and answers in about twenty seconds. No build, no signing, no Swift.
-- **[good first issue][gfi]** issues are written to be picked up cold. Each says
-  where the code is and how to tell it worked, and carries a prompt you can hand
-  to an agent, since [AGENTS.md](AGENTS.md) already explains the repo to one.
-- **[needs-hardware][hw]** is where a request for a desk nobody here has gets
-  tagged, and answering one needs neither Swift nor a certificate. Desk tools
-  meet hardware the author cannot see, so a report from three monitors or an
-  ultrawide is worth more than a patch. An empty list is not a filled gap: open
-  an issue with the arrangement you have and what happened.
+- **The smallest useful change is one JSON file** in [`zone-sets/`](zone-sets/),
+  a gallery of layouts worth copying. Draw it in the app, read the numbers out of
+  `plonk state --json`, open a pull request.
+- **[good first issue][gfi]** issues are written to be picked up cold: where the
+  code is, how to tell it worked, and a prompt you can hand to an agent, since
+  [AGENTS.md](AGENTS.md) already explains the repo to one.
+- **[needs-hardware][hw]** asks for a desk nobody here has. A report from three
+  monitors or an ultrawide is worth more than a patch, and needs no Swift.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rest, including how long a review
-takes. Questions and half-formed ideas go to
+takes, and [docs/design/rules.md](docs/design/rules.md) how the interface is
+drawn. Questions and half-formed ideas go to
 [Discussions](https://github.com/ostapondo/plonk/discussions). A security
 problem goes through [SECURITY.md](SECURITY.md), not a public issue. Everyone
 taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).

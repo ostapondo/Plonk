@@ -81,12 +81,13 @@ final class HUD {
     private func makeCompactWindow() -> NSWindow {
         let panel = makeWindow()
         let effect = NSVisualEffectView()
-        effect.material = .hudWindow
+        effect.material = .popover
         effect.state = .active
         effect.wantsLayer = true
-        effect.layer?.cornerRadius = 10
+        effect.layer?.cornerRadius = Ink.radius
         effect.layer?.masksToBounds = true
-        compactLabel.font = .monospacedDigitSystemFont(ofSize: 13, weight: .medium)
+        compactLabel.textColor = NSColor(Ink.text)
+        compactLabel.font = .monospacedSystemFont(ofSize: 13, weight: .medium)
         compactLabel.alignment = .center
         compactLabel.autoresizingMask = [.width, .height]
         effect.addSubview(compactLabel)
@@ -144,28 +145,38 @@ final class HUD {
     }
 }
 
-private struct HUDView: View {
+/// What a notice looks like: a line of text, under a picture where it is about
+/// one.
+struct HUDView: View {
     let text: String
     let image: NSImage?
 
     var body: some View {
-        VStack(spacing: 12) {
+        Group {
             if let image {
-                Image(nsImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(maxWidth: 260, maxHeight: 170)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.white.opacity(0.18)))
+                VStack(spacing: 12) {
+                    Image(nsImage: image)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .clipShape(shape)
+                        .overlay(shape.strokeBorder(Ink.line))
+                        .frame(maxWidth: 260, maxHeight: 170)
+                    line
+                }
             } else {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 34, weight: .light))
-                    .foregroundStyle(.secondary)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Image(systemName: "checkmark.circle").foregroundStyle(Ink.accent).accessibilityHidden(true)
+                    line
+                }
             }
-            Text(text).font(.callout.weight(.medium))
         }
-        .padding(20)
-        .frame(minWidth: 210)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .font(.system(size: 13, weight: .medium))
+        .foregroundStyle(Ink.text)
+        .padding(16)
+        .floatingPanel(radius: Ink.cornerRadius)
     }
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 8, style: .continuous) }
+
+    private var line: some View { Text(text).fixedSize() }
 }

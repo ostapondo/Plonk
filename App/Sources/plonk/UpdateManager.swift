@@ -57,6 +57,8 @@ final class UpdateManager {
         config.timeoutIntervalForResource = 600
         config.httpAdditionalHeaders = [
             "Accept": "application/vnd.github+json",
+            // Left alone, URLSession sends the languages this Mac is set to.
+            "Accept-Language": "en",
             "User-Agent": "Plonk/\(UpdateManager.currentVersionText)",
         ]
         session = URLSession(configuration: config)

@@ -6,6 +6,12 @@ import Foundation
 extension LocalizedStringResource {
     static let featuresHelp = Self.key("features.help")
     static let featuresSwitches = Self.key("features.switches")
+    static let featuresStartup = Self.key("features.startup")
+    static let featuresPermissions = Self.key("features.permissions")
+    static let featuresGranted = Self.key("features.granted")
+    static let featuresNotGranted = Self.key("features.notGranted")
+    static let featuresAccessibilityDetail = Self.key("features.accessibilityDetail")
+    static let featuresScreenRecordingDetail = Self.key("features.screenRecordingDetail")
     static let featureZonesDetail = Self.key("feature.zonesDetail")
     static let featureWorkspacesDetail = Self.key("feature.workspacesDetail")
     static let featureShotDetail = Self.key("feature.shotDetail")

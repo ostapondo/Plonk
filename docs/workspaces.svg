@@ -1,50 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 172" width="720" height="172" role="img" aria-label="A saved workspace of four apps, closed to an empty desktop, then launched back into place">
-  <defs>
-    <marker id="wtip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/>
-    </marker>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 772 168" width="772" height="168" role="img" aria-label="A workspace of four windows, saved, closed to an empty desktop, then launched back into place">
   <style>
-    .frame { fill: none; stroke: #8b949e; stroke-opacity: 0.45; stroke-width: 1.5; }
-    .w { fill: #8b7cf6; fill-opacity: 0.18; stroke: #8b7cf6; stroke-opacity: 0.7; stroke-width: 1.5; }
-    .ghost { fill: none; stroke: #8b949e; stroke-opacity: 0.3; stroke-width: 1.5; stroke-dasharray: 4 4; }
-    .cap { font: 600 12px ui-sans-serif, -apple-system, Segoe UI, sans-serif; fill: #8b949e; text-anchor: middle; }
-    .tag { font: 400 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #8b7cf6; fill-opacity: 0.9; text-anchor: middle; }
-    .link { stroke: #8b949e; stroke-opacity: 0.7; stroke-width: 1.5; fill: none; }
-    .lbl { font: 400 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #8b949e; fill-opacity: 0.75; text-anchor: middle; }
+    text { font: 500 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #787875 }
+    .mono { font: 400 14px ui-monospace, 'SF Mono', Menlo, Consolas, monospace }
+    .on { fill: #ffffff }
+    .screen { fill: none; stroke: #787875; stroke-width: 1.5 }
+    .gone { fill: none; stroke: #787875; stroke-width: 1.5; stroke-dasharray: 5 5 }
+    .line { fill: none; stroke: #787875; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
   </style>
-
-  <g transform="translate(0 0)">
-    <rect class="frame" x="12" y="14" width="196" height="118" rx="8"/>
-    <rect class="w" x="20" y="22" width="96" height="66" rx="4"/>
-    <rect class="w" x="122" y="22" width="78" height="66" rx="4"/>
-    <rect class="w" x="20" y="94" width="86" height="30" rx="4"/>
-    <rect class="w" x="112" y="94" width="88" height="30" rx="4"/>
-    <text class="cap" x="110" y="152">Arrange, then save</text>
-    <text class="tag" x="110" y="166">"work"</text>
-  </g>
-
-  <line class="link" x1="222" y1="73" x2="264" y2="73" marker-end="url(#wtip)"/>
-  <text class="lbl" x="243" y="62">quit</text>
-
-  <g transform="translate(268 0)">
-    <rect class="frame" x="12" y="14" width="196" height="118" rx="8"/>
-    <rect class="ghost" x="20" y="22" width="96" height="66" rx="4"/>
-    <rect class="ghost" x="122" y="22" width="78" height="66" rx="4"/>
-    <rect class="ghost" x="20" y="94" width="86" height="30" rx="4"/>
-    <rect class="ghost" x="112" y="94" width="88" height="30" rx="4"/>
-    <text class="cap" x="110" y="152">Nothing running</text>
-  </g>
-
-  <line class="link" x1="490" y1="73" x2="532" y2="73" marker-end="url(#wtip)"/>
-  <text class="lbl" x="511" y="62">launch</text>
-
-  <g transform="translate(508 0)">
-    <rect class="frame" x="12" y="14" width="196" height="118" rx="8"/>
-    <rect class="w" x="20" y="22" width="96" height="66" rx="4"/>
-    <rect class="w" x="122" y="22" width="78" height="66" rx="4"/>
-    <rect class="w" x="20" y="94" width="86" height="30" rx="4"/>
-    <rect class="w" x="112" y="94" width="88" height="30" rx="4"/>
-    <text class="cap" x="110" y="152">Opened and placed</text>
-  </g>
+  <rect class="screen" x="1" y="1" width="210" height="132" rx="12"/>
+  <rect fill="#a6533f" x="7" y="7" width="107.1" height="77.8" rx="5"/>
+  <rect fill="#8c6929" x="118.1" y="7" width="86.9" height="77.8" rx="5"/>
+  <rect fill="#397768" x="7" y="88.8" width="86.9" height="38.2" rx="5"/>
+  <rect fill="#476983" x="97.9" y="88.8" width="107.1" height="38.2" rx="5"/>
+  <rect class="screen" x="281" y="1" width="210" height="132" rx="12"/>
+  <rect class="gone" x="287" y="7" width="107.1" height="77.8" rx="5"/>
+  <rect class="gone" x="398.1" y="7" width="86.9" height="77.8" rx="5"/>
+  <rect class="gone" x="287" y="88.8" width="86.9" height="38.2" rx="5"/>
+  <rect class="gone" x="377.9" y="88.8" width="107.1" height="38.2" rx="5"/>
+  <rect class="screen" x="561" y="1" width="210" height="132" rx="12"/>
+  <rect fill="#a6533f" x="567" y="7" width="107.1" height="77.8" rx="5"/>
+  <rect fill="#8c6929" x="678.1" y="7" width="86.9" height="77.8" rx="5"/>
+  <rect fill="#397768" x="567" y="88.8" width="86.9" height="38.2" rx="5"/>
+  <rect fill="#476983" x="657.9" y="88.8" width="107.1" height="38.2" rx="5"/>
+  <text x="246" y="56" text-anchor="middle">quit</text>
+  <path class="line" d="M222 68H270m-6 -5 6 5 -6 5"/>
+  <text x="526" y="56" text-anchor="middle">launch</text>
+  <path class="line" d="M502 68H550m-6 -5 6 5 -6 5"/>
+  <text x="106" y="160" text-anchor="middle">Arrange, then save</text>
+  <text x="386" y="160" text-anchor="middle">Nothing running</text>
+  <text x="666" y="160" text-anchor="middle">Opened and placed</text>
 </svg>

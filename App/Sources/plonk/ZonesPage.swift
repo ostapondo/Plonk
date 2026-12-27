@@ -1,143 +1,163 @@
 import SwiftUI
 
-// Zones, ordered by what has to be true before the next thing means anything:
-// which set is on which screen, the two ways a window gets into one by hand,
-// then how all of it behaves — the overlay, display changes, the apps left
-// alone. The four lists of shortcuts close the page under a rule of their own:
-// they are the longest thing on it and the least often changed.
+// Zones: which set each screen is on, drawn; then, behind two tabs, how it all
+// behaves and the keys that drive it.
 
 struct ZonesPage: View {
-    @ObservedObject var model: AppModel
+    enum Tab { case behavior, shortcuts }
 
-    /// The placements: everything that is not one of the grouped sections and
-    /// not flashing the overlay, which moves no window and is filed with the
-    /// zones it shows instead.
-    private var presetActions: [HotkeyAction] {
-        let grouped: Set<HotkeyAction.Group> = [.numberedZones, .zoneSets, .focus, .other, .displays, .size]
-        return HotkeyAction.owned(by: "zones").filter { !grouped.contains($0.group) }
+    @ObservedObject var model: AppModel
+    @State private var tab: Tab
+    @State private var chosen: Int
+    @Environment(\.narrowWindow) private var narrow
+
+    init(model: AppModel, tab: Tab = .behavior, screen: Int = 0) {
+        self.model = model
+        _tab = State(initialValue: tab)
+        _chosen = State(initialValue: screen)
     }
 
-    /// Flashing the zones first, then the zones themselves: it is the way to
-    /// see which number is which before pressing one of them.
-    private var numberedActions: [HotkeyAction] {
-        HotkeyAction.owned(by: "zones", group: .other)
-            + HotkeyAction.owned(by: "zones", group: .numberedZones)
+    /// Clamped on read, because a display can go away while this page is open
+    /// and a stale index writes an assignment for a monitor that is not there.
+    private var screen: Int { chosen.clamped(to: 0...max(model.screenCount - 1, 0)) }
+
+    /// The set on the screen, or nil for edge snapping. An unassigned screen
+    /// falls back to the default set.
+    private var assigned: String? {
+        let name = model.assignedZoneSet(onScreen: screen)
+        return name.isEmpty ? nil : name
+    }
+
+    private var subtitle: String {
+        let size = model.screenDescription(screen)
+        guard assigned != nil else { return size }
+        return size + String(localized: .commonSeparator)
+            + String(localized: .zoneSetZoneCount(model.zones(onScreen: screen).count))
     }
 
     var body: some View {
-        PageShell(title: .pageZones, subtitle: .zonesPageHelp) {
-            // The settings first: which zones this screen has, the two ways
-            // to drop a window into one by hand, and how all of it behaves.
-            // Cards are paired by length so neither column leaves a run of
-            // nothing beside the other.
-            ZoneSetCanvas(model: model)
-            Columns {
-                dragging
-            } trailing: {
-                grabMove
+        PageShell(verbatim: model.displayName(forZoneSet: assigned ?? ""), subtitle: subtitle) {
+            actions
+        } content: {
+            if !model.accessibilityGranted { PermissionNotice.accessibility }
+            VStack(alignment: .leading, spacing: narrow ? 16 : 20) {
+                let selection = Binding(get: { screen }, set: { chosen = $0 })
+                if narrow {
+                    ZoneSetMenus(model: model, screen: selection)
+                } else {
+                    if model.screenCount > 1 { ZoneScreenCards(model: model, screen: selection) }
+                    ZoneSetStrip(model: model, screen: screen)
+                }
+                ZoneSetCanvas(model: model, screen: screen)
+                TabBar(selection: $tab, options: [(.zonesBehavior, .behavior), (.commonShortcuts, .shortcuts)])
             }
-            ZonesTuning(model: model)
-            // The keys close the page under a rule of their own: one card,
-            // taller than everything above it put together, and set once.
-            SectionHead(title: .commonShortcuts, note: .zonesShortcutsHelp)
-                .padding(.top, 8)
-            shortcutCard
-        }
-    }
-
-    // MARK: - Dragging
-
-    private var dragging: some View {
-        SettingsCard(
-            title: .zonesDragging,
-            note: .zonesDraggingHelp
-        ) {
-            ToggleRow(
-                title: .zonesDragToSnap,
-                detail: .zonesDragToSnapDetail,
-                isOn: model.binding(\.dragSnapEnabled))
-            SegmentedRow(
-                title: .zonesShowZones,
-                selection: model.binding(\.zonesRequireShift),
-                options: [(.zonesWhileDragging, false), (.zonesWithTheModifier, true)],
-                stacked: true)
-            SegmentedRow(
-                title: .zonesModifier,
-                selection: model.binding(\.zonesModifier),
-                options: [
-                    (.zonesModifierShift, "shift"),
-                    (.zonesModifierOption, "option"),
-                    (.zonesModifierControl, "control"),
-                ],
-                stacked: true)
-            ToggleRow(
-                title: .zonesShakeToSnap,
-                detail: .zonesShakeToSnapDetail,
-                isOn: model.binding(\.shakeToSnap))
-        }
-    }
-
-    // MARK: - Shortcuts
-
-    // One card rather than four: the groups are sections of one subject, and
-    // four separate cards read as a scatter. Each section is a heading, its
-    // rows, and its explanation right under them instead of floating beneath
-    // whichever card happened to be last.
-    private var shortcutCard: some View {
-        SettingsCard {
-            CardSection(title: .zonesPresets, first: true) {
-                ShortcutRows(model: model, actions: presetActions)
-            }
-            CardSection(title: .zonesDisplaysAndSize, note: .zonesDisplaysAndSizeHelp) {
-                ShortcutRows(
-                    model: model,
-                    actions: HotkeyAction.owned(by: "zones", group: .displays)
-                        + HotkeyAction.owned(by: "zones", group: .size))
-            }
-            CardSection(title: .zonesNumbered, note: .zonesNumberedHelp) {
-                ShortcutRows(model: model, actions: numberedActions)
-            }
-            CardSection(title: .zonesSwitching, note: .zonesSwitchingHelp) {
-                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "zones", group: .zoneSets))
-            }
-            CardSection(title: .zonesFocus, note: .zonesFocusHelp) {
-                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "zones", group: .focus))
+            switch tab {
+            case .behavior: ZonesTuning(model: model)
+            case .shortcuts: ZonesShortcuts(model: model)
             }
         }
     }
 
-    // MARK: - Grab and move
+    // MARK: - Actions
 
-    private var grabMove: some View {
-        SettingsCard(
-            title: .zonesGrabMove,
-            note: .zonesGrabMoveHelp
-        ) {
-            ToggleRow(
-                title: .zonesGrabAnywhere,
-                detail: .zonesGrabAnywhereDetail,
-                isOn: model.binding(\.grabMoveEnabled))
-            // Off means gone rather than greyed. A dimmed row still costs its
-            // full height, so the card scrolled as far switched off as on, and
-            // three settings for something the app is not doing are three
-            // settings in the way of the one that turns it on.
-            if model.config.grabMoveEnabled {
-                SegmentedRow(
-                    title: .zonesHold,
-                    selection: model.binding(\.grabMoveModifier),
-                    options: [
-                        (.zonesModifierOption, "option"),
-                        (.zonesModifierCommand, "command"),
-                        (.zonesModifierControl, "control"),
-                    ])
+    @ViewBuilder private var actions: some View {
+        // Without a set there are only two, and two always fit.
+        if narrow, assigned != nil {
+            MoreMenu {
+                preview
+                duplicate
+                manage
+            }
+        } else {
+            Group {
+                preview
+                duplicate
+                manage
+            }
+            .buttonStyle(.chip)
+        }
+        if let assigned {
+            Button(String(localized: .zoneSetEdit)) {
+                model.actions?.editZoneSet(assigned, seed: nil, onScreen: screen)
+            }
+            .buttonStyle(.chipProminent)
+        }
+    }
+
+    /// Preview answers "what is where" for the whole desk, not for the screen
+    /// this page happens to be showing: every monitor draws the set it is on,
+    /// and says which monitor it is.
+    private var preview: some View {
+        Button(String(localized: .zoneSetPreview)) {
+            model.actions?.identifyScreens(selected: screen)
+            model.actions?.flashZones()
+        }
+        .help(String(localized: .zoneSetPreviewHelp))
+    }
+
+    @ViewBuilder private var duplicate: some View {
+        if let assigned {
+            Button(String(localized: .zoneSetDuplicate)) {
+                model.actions?.editZoneSet(
+                    model.zoneSetCopyName(assigned), seed: model.zones(onScreen: screen), onScreen: screen)
+            }
+        }
+    }
+
+    private var manage: some View {
+        Button(String(localized: .zoneSetManage)) { model.actions?.openZonePicker() }
+            .help(String(localized: .zoneSetManageHelp))
+    }
+}
+
+/// The keys: where a window goes on the left, everything done by number or by
+/// direction on the right.
+struct ZonesShortcuts: View {
+    @ObservedObject var model: AppModel
+    /// Whether the numbered runs start opened.
+    var expanded = false
+
+    private static let placements = [HotkeyAction.Group.halves, .quarters, .wholeScreen]
+        .flatMap { HotkeyAction.owned(by: "zones", group: $0) }
+    private static let numbered: [HotkeyAction] = [.unsnap, .showZones]
+    private static let sets: [HotkeyAction] = [.zoneSetPalette]
+    private static let displays = [HotkeyAction.Group.displays, .size]
+        .flatMap { HotkeyAction.owned(by: "zones", group: $0) }
+    private static let stacked: [HotkeyAction] = [.cycleZone, .cycleZoneBack]
+    /// Everything on the tab, for the test that nothing was left off it.
+    static let shown =
+        placements + numbered + sets + displays + stacked
+        + [ShortcutRun.zones, .zoneSets, .focus].flatMap(\.actions)
+
+    var body: some View {
+        Columns {
+            SettingsSection(title: .zonesPresets, help: .zonesShortcutsHelp) {
+                ShortcutRows(model: model, actions: Self.placements, pictured: true)
                 ToggleRow(
-                    title: .zonesRightDragResizes,
-                    detail: .zonesRightDragResizesDetail,
-                    isOn: model.binding(\.grabMoveResize))
-                ToggleRow(
-                    title: .zonesShowSizeWhileDragging,
-                    isOn: model.binding(\.grabMoveShowGeometry))
+                    title: .zonesCycleHalves,
+                    detail: .zonesCycleHalvesDetail,
+                    isOn: model.binding(\.presetsCycleOnRepeat))
+            }
+        } trailing: {
+            SettingsSection(title: .zonesNumbered, help: .zonesNumberedHelp) {
+                run(.zones)
+                ShortcutRows(model: model, actions: Self.numbered)
+            }
+            SettingsSection(title: .zonesSwitching, help: .zonesSwitchingHelp) {
+                run(.zoneSets)
+                ShortcutRows(model: model, actions: Self.sets)
+            }
+            SettingsSection(title: .zonesDisplaysAndSize, help: .zonesDisplaysAndSizeHelp) {
+                ShortcutRows(model: model, actions: Self.displays)
+            }
+            SettingsSection(title: .zonesFocus, help: .zonesFocusHelp) {
+                run(.focus)
+                ShortcutRows(model: model, actions: Self.stacked)
             }
         }
+    }
+
+    private func run(_ run: ShortcutRun) -> some View {
+        ShortcutRunRows(model: model, run: run, pictured: true, open: expanded)
     }
 }

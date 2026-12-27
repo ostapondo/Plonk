@@ -5,14 +5,15 @@
 </p>
 
 <p align="center">
-  All on <code>⌃⌥</code>. Every one of them is rebindable, and any of them can be unbound.
+  All on <code>⌃⌥</code>. Every one of them is rebindable, and any of them can be unbound, in
+  Settings > Keyboard.
 </p>
 
 | | |
 | --- | --- |
-| `⌃⌥` arrows, `U I J K`, `↩`, `C` | Halves, quarters, maximize, centre. A half pressed again takes two thirds, then a third |
+| `⌃⌥` arrows, `U I J K`, `↩`, `C` | Halves, quarters, maximize, center. A half pressed again takes two thirds, then a third |
 | `⌃⌥⌘←` · `⌃⌥⌘→` | Throw the window to the previous · next display |
-| `⌃⌥-` · `⌃⌥=` | Smaller · larger, 30 points about the centre |
+| `⌃⌥-` · `⌃⌥=` | Smaller · larger, 30 points about the center |
 | `⌃⌥1`–`⌃⌥9`, `⌃⌥0` | Into a numbered zone, or back where it was |
 | `⌃⌥⇧1`–`⌃⌥⇧9` | Swap the whole zone set on this screen |
 | `⌃⌥L` | The zone sets as a list on screen — pick one, or press `E` to edit it |
@@ -34,13 +35,13 @@ With the screenshot canvas focused:
 | --- | --- |
 | `Esc` | Cancel |
 | `Return` | Copy the selection |
-| `T` | Pin the selection using the mode in Screenshot settings |
-| `⌘S` | Save to the screenshot folder |
+| `T` | Pin the selection, static or live as the Capture page says |
+| `⌘S` | Save to the folder named on the Capture page |
 | `⌘Z` · `⌘⇧Z` | Undo · redo a mark |
 
 These follow the letter a key types, so on AZERTY or Dvorak `⌘Z` is the key
 labelled Z. On a non-Latin layout they fall back to where S, T and Z sit on a US
-keyboard. Save As uses the standard macOS save panel shortcuts while that panel
+keyboard. Save as uses the standard macOS save panel shortcuts while that panel
 has focus.
 
 `T` pins only while "After capture" is set to Quick Actions, and does nothing

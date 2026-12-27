@@ -10,19 +10,20 @@ extension LocalizedStringResource {
     static let zoneSetQuarters = Self.key("zoneSet.quarters")
     static let zoneSetPriority = Self.key("zoneSet.priority")
     static let zoneSetCustom = Self.key("zoneSet.custom")
-    static let zoneSetCreateNew = Self.key("zoneSet.createNew")
     static let zoneSetEmptyState = Self.key("zoneSet.emptyState")
-    static let zoneSetEdgeSnappingCard = Self.key("zoneSet.edgeSnappingCard")
-    static let zoneSetEdgeSnappingSubtitle = Self.key("zoneSet.edgeSnappingSubtitle")
     static let zoneSetNameField = Self.key("zoneSet.nameField")
     static let zoneSetShowOnScreen = Self.key("zoneSet.showOnScreen")
     static let zoneSetEmptyCard = Self.key("zoneSet.emptyCard")
     static let zoneSetRename = Self.key("zoneSet.rename")
     static let zoneSetEdgeSnapping = Self.key("zoneSet.edgeSnapping")
     static let zoneSetNewSet = Self.key("zoneSet.newSet")
+    static let zoneSetMoreSets = Self.key("zoneSet.moreSets")
     static let zoneSetDefaultName = Self.key("zoneSet.defaultName")
+    static func zoneSetDeleteTitle(_ name: String) -> LocalizedStringResource {
+        Self.key("zoneSet.deleteTitle \(name)")
+    }
+    static let zoneSetDeleteDetail = Self.key("zoneSet.deleteDetail")
     static let zoneSetEdgeHint = Self.key("zoneSet.edgeHint")
-    static let zoneSetZoneHint = Self.key("zoneSet.zoneHint")
     static let zoneSetPreview = Self.key("zoneSet.preview")
     static let zoneSetPreviewHelp = Self.key("zoneSet.previewHelp")
     static let zoneSetDuplicate = Self.key("zoneSet.duplicate")
@@ -47,17 +48,10 @@ extension LocalizedStringResource {
         Self.key("zoneSet.screen \(number)")
     }
 
-    static func zoneSetScreenWithSize(_ number: Int, _ size: String) -> LocalizedStringResource {
-        Self.key("zoneSet.screenWithSize \(number) \(size)")
-    }
-
-    /// The line under the set's name: the screen, its size, how many zones and
-    /// how much air each window keeps.
-    static func zoneSetSummary(
-        _ number: Int, _ size: String, _ zones: String,
-        _ gap: Int
-    ) -> LocalizedStringResource {
-        Self.key("zoneSet.summary \(number) \(size) \(zones) \(gap)")
+    /// A zone on the canvas, asked about: which one, its share of the screen
+    /// and the gap a window in it keeps.
+    static func zoneSetZoneFacts(_ zone: String, _ share: String, _ gap: Int) -> LocalizedStringResource {
+        Self.key("zoneSet.zoneFacts \(zone) \(share) \(gap)")
     }
 
     static func zoneSetZoneCount(_ count: Int) -> LocalizedStringResource {
@@ -65,9 +59,13 @@ extension LocalizedStringResource {
     }
 
     static let zoneEditorName = Self.key("zoneEditor.name")
+    static let zoneEditorHint = Self.key("zoneEditor.hint")
     static let zoneEditorSplit = Self.key("zoneEditor.split")
     static let zoneEditorResize = Self.key("zoneEditor.resize")
     static let zoneEditorDelete = Self.key("zoneEditor.delete")
+    static func zoneEditorDeleteZone(_ number: Int) -> LocalizedStringResource {
+        Self.key("zoneEditor.deleteZone \(number)")
+    }
     static let zoneEditorKeyboard = Self.key("zoneEditor.keyboard")
     static let zoneEditorSaveAndApply = Self.key("zoneEditor.saveAndApply")
     static let zoneEditorGap = Self.key("zoneEditor.gap")

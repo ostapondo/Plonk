@@ -14,7 +14,8 @@
 "common.cancel" = "Cancel";
 "common.save" = "Save";
 "common.delete" = "Delete";
-"common.done" = "Done";
+"common.more" = "More actions";
+"common.about %@" = "About %@";
 "common.points" = "pt";
 "common.percent" = "%";
 "common.milliseconds" = "ms";
@@ -30,11 +31,13 @@
 "numberInput.minimum %@ %@" = "%1$@ is below the minimum of %2$@.";
 "numberInput.maximum %@ %@" = "%1$@ is above the maximum of %2$@.";
 "numberInput.withUnit %@ %@" = "%1$@ %2$@";
+"numberInput.withPercent %@" = "%@%%";
 
 /* Pulse: keep the Mac awake, and optionally keep you shown as available. */
 "awake.subtitle" = "One session: hold the Mac up, and optionally hold your chat status at available.";
+"awake.now" = "Now";
 "awake.keepNow" = "Keep awake now";
-"awake.available" = "Also show me as available";
+"awake.available" = "Show me as available";
 "awake.availableHelp" = "Chat apps read how long it is since you last touched the keyboard. This resets that clock with a Shift keypress every two minutes, so Slack and Teams stop showing you as Away";
 "awake.turnOffAfter" = "Turn off after";
 "awake.never" = "Never";
@@ -58,11 +61,12 @@
 "awake.apps" = "Apps";
 "awake.appsHelp" = "Runs while any of the apps below is open, and stops when the last one quits";
 "awake.noApps" = "No apps yet";
-"awake.chooseApp" = "Choose app";
-"awake.addRunning" = "Add running app";
+"awake.addApp" = "Add an app";
+"awake.addRunning" = "Running app";
 "awake.unnamed" = "Unnamed";
 "awake.prompt" = "Watch";
-"awake.remove" = "Stop watching this app";
+"awake.remove" = "Stop watching";
+"awake.removeNamed %@" = "Stop watching %@";
 
 "awake.power" = "Power";
 "awake.keepDisplayOn" = "Keep the display on";
@@ -72,17 +76,19 @@
 "awake.autoWhileCharging" = "While charging";
 "awake.autoWhileChargingHelp" = "Runs whenever the Mac is plugged in, and stops when it is unplugged";
 "awake.lidClosed" = "Keep running with the lid closed";
-"awake.lidClosedHelp" = "Stops the Mac sleeping at all, so it asks for your password once. Sleep comes back when you switch this off, or when Plonk quits";
+"awake.lidClosedShort" = "Turns sleep off for the whole Mac and asks for your password once";
+"awake.lidClosedHelp" = "Stops the Mac sleeping at all, so it asks for your password once. Sleep comes back when you switch this off, or when Plonk quits.";
 
 "awake.needsAccessibility" = "Plonk needs Accessibility to post the keypress. Without it the Mac still stays awake, but nothing is sent and chat apps go on showing you as Away.";
 "awake.openSettings" = "Open Settings";
 
 /* Screenshots. */
 "shot.capture" = "Capture";
-"shot.captureRegion" = "Capture Region";
+"shot.captureRegion" = "Capture region";
 "shot.afterCapture" = "After capture";
 "shot.afterQuickActions" = "Quick Actions";
-"shot.afterEditor" = "Open Editor";
+"shot.afterEditor" = "Open editor";
+"shot.afterOpenEditor" = "Open editor";
 "shot.captureFailed" = "Could not capture the display. Check Screen Recording permission in System Settings.";
 "shot.selectDisplayHint" = "Press F to select the full screen";
 "shot.selectMultipleWindowsHint" = "Hold Shift to capture multiple windows";
@@ -91,20 +97,21 @@
 "shot.copyColorHint" = "Press C to copy the color";
 "shot.restoreRegionHint" = "Press R to restore the last selection";
 "shot.copyFailed" = "Could not copy the screenshot.";
-"shot.scroll" = "Scrolling Capture (S)";
-"shot.scrollTitle" = "Scrolling Capture";
-"shot.scrollManual" = "Manual Scroll";
-"shot.scrollAutomatic" = "Automatic Scroll";
-"shot.scrollStartAutomatic" = "Start Automatic Scroll (Space)";
+"shot.scroll" = "Scrolling capture (S)";
+"shot.scrollTitle" = "Scrolling capture";
+"shot.scrollMode" = "Scrolling capture";
+"shot.scrollManual" = "Manual scroll";
+"shot.scrollAutomatic" = "Automatic scroll";
+"shot.scrollStartAutomatic" = "Start automatic scroll (Space)";
 "shot.scrollResumeManual" = "Switch to Manual Scroll (Space)";
 "shot.scrollSave" = "Save";
-"shot.scrollAccessibility" = "Grant Plonk Accessibility access in System Settings, then start Scrolling Capture again.";
+"shot.scrollAccessibility" = "Grant Plonk Accessibility access in System Settings, then start the scrolling capture again.";
 "shot.scrollTooSmall" = "Select an area of at least 32 × 32 pixels.";
-"shot.scrollFailed" = "Could not start Scrolling Capture.";
+"shot.scrollFailed" = "Could not start the scrolling capture.";
 "shot.scrollCaptureInterrupted" = "Scrolling capture was interrupted. You can keep the captured image.";
 "shot.scrollStalled" = "The image hasn’t changed. Switched to manual scrolling; press Space to scroll automatically again.";
 "shot.scrollRecoveryNeeded" = "Could not join the new frames. Scroll back to the last matched position.";
-"shot.scrollHasMarks" = "Scrolling Capture starts from a selection without marks. Undo the marks first.";
+"shot.scrollHasMarks" = "A scrolling capture starts from a selection without marks. Undo the marks first.";
 "shot.selectionWidth" = "Selection width";
 "shot.selectionHeight" = "Selection height";
 "shot.selectionPixels" = "px";
@@ -112,39 +119,41 @@
 "shot.selectionLock" = "Lock aspect ratio";
 "shot.selectionInvalid" = "Enter a positive whole number of pixels.";
 "shot.selectionFitted %@ %@" = "Fitted to the screenshot: %@ × %@ px";
-"shot.captureWindow" = "Capture Window";
-"shot.captureScreen" = "Capture Whole Screen";
+"shot.captureWindow" = "Window";
+"shot.captureScreen" = "Whole screen";
 "shot.captureHelp" = "Use Quick Actions to adjust a region or mark up, copy, and save a screenshot. Open the editor to keep working. Screenshots require Screen Recording access.";
-"shot.pinMode" = "Pin Screenshot";
+"shot.pinMode" = "Pin screenshot";
 "shot.pinStatic" = "Static";
 "shot.pinDynamic" = "Dynamic";
-"shot.pinStillAction" = "Pin Static";
-"shot.pinLiveAction" = "Pin Dynamic";
+"shot.pinStillAction" = "Pin static";
+"shot.pinLiveAction" = "Pin dynamic";
 "shot.pinUnpin" = "Unpin";
-"shot.pinAgain" = "Pin Again";
+"shot.pinAgain" = "Pin again";
 "shot.pinEditorOpen" = "Finish or close the open screenshot editor first";
 "shot.language" = "Language";
 "shot.languageAutomatic" = "Automatic";
 "shot.text" = "Text";
 "shot.textHelp" = "⌃⌥T selects an area and copies the words in it — including text in screenshots, videos and anything else that is only pixels. Recognition runs on this Mac; nothing is uploaded. Automatic follows the system language.";
 "shot.output" = "Output";
-"shot.copyOnSave" = "Copy to clipboard when saving";
+"shot.copyOnSave" = "Copy on save";
 "shot.saveFolder" = "Save folder";
 
 /* Voice. */
-"voice.pushToTalk" = "Push to Talk";
-"voice.pushToTalkHelp" = "Hold the key, say it, let go — the words go to the active agent from the Agents list on the AI page. Recognition runs on this Mac and nothing is recorded; only the finished sentence reaches the agent. macOS asks for Microphone and Speech Recognition on first use.";
-"voice.runCommonHere" = "Run the common ones here";
+"voice.pushToTalk" = "Push to talk";
+"voice.pushToTalkHelp" = "Hold the key, say it, let go — the words go to the active agent chosen on the Connect tab. Recognition runs on this Mac and nothing is recorded; only the finished sentence reaches the agent. macOS asks for Microphone and Speech Recognition on first use.";
+"voice.onThisMac" = "Recognition runs on this Mac; nothing is recorded";
+"voice.runCommonHere" = "Run without an agent";
 "voice.runCommonHereHelp" = "No agent, no round trip, works offline";
 "voice.straightToPlonk" = "Straight to Plonk";
 "voice.straightToPlonkHelp" = "Halves and quarters, numbered zones, put back, focus, next window in a zone, show zones, keep-awake, screenshots, and launching a workspace by name. Anything less clear-cut — two things at once, a percentage, an app by name, awake until a build finishes — goes to the agent instead, so nothing is guessed at.";
+"voice.plonkUnderstands" = "Plonk understands";
 "voice.example1" = "“snap this left”";
 "voice.example2" = "“zone three”";
 "voice.example3" = "“put it back”";
 "voice.example4" = "“next window”";
 "voice.example5" = "“keep awake for an hour”";
 "voice.example6" = "“launch my review workspace”";
-"voice.toTheAgent" = "What to Say to the Agent";
+"voice.toTheAgent" = "What to say to the agent";
 "voice.toTheAgentHelp" = "\"Browser on the left, terminal right\" — the agent arranges it. \"Save this as a workspace called review\", \"screenshot the screen and circle what looks broken\" — same. Anything you could type to the agent, you can say.";
 
 /* Agents and MCP. */
@@ -154,32 +163,35 @@
 "ai.activeAgent" = "Active agent";
 "ai.anyAgent" = "Any agent";
 "ai.agentOffline %@" = "%@ (offline)";
-"ai.exclusive" = "Only the active agent controls";
+"ai.exclusive" = "Active agent only";
 "ai.exclusiveHelp" = "Other agents can still read state and take screenshots";
 "ai.localApi" = "Local API";
-"ai.anyMcpClient" = "Cursor, Zed, anything MCP";
-"ai.connect" = "Connect an Agent";
-"ai.connectHelp" = "Run one of these once, in the client. Plonk is not tied to one assistant — any MCP client can drive it, several at once. Set PLONK_AGENT_NAME in the client's MCP config to name a session by hand.";
-"ai.trySaying" = "Try Saying";
+"ai.anyMcpClient" = "MCP config for other clients";
+"ai.connect" = "Connect an agent";
+"ai.connectHelp" = "Run the Claude Code or Codex command once, in a terminal. Cursor, Zed and anything else that speaks MCP take the last line in their MCP config. Plonk is not tied to one assistant — any MCP client can drive it, several at once. Set PLONK_AGENT_NAME in the client's MCP config to name a session by hand.";
+"ai.trySaying" = "Try saying";
 "ai.clickToCopy" = "Click one to copy it.";
-"ai.copied" = "Copied to clipboard.";
-"ai.example1" = "Browser on the left 60%, terminal top right, notes bottom right";
+"ai.showMore %lld" = "Show %lld more";
+"ai.copied" = "Copied";
+"ai.copy" = "Copy";
+"ai.copyFor %@" = "Copy for %@";
+"ai.example1" = "Browser on the left 60%, terminal right";
 "ai.example2" = "Put VS Code in the middle zone";
-"ai.example3" = "Save this as a workspace called \"review\"";
-"ai.example4" = "Launch my \"work\" workspace";
-"ai.example5" = "Make me a three-column zone set for the main screen";
+"ai.example3" = "Save this as a workspace called “review”";
+"ai.example4" = "Launch my “work” workspace";
+"ai.example5" = "Make me a three-column zone set";
 "ai.example6" = "Keep the screen awake for the next hour";
-"ai.example7" = "Screenshot the screen and circle whatever looks broken";
+"ai.example7" = "Screenshot this and circle what looks broken";
 
 /* Pointer and clicks. */
-"mouse.pointerHelp" = "These only ever read the mouse; nothing is intercepted, so no click or keystroke changes on their account, and no keystroke is watched at all. Anything left without a colour of its own takes the zone colour from the Zones page.";
+"mouse.pointerHelp" = "These only ever read the mouse; nothing is intercepted, so no click or keystroke changes on their account, and no keystroke is watched at all. Anything left without a color of its own takes the zone color from the Zones page, or the accent where none is set there.";
 "mouse.clicks" = "Click ring";
 "mouse.ringClicks" = "Ring every click";
 "mouse.ringClicksHelp" = "For screen recordings, where a click is otherwise invisible";
-"mouse.colour" = "Colour";
-"mouse.colourFollowsZones" = "Following the zone colour";
-"mouse.colourCustom" = "A colour of its own";
-"mouse.useTheZoneColour" = "Use the zone colour";
+"mouse.colour" = "Color";
+"mouse.colourFollowsZones" = "Following the zone color, or the accent where none is set";
+"mouse.colourCustom" = "A color of its own";
+"mouse.useTheZoneColour" = "Use the zone color";
 "mouse.rightColour" = "Right clicks";
 "mouse.rightColourFollows" = "Drawn like a left click";
 "mouse.matchLeftClicks" = "Match left clicks";
@@ -194,10 +206,11 @@
 "mouse.fade" = "Fade";
 "mouse.fadeHelp" = "How long a click stays on screen";
 "mouse.crosshairsCard" = "Crosshairs";
-"mouse.crosshairs" = "Crosshairs through the pointer";
+"mouse.crosshairs" = "Crosshairs";
 "mouse.crosshairsHelp" = "Full-width and full-height lines, for lining things up";
+"mouse.crosshairsColour" = "Color";
 "mouse.opacity" = "Opacity";
-"mouse.finding" = "Finding the pointer";
+"mouse.finding" = "Find pointer";
 "mouse.findingHelp" = "The shortcut below dims the desk and leaves a circle round the pointer for about a second. This is that circle.";
 "mouse.circle" = "Circle";
 "mouse.circleHelp" = "How much of the screen stays bright around the pointer";
@@ -207,20 +220,20 @@
 
 /* Shortcuts: what each bindable action is called, and the headings they are
    filed under. The group headings double as palette sections. */
-"shortcut.leftHalf" = "Left Half";
-"shortcut.rightHalf" = "Right Half";
-"shortcut.topHalf" = "Top Half";
-"shortcut.bottomHalf" = "Bottom Half";
-"shortcut.topLeft" = "Top Left";
-"shortcut.topRight" = "Top Right";
-"shortcut.bottomLeft" = "Bottom Left";
-"shortcut.bottomRight" = "Bottom Right";
+"shortcut.leftHalf" = "Left half";
+"shortcut.rightHalf" = "Right half";
+"shortcut.topHalf" = "Top half";
+"shortcut.bottomHalf" = "Bottom half";
+"shortcut.topLeft" = "Top left";
+"shortcut.topRight" = "Top right";
+"shortcut.bottomLeft" = "Bottom left";
+"shortcut.bottomRight" = "Bottom right";
 "shortcut.maximize" = "Maximize";
 "shortcut.center" = "Center";
 "shortcut.flashZones" = "Show the zones, and hold to click one";
-"shortcut.captureRegion" = "Capture a region";
+"shortcut.captureRegion" = "Capture region";
 "shortcut.captureText" = "Copy text from a region";
-"shortcut.pushToTalk" = "Push to talk";
+"shortcut.pushToTalk" = "Hold to talk";
 "shortcut.putItBack" = "Put it back";
 "shortcut.nextInZone" = "Next window in this zone";
 "shortcut.previousInZone" = "Previous window in this zone";
@@ -229,11 +242,11 @@
 "shortcut.focusUp" = "Focus the window above";
 "shortcut.focusDown" = "Focus the window below";
 "shortcut.findPointer" = "Find the pointer";
-"shortcut.jumpPointer" = "Jump the pointer to the next screen";
+"shortcut.jumpPointer" = "Jump the pointer to the next display";
 "shortcut.ruler" = "Measure the screen";
 "shortcut.guide" = "Show this app's shortcuts";
 "shortcut.commandPalette" = "Open the command palette";
-"shortcut.zoneSetPalette" = "Pick a zone set for this screen";
+"shortcut.zoneSetPalette" = "Pick a zone set for this display";
 "shortcut.nextDisplay" = "Throw to the next display";
 "shortcut.previousDisplay" = "Throw to the previous display";
 "shortcut.larger" = "Larger";
@@ -244,11 +257,8 @@
 "shortcut.group.halves" = "Halves";
 "shortcut.group.quarters" = "Quarters";
 "shortcut.group.wholeScreen" = "Whole screen";
-"shortcut.group.numberedZones" = "Numbered zones";
-"shortcut.group.zoneSets" = "Zone sets";
 "shortcut.group.displays" = "Displays";
 "shortcut.group.size" = "Size";
-"shortcut.group.focus" = "Focus";
 "shortcut.group.pointer" = "Pointer";
 "shortcut.group.guide" = "Guide";
 "shortcut.group.ruler" = "Ruler";
@@ -283,17 +293,12 @@
 "capture.screen" = "screen";
 
 /* Home. */
-"home.ready" = "EVERYTHING READY";
-"home.headline" = "Ten windows,\none keystroke.";
-"home.tagline" = "Snap, save and restore layouts — from the keyboard, the menu bar, or an agent talking to the local API.";
-"home.showZones" = "Show zones";
-"home.editZonesButton" = "Edit zones…";
+"home.headline" = "Ten windows,\none keystroke";
 "home.quickActions" = "Quick actions";
-"home.captureRegion" = "Capture region";
 "home.editZones" = "Edit zones";
 "home.awakeOn" = "Awake: on";
 "home.keepAwake" = "Keep awake";
-"home.whatIsOn" = "What is on";
+"home.whatIsOn" = "On now";
 "home.hotkeys" = "Hotkeys";
 "home.hotkeysDetail" = "⌃⌥ with an arrow, a letter or Return";
 "home.hotkeysTaken %@" = "Taken by another app: %@";
@@ -303,17 +308,16 @@
 "home.keepAwakePaused" = "Paused: on battery";
 "home.launchAtLogin" = "Launch at login";
 "home.launchAtLoginDetail" = "Plonk starts automatically when you log in";
-"home.privacy" = "Everything runs on this Mac. No account, no cloud, no telemetry.";
-"home.edgeSnapping" = "Edge snapping";
 "home.rectangleTitle" = "Rectangle is set up on this Mac";
-"home.rectangleDetail" = "Its halves, corners, maximize, centre, restore and window gap can come across as they are. Thirds and the rest of the fixed grid are zone sets here, so those are left alone.";
+"home.rectangleDetail" = "Its halves, corners, maximize, center, restore and window gap can come across as they are. Thirds and the rest of the fixed grid are zone sets here, so those are left alone.";
 "home.rectangleTake" = "Take its shortcuts";
 "home.rectangleNotNow" = "Not now";
 "home.rectangleMore" = "What else carries over";
 
 /* Zones: the page, and the tuning below it. */
+"zones.behavior" = "Behavior";
 "zones.dragging" = "Dragging";
-"zones.draggingHelp" = "Holding the modifier while dragging inverts the mode, so the other behaviour is always available. Hold ⌘ as well and the zone you started over and the one under the cursor are dropped into as one.";
+"zones.draggingHelp" = "Holding the modifier while dragging inverts the mode, so the other behavior is always available. Hold ⌘ as well and the zone you started over and the one under the cursor are dropped into as one.";
 "zones.dragToSnap" = "Drag to snap";
 "zones.dragToSnapDetail" = "Drop windows into zones or screen edges";
 "zones.showZones" = "Show zones";
@@ -324,69 +328,68 @@
 "zones.modifierOption" = "⌥ Option";
 "zones.modifierCommand" = "⌘ Command";
 "zones.modifierControl" = "⌃ Control";
-"zones.shakeToSnap" = "Shake to show the zones";
+"zones.shakeToSnap" = "Shake to show zones";
 "zones.shakeToSnapDetail" = "Wiggle a window sideways while dragging it and the zones come up without the modifier";
-"zones.presets" = "Halves, quarters and the rest";
-"zones.displaysAndSize" = "Between displays, and by size";
-"zones.displaysAndSizeHelp" = "Throwing keeps the zone number where the other display's set has that zone, and the window's share of the screen otherwise. Larger and smaller change both sides by 30 points about the centre; a side against the screen edge stays there.";
-"zones.keys" = "Keys";
-"zones.cycleHalves" = "Press a half twice to cycle its width";
+"zones.presets" = "Place a window";
+"zones.displaysAndSize" = "Displays and size";
+"zones.displaysAndSizeHelp" = "Throwing keeps the zone number where the other display's set has that zone, and the window's share of the screen otherwise. Larger and smaller change both sides by 30 points about the center; a side against the screen edge stays there.";
+"zones.cycleHalves" = "Repeat to cycle width";
 "zones.cycleHalvesDetail" = "⌃⌥← again takes the left two thirds, then the left third, then the half again. The other three halves do the same";
-"zones.numbered" = "Numbered zones";
-"zones.numberedHelp" = "The numbers the overlay draws, on whichever screen the front window is on. Hold the first key and the zones stay up: click one, or press its digit while holding, and the front window goes there. ⌃⌥0 gives a window back the frame it had before Plonk first moved it. Click a key field and press the combination; Esc cancels, Delete unbinds.";
-"zones.switching" = "Switch zone sets";
-"zones.switchingHelp" = "Applies the set at that place in the list of zone sets, to whichever screen the cursor is on. Windows already sitting in a numbered zone move to where that number is in the new set. The last shortcut puts the same list on screen to pick from, or to open one in the editor.";
+"zones.numbered" = "Zones by number";
+"zones.numberedHelp" = "The numbers the overlay draws, on whichever display the front window is on. Hold the first key and the zones stay up: click one, or press its digit while holding, and the front window goes there. ⌃⌥0 gives a window back the frame it had before Plonk first moved it. Click a key field and press the combination; Esc cancels, Delete unbinds.";
+"zones.switching" = "Zone sets";
+"zones.switchingHelp" = "Applies the set at that place in the list of zone sets, to whichever display the cursor is on. Windows already sitting in a numbered zone move to where that number is in the new set. The last shortcut puts the same list on screen to pick from, or to open one in the editor.";
 "zones.focus" = "Move between windows";
 "zones.focusHelp" = "Focus follows the layout instead of the order things were last used: step to the window that is actually to the left, or cycle through the ones stacked in a zone.";
-"zones.desktopChanges" = "When the desktop changes";
-"zones.restoreOnDisplayChange" = "Put windows back after a display change";
-"zones.restoreOnDisplayChangeDetail" = "Windows Plonk placed return to the same spot on the same monitor when one is plugged in or unplugged";
-"zones.restoreEveryWindow" = "Put every window back, not only the ones Plonk placed";
-"zones.restoreEveryWindowDetail" = "Where each window on screen sits is noted as it moves, per set of monitors, and put back when that set returns. Apps left alone stay left alone";
-"zones.placeNewWindows" = "Send new windows where that app's last one went";
+"zones.restoreOnDisplayChange" = "Restore on reconnect";
+"zones.restoreOnDisplayChangeDetail" = "Windows Plonk placed return to the same spot on the same display when one is plugged in or unplugged";
+"zones.restoreEveryWindow" = "Restore every window";
+"zones.restoreEveryWindowDetail" = "Not only the windows Plonk placed. Where each one on screen sits is noted as it moves, per set of displays, and put back when that set returns. Ignored apps stay where they are";
+"zones.placeNewWindows" = "New windows to last zone";
 "zones.placeNewWindowsDetail" = "Once an app's window has been put in a zone, its next ordinary window lands there too; dialogs and panels stay where they open. Forgotten when Plonk quits";
-"zones.autoFill" = "Fill empty zones with new windows";
-"zones.autoFillDetail" = "A window that opens on a screen with a free zone goes into the first one. A rule or a habit for its app comes first; dialogs and panels stay where they open";
-"zones.pageHelp" = "Draw the boxes you actually want, then drop windows into them — with a drag, a key, or by saying so out loud.";
+"zones.autoFill" = "Fill empty zones";
+"zones.autoFillDetail" = "A window that opens on a display with a free zone goes into the first one. A rule or a habit for its app comes first; dialogs and panels stay where they open";
 "zones.shortcutsHelp" = "Click a key to change it; Delete unbinds";
-"zones.overlay" = "Overlay";
-"zones.overlayHelp" = "The gap is real, not decoration: a window dropped into a zone keeps that much space around it. Edge spanning covers both zones when the cursor comes that close to the line between them, without holding anything; zero switches it off.";
-"zones.gap" = "Default gap";
-"zones.gapHelp" = "Empty space kept around every snapped window, unless the layout sets its own in the editor";
+"zones.overlay" = "Look";
+"zones.gap" = "Gap";
+"zones.gapHelp" = "Empty space kept around every snapped window, unless the zone set has a gap of its own";
 "zones.opacity" = "Opacity";
-"zones.colour" = "Colour";
-"zones.colourFollowsAccent" = "Following the app's accent colour";
-"zones.colourCustom" = "A colour of its own";
+"zones.colour" = "Color";
+"zones.colourFollowsAccent" = "The accent chosen on the Appearance page";
+"zones.colourCustom" = "A color of its own";
+"zones.colourByNumber" = "Each zone in the color of its number";
 "zones.useTheAccent" = "Use the accent";
+"zones.useZoneColors" = "Use zone colors";
 "zones.numberTheZones" = "Number the zones";
-"zones.everyMonitor" = "Show every monitor's zones while dragging";
+"zones.everyMonitor" = "Show on all displays";
+"zones.everyMonitorDetail" = "While dragging, every display shows its zones, not only the one under the cursor";
 "zones.edgeSpanning" = "Edge spanning";
-"zones.edgeSpanningHelp" = "How near the line between two zones covers both. 0 turns it off";
-"zones.grabMove" = "Grab and move";
-"zones.grabMoveHelp" = "Off by default, because option-drag already means something inside plenty of Mac apps — duplicating a layer, copying a file. Anything in the exception list below is never grabbed. Add the zones modifier while dragging and the zones appear as usual.";
-"zones.grabAnywhere" = "Grab windows anywhere";
-"zones.grabAnywhereDetail" = "Hold the key and drag from any point inside a window, instead of aiming for the title bar";
-"zones.hold" = "Hold";
+"zones.edgeSpanningHelp" = "How near the line between two zones covers both, without holding anything. 0 turns it off";
+"zones.grabAnywhere" = "Grab anywhere";
+"zones.grabAnywhereDetail" = "Hold a key and drag from any point inside a window, instead of aiming for the title bar. Off by default, because option-drag already means something in plenty of Mac apps, like copying a file. Ignored apps are never grabbed. Add the zones modifier while dragging and the zones appear as usual";
+"zones.hold" = "Grab with";
 "zones.rightDragResizes" = "Right-drag resizes";
 "zones.rightDragResizesDetail" = "Pulls the edge or corner nearest where the drag started";
-"zones.showSizeWhileDragging" = "Show the size while dragging";
-"zones.exclusions" = "Leave these alone";
-"zones.exclusionsHelp" = "Dragging and the shortcuts skip these — games, remote desktops, anything that manages its own geometry. Asking an agent to place one still works, because that names the window on purpose.";
-"zones.rules" = "Where apps open";
-"zones.rulesHelp" = "An app on this list opens its windows into that zone from then on, and onto that screen if one is named. Matched anywhere in the app's name or bundle id, the way an exclusion is; a rule that names the app exactly wins over a bare word. A rule beats the habit of where the last window went, and both beat filling an empty zone. An app on the exceptions list is left alone even with a rule, and so are dialogs and panels.";
+"zones.showSizeWhileDragging" = "Show size while dragging";
+"zones.exclusions" = "Ignored apps";
+"zones.exclusionsHelp" = "Dragging and the shortcuts skip these: games, remote desktops, anything that manages its own windows. Asking an agent to place one still works, because that names the window on purpose";
+"zones.windows" = "Windows";
+"zones.appRules" = "App rules";
+"zones.rules" = "Open in a zone";
+"zones.rulesHelp" = "An app on this list opens its windows into that zone, and onto that display if one is named. Matched anywhere in the app's name or bundle id; a rule that names the app exactly wins over a bare word. A rule beats the habit of where the last window went, and both beat filling an empty zone. Ignored apps are left alone even with a rule, and so are dialogs and panels";
 
 /* Appearance. */
-"appearance.pageHelp" = "Both of these reach past this window: the theme decides how every panel is drawn, and the accent is what the zone overlay and the HUD tint themselves with.";
 "appearance.theme" = "Theme";
 "appearance.themeNote" = "Applies to the window, the HUD and the zone overlay";
 "appearance.accent" = "Accent";
-"appearance.accentNote" = "The zone overlay and the pointer tools follow the accent. Give the overlay a colour of its own on the Zones page when it needs to stand out from the app.";
+"appearance.accentNamed %@" = "Accent %@";
+"appearance.accentNote" = "The pointer tools and the ruler follow the accent. The zone overlay does too once you choose a color here; while the system accent is matched, each zone has the color of its number. A color set for the overlay on the Zones page is used by all of them instead.";
 "appearance.matchSystemAccent" = "Match the system accent";
 "appearance.material" = "Material";
 "appearance.liquidGlass" = "Liquid Glass";
 "appearance.liquidGlassDetail" = "The sidebar, cards and buttons are glass that the desktop shows through. Off draws them as solid surfaces.";
 "appearance.liquidGlassUnavailable" = "Needs macOS 26. This Mac draws solid surfaces.";
-"appearance.followSystemAccent" = "Follow the colour chosen in System Settings";
+"appearance.followSystemAccent" = "Follow the color chosen in System Settings";
 "appearance.themeSystem" = "System";
 "appearance.themeLight" = "Light";
 "appearance.themeDark" = "Dark";
@@ -401,12 +404,12 @@
 "home.setOneUp" = "Set one up";
 "home.driving" = "driving";
 "home.idle" = "idle";
-"home.onlySelectedDrives" = "Only the selected agent may drive";
 "home.listening" = "listening";
 "home.token" = "Token";
-"home.tokenStored" = "stored with owner-only permissions";
+"home.tokenStored" = "Stored with owner-only permissions";
 "home.reveal" = "Reveal";
-"home.loopbackOnly" = "Loopback only. Browser requests are refused, and nothing leaves this Mac.";
+"home.loopbackOnly" = "Loopback only. Browser requests are refused. Everything runs on this Mac: no account, no cloud, no telemetry.";
+"home.loopbackShort" = "This Mac only; browser requests are refused";
 
 /* The first three steps, shown on Home until they are done. */
 "start.title" = "Getting started";
@@ -418,31 +421,32 @@
 "start.record" = "Grant Screen Recording";
 "start.recordDetail" = "Grant access in System Settings so screenshots, text recognition and the ruler can read the screen.";
 "start.neverAsked" = "Never asked for: Full Disk Access, Automation, your Keychain, your contacts, your network. Nothing you do here leaves the Mac.";
+"start.neverAskedShort" = "Plonk never asks for Full Disk Access";
 "start.snap" = "Snap a window";
 "start.snapDetail" = "Press ⌃⌥← with any window in front, or drag one to the side of the screen";
 "start.agent" = "Let an agent drive it";
 "start.agentDetail" = "One line, and \"browser left, terminal right\" becomes something you can say";
-"start.grantButton" = "Grant";
-"start.showZones" = "Show zones";
 "start.copied" = "Copied";
 "start.copyCommand" = "Copy command";
+"start.done" = "Done";
+"start.toDo" = "To do";
 "start.how" = "How";
 
 /* Workspaces. */
 "workspaces.grantAccessibility" = "Grant Accessibility access: System Settings, Privacy & Security, Accessibility. Then relaunch Plonk.";
 "workspaces.name" = "Workspace name";
-"workspaces.saveWhatIsOnScreen" = "Save What Is On Screen";
-"workspaces.saveHelp" = "Type a name and press Save. Every open window is captured with the app it belongs to and the monitor it sits on.";
+"workspaces.saveHelp" = "Type a name and press Save. Every open window is captured with the app it belongs to and the display it sits on. On launch windows appear first and move into place a moment later.";
 "workspaces.none" = "No workspaces yet. Open the apps you want, arrange them, and save above. Launching a workspace opens whatever is missing and puts every window back.";
-"workspaces.listHelp" = "Apps cannot be opened straight into position, so windows appear first and are moved a moment later.";
 "workspaces.hideWindows" = "Hide the windows";
 "workspaces.showWindows" = "Show the windows";
 "workspaces.launch" = "Launch";
-"workspaces.launchOnMonitor" = "Launch on Monitor";
+"workspaces.launchNamed %@" = "Launch %@";
+"workspaces.moreFor %@" = "More for %@";
+"workspaces.launchOnMonitor" = "Launch on display";
 "workspaces.rename" = "Rename";
-"workspaces.recapture" = "Recapture from Screen";
-"workspaces.moveExisting" = "Move Windows That Are Already Open";
-"workspaces.mainDisplay %@" = "Main Display (%@)";
+"workspaces.recapture" = "Recapture from screen";
+"workspaces.moveExisting" = "Move windows that are already open";
+"workspaces.mainDisplay %@" = "Main display (%@)";
 "workspaces.display %lld %@" = "Display %1$lld (%2$@)";
 "workspaces.openWith" = "What this app should open";
 "workspaces.remove" = "Remove from this workspace";
@@ -451,25 +455,28 @@
 "workspaces.arguments" = "Arguments";
 "workspaces.argumentsHint" = "One per line. Ignored by apps that do not read them.";
 "workspaces.placement %lld %lld %lld %lld" = "%1$lld%% × %2$lld%% at %3$lld,%4$lld";
-"workspaces.onScreen %lld %@" = "screen %1$lld · %2$@";
+"workspaces.deleteTitle %@" = "Delete “%@”?";
+"workspaces.deleteDetail" = "Its windows, links and arguments are forgotten. The apps themselves are not touched. This cannot be undone.";
 
 /* The window itself: sidebar, top bar, and the names of the pages. */
 "app.name" = "Plonk";
 "app.version %@" = "Version %@";
 "app.nameVersion %@" = "Plonk %@";
 "app.runACommand" = "Run a command";
-"app.workspaces" = "Workspaces";
+"app.pages" = "Pages";
+"app.saved" = "Saved";
+"app.needsAttention" = "Needs attention";
+"app.grantNamed %@" = "Grant %@";
 "app.openWorkspace %@" = "Open %@ in Workspaces";
-"app.reportBug" = "Report a Bug";
-"app.allPermissionsGranted" = "All permissions granted";
+"app.reportBug" = "Report a bug";
 "app.accessibility" = "Accessibility";
 "app.screenRecording" = "Screen Recording";
 
-"group.home" = "Home";
-"group.layout" = "Layout";
 "group.capture" = "Capture";
-"group.automation" = "Automation";
+"group.agents" = "Agents";
 "group.settings" = "Settings";
+"tab.general" = "General";
+"tab.connect" = "Connect";
 "page.home" = "Home";
 "page.zones" = "Zones";
 "page.workspaces" = "Workspaces";
@@ -484,10 +491,15 @@
 "page.update" = "Updates";
 "page.features" = "Tools";
 
-/* The Tools page and the menu bar menu of the same name: one switch per
-   module. The detail lines say what goes quiet when a switch is off. */
+/* The Tools page: one switch per module. The detail lines say what goes quiet when a switch is off. */
 "features.help" = "Switch off whatever you do not use. A tool that is off leaves the sidebar and the menu bar, its shortcuts stop, and agents are told it is off. Its settings are kept for when it comes back.";
 "features.switches" = "Tools";
+"features.startup" = "Startup";
+"features.permissions" = "Permissions";
+"features.granted" = "Granted";
+"features.notGranted" = "Not granted";
+"features.accessibilityDetail" = "Moving and resizing windows";
+"features.screenRecordingDetail" = "Screenshots, copying text and the ruler";
 "feature.zonesDetail" = "Drag to snap, the placement shortcuts and zone sets, and placing windows for agents.";
 "feature.workspacesDetail" = "Saving and launching a set of apps and windows.";
 "feature.shotDetail" = "Screenshots, annotation, text capture and crops.";
@@ -498,19 +510,19 @@
 
 /* The menu bar item. */
 "menu.openPlonk" = "Open Plonk";
-"menu.launchWorkspace" = "Launch Workspace";
-"menu.noWorkspaces" = "No workspaces saved yet";
-"menu.activeAgent" = "Active Agent";
 "menu.noAgents" = "No agents connected";
-"menu.anyAgent" = "Any Agent";
-"menu.onlySelectedAgent" = "Only Selected Agent Controls";
-"menu.captureRegion" = "Capture Region";
-"menu.keepAwake" = "Keep Screen Awake";
-"menu.updateAvailable" = "Update Available";
-"menu.updateTo %@" = "Update to %@…";
-"menu.reportBug" = "Report a Bug";
+"menu.updateTo %@" = "Update to %@";
 "menu.quit" = "Quit";
-"menu.tools" = "Tools";
+"menu.show" = "Show the menu";
+"menu.sendTo %@" = "Send %@ to";
+"menu.sendToZone %@ %lld" = "Send %1$@ to zone %2$lld";
+"menu.noWindow" = "No window in front";
+"menu.excluded %@" = "%@ is ignored";
+"menu.text" = "Text";
+"menu.awake" = "Awake";
+"menu.on" = "On";
+"menu.off" = "Off";
+"menu.onHold" = "On hold";
 
 /* Updates. The status line is shown on the page and also handed to an agent
    asking about /update/state; the machine-readable half of that answer is the
@@ -518,21 +530,25 @@
 "update.installed" = "Installed";
 "update.unbundled" = "unbundled";
 "update.available" = "Available";
-"update.installAndRelaunch" = "Install and Relaunch";
-"update.checkNow" = "Check Now";
-"update.releaseNotes" = "Release Notes";
+"update.installAndRelaunch" = "Install and relaunch";
+"update.checkNow" = "Check now";
+"update.releaseNotes" = "Release notes";
 "update.installHelp" = "Installing downloads the release from GitHub, checks it is signed with the same certificate as this copy, and swaps it in — so the permissions you have already granted carry over. A build that fails that check is discarded and nothing is replaced.";
-"update.whatsNew %@" = "What's New in %@";
-"update.automatically" = "Check for updates automatically";
+"update.version" = "Version";
+"update.whatsNew %@" = "What's new in %@";
+"update.automatically" = "Check automatically";
 "update.automaticallyDetail" = "On launch, once a day, and when the network comes back";
-"update.privacy" = "This is the only thing Plonk connects out for. The check asks api.github.com for the latest release and sends nothing but a User-Agent naming the app and its version — no identifier, no account, no telemetry. Turn it off and nothing here reaches the network on its own, and an agent asking for a check is refused: the buttons above are the only way one happens.";
-"update.checking" = "Checking for updates…";
+"update.checks" = "Checking";
+"update.privacy" = "The check, and downloading an update you install, are the only times Plonk connects out. It asks api.github.com for the latest release, and its User-Agent names the app and its version — no identifier, no account, no telemetry.";
+"update.privacyShort" = "Asks api.github.com for the latest release and names the app and its version. Off, Plonk connects to nothing on its own.";
+"update.off" = "Turn it off and nothing here reaches the network on its own, and an agent asking for a check is refused: the buttons above are the only way one happens.";
+"update.checking" = "Checking for updates";
 "update.upToDate %@" = "Plonk %@ is the latest release.";
 "update.isAvailable %@" = "Plonk %@ is available.";
 "update.checkRunning" = "A check is still running. Try again in a moment.";
-"update.downloading %@" = "Downloading Plonk %@…";
-"update.verifying" = "Checking the download…";
-"update.installing" = "Installing…";
+"update.downloading %@" = "Downloading Plonk %@";
+"update.verifying" = "Checking the download";
+"update.installing" = "Installing";
 
 /* Why an update stopped. Every one of these ends up on the Updates page. */
 "updateError.malformedFeed %@" = "The update feed could not be read: %@.";
@@ -546,30 +562,43 @@
 "updateError.wrongPayload %@" = "The download did not contain the expected app: %@.";
 
 /* Ruler. */
-"ruler.title" = "Ruler";
-"ruler.measure" = "Measure the Screen";
+"ruler.measure" = "Measure the screen";
 "ruler.help" = "Hover and Plonk measures how far the pointer can travel each way before it meets an edge: the width of a row, the height of a bar, the gap between two things. Two numbers, drawn on the two lines they belong to, because the run across and the run down are separate answers. Drag instead for a straight-line distance. Click copies, Space takes a fresh picture of the screen, Escape finishes. Needs Screen Recording access, the same as a screenshot.";
 "ruler.shortcut" = "Shortcut";
+"ruler.how" = "How it works";
+"ruler.hover" = "Hover";
+"ruler.hoverDoes" = "Nearest edges";
+"ruler.drag" = "Drag";
+"ruler.dragDoes" = "Distance";
+"ruler.click" = "Click";
+"ruler.clickDoes" = "Copy";
+"ruler.space" = "Space";
+"ruler.spaceDoes" = "Refresh";
+"ruler.escDoes" = "Finish";
 "ruler.detection" = "Detection";
 "ruler.sensitivity" = "Edge sensitivity";
 "ruler.sensitivityHelp" = "Lower stops at fainter borders and finds smaller things; higher walks through more before it calls anything an edge.";
 "ruler.detectionHelp" = "How different one pixel has to be from the pixel beside it, on a scale of 255, before Plonk calls that boundary an edge. Ten suits most interfaces: gradients and shadows step by less, borders by more. Raise it for a photograph or a noisy video, where every pixel differs a little from the last.";
 
 /* The apps Plonk keeps its hands off. */
-"excluded.none" = "Nothing is excluded — Plonk will move any window.";
-"excluded.chooseApp" = "Choose App…";
-"excluded.addRunning" = "Add Running App";
+"excluded.none" = "None";
+"excluded.chooseApp" = "Choose app";
+"excluded.addRunning" = "Running app";
 "excluded.unnamed" = "?";
-"excluded.orType" = "or type a name";
+"excluded.orType" = "Type a name";
+"excluded.addApp" = "Add app";
 "excluded.add" = "Add";
 "excluded.matchedAnywhere" = "matched anywhere in an app's name or bundle id";
-"excluded.stopExcluding" = "Stop excluding this";
-"excluded.prompt" = "Exclude";
+"excluded.stopExcluding" = "Stop ignoring this";
+"excluded.prompt" = "Ignore";
 
 /* Where apps open: the rules list on the Zones page. */
-"rules.none" = "No rules yet — no app is pinned to a zone.";
-"rules.thisScreen" = "The screen it opens on";
-"rules.screenAway" = "A screen that is not attached";
+"rules.none" = "None";
+"rules.add" = "Add rule";
+"rules.screen" = "Display";
+"rules.thisScreen" = "The display it opens on";
+"rules.screenAway" = "A display that is not attached";
+"rules.zone" = "Zone";
 "rules.remove" = "Remove this rule";
 
 /* Zone sets: the picker, the canvas at the top of the Zones page, and the
@@ -580,31 +609,29 @@
 "zoneSet.quarters" = "Quarters";
 "zoneSet.priority" = "Priority";
 "zoneSet.custom" = "Custom";
-"zoneSet.createNew" = "Create New Layout";
-"zoneSet.emptyState" = "Create a layout or duplicate a template to get started";
-"zoneSet.edgeSnappingCard" = "Edge Snapping";
-"zoneSet.edgeSnappingSubtitle" = "Halves, quarters and maximize at screen edges";
+"zoneSet.emptyState" = "Make a set of your own, or duplicate a template";
 "zoneSet.nameField" = "Name";
-"zoneSet.showOnScreen" = "Show on the selected screen";
+"zoneSet.showOnScreen" = "Show on the selected display";
 "zoneSet.emptyCard" = "Empty — draw zones in the editor";
-"zoneSet.rename" = "Rename…";
+"zoneSet.rename" = "Rename";
 "zoneSet.edgeSnapping" = "Edge snapping";
 "zoneSet.newSet" = "New set";
+"zoneSet.moreSets" = "More sets";
 "zoneSet.defaultName" = "Set";
 "zoneSet.copyName %@" = "%@ copy";
-"zoneSet.screen %lld" = "Screen %lld";
-"zoneSet.screenWithSize %lld %@" = "Screen %1$lld — %2$@";
-"zoneSet.summary %lld %@ %@ %lld" = "Screen %1$lld · %2$@ · %3$@ · gap %4$lld px";
-"zoneSet.edgeHint" = "Windows dropped near an edge fill that half of the screen.";
-"zoneSet.zoneHint" = "Drop a window on a zone while dragging, or press ⌃⌥ and its number.";
+"zoneSet.deleteTitle %@" = "Delete “%@”?";
+"zoneSet.deleteDetail" = "A display that uses it goes back to the default zone set. This cannot be undone.";
+"zoneSet.screen %lld" = "Display %lld";
+"zoneSet.zoneFacts %@ %@ %lld" = "%1$@ · %2$@ · gap %3$lld pt";
+"zoneSet.edgeHint" = "Drop a window at a side or the bottom for half, the top to maximize, a corner for a quarter.";
 "zoneSet.preview" = "Preview";
-"zoneSet.previewHelp" = "Flash every screen's layout on the screens themselves";
+"zoneSet.previewHelp" = "Flash every display's zone set on the displays themselves";
 "zoneSet.duplicate" = "Duplicate";
-"zoneSet.edit" = "Edit…";
-"zoneSet.manage" = "Manage…";
+"zoneSet.edit" = "Edit";
+"zoneSet.manage" = "Manage";
 "zoneSet.manageHelp" = "Rename, delete and compare every set";
 "zoneSet.title" = "Zone sets";
-"zoneSet.onThisScreenNow" = "On this screen now";
+"zoneSet.onThisScreenNow" = "On this display now";
 "zoneSet.editThis" = "Edit this set";
 "zoneSet.editCopy" = "Edit a copy of this template";
 "zoneSet.hintPick" = "pick";
@@ -614,18 +641,20 @@
 "zoneSet.hintClose" = "close";
 
 /* The fullscreen zone editor. */
-"zoneEditor.name" = "Layout name";
+"zoneEditor.name" = "Set name";
+"zoneEditor.hint" = "Click to split, right-click to split sideways, drag a border to resize";
 "zoneEditor.split" = "Split: click a zone to cut it into top and bottom, right-click (or ⇧-click) to cut it into left and right.";
 "zoneEditor.resize" = "Resize: drag a border or handle, and the neighboring zones follow. Dividers are pulled onto halves, thirds and quarters when they come close, and stay exactly where you drop them otherwise.";
 "zoneEditor.delete" = "Delete: ✕ removes a zone and neighbors fill the space.";
+"zoneEditor.deleteZone %lld" = "Delete zone %lld";
 "zoneEditor.keyboard" = "Keyboard: ⇥ selects, arrows move, ⇧arrows resize, S splits, ⇧S splits vertically, ⌫ deletes.";
-"zoneEditor.saveAndApply" = "Save & Apply";
+"zoneEditor.saveAndApply" = "Save and apply";
 "zoneEditor.gap" = "Gap";
 "zoneEditor.gapDefault %lld" = "Default (%lld pt)";
 "zoneEditor.gapOwn" = "Own";
 "zoneEditor.names" = "Names";
 "zoneEditor.namesHelp" = "Optional. A named zone can be spoken to and named to an agent: \"put this in chat\". The number still works, so a name cannot be one.";
-"zoneEditor.nameTaken %@" = "A layout named \"%@\" already exists.";
+"zoneEditor.nameTaken %@" = "A set named \"%@\" already exists.";
 "zoneEditor.nameUsedTwice %@" = "Two zones are called \"%@\". Give one of them another name.";
 "zoneEditor.nameIsANumber %@" = "\"%@\" cannot be a name: a number already means the zone in that place.";
 
@@ -634,8 +663,8 @@
 "shotEditor.intensity" = "Intensity";
 "shotEditor.undo" = "Undo";
 "shotEditor.redo" = "Redo";
-"shotEditor.saveAs" = "Save As";
-"shotEditor.saveToFolder" = "Save to Folder";
+"shotEditor.saveAs" = "Save as";
+"shotEditor.saveToFolder" = "Save to folder";
 "shotEditor.copy" = "Copy";
 "shotEditor.renderFailed" = "Could not render the annotations";
 "shotEditor.writeFailed" = "Could not write the file";
@@ -645,15 +674,19 @@
 "tool.rectangle" = "Rectangle";
 "tool.ellipse" = "Ellipse";
 "tool.highlight" = "Highlight";
-"tool.regionHighlight" = "Highlight Region";
+"tool.regionHighlight" = "Highlight region";
 "tool.mosaic" = "Mosaic";
 
 /* Annotation styles: each tool's default colour and width. */
-"annotation.defaultStyles" = "Default Styles";
-"annotation.colors" = "Annotation Colors";
+"annotation.defaultStyles" = "Default styles";
+"annotation.regionHighlight" = "Highlight region";
+"annotation.stepNumber" = "Step number";
+"annotation.decrease %@" = "Decrease: %@";
+"annotation.increase %@" = "Increase: %@";
+"annotation.colors" = "Annotation colors";
 "annotation.widthUnit" = "pt";
 "annotation.pixelUnit" = "px";
-"annotation.mosaicBlockSize" = "Pixel Block Size";
+"annotation.mosaicBlockSize" = "Pixel block size";
 "annotation.pixelValue %lld" = "%lld px";
 "annotation.widthValue %lld" = "%lld pt";
 "annotation.widthTitle %@" = "%@ line width";
@@ -679,14 +712,14 @@
 "palette.groupAgent" = "Agent";
 "palette.groupWorkspaces" = "Workspaces";
 "palette.groupZoneSets" = "Zone sets";
-"palette.groupGadgets" = "Gadgets";
+"palette.groupTools" = "Tools";
 "palette.groupSettings" = "Settings";
 "palette.theAgent" = "the agent";
 "palette.ask %@ %@" = "Ask %1$@: “%2$@”";
 "palette.launchWorkspace %@" = "Launch workspace “%@”";
-"palette.useZoneSet %@" = "Use zone set “%@” on the main screen";
-"palette.pickZoneSet" = "Pick a zone set for this screen…";
-"palette.editZoneSets" = "Edit zone sets…";
+"palette.useZoneSet %@" = "Use zone set “%@” on the main display";
+"palette.pickZoneSet" = "Pick a zone set for this display";
+"palette.editZoneSets" = "Edit zone sets";
 "palette.stopAwake" = "Stop keeping the Mac awake";
 "palette.keepAwake" = "Keep the Mac awake";
 "palette.checkUpdates" = "Check for updates";
@@ -711,7 +744,7 @@
 "hud.savedTo %@" = "Saved to %@";
 "hud.noTextFound" = "No text found there";
 "hud.copied %@" = "Copied: %@";
-"hud.oneScreenOnly" = "Only one screen to jump between";
+"hud.oneScreenOnly" = "Only one display to jump between";
 "hud.listening" = "Listening…";
 "hud.guideNeedsAccessibility" = "The shortcut guide needs Accessibility";
 "hud.hotkeyTaken %@ %@" = "%1$@ taken from %2$@";
@@ -724,7 +757,7 @@
 "hud.rectangleTook %@" = "Rectangle's shortcuts are in. Keys taken from %@";
 "hud.rectangleLeftBehind %@" = "Rectangle's shortcuts are in. Not these: %@";
 "hud.rectangleTookAndLeft %@ %@" = "Rectangle's shortcuts are in. Keys taken from %1$@; not imported: %2$@";
-"hud.rectangleUrlsOff" = "Answering rectangle:// URLs is off, on the Shortcuts page";
+"hud.rectangleUrlsOff" = "Answering rectangle:// URLs is off, on the Keyboard page";
 "hud.rectangleNoneMatched %@" = "Nothing in Rectangle's setup has a counterpart here: %@";
 "hud.urlUnreadable" = "That URL named no action";
 "hud.urlUnknown %@" = "Nothing here is called %@";
@@ -754,21 +787,24 @@
 "app.grant" = "Grant";
 
 /* The Keyboard page, which lists every binding in one place. */
-"keys.hotkeys" = "Hotkeys";
-"keys.hotkeysDetail" = "Click a shortcut to open the page where it is set.";
-"keys.guide" = "Guide";
+"keys.hotkeysDetail" = "Click a shortcut, then press the new keys. Escape leaves it as it was, Delete clears it.";
 "keys.guideHelp" = "Opens every shortcut the app in front actually has, read from its own menus — so it is never out of date, and it works for software with no documentation at all. Press it again to close.";
-"keys.palette" = "Palette";
 "keys.paletteHelp" = "Run anything in Plonk by name, over whatever you are looking at. What is not a command can be sent to the active agent as a sentence, with ⌘return. Press the key again to close it.";
-"keys.restoreDefaults" = "Restore Defaults";
+"keys.restoreDefaults" = "Restore defaults";
+"keys.restoreTitle" = "Restore the default shortcuts?";
+"keys.restoreDetail" = "Every shortcut you changed, cleared or imported goes back to the one Plonk ships with. This cannot be undone.";
+"keys.zoneRun" = "Zone 1 to 9";
+"keys.zoneSetRun" = "Zone set 1 to 9";
+"keys.focusRun" = "Window in that direction";
+"keys.custom" = "Custom";
+"keys.captureAndPointer" = "Capture and pointer";
 "keys.fromRectangle" = "From Rectangle";
 "keys.importRectangle" = "Import from Rectangle";
 "keys.importRectangleButton" = "Import";
-"keys.importRectangleHelp" = "Takes the halves, corners, maximize, centre and restore bindings from Rectangle, whether it is installed or you exported its settings. Thirds and the other fixed fractions are a zone set here, so those are left alone.";
-"keys.rectangleURLs" = "Answer rectangle:// URLs too";
+"keys.importRectangleHelp" = "Takes the halves, corners, maximize, center and restore bindings from Rectangle, whether it is installed or you exported its settings. Thirds and the other fixed fractions are a zone set here, so those are left alone.";
+"keys.rectangleURLs" = "Answer rectangle:// URLs";
+"keys.rectangleURLsShort" = "Takes rectangle:// from Rectangle if it is installed";
 "keys.rectangleURLsHelp" = "A URL scheme belongs to one app at a time, so turning this on takes rectangle:// from an installed Rectangle and its own URLs stop working. Off, Plonk still answers plonk://execute-action with the same action names.";
-"keys.setOnPage %@" = "Set on the %@ page";
-"palette.askTheAgent" = "ask the agent";
 "palette.hintNavigate" = "navigate";
 "palette.hintRun" = "run";
 "palette.hintClose" = "close";
@@ -792,7 +828,7 @@
    the launch panel, and handed to an agent as the reason beside "ok": false. */
 "launch.alreadyOpen" = "already open";
 "launch.notInstalled %@" = "%@ is not installed";
-"launch.cancelled" = "cancelled";
+"launch.cancelled" = "canceled";
 "launch.noWindow %lld" = "no window appeared within %llds";
 
 /* The ruler, while it is running. */
@@ -807,8 +843,8 @@
 "ruler.acrossAndDown %@ %@" = "across %1$@ · down %2$@";
 
 /* What the HUD says after a shortcut that could not do what was asked. */
-"hud.edgeSnappingScreen" = "That screen uses edge snapping, so it has no numbered zones";
-"hud.zoneRange %lld" = "That screen has zones 1–%lld";
+"hud.edgeSnappingScreen" = "That display uses edge snapping, so it has no numbered zones";
+"hud.zoneRange %lld" = "That display has zones 1–%lld";
 "hud.neverMoved" = "Plonk has not moved this window";
 "hud.nothingElseInZone" = "Nothing else is in this zone";
 "hud.noZoneSets" = "No zone sets to switch to";
@@ -833,7 +869,7 @@
 /* Stand-in for an app that will not say what it is called. */
 "guide.thisApp" = "This app";
 "editor.toolText" = "Text";
-"editor.toolStepNumber" = "Step Number";
-"editor.stepNote" = "Step Description";
+"editor.toolStepNumber" = "Step number";
+"editor.stepNote" = "Step description";
 "annotation.fontSize" = "Font size";
 "annotation.stepDiameter" = "Size";

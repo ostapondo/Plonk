@@ -1,171 +1,62 @@
 import SwiftUI
 
-// The pieces a settings page is built from now that pages are cards on a page
-// rather than a macOS grouped Form.
-//
-// A Form gives every row the same split between a label and a control, which is
-// why the old pages had sliders wrapping onto their own line and 84-point
-// fields stretched across the window. These rows decide their own layout, and
-// the card decides where the lines between them go.
+// The rows a `SettingsSection` is made of. A row is a name on the left and a
+// control on the right; its `detail` goes behind a "?", and anything that must
+// be seen is its `notice`.
 
-/// The scroll a page is laid out in: one column, one set of margins, one
-/// spacing between whatever is in it. A page that rolled its own put its cards
-/// on a different rhythm to the page beside it.
+/// One row with a control of your own on the right.
 ///
-/// Lazy: a page is laid out card by card as it scrolls into view, so opening it
-/// costs the cards on screen and not the whole page. Zones went from half a
-/// second to under a tenth.
-struct PageScroll<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) { content }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(22)
-        }
-    }
-}
-
-/// Every page opens the same way: what it is, in display weight, and one line
-/// saying what it is for. Zones names the set, Workspaces names itself, and the
-/// rest follow — a page that opened straight into a list of switches gave no
-/// answer to "what is this page", which is the question a sidebar entry asks.
-struct PageShell<Content: View>: View {
-    let title: LocalizedStringResource
-    var subtitle: LocalizedStringResource?
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        PageScroll {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.system(size: 27, weight: .semibold))
-                    .kerning(-0.5)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            content
-        }
-    }
-}
-
-/// A card of rows with an optional heading and a note underneath.
-struct SettingsCard<Content: View>: View {
-    var title: LocalizedStringResource?
-    var note: LocalizedStringResource?
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            // Leading, and stated: a bare VStack centres its children, so any
-            // block narrower than the card drifted into the middle of it.
-            VStack(alignment: .leading, spacing: 0) {
-                if let title {
-                    HStack {
-                        Eyebrow(title)
-                        Spacer()
-                    }
-                    .padding(.horizontal, 13)
-                    .padding(.top, 11)
-                    .padding(.bottom, 9)
-                }
-                content
-            }
-            .card()
-            if let note {
-                Text(note)
-                    .font(.caption)
-                    .muted()
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 3)
-            }
-        }
-    }
-}
-
-/// A heading inside a card, for a card holding several sections of one
-/// subject: the eyebrow, the rows under it, and the section's explanation
-/// right under its own rows instead of floating beneath the whole card.
-struct CardSection<Content: View>: View {
-    let title: LocalizedStringResource
-    var note: LocalizedStringResource?
-    /// The first section sits straight under the card's edge; a divider there
-    /// would double it.
-    var first = false
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !first { Divider() }
-            HStack {
-                Eyebrow(title)
-                Spacer()
-            }
-            .padding(.horizontal, 13)
-            .padding(.top, 11)
-            .padding(.bottom, 9)
-        }
-        SettingBlock { content }
-        if let note {
-            Text(note)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 13)
-                .padding(.top, 2)
-                .padding(.bottom, 11)
-        }
-    }
-}
-
-/// One row: a name, an optional second line, and whatever control belongs on
-/// the right. The hairline is drawn above, so a card never ends with one.
+///     SettingRow(title: .aiLocalApi, detail: .aiConnectHelp) { Text("127.0.0.1").monospaced() }
 struct SettingRow<Trailing: View>: View {
     let title: LocalizedStringResource
+    /// What the setting does. Read in the popover, not on the page.
     var detail: LocalizedStringResource?
+    /// What is true of it now, under the title.
+    var notice: Notice?
+    /// A symbol in front of the title.
+    var icon: String?
     /// Rows that hold a wide control put it under the title instead of beside it.
     var stacked = false
+    /// For a control that can give up some of its width: the title takes its
+    /// line first. Otherwise the control does, and the title wraps.
+    var titleFirst = false
     @ViewBuilder var trailing: Trailing
+    @Environment(\.headingTakesHelp) private var headingTakesHelp
 
     var body: some View {
-        VStack(spacing: 0) {
-            Divider()
+        Group {
             if stacked {
-                // Leading, and stated: a VStack takes the width of its widest
-                // child, and the row's own VStack then centred it in the card.
                 VStack(alignment: .leading, spacing: 8) {
                     labels
                     trailing
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 13)
-                .padding(.vertical, 10)
             } else {
-                HStack(spacing: 12) {
-                    labels
+                HStack(spacing: 0) {
+                    labels.layoutPriority(titleFirst ? 1 : 0)
                     Spacer(minLength: 12)
-                    trailing
+                    trailing.layoutPriority(titleFirst ? 0 : 1)
                 }
-                .padding(.horizontal, 13)
-                .padding(.vertical, 10)
             }
         }
+        .padding(.vertical, 6)
+        .frame(minHeight: 44)
+        .preference(key: HelpTopicsKey.self, value: headingTakesHelp ? topics : [])
     }
+
+    private var topics: [HelpTopic] { detail.map { [HelpTopic(title: title, text: $0)] } ?? [] }
 
     private var labels: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.system(size: 12.5))
-            if let detail {
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                if let icon {
+                    Image(systemName: icon).muted().frame(width: 20, alignment: .leading).accessibilityHidden(true)
+                }
+                Text(title).fixedSize(horizontal: false, vertical: true)
+                if !headingTakesHelp { HelpButton(subject: String(localized: title), topics: topics) }
             }
+            .font(.system(size: 13))
+            if let notice { NoticeText(notice) }
         }
     }
 }
@@ -173,27 +64,68 @@ struct SettingRow<Trailing: View>: View {
 struct ToggleRow: View {
     let title: LocalizedStringResource
     var detail: LocalizedStringResource?
+    var notice: Notice?
+    var icon: String?
     @Binding var isOn: Bool
 
     var body: some View {
-        SettingRow(title: title, detail: detail) {
-            Toggle("", isOn: $isOn).labelsHidden().toggleStyle(.switch).controlSize(.small)
+        SettingRow(title: title, detail: detail, notice: notice, icon: icon) {
+            Toggle(String(localized: title), isOn: $isOn).toggleStyle(.ink)
         }
+    }
+}
+
+/// A choice out of a menu.
+///
+///     SelectRow(title: .awakeTurnOffAfter, selection: $minutes, options: [.init(.awakeNever, 0)])
+struct SelectRow<Tag: Hashable>: View {
+    let title: LocalizedStringResource
+    var detail: LocalizedStringResource?
+    var notice: Notice?
+    @Binding var selection: Tag
+    let options: [SelectOption<Tag>]
+
+    var body: some View {
+        SettingRow(title: title, detail: detail, notice: notice) {
+            SelectMenu(title: title, selection: $selection, options: options)
+        }
+    }
+}
+
+/// A choice small enough to show every option at once; a menu where the row is
+/// too narrow for that.
+struct SegmentedRow<Tag: Hashable>: View {
+    let title: LocalizedStringResource
+    var detail: LocalizedStringResource?
+    var notice: Notice?
+    @Binding var selection: Tag
+    let options: [(label: LocalizedStringResource, tag: Tag)]
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            row { SegmentedChoice(title: title, selection: $selection, options: options) }
+            row {
+                SelectMenu(
+                    title: title, selection: $selection, options: options.map { SelectOption($0.label, $0.tag) })
+            }
+        }
+    }
+
+    private func row<Control: View>(@ViewBuilder _ control: () -> Control) -> some View {
+        SettingRow(title: title, detail: detail, notice: notice, trailing: control)
     }
 }
 
 /// A colour, and the button that hands it back to whatever it was following.
 /// The picker works in colours; config stores "#RRGGBB", so a hand-edited file
 /// stays readable.
-///
-/// The second line names where the colour is coming from in both states. Drawn
-/// only while nothing was set, it meant picking a colour shortened the row and
-/// shifted everything under it up by a line.
 struct ColorRow: View {
     let title: LocalizedStringResource
     /// What the colour falls back to, drawn in the well while nothing is set.
     let fallback: NSColor
-    /// The second line, before a colour is chosen and after.
+    /// Drawn in the well instead, where it falls back to several colours.
+    var several: [NSColor] = []
+    /// Where the colour comes from, before one is chosen and after.
     let following: LocalizedStringResource
     let custom: LocalizedStringResource
     /// The name of the colour it falls back to, e.g. "Use the accent".
@@ -205,90 +137,43 @@ struct ColorRow: View {
         SettingRow(title: title, detail: hex == nil ? following : custom) {
             HStack(spacing: 10) {
                 ColorPicker(
-                    "",
+                    String(localized: title),
                     selection: Binding(
                         get: { Color(nsColor: ZoneAppearance.color(fromHex: hex) ?? fallback) },
                         set: { commit(ZoneAppearance.hex(from: NSColor($0))) }
                     ), supportsOpacity: false
                 )
                 .labelsHidden()
+                .overlay { if hex == nil, !several.isEmpty { stripes } }
+                .accessibilityValue(Text(hex == nil ? following : custom))
                 Button(String(localized: clearTitle)) { commit(nil) }
-                    .controlSize(.small)
+                    .buttonStyle(.chipCompact)
                     .disabled(hex == nil)
             }
         }
     }
-}
 
-/// A choice small enough to show every option at once.
-struct SegmentedRow<Tag: Hashable>: View {
-    let title: LocalizedStringResource
-    var detail: LocalizedStringResource?
-    @Binding var selection: Tag
-    let options: [(label: LocalizedStringResource, tag: Tag)]
-    /// Long option labels need the width of the row rather than the right-hand
-    /// third of it.
-    var stacked = false
-
-    var body: some View {
-        SettingRow(title: title, detail: detail, stacked: stacked) {
-            Picker("", selection: $selection) {
-                ForEach(options, id: \.tag) { option in
-                    Text(option.label).tag(option.tag)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize(horizontal: !stacked, vertical: false)
+    /// Covers the colour of the well and not its rim, and lets the click by.
+    private var stripes: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(several.enumerated()), id: \.offset) { Color(nsColor: $1) }
         }
+        .clipShape(Capsule())
+        .padding(3)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
-/// Anything that is not a row: a shortcut list, a colour picker, an editor.
-/// Keeps the padding and the hairline consistent with the rows around it.
+/// Anything that is not a row: a list of apps, an editor, a paragraph. Keeps
+/// the spacing of the rows around it.
 struct SettingBlock<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(spacing: 0) {
-            Divider()
-            VStack(alignment: .leading, spacing: 8) { content }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 13)
-                .padding(.vertical, 10)
-        }
-    }
-}
-
-/// Two cards side by side where both get room to say what is in them, and one
-/// under the other where they do not. Measured on the row itself rather than
-/// on the window: the sidebar and the insets have already taken their share.
-struct Columns<Leading: View, Trailing: View>: View {
-    var breakpoint: CGFloat = 640
-    @ViewBuilder var leading: Leading
-    @ViewBuilder var trailing: Trailing
-    @State private var width: CGFloat = 0
-
-    var body: some View {
-        Group {
-            if width >= breakpoint {
-                HStack(alignment: .top, spacing: 12) {
-                    leading
-                    trailing
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 16) {
-                    leading
-                    trailing
-                }
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .background(
-            GeometryReader { geo in
-                Color.clear
-                    .onAppear { width = geo.size.width }
-                    .onChange(of: geo.size.width) { width = $0 }
-            })
+        VStack(alignment: .leading, spacing: 8) { content }
+            .font(.system(size: 13))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
     }
 }

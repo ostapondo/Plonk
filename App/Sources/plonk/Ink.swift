@@ -1,278 +1,115 @@
 import AppKit
 import SwiftUI
 
-// Neutral content surfaces sit behind glass navigation and controls. Both
-// themes are explicit because the app can override the system appearance.
+// The colours and sizes everything is drawn with, dark and light side by side.
+// One accent, for controls; any other colour is a zone number (Ink+Zones).
 
 enum Ink {
-    static let radius: CGFloat = 18
-    /// The sidebar panel's corner, and how far it sits from the window edge.
-    static let panelRadius: CGFloat = 20
-    static let inset: CGFloat = 14
+    /// Corners: a tile or a card, and the sidebar panel.
+    static let radius: CGFloat = 12
+    static let panelRadius: CGFloat = 14
+    /// How far the sidebar panel sits from the window edge.
+    static let inset: CGFloat = 10
 
-    /// The ground: what the window is, behind the sidebar and the page.
-    static func page(_ scheme: ColorScheme) -> Color {
-        scheme == .dark
-            ? Color(red: 0.105, green: 0.111, blue: 0.108)
-            : Color(red: 0.925, green: 0.931, blue: 0.922)
+    // MARK: Text
+
+    /// What a row is about, and what the window draws text with unless told
+    /// otherwise. For the quieter two use these rather than SwiftUI's
+    /// `.secondary` and `.tertiary`, which are too faint over the desktop.
+    static let text = adaptive(dark: rgb(0xEDEDEB), light: rgb(0x171717))
+    /// A label that is not the selected one, a value beside a row.
+    static let secondary = adaptive(dark: rgb(0xCACAC7), light: rgb(0x3C3E3C))
+    /// Section headings, subtitles, badges, icons.
+    static let tertiary = adaptive(dark: rgb(0xB2B2AF), light: rgb(0x4C4F4C))
+    /// Text that must be read: something is off, or something failed.
+    static let warning = adaptive(dark: rgb(0xF0B35A), light: rgb(0x8A5200))
+    static let error = adaptive(dark: rgb(0xFF9A8F), light: rgb(0xB3261E))
+
+    // MARK: Surfaces
+
+    /// The window's own colour, solid. Laid thin over the desktop as `wash`.
+    static let page = adaptive(dark: rgb(0x18181A), light: rgb(0xFAFAF9))
+    static let wash = adaptive(dark: rgb(0x18181A, 0.76), light: rgb(0xFAFAF9, 0.78))
+    /// Over the glass a whole window stands on: thin enough for the desktop's
+    /// colours, thick enough for the text.
+    static let ground = adaptive(dark: rgb(0x18181A, 0.62), light: rgb(0xFAFAF9, 0.5))
+    /// The sidebar, where there is no glass to draw it with.
+    static let panel = adaptive(dark: rgb(0xFFFFFF, 0.07), light: rgb(0xFFFFFF, 0.42))
+    /// The command bar's tint, over the blur of what scrolls beneath it.
+    static let bar = adaptive(dark: rgb(0x3A3A3C, 0.42), light: rgb(0xFFFFFF, 0.46))
+    /// Buttons, selects, tiles: a lift off the page.
+    static let control = adaptive(dark: rgb(0xFFFFFF, 0.10), light: rgb(0xFFFFFF, 0.55))
+    /// The open row, the chosen segment. A lift, not the accent.
+    static let selected = adaptive(dark: rgb(0xFFFFFF, 0.13), light: rgb(0x171717, 0.09))
+    /// Sunk below the page: text fields, the frame around a canvas.
+    static let well = adaptive(dark: rgb(0x000000, 0.30), light: rgb(0x171717, 0.07))
+    /// Solid, for a label that floats over other content.
+    static let float = adaptive(dark: rgb(0x1C1C1E), light: rgb(0xFFFFFF))
+
+    // MARK: Lines
+
+    /// Between rows, and under a tab bar.
+    static let hairline = adaptive(dark: rgb(0xEDEDEB, 0.09), light: rgb(0x171717, 0.10))
+    /// Around something small that needs an outline: a key cap, a well.
+    static let line = adaptive(dark: rgb(0xEDEDEB, 0.18), light: rgb(0x171717, 0.20))
+    /// Around glass and controls.
+    static let edge = adaptive(dark: rgb(0xFFFFFF, 0.20), light: rgb(0x171717, 0.14))
+
+    /// The light on the top edge of glass, over `edge`.
+    static let rim = adaptive(dark: rgb(0xFFFFFF, 0.26), light: rgb(0xFFFFFF, 0.90))
+
+    // MARK: Controls
+
+    /// The one accent: switches that are on, sliders, the command prompt.
+    static let accent = adaptive(dark: rgb(0x9CB5A6), light: rgb(0x3D6350))
+    /// The one button to press on a page, and the text on it.
+    static let prominent = adaptive(dark: rgb(0xEDEDEB), light: rgb(0x1F211F))
+    static let onProminent = adaptive(dark: rgb(0x161617), light: rgb(0xFFFFFF))
+    /// Something running until it is told to stop: the Awake icon. Colour only
+    /// repeats what the words beside it say.
+    static let lit = adaptive(dark: rgb(0xFCA829), light: rgb(0xB87400))
+    static let switchOff = adaptive(dark: rgb(0x77777A), light: rgb(0xA9ADA9))
+    static let knobOff = adaptive(dark: rgb(0xD6D6D3), light: rgb(0xFFFFFF))
+
+    /// One colour per theme, resolved by whatever draws it, so a view needs no
+    /// colour scheme of its own to pick the right one.
+    private static func adaptive(dark: NSColor, light: NSColor) -> Color {
+        Color(
+            nsColor: NSColor(name: nil) {
+                $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
+            })
     }
 
-    /// Everything that is not the ground sits on one of these, a step in front.
-    static func card(_ scheme: ColorScheme) -> Color {
-        scheme == .dark
-            ? Color(red: 0.19, green: 0.201, blue: 0.193)
-            : Color(red: 0.989, green: 0.991, blue: 0.984)
-    }
-
-    /// A step above a card: selected rows, insets, the strip behind a preview.
-    static func raised(_ scheme: ColorScheme) -> Color {
-        scheme == .dark
-            ? Color(red: 0.235, green: 0.247, blue: 0.237)
-            : Color(red: 0.945, green: 0.952, blue: 0.939)
-    }
-
-    /// The pill under the sidebar row that is open: a lift, not the accent.
-    /// The accent belongs to controls; a row that is merely where you are
-    /// does not need to shout it.
-    static func selection(_ scheme: ColorScheme) -> Color {
-        Color.primary.opacity(scheme == .dark ? 0.13 : 0.09)
-    }
-
-    /// The same pill as glass: the control tint barely there, so the row reads
-    /// as picked out without the accent shouting across the sidebar.
-    static func selectionTint(_ scheme: ColorScheme) -> Color {
-        controlTint(scheme).opacity(scheme == .dark ? 0.30 : 0.22)
-    }
-
-    /// How much of the ground is laid over the desktop blur. Liquid Glass needs
-    /// something behind it to bend, so on 26 the wash only steadies the text.
-    static func groundWash(_ scheme: ColorScheme, glass: Bool) -> Double {
-        if glass { return scheme == .dark ? 0.35 : 0.25 }
-        return scheme == .dark ? 0.87 : 0.82
-    }
-
-    static func stroke(_ scheme: ColorScheme) -> Color {
-        Color.primary.opacity(scheme == .dark ? 0.11 : 0.09)
-    }
-
-    static func glassEdge(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color.white.opacity(0.17) : Color.white.opacity(0.75)
-    }
-
-    static func controlTint(_ scheme: ColorScheme) -> Color {
-        scheme == .dark
-            ? Color(red: 0.61, green: 0.71, blue: 0.65)
-            : Color(red: 0.30, green: 0.43, blue: 0.36)
-    }
-
-    static func shadow(_ scheme: ColorScheme) -> Color {
-        Color.black.opacity(scheme == .dark ? 0.28 : 0.09)
-    }
-
-    static var hairline: Color { Color.primary.opacity(0.08) }
-    static var capFill: Color { Color.primary.opacity(0.06) }
-    static var capStroke: Color { Color.primary.opacity(0.13) }
-
-    /// `color` taken apart into HSB, changed by `adjust`, and put back
-    /// together in device RGB. Unchanged when it has no RGB form.
-    static func rebuilt(
-        _ color: Color,
-        _ adjust: (inout CGFloat, inout CGFloat, inout CGFloat) -> Void
-    ) -> Color {
-        guard let base = NSColor(color).usingColorSpace(.deviceRGB) else { return color }
-        var hue = base.hueComponent
-        var saturation = base.saturationComponent
-        var brightness = base.brightnessComponent
-        adjust(&hue, &saturation, &brightness)
-        return Color(
-            nsColor: NSColor(
-                deviceHue: hue, saturation: saturation,
-                brightness: brightness, alpha: base.alphaComponent))
-    }
-}
-
-/// A small-capitals heading: the eyebrow over a card, a section, a sidebar
-/// group. Sizes vary a little by place, so both are stated at the call.
-struct Eyebrow: View {
-    let text: String
-    var size: CGFloat = 10
-    var kerning: CGFloat = 0.8
-
-    init(_ title: LocalizedStringResource, size: CGFloat = 10, kerning: CGFloat = 0.8) {
-        self.init(verbatim: String(localized: title), size: size, kerning: kerning)
-    }
-
-    /// For text already localized, like a heading a manager handed over.
-    init(verbatim text: String, size: CGFloat = 10, kerning: CGFloat = 0.8) {
-        self.text = text
-        self.size = size
-        self.kerning = kerning
-    }
-
-    var body: some View {
-        Text(text.uppercased())
-            .font(.system(size: size, weight: .bold))
-            .kerning(kerning)
-            .muted()
+    private static func rgb(_ hex: Int, _ alpha: CGFloat = 1) -> NSColor {
+        NSColor(
+            srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
     }
 }
 
 extension View {
-    /// A raised surface: everything that is not the page background sits on one.
-    func card() -> some View { modifier(CardSurface()) }
+    /// Text that is not the subject of its row: a footnote, a unit, a state.
+    func muted() -> some View { foregroundStyle(Ink.tertiary) }
 
-    /// Text that is not the subject of its row: card headings, the note under a
-    /// card, a footnote.
-    ///
-    /// Deliberately not `.tertiary`. macOS draws that at roughly a quarter
-    /// opacity, which is quiet on white and very nearly gone on the dark page —
-    /// the headings and the notes were being lost against it. This is the same
-    /// intent, stated as a colour that holds in both themes.
-    func muted() -> some View { modifier(MutedText()) }
+    /// A tile that groups several things into one object, such as one saved
+    /// workspace. Sections and rows sit straight on the page and need none.
+    func card() -> some View { modifier(TileSurface(fill: Ink.control, line: Ink.hairline)) }
+
+    /// Something you type into or look into: sunk, not raised.
+    func well(radius: CGFloat = 10) -> some View {
+        modifier(TileSurface(radius: radius, fill: Ink.well, line: Ink.line))
+    }
 }
 
-private struct MutedText: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
+private struct TileSurface: ViewModifier {
+    var radius = Ink.radius
+    let fill: Color
+    let line: Color
 
     func body(content: Content) -> some View {
-        content.foregroundStyle(scheme == .dark ? Color(white: 0.68) : Color(white: 0.42))
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content
+            .background(shape.fill(fill))
+            .overlay(shape.strokeBorder(line).allowsHitTesting(false))
     }
-}
-
-private struct CardSurface: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.glassOn) private var glassOn
-
-    @ViewBuilder func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Ink.radius, style: .continuous)
-        if glassOn {
-            // A card is a pane of glass over the desktop blur: no fill of its
-            // own, so the page reads through it the way the sidebar does.
-            content.glassSurface(radius: Ink.radius)
-        } else {
-            // The shadow sits on the fill, not on the card: a shadow on the
-            // content makes SwiftUI rasterize the whole subtree offscreen on
-            // every layout pass.
-            content
-                .background(
-                    shape.fill(.regularMaterial)
-                        .overlay(shape.fill(Ink.card(scheme).opacity(scheme == .dark ? 0.40 : 0.55)))
-                        .shadow(color: Ink.shadow(scheme), radius: 14, y: 5)
-                )
-                .overlay(shape.strokeBorder(Ink.glassEdge(scheme)))
-        }
-    }
-}
-
-/// A group heading with a rule that runs to the edge, and room for a note that
-/// says something the rows themselves cannot.
-struct SectionHead: View {
-    let title: LocalizedStringResource
-    var note: LocalizedStringResource?
-
-    var body: some View {
-        HStack(spacing: 9) {
-            Eyebrow(title, kerning: 0.9)
-            Rectangle().fill(Ink.hairline).frame(height: 1)
-            if let note {
-                Text(note).font(.caption2).muted().lineLimit(1)
-            }
-        }
-    }
-}
-
-/// A shortcut, drawn as the keys you press. Used everywhere a row has one, so
-/// the keyboard is visible on the page that owns the action instead of only on
-/// a list of shortcuts somewhere else.
-struct KeyCaps: View {
-    let parts: [String]
-    /// Whether an unbound action says so. A list of shortcuts has to — a blank
-    /// cell there reads as a rendering bug — but a button that simply has no
-    /// shortcut should show nothing at all.
-    var showsNone = false
-
-    var body: some View {
-        HStack(spacing: 3) {
-            if parts.isEmpty, showsNone {
-                Text(.shortcutUnbound).font(.caption).muted()
-            }
-            ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
-                Text(part)
-                    .font(.system(size: 11, weight: .medium))
-                    .frame(minWidth: 13)
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 2)
-                    .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Ink.capFill))
-                    .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(Ink.capStroke))
-            }
-        }
-    }
-}
-
-/// One fact about whether the app can do its job. Green states it in a word;
-/// anything else says what is wrong and offers the fix.
-struct StatusPill: View {
-    let title: LocalizedStringResource
-    let ok: Bool
-    var fix: (() -> Void)?
-
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(ok ? Color.green : Color.orange)
-                .frame(width: 6, height: 6)
-                .shadow(color: (ok ? Color.green : Color.orange).opacity(0.7), radius: 3)
-            Text(title).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
-            if !ok, let fix {
-                Button(String(localized: .appGrant), action: fix).buttonStyle(.link).font(.system(size: 11))
-            }
-        }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 4)
-        .background(Capsule().fill(ok ? Ink.card(scheme) : Color.orange.opacity(0.12)))
-        .overlay(Capsule().strokeBorder(ok ? Ink.stroke(scheme) : Color.orange.opacity(0.35)))
-    }
-}
-
-/// A button drawn as a chip: a capsule of glass, or the accent-tinted glass
-/// when it is the one thing to press. On systems without Liquid Glass it falls
-/// back to a lift off the card, or white on the accent.
-struct ChipButtonStyle: ButtonStyle {
-    var prominent = false
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.isEnabled) private var enabled
-    @Environment(\.glassOn) private var glassOn
-
-    func makeBody(configuration: Configuration) -> some View {
-        let label = configuration.label
-            .font(.system(size: 12.5, weight: .semibold))
-            .lineLimit(1)
-            .foregroundStyle(prominent ? Color.white : Color.primary)
-            .padding(.horizontal, 14)
-            .frame(height: 28)
-        return Group {
-            if glassOn {
-                label.glassCapsule(prominent ? .prominent(Color.accentColor) : .control)
-            } else {
-                label.background(
-                    Capsule(style: .continuous)
-                        .fill(
-                            prominent
-                                ? AnyShapeStyle(Color.accentColor)
-                                : AnyShapeStyle(Color.primary.opacity(scheme == .dark ? 0.10 : 0.07))))
-            }
-        }
-        // Interactive glass answers a press itself; only the fallback dims.
-        .opacity(configuration.isPressed && !glassOn ? 0.75 : enabled ? 1 : 0.4)
-        .scaleEffect(configuration.isPressed && !glassOn ? 0.97 : 1)
-        .animation(.spring(duration: 0.25), value: configuration.isPressed)
-        .contentShape(Capsule(style: .continuous))
-    }
-}
-
-extension ButtonStyle where Self == ChipButtonStyle {
-    static var chip: ChipButtonStyle { ChipButtonStyle() }
-    static var chipProminent: ChipButtonStyle { ChipButtonStyle(prominent: true) }
 }

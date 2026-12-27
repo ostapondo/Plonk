@@ -38,8 +38,9 @@ options the old names never grew.
 ## Several agents at once
 
 Every client registers itself, so `get_state` lists who is online; the user
-picks an active agent from the menu bar or the settings — or an agent does it
-with `select_agent`. An optional strict mode locks changes to the active agent:
+picks an active agent on the Agents page, or from the menu a right click on the
+menu bar icon opens, and an agent can do it with `select_agent`. **Active agent
+only** locks changes to the active agent:
 everyone else keeps reading state and taking screenshots, but gets a clear 409
 on anything that moves windows or edits config. Set `PLONK_AGENT_NAME` in a
 client's MCP config to tell two sessions of the same client apart.
@@ -70,6 +71,7 @@ agent nor a settings window — a Makefile, a Raycast script, a shell alias.
 `npm i -g plonk-mcp`, then:
 
 ```sh
+plonk --version                  # which one this is
 plonk ping                       # is the app up
 plonk state [--json]             # screens, windows, zone sets, workspaces
 plonk snap <app> <zone>          # drop a window into a zone, by number or by name

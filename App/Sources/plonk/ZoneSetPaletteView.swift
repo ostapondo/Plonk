@@ -45,11 +45,15 @@ struct ZoneSetPaletteView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            Hairline()
             list
-            footer
+            PaletteFooter(hints: [
+                (["↑", "↓"], .zoneSetHintPick), (["↩"], .zoneSetHintUse), (["E"], .zoneSetHintEdit),
+                (["N"], .zoneSetHintNew), (["esc"], .zoneSetHintClose),
+            ])
         }
-        .frame(width: 460)
+        .foregroundStyle(Ink.text)
+        .frame(width: 560)
         .floatingPanel()
         .onAppear {
             selection = rows.firstIndex { $0.name == assigned } ?? 0
@@ -59,23 +63,18 @@ struct ZoneSetPaletteView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "rectangle.3.group").muted()
-            Text(.zoneSetTitle).font(.system(size: 13, weight: .semibold))
-            Spacer()
-            Text(screenLabel).font(.system(size: 11)).foregroundStyle(.secondary)
+        HStack(spacing: 12) {
+            Text(.zoneSetTitle).font(.system(size: 17, weight: .medium)).fixedSize()
+            Spacer(minLength: 0)
+            Text(model.screenTitle(screenIndex))
+                .font(.system(size: 12))
+                .muted()
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .help(model.screenTitle(screenIndex))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 11)
-    }
-
-    private var screenLabel: String {
-        let size = model.screenDescription(screenIndex)
-        guard model.screenCount > 1 else { return size }
-        return String(
-            localized: size.isEmpty
-                ? .zoneSetScreen(screenIndex + 1)
-                : .zoneSetScreenWithSize(screenIndex + 1, size))
+        .padding(.horizontal, 20)
+        .frame(height: PaletteMetrics.fieldHeight)
     }
 
     private var list: some View {
@@ -86,10 +85,10 @@ struct ZoneSetPaletteView: View {
                         line(row, index: index)
                     }
                 }
-                .padding(.vertical, 4)
+                .padding(8)
             }
-            .frame(maxHeight: 340)
-            .onChange(of: selection) { index in
+            .frame(maxHeight: 354)
+            .onChange(of: selection) { _, index in
                 guard rows.indices.contains(index) else { return }
                 proxy.scrollTo(rows[index].id, anchor: .center)
             }
@@ -98,32 +97,21 @@ struct ZoneSetPaletteView: View {
 
     private func line(_ row: Row, index: Int) -> some View {
         let selected = index == selection
-        return HStack(spacing: 11) {
+        return HStack(spacing: 12) {
             thumbnail(row)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(model.displayName(forZoneSet: row.name))
-                    .font(.system(size: 12.5, weight: selected ? .semibold : .regular))
-                if row.name == assigned {
-                    Text(.zoneSetOnThisScreenNow).font(.system(size: 10.5)).foregroundStyle(.secondary)
-                }
+            Text(model.displayName(forZoneSet: row.name)).font(.system(size: 13)).lineLimit(1)
+            if row.name == assigned {
+                Text(.zoneSetOnThisScreenNow).font(.system(size: 12)).muted().lineLimit(1)
             }
-            Spacer(minLength: 8)
-            if index < 10 { KeyCaps(parts: ["\(index)"]) }
+            Spacer(minLength: 0)
             if !row.name.isEmpty {
-                Button {
-                    edit(row)
-                } label: {
-                    Image(systemName: "pencil")
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
-                .help(String(localized: row.custom ? .zoneSetEditThis : .zoneSetEditCopy))
+                IconButton(symbol: "pencil", label: row.custom ? .zoneSetEditThis : .zoneSetEditCopy) { edit(row) }
             }
+            if index < 10 { KeyCaps(parts: ["\(index)"]) }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.horizontal, 12)
+        .frame(height: 48)
         .rowHighlight(selected)
-        .padding(.horizontal, 6)
         .contentShape(Rectangle())
         // A single click only moves the highlight, the same as an arrow key: a
         // relayout moves every window on the screen, and one stray click should
@@ -134,44 +122,29 @@ struct ZoneSetPaletteView: View {
         }
         .onTapGesture(count: 1) { selection = index }
         .id(row.id)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(model.displayName(forZoneSet: row.name)))
+        .accessibilityValue(Text(verbatim: row.name == assigned ? String(localized: .zoneSetOnThisScreenNow) : ""))
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { apply(row) }
+        .accessibilityActions {
+            if !row.name.isEmpty {
+                Button(String(localized: row.custom ? .zoneSetEditThis : .zoneSetEditCopy)) { edit(row) }
+            }
+        }
     }
 
     private func thumbnail(_ row: Row) -> some View {
         Group {
             if row.zones.isEmpty {
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.gray.opacity(0.12))
-                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color.gray.opacity(0.35)))
-                    .overlay(
-                        Image(systemName: "arrow.down.left.and.arrow.up.right")
-                            .font(.system(size: 10))
-                            .foregroundStyle(.secondary))
+                Image(systemName: "arrow.left.and.line.vertical.and.arrow.right")
+                    .font(.system(size: 14))
+                    .muted()
             } else {
-                ZoneCanvas(zones: row.zones)
+                ZoneShape(zones: row.zones, coloured: row.name == assigned)
             }
         }
-        .frame(width: 62, height: 39)
-    }
-
-    private var footer: some View {
-        HStack(spacing: 14) {
-            hint(["↑", "↓"], .zoneSetHintPick)
-            hint(["return"], .zoneSetHintUse)
-            hint(["E"], .zoneSetHintEdit)
-            hint(["N"], .zoneSetHintNew)
-            hint(["esc"], .zoneSetHintClose)
-            Spacer()
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 9)
-        .overlay(alignment: .top) { Rectangle().fill(Ink.hairline).frame(height: 1) }
-    }
-
-    private func hint(_ keys: [String], _ label: LocalizedStringResource) -> some View {
-        HStack(spacing: 5) {
-            KeyCaps(parts: keys)
-            Text(label).font(.system(size: 10.5)).muted()
-        }
+        .frame(width: 48, height: 32)
     }
 
     // MARK: - Doing something about it
@@ -203,9 +176,7 @@ struct ZoneSetPaletteView: View {
         onClose()
         let screen = screenIndex
         DispatchQueue.main.async { [model] in
-            model.actions?.editZoneSet(
-                model.freeZoneSetName(base: String(localized: .zoneSetCustom)),
-                seed: [ZoneRect(0, 0, 1, 1)], onScreen: screen)
+            model.makeZoneSet(onScreen: screen)
         }
     }
 

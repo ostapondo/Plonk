@@ -2,8 +2,7 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// What ActiveApps and ExcludedApps share: finding an app to add and drawing
-/// the row it becomes.
+/// What the lists of apps share: finding one to add, and its name and icon.
 enum AppPicker {
     static var runningApps: [NSRunningApplication] {
         NSWorkspace.shared.runningApplications
@@ -36,36 +35,43 @@ enum AppPicker {
     }
 }
 
-/// The two buttons and the field that add an app to a list: pick it from
-/// Applications, off what is running, or type a name for a helper process or a
-/// word that covers a family of apps. What is handed back is the bundle id
-/// where there is one, because it survives the app being renamed or localized,
-/// and the typed word otherwise.
+/// The button that adds an app to a list: pick it from Applications, off what
+/// is running, or type a name for a helper process or a word that covers a
+/// family of apps. What is handed back is the bundle id where there is one,
+/// because it survives the app being renamed or localized, and the typed word
+/// otherwise.
 struct AppAdder: View {
-    /// The button on the open panel, e.g. "Exclude".
+    let title: LocalizedStringResource
+    /// The button on the open panel, e.g. "Ignore".
     let prompt: LocalizedStringResource
     let onAdd: (String) -> Void
+    @State private var typing = false
     @State private var typed = ""
-    /// What is running, taken when the list appears and when the workspace
+    /// What is running, taken when the button appears and when the workspace
     /// says it changed: asking NSWorkspace inside `body` walked every process
     /// on each redraw of the page.
     @State private var running: [NSRunningApplication] = []
 
     var body: some View {
-        // One line where there is room, two where there is not: a button
-        // squeezed to "Choo…" is not a button, so the pickers keep their width
-        // and the typed-name field is what gives.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                pickers
-                Spacer(minLength: 8)
-                typedName
+        Menu {
+            Button(String(localized: .excludedChooseApp), action: chooseApp)
+            Menu(String(localized: .excludedAddRunning)) {
+                ForEach(running, id: \.bundleIdentifier) { app in
+                    Button(app.localizedName ?? String(localized: .excludedUnnamed)) {
+                        add(app.bundleIdentifier ?? app.localizedName ?? "")
+                    }
+                }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                pickers
-                typedName
-            }
+            // The escape hatch for anything the other two cannot reach.
+            Button(String(localized: .excludedOrType)) { typing = true }
+        } label: {
+            Text(title)
         }
+        .menuStyle(.button)
+        .buttonStyle(.chip)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .popover(isPresented: $typing, arrowEdge: .bottom) { typedName }
         .onAppear { running = AppPicker.runningApps }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) {
             _ in
@@ -78,33 +84,16 @@ struct AppAdder: View {
         }
     }
 
-    private var pickers: some View {
-        HStack(spacing: 8) {
-            Button(String(localized: .excludedChooseApp), action: chooseApp)
-                .buttonStyle(.chip)
-            Menu(String(localized: .excludedAddRunning)) {
-                ForEach(running, id: \.bundleIdentifier) { app in
-                    Button(app.localizedName ?? String(localized: .excludedUnnamed)) {
-                        add(app.bundleIdentifier ?? app.localizedName ?? "")
-                    }
-                }
-            }
-        }
-        .fixedSize()
-    }
-
-    /// The escape hatch for anything the two buttons cannot reach.
     private var typedName: some View {
         HStack(spacing: 8) {
-            TextField(String(localized: .excludedOrType), text: $typed)
-                .textFieldStyle(.roundedBorder)
-                .frame(minWidth: 120, maxWidth: 190)
-                .onSubmit { add(typed) }
+            LineField(title: .excludedOrType, text: $typed, onSubmit: { add(typed) })
+                .frame(width: 190)
             Button(String(localized: .excludedAdd)) { add(typed) }
                 .buttonStyle(.chip)
-                .fixedSize()
                 .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
         }
+        .padding(16)
+        .foregroundStyle(Ink.text)
     }
 
     private func chooseApp() {
@@ -117,54 +106,36 @@ struct AppAdder: View {
         let pattern = raw.trimmingCharacters(in: .whitespaces)
         typed = ""
         guard !pattern.isEmpty else { return }
+        typing = false
         onAdd(pattern)
     }
 }
 
-struct AppRow<Subtitle: View, Accessory: View>: View {
+/// One app on a list, with what is stored for it under its name.
+struct AppRow<Subtitle: View>: View {
     let title: String
     let icon: NSImage?
     let removeHelp: LocalizedStringResource
     let onRemove: () -> Void
     @ViewBuilder let subtitle: () -> Subtitle
-    /// Controls between the name and the remove button, for a list where a
-    /// row says more than "this app": the rules list puts its pickers here.
-    @ViewBuilder let accessory: () -> Accessory
 
     var body: some View {
         HStack(spacing: 10) {
-            if let icon {
-                Image(nsImage: icon).resizable().frame(width: 20, height: 20)
-            } else {
-                Image(systemName: "questionmark.app.dashed")
-                    .frame(width: 20)
-                    .foregroundStyle(.secondary)
+            Group {
+                if let icon {
+                    Image(nsImage: icon).resizable()
+                } else {
+                    Image(systemName: "app.dashed").font(.system(size: 16)).muted()
+                }
             }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                subtitle()
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            .frame(width: 20, height: 20)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).font(.system(size: 13)).lineLimit(1)
+                subtitle().font(.system(size: 12)).muted().lineLimit(2)
             }
             Spacer(minLength: 8)
-            accessory()
-            Button(action: onRemove) {
-                Image(systemName: "minus.circle.fill")
-            }
-            .buttonStyle(.borderless)
-            .foregroundStyle(.secondary)
-            .help(String(localized: removeHelp))
+            IconButton(symbol: "minus.circle", label: removeHelp, action: onRemove)
         }
-    }
-}
-
-extension AppRow where Accessory == EmptyView {
-    init(
-        title: String, icon: NSImage?, removeHelp: LocalizedStringResource,
-        onRemove: @escaping () -> Void, @ViewBuilder subtitle: @escaping () -> Subtitle
-    ) {
-        self.init(
-            title: title, icon: icon, removeHelp: removeHelp, onRemove: onRemove,
-            subtitle: subtitle, accessory: { EmptyView() })
     }
 }

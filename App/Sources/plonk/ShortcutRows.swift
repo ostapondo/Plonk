@@ -1,62 +1,33 @@
-import AppKit
 import SwiftUI
 
-// Shortcut rows, rendered inside whichever module owns them. Each row shows
-// where the window lands rather than naming it, because a shape is quicker to
-// recognise than "Bottom Left" is to read.
-
+/// The rows that show and change shortcuts, for the section of whichever page
+/// owns the actions. Each one is a row of that section:
+///
+///     SettingsSection(title: .commonShortcuts) {
+///         ShortcutRows(model: model, actions: HotkeyAction.owned(by: "shot"))
+///     }
 struct ShortcutRows: View {
     @ObservedObject var model: AppModel
     let actions: [HotkeyAction]
+    /// Draws where the window lands in front of the name, for the actions that
+    /// place one. A shape is quicker to recognise than "Bottom left" is to read.
+    var pictured = false
     @State private var recording: HotkeyAction?
 
-    /// A shortcut is 300 points of content, so rows flow into as many columns
-    /// as the card is wide: one on a narrow window, two or three on a desk.
-    /// A single column of them in a full-width card was a page of left-hand
-    /// names staring at right-hand keys across a gulf of nothing.
-    /// Shared with the Keyboard page, whose read-only rows are the same shape.
-    static let columns = [
-        GridItem(
-            .adaptive(minimum: 300, maximum: 430),
-            spacing: 14, alignment: .leading)
-    ]
-
     var body: some View {
-        LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 7) {
-            ForEach(actions) { action in
-                row(action)
-            }
-        }
+        ForEach(actions) { row($0) }
     }
 
     private func row(_ action: HotkeyAction) -> some View {
-        // Deliberately not a LabeledContent, for the reason spelled out on
-        // MeasureRow: a form row splits itself into a label and a control,
-        // and it put the recorder on a line of its own whatever width the
-        // field was given. That cost every row a second line and stretched
-        // an 84pt field across the width of the window. A plain row with a
-        // Spacer in it is the whole fix.
-        HStack(spacing: 10) {
-            thumbnail(action)
-            // A zone set shortcut carries the name of the set that is at
-            // that place in the list today, because that is what pressing
-            // it applies. "Zone set 3" is only the fallback for a place the
-            // list does not reach.
-            if let set = zoneSet(action) {
-                Text(set.name).lineLimit(1).truncationMode(.tail)
-            } else if let named = zoneName(action) {
-                Text(.shortcutZoneNamed(named.number, named.name)).lineLimit(1).truncationMode(.tail)
-            } else {
-                Text(action.title).lineLimit(1).truncationMode(.tail)
-            }
+        let name = name(action)
+        return HStack(spacing: 10) {
+            if pictured { picture(action) }
+            Text(name).font(.system(size: 13)).lineLimit(2)
             Spacer(minLength: 12)
-            if model.unavailableHotkeys.contains(action.rawValue) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-                    .help(String(localized: .shortcutAlreadyTaken))
-            }
+            if model.unavailableHotkeys.contains(action.rawValue) { TakenMark() }
             ShortcutField(
+                title: name,
+                parts: model.hotkeyParts[action.rawValue] ?? [],
                 display: model.hotkeyDisplays[action.rawValue] ?? String(localized: .shortcutUnbound),
                 isRecording: recording == action,
                 onStart: { recording = action },
@@ -69,54 +40,32 @@ struct ShortcutRows: View {
                     model.actions?.clearHotkey(action)
                 }
             )
-            .nativeGlassCapsule(recording == action ? .prominent(Color.accentColor.opacity(0.35)) : .control)
         }
-        // On a surface of its own, because the grid's cells have no other
-        // edge: a key right-aligned in an invisible cell sat nearer the next
-        // shortcut's name than its own.
-        .padding(.leading, 12)
-        .padding(.trailing, 6)
-        .padding(.vertical, 6)
-        .insetSurface()
+        .frame(minHeight: 38)
         .disabled(!model.config.hotkeysEnabled)
     }
 
-    /// A screen with the target area filled in, same language as the drag
-    /// overlay.
-    ///
-    /// A numbered zone draws the set that is actually on the main screen, the
-    /// target filled and the rest outlined round it, because "Zone 5" names
-    /// nothing on its own — the picture is the only thing on the row that says
-    /// where the window lands. A number the set has no zone for draws an empty
-    /// screen, which is exactly what pressing it does.
-    private func thumbnail(_ action: HotkeyAction) -> some View {
-        let size = CGSize(width: 34, height: 21)
-        return ZStack {
-            RoundedRectangle(cornerRadius: 3)
-                .strokeBorder(Color.gray.opacity(0.5), lineWidth: 1)
-            if let frac = action.preset?.frac {
-                area(frac.x, frac.y, frac.w, frac.h, in: size, inset: 3, fill: 0.75)
-            } else if let number = action.zoneNumber {
-                // Tighter inset than a preset gets: a six-zone set drawn with
-                // the three-point one loses its narrow zones altogether.
-                ForEach(Array(model.zones(onScreen: 0).enumerated()), id: \.offset) { index, zone in
-                    area(
-                        zone.x, zone.y, zone.w, zone.h, in: size, inset: 1.5,
-                        fill: index + 1 == number ? 0.75 : 0)
-                }
-            } else if let set = zoneSet(action) {
-                // The whole arrangement rather than one zone of it, so it is
-                // filled throughout and more faintly than a target is.
-                ForEach(Array(set.zones.enumerated()), id: \.offset) { _, zone in
-                    area(zone.x, zone.y, zone.w, zone.h, in: size, inset: 1.5, fill: 0.45)
-                }
-            } else {
-                Image(systemName: action.symbol)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Color.accentColor)
-            }
+    /// A zone set shortcut carries the name of the set that is at that place in
+    /// the list today, because that is what pressing it applies. "Zone set 3"
+    /// is only the fallback for a place the list does not reach.
+    private func name(_ action: HotkeyAction) -> String {
+        if let set = zoneSet(action) { return set.name }
+        if let named = zoneName(action) { return String(localized: .shortcutZoneNamed(named.number, named.name)) }
+        return String(localized: action.title)
+    }
+
+    /// Only for an action that ends in a placement. Any other would need a
+    /// symbol, which says less than the name beside it.
+    @ViewBuilder private func picture(_ action: HotkeyAction) -> some View {
+        if let frac = action.preset?.frac {
+            PlacementPicture(zones: [ZoneRect(frac.x, frac.y, frac.w, frac.h)], target: 0)
+        } else if let number = action.zoneNumber {
+            // The set on the main screen. A number it has no zone for draws the
+            // others alone, which is what pressing it does.
+            PlacementPicture(zones: model.zones(onScreen: 0), target: number - 1)
+        } else if action.layoutNumber != nil {
+            PlacementPicture(zones: zoneSet(action)?.zones ?? [])
         }
-        .frame(width: size.width, height: size.height)
     }
 
     /// The set a zone-set shortcut applies today, by its place in the list.
@@ -141,51 +90,5 @@ struct ShortcutRows: View {
         }
         guard let name = names.first ?? nil, names.allSatisfy({ $0 == name }) else { return nil }
         return (number, name)
-    }
-
-    /// One rectangle of that picture. Filled where the window lands, outlined
-    /// where it is only one of the zones around it.
-    private func area(
-        _ x: Double, _ y: Double, _ w: Double, _ h: Double,
-        in size: CGSize, inset: CGFloat, fill: Double
-    ) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 1.5)
-        return Group {
-            if fill > 0 {
-                shape.fill(Color.accentColor.opacity(fill))
-            } else {
-                shape.strokeBorder(Color.gray.opacity(0.4), lineWidth: 0.75)
-            }
-        }
-        .frame(
-            width: max(w * size.width - inset, 2),
-            height: max(h * size.height - inset, 2)
-        )
-        .position(x: (x + w / 2) * size.width, y: (y + h / 2) * size.height)
-    }
-}
-
-/// A focusable field that swallows one key press and reports it back.
-private struct ShortcutField: NSViewRepresentable {
-    let display: String
-    let isRecording: Bool
-    let onStart: () -> Void
-    let onFinish: (Hotkey?) -> Void
-    let onClear: () -> Void
-
-    func makeNSView(context: Context) -> RecorderView { RecorderView() }
-
-    func updateNSView(_ view: RecorderView, context: Context) {
-        view.onStart = onStart
-        view.onFinish = onFinish
-        view.onClear = onClear
-        view.apply(display: display, recording: isRecording, glass: context.environment.glassOn)
-    }
-
-    /// Answers with the field's own size whatever the row proposes, so the row
-    /// cannot stretch it. Without this a representable takes the width it is
-    /// offered, which is the whole window.
-    func sizeThatFits(_ proposal: ProposedViewSize, nsView: RecorderView, context: Context) -> CGSize? {
-        nsView.fittingWidth
     }
 }

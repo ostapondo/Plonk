@@ -85,7 +85,6 @@ extension AppDelegate {
         // makes of its new settings. The zone and workspace lists are computed
         // off model.config; only what also depends on the screens is refreshed
         // here, and only when the part of config it reads has moved.
-        statusMenu.workspaceNames = model.workspaceNames
         if previous?.screenZoneSets != config.screenZoneSets {
             refreshScreenAssignments()
         }
@@ -93,12 +92,16 @@ extension AppDelegate {
         refreshHotkeyModel()
         refreshAgentModel()
         refreshUpdateModel()
+        // Last, because the panel shows what the lines above worked out.
+        refreshStatusMenu()
     }
 
     /// Preflight does not prompt, so it is safe to poll whenever a window opens.
     func refreshPermissions() {
         model.accessibilityGranted = windows.isTrusted
         model.screenRecordingGranted = CGPreflightScreenCaptureAccess()
+        // The icon carries a dot while one is missing.
+        refreshStatusMenu()
     }
 
     func refreshAgentModel() {
@@ -131,6 +134,7 @@ extension AppDelegate {
     func refreshScreenModel() {
         model.screenCount = NSScreen.screens.count
         model.screenDescriptions = NSScreen.screens.map { "\(Int($0.frame.width)) × \(Int($0.frame.height))" }
+        model.screenNames = NSScreen.screens.map(\.localizedName)
         model.screenSizes = NSScreen.screens.map(\.visibleFrame.size)
         refreshScreenAssignments()
     }
@@ -141,24 +145,6 @@ extension AppDelegate {
         model.screenAssignments = NSScreen.screens.indices.reduce(into: [:]) { result, index in
             result[index] = store.config.zoneAssignment(forKeys: ScreenIdentity.keys(forIndex: index))
         }
-    }
-
-    func refreshStatusMenu() {
-        // The lid-closed hold keeps the Mac up on its own, so it lights the
-        // icon whether or not keep-awake is also on: half red for the half of
-        // the state that is new, half amber for the one already known.
-        let icon: NSImage
-        if lidSleep.isArmed {
-            icon = StatusIcon.awakeLidClosed
-        } else {
-            icon = awake.isOn ? StatusIcon.awake : StatusIcon.idle
-        }
-        let status = lidSleep.isArmed ? LocalizedStringResource.awakeStatusLidClosed : awake.statusText
-        statusMenu.refresh(
-            icon: icon,
-            tooltip: String(localized: .menuTooltip(String(localized: status))),
-            dimmed: !lidSleep.isArmed && awake.wants && !awake.isOn
-        )
     }
 
     func clearPreview() {

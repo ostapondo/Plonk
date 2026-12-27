@@ -41,33 +41,4 @@ extension Ink {
         let (r, g, b) = palette[max(0, index) % palette.count]
         return NSColor(srgbRed: r / 255, green: g / 255, blue: b / 255, alpha: 1)
     }
-
-    /// A close tonal lift keeps large zones from reading as flat blocks.
-    static func zoneGradient(_ index: Int) -> LinearGradient {
-        LinearGradient(
-            colors: [lighter(zone(index)), zone(index)],
-            startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-
-    /// White labels remain readable over both ends of each zone fill.
-    static func zoneInk(_ index: Int) -> Color {
-        .white
-    }
-
-    /// Toward ink: the same hue, more saturated and darker, for a glyph or a
-    /// line on a light surface. Sun at full brightness is invisible there.
-    static func deeper(_ color: Color) -> Color {
-        rebuilt(color) { _, saturation, brightness in
-            saturation = min(saturation + 0.15, 1)
-            brightness = max(brightness - 0.22, 0)
-        }
-    }
-
-    /// A small lift in HSB preserves hue without introducing a bright edge.
-    static func lighter(_ color: Color) -> Color {
-        rebuilt(color) { _, saturation, brightness in
-            saturation = max(saturation - 0.02, 0)
-            brightness = min(brightness + 0.03, 1)
-        }
-    }
 }

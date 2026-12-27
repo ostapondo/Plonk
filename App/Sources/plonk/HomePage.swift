@@ -1,234 +1,176 @@
 import SwiftUI
 
-// Where a first-time user lands.
+// Where the app opens: the zones the main screen has right now, the things
+// people come here to press, what is switched on, and who is connected.
 //
-// Leads with the thing the app is for, drawn rather than described: the zone
-// set that is actually on the main screen, with the shortcut that fills it.
-// Permissions used to open this page as three chips that were green every day;
-// they live in the top bar now and only take room when one of them is not.
+// Whatever needs doing first comes first: a broken config, a missing
+// permission, the first steps. Each is there only for the person who needs it.
 
 struct HomePage: View {
     @ObservedObject var model: AppModel
-    @Environment(\.colorScheme) private var scheme
 
-    private var guide: GettingStarted { model.gettingStarted }
-
-    // The one page with no heading of its own: the hero is the heading, and
-    // "Home" set in display weight above a 26-point headline says nothing twice.
     var body: some View {
         PageScroll {
-            if let warning = model.configWarning {
-                Label(warning, systemImage: "exclamationmark.triangle.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-                    .textSelection(.enabled)
-                    .padding(11)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
-                            .fill(Color.orange.opacity(0.10))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
-                            .strokeBorder(Color.orange.opacity(0.35)))
-            }
-            if model.rectangleFound {
-                RectangleOffer(model: model)
-            }
-            if GettingStarted.isVisible(hidden: model.config.gettingStartedHidden, complete: guide.isComplete) {
-                GettingStartedCard(model: model)
-            }
+            if HomeAttention.isNeeded(model) { HomeAttention(model: model) }
+            if model.rectangleFound { RectangleOffer(model: model) }
+            if model.showsGettingStarted { GettingStartedCard(model: model) }
             hero
-            SectionHead(title: .homeQuickActions)
-            quickActions
-            SectionHead(title: .homeWhatIsOn)
-            switches
-            HomeStatus(model: model)
-            Text(.homePrivacy)
-                .font(.caption)
-                .muted()
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            if !actions.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionHead(title: .homeQuickActions)
+                    quickActions
+                }
+            }
+            Columns {
+                switches
+            } trailing: {
+                HomeStatus(model: model)
+            }
         }
     }
 
     // MARK: - Hero
 
-    // The picture is the first thing to go when the window is narrow: the
-    // sentence and the button still say what the app does, and a squeezed
-    // preview says nothing at all.
+    /// Side by side where both halves get room, the picture under the words
+    /// where they do not.
     private var hero: some View {
         ViewThatFits(in: .horizontal) {
-            heroBody(preview: true)
-            heroBody(preview: false)
-        }
-        .padding(22)
-        .card()
-    }
-
-    private func heroBody(preview: Bool) -> some View {
-        HStack(alignment: .center, spacing: 22) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 6) {
-                    Circle().fill(Color.green).frame(width: 5, height: 5)
-                    Text(.homeReady)
-                        .font(.system(size: 10, weight: .bold))
-                        .kerning(1)
-                        .foregroundStyle(Ink.controlTint(scheme))
-                }
-                .opacity(model.allPermissionsGranted ? 1 : 0)
-                Text(.homeHeadline)
-                    .font(.system(size: 26, weight: .bold))
-                    .kerning(-0.4)
-                    .padding(.top, 9)
-                Text(.homeTagline)
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 7)
-                HStack(spacing: 9) {
-                    Button {
-                        model.actions?.flashZones()
-                    } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: "square.grid.2x2").font(.system(size: 12))
-                            Text(.homeShowZones).font(.system(size: 12.5, weight: .medium))
-                            KeyCaps(parts: keys(.showZones))
-                        }
-                        .fixedSize()
-                        .foregroundStyle(.primary)
-                        .padding(.horizontal, 14)
-                        .frame(height: 30)
-                        .glassCapsule(.control)
-                        .contentShape(Capsule(style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    Button(String(localized: .homeEditZonesButton)) { model.actions?.openZonePicker() }
-                        .buttonStyle(.chip)
-                        .fixedSize()
-                }
-                .padding(.top, 15)
+            HStack(spacing: 32) {
+                headline.frame(minWidth: 0, idealWidth: 230, maxWidth: .infinity, alignment: .leading)
+                if model.isEnabled(.zones) { board.frame(minWidth: 0, idealWidth: 240, maxWidth: .infinity) }
             }
-            // Fixed beside the picture, free without it. Left to itself the
-            // sentence asks for one long line, and ViewThatFits would never
-            // find room for the wide arrangement at any window size.
-            .frame(width: preview ? 320 : nil, alignment: .leading)
-            .frame(maxWidth: preview ? nil : .infinity, alignment: .leading)
-            if preview {
-                Spacer(minLength: 0)
-                ZonePreview(zones: previewZones)
-                    .frame(width: 288, height: 172)
+            VStack(alignment: .leading, spacing: 24) {
+                headline
+                if model.isEnabled(.zones) { board }
             }
         }
     }
 
-    /// The set assigned to the main screen, so the picture is of this Mac and
-    /// not of a layout nobody chose. Empty means edge snapping, which has no
-    /// zones to draw.
-    private var previewZones: [ZoneRect] { model.zones(onScreen: 0) }
+    private var headline: some View {
+        Text(.homeHeadline)
+            .font(.system(size: 36, weight: .medium))
+            .kerning(-0.72)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
 
-    private func keys(_ action: HotkeyAction) -> [String] {
-        model.hotkeyParts[action.rawValue] ?? []
+    /// The set on the main screen, so the picture is of this Mac and not of a
+    /// layout nobody chose.
+    private var board: some View {
+        ZoneBoard(
+            zones: model.zones(onScreen: 0), screen: model.screenSize(0), height: 200, portraitHeight: 280,
+            empty: .zoneSetEdgeSnapping, numeral: 40
+        )
+        .accessibilityHidden(true)
     }
 
     // MARK: - Quick actions
 
-    private var quickActions: some View {
-        HStack(spacing: 10) {
-            tile(.homeCaptureRegion, "camera.viewfinder", keys: keys(.captureRegion)) {
-                model.actions?.capture(.region)
-            }
-            tile(.homeShowZones, "square.grid.2x2", keys: keys(.showZones)) {
-                model.actions?.flashZones()
-            }
-            tile(.homeEditZones, "pencil.and.outline", keys: []) {
+    private struct QuickAction: Identifiable {
+        let id: String
+        let title: LocalizedStringResource
+        let icon: String
+        let feature: Feature
+        var hotkey: HotkeyAction?
+        var help = ""
+        let run: () -> Void
+    }
+
+    /// The ones whose feature is on: a tile for a feature that has been
+    /// switched off would be a button for something the app no longer does.
+    private var actions: [QuickAction] {
+        [
+            QuickAction(
+                id: "capture", title: .shotCaptureRegion, icon: "dot.viewfinder", feature: .shot,
+                hotkey: .captureRegion
+            ) { model.actions?.capture(.region) },
+            QuickAction(
+                id: "show", title: .zonesShowZones, icon: "rectangle.split.2x1", feature: .zones, hotkey: .showZones
+            ) { model.actions?.flashZones() },
+            QuickAction(id: "edit", title: .homeEditZones, icon: "pencil", feature: .zones) {
                 model.actions?.openZonePicker()
-            }
-            tile(
-                model.awakeHeld ? LocalizedStringResource.homeAwakeOn : .homeKeepAwake,
-                "waveform.path.ecg", keys: []
-            ) {
-                model.actions?.setAwake(!model.awakeHeld)
+            },
+            QuickAction(
+                id: "awake", title: Self.awakeTitle(held: model.awakeHeld, on: model.awakeOn),
+                icon: "waveform.path.ecg",
+                feature: .awake,
+                help: model.awakeHeld && !model.awakeOn ? String(localized: model.awakeStatus) : ""
+            ) { model.actions?.setAwake(!model.awakeHeld) },
+        ].filter { model.isEnabled($0.feature) }
+    }
+
+    /// Asked for and running are two things, and the menu panel has a word for
+    /// the first without the second.
+    static func awakeTitle(held: Bool, on: Bool) -> LocalizedStringResource {
+        guard held else { return .homeKeepAwake }
+        return on ? .homeAwakeOn : .menuOnHold
+    }
+
+    /// One row, or two to a row where the names would not fit in one.
+    private var quickActions: some View {
+        let actions = actions
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { ForEach(actions) { tile($0) } }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
+                ForEach(actions) { tile($0) }
             }
         }
     }
 
-    private func tile(
-        _ title: LocalizedStringResource, _ icon: String, keys: [String],
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 9) {
-                HStack {
-                    Image(systemName: icon).font(.system(size: 16))
-                        .foregroundStyle(Ink.controlTint(scheme))
-                    Spacer(minLength: 6)
-                    KeyCaps(parts: keys)
-                }
-                Text(title).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
+    private func tile(_ action: QuickAction) -> some View {
+        Button(action: action.run) {
+            HStack(spacing: 8) {
+                Image(systemName: action.icon)
+                    .font(.system(size: 14))
+                    .muted()
+                    .frame(width: 18)
+                    .accessibilityHidden(true)
+                Text(action.title).font(.system(size: 13)).lineLimit(1).fixedSize()
+                Spacer(minLength: 8)
+                if let hotkey = action.hotkey { KeyCaps(parts: model.hotkeyParts[hotkey.rawValue] ?? []) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            .padding(.vertical, 11)
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
             .cardControl()
-            .contentShape(RoundedRectangle(cornerRadius: Ink.radius, style: .continuous))
+            .contentShape(
+                [.interaction, .focusEffect], RoundedRectangle(cornerRadius: Ink.radius, style: .continuous))
         }
         .buttonStyle(.plain)
+        .help(action.help)
     }
 
     // MARK: - Switches
 
-    // Only what can be turned on and off. Everything that needs a choice rather
-    // than a switch lives on its own page, so this list has one job.
+    // Only what can be turned on and off, and only for features that are on: a
+    // switch for a thing the app is not doing would be a switch that lies.
     private var switches: some View {
-        VStack(spacing: 0) {
-            switchRow(
-                .homeHotkeys, "keyboard",
-                detail: model.unavailableHotkeys.isEmpty
-                    ? .homeHotkeysDetail
-                    : .homeHotkeysTaken(model.unavailableHotkeys.joined(separator: ", ")),
-                toggle: model.binding(\.hotkeysEnabled))
-            // Rows for a feature the user switched off are left out: a switch
-            // for a thing the app is not doing would be a switch that lies.
+        SettingsSection(title: .homeWhatIsOn) {
+            ToggleRow(
+                title: .homeHotkeys, detail: .homeHotkeysDetail,
+                notice: model.unavailableHotkeys.isEmpty
+                    ? nil : .warning(.homeHotkeysTaken(Self.names(ofHotkeys: model.unavailableHotkeys))),
+                isOn: model.binding(\.hotkeysEnabled))
             if model.isEnabled(.zones) {
-                Divider()
-                switchRow(
-                    .homeDragToSnap, "rectangle.3.group",
-                    detail: .homeDragToSnapDetail,
-                    toggle: model.binding(\.dragSnapEnabled))
+                ToggleRow(
+                    title: .homeDragToSnap, detail: .homeDragToSnapDetail, isOn: model.binding(\.dragSnapEnabled))
             }
             if model.isEnabled(.awake) {
-                Divider()
-                switchRow(
-                    .homeKeepAwake, "waveform.path.ecg",
-                    detail: model.awakeHeld && !model.awakeOn
-                        ? LocalizedStringResource.homeKeepAwakePaused : .homeKeepAwakeDetail,
-                    toggle: model.binding(\.awakeHeld, set: { $0.setAwake($1) }))
+                ToggleRow(
+                    title: .homeKeepAwake, detail: .homeKeepAwakeDetail,
+                    notice: model.awakeHeld && !model.awakeOn ? .info(.homeKeepAwakePaused) : nil,
+                    isOn: model.binding(\.awakeHeld, set: { $0.setAwake($1) }))
             }
-            Divider()
-            switchRow(
-                .homeLaunchAtLogin, "power",
-                detail: .homeLaunchAtLoginDetail,
-                toggle: model.binding(
-                    \.loginItemRegistered,
-                    set: { $0.update(\.launchAtLogin, to: $1) }))
+            ToggleRow(
+                title: .homeLaunchAtLogin, detail: .homeLaunchAtLoginDetail,
+                isOn: model.binding(\.loginItemRegistered, set: { $0.update(\.launchAtLogin, to: $1) }))
         }
-        .card()
     }
 
-    private func switchRow(
-        _ title: LocalizedStringResource, _ icon: String,
-        detail: LocalizedStringResource,
-        toggle: Binding<Bool>
-    ) -> some View {
-        HStack(spacing: 11) {
-            Image(systemName: icon).frame(width: 20).foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.system(size: 12.5, weight: .medium))
-                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            }
-            Spacer()
-            Toggle("", isOn: toggle).labelsHidden().toggleStyle(.switch).controlSize(.small)
-        }
-        .padding(11)
+    /// The names people know the shortcuts by, from the ids the hotkey manager
+    /// reports.
+    static func names(ofHotkeys ids: [String]) -> String {
+        ids.map { id in HotkeyAction(rawValue: id).map { String(localized: $0.title) } ?? id }
+            .joined(separator: String(localized: .commonSeparator))
     }
 }

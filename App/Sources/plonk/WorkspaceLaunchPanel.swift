@@ -23,7 +23,7 @@ struct WorkspaceLaunchPanel: View {
                         localized: model.launchingWorkspace.map { .launchLaunching($0) }
                             ?? .launchLaunched)
                 )
-                .font(.headline)
+                .font(.system(size: 14, weight: .medium))
                 Spacer(minLength: 20)
                 Button(
                     String(localized: finished ? LocalizedStringResource.launchClose : .commonCancel),
@@ -33,31 +33,33 @@ struct WorkspaceLaunchPanel: View {
             }
             VStack(spacing: 0) {
                 ForEach(Array(model.launchStatuses.enumerated()), id: \.element.id) { index, status in
-                    if index > 0 { Divider() }
+                    if index > 0 { Hairline() }
                     row(status)
                 }
             }
-            .insetSurface()
         }
         .padding(18)
         .frame(width: 340)
-        .modifier(LaunchPanelSurface())
+        .foregroundStyle(Ink.text)
+        .floatingPanel(radius: Ink.cornerRadius)
     }
 
     private func row(_ status: LaunchStatus) -> some View {
         HStack(spacing: 9) {
             AppIcon(path: status.bundlePath, size: 20)
             VStack(alignment: .leading, spacing: 1) {
-                Text(status.app).font(.callout).lineLimit(1)
+                Text(status.app).font(.system(size: 13)).lineLimit(1)
                 if let detail = detail(for: status.state) {
-                    Text(detail).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                    Text(detail)
+                        .font(.system(size: 12))
+                        .foregroundStyle(status.isFailure ? Ink.error : Ink.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 8)
             indicator(status.state)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder
@@ -66,11 +68,11 @@ struct WorkspaceLaunchPanel: View {
         case .pending, .launching, .waiting:
             ProgressView().controlSize(.small)
         case .placed:
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(Ink.accent)
         case .skipped:
-            Image(systemName: "minus.circle.fill").foregroundStyle(.secondary)
+            Image(systemName: "minus.circle.fill").muted()
         case .failed:
-            Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+            Image(systemName: "xmark.circle.fill").foregroundStyle(Ink.error)
         }
     }
 
@@ -82,38 +84,6 @@ struct WorkspaceLaunchPanel: View {
         case .placed: return nil
         case .skipped(let why): return why
         case .failed(let why): return why
-        }
-    }
-}
-
-/// Icons come from the bundle on disk, so they show for apps that are not running.
-struct AppIcon: View {
-    let path: String?
-    var size: CGFloat = 20
-
-    var body: some View {
-        Group {
-            if let path, FileManager.default.fileExists(atPath: path) {
-                Image(nsImage: NSWorkspace.shared.icon(forFile: path))
-                    .resizable()
-            } else {
-                Image(systemName: "app.dashed")
-                    .resizable()
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .frame(width: size, height: size)
-    }
-}
-
-private struct LaunchPanelSurface: ViewModifier {
-    @Environment(\.glassOn) private var glassOn
-
-    @ViewBuilder func body(content: Content) -> some View {
-        if glassOn {
-            content.glassSurface(radius: Ink.floatRadius)
-        } else {
-            content.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
         }
     }
 }

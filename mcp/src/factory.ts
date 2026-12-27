@@ -99,7 +99,7 @@ function startInboxLoop(server: McpServer, identity: AgentIdentity): () => void 
   if (!server.server.getClientCapabilities()?.sampling) {
     console.error(
       `plonk-mcp: ${identity.name} does not support MCP sampling, so Plonk cannot hand it spoken ` +
-        `or queued prompts. Configure a CLI adapter for it in Plonk (Settings, AI · MCP) to use voice.`
+        `or queued prompts. Add a CLI adapter for it under agentAdapters in Plonk's config.json to use voice.`
     );
     return () => {};
   }

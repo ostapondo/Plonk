@@ -82,7 +82,7 @@ body:
       label: Which app owned the window
       description: >
         Leave blank if it happens with every app. Some apps refuse to be resized
-        or manage their own geometry, which is what the excluded-apps list is for.
+        or manage their own geometry, which is what Ignored apps in Zones > Behavior is for.
       placeholder: "Safari"
 
   - type: textarea

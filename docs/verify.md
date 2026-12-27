@@ -33,22 +33,23 @@ lsof -nP -i -a -p "$(pgrep -f 'Plonk.app/Contents/MacOS/plonk')"
 plonk  …  TCP 127.0.0.1:43917 (LISTEN)
 ```
 
-One listener on loopback. The only outbound connection Plonk makes is the
-update check: on launch and once a day it asks `api.github.com` for the latest
-release, and sends nothing but a User-Agent naming the app and its version — no
-identifier, no account, no analytics, no crash reporter. A check that failed
+One listener on loopback. The only outbound connection Plonk makes is the update
+check: on launch and once a day it asks `api.github.com` for the latest release,
+and says nothing about you or this Mac beyond a User-Agent naming the app and
+its version — no identifier, no account, no analytics, no crash reporter. Installing an update
+then downloads the archive that answer names, from GitHub. A check that failed
 for want of a network runs again when one comes back, which is the only thing
-the app watches the network path for. Turn it off under
-Updates and it stops happening — including for agents, which get a 409 rather
-than a connection made on your behalf, so the buttons on that page are the only
-thing that can trigger one. `nettop` or Little Snitch will then show a process
-that only ever listens. The URLs compiled into the app are that endpoint, the
-releases page, and the issue tracker that opens when you click Report a bug.
-The first two are in [Release.swift](../App/Sources/plonk/Release.swift), the
-third at the top of
+the app watches the network path for. Turn off **Check automatically** in
+Settings > Updates and it stops happening — including for agents, which get a
+409 rather than a connection made on your behalf, so the buttons on that page
+are the only thing that can trigger one. `nettop` or Little Snitch will then
+show a process that only ever listens. The URLs compiled into the app are that
+endpoint, the releases page, and the issue tracker that opens when you click
+Report a bug in the sidebar. The first two are in
+[Release.swift](../App/Sources/plonk/Release.swift), the third at the top of
 [AppDelegate.swift](../App/Sources/plonk/AppDelegate.swift), and
 [check-security-claims.sh](../scripts/check-security-claims.sh) fails the build
-if a fourth ever appears.
+if any other host appears.
 
 ## A web page cannot drive it
 

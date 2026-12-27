@@ -5,6 +5,8 @@ Rules for AI agents working in this repo.
 ## Layout
 
 - `App/` — Swift package, the menu bar app. One type per file, files stay under ~300 lines.
+- `docs/design/rules.md` — how the interface is drawn. **Read it before adding or
+  changing anything the user sees**: a page, a row, a panel, an icon, a colour.
 - `mcp/` — TypeScript MCP server: `src/server.ts` compiled to `dist/` via `npm run build`. Keep it a thin proxy; logic belongs in the app. Tests are `mcp/test/*.test.js`, run against `dist/` on the Node test runner with no extra dependencies. Tool description rules are in `mcp/AGENTS.md`.
 - `scripts/build.sh` — the only build entry point.
 
@@ -23,9 +25,21 @@ Inside `App/Sources/plonk/`, the pieces that are easy to get lost in:
 - `ConfigStore` is the only way a setting is written. `update` clamps and saves
   it, then `didMutate` fires and `AppDelegate.applyConfig` hands the whole
   config to every manager. Nothing pushes a single field at a manager itself.
-- `Ink` holds the surfaces, the radius and the accent gradient every page draws
-  with, and `SettingRows` the rows a settings card is made of. Pages compose
-  those instead of spelling out colours.
+- `Ink` holds the colours and radii every page draws with, `PageShell` the title,
+  tabs and scrolling every page sits in, and `SettingsSection` and
+  `SettingRows` what it is filled with. Pages compose those instead of spelling
+  out colours. A row's `detail` goes behind the "?" of its section; anything the
+  user must not miss, a warning or a live state, is a `notice` and stays visible.
+  Which component to use for what is in `docs/design/rules.md`.
+- `PageNavigation` decides which sidebar destination a page is a tab of. A page
+  is always opened by its own id, never by its destination's.
+- `StatusPanelController` is the panel a left click on the menu bar icon opens:
+  `StatusPanelContent` says what is on it, `StatusPanelLayout` where, and
+  `StatusPanelView` draws it. `StatusMenuController` owns the icon and the short
+  menu behind a right click.
+- `ZoneDrawing` is the arithmetic of a picture of zones. `ZoneBoard` draws a
+  whole screen with its ruler, `ZoneTile` one readable zone, `ZoneShape` a set
+  the size of an icon. A new picture of zones is one of these.
 - `Resources/en.lproj/Localizable.strings` holds every word the user reads, and
   the `Strings+*.swift` files declare the keys that reach it. Views hold keys,
   never sentences — see "Text" below.
@@ -53,8 +67,10 @@ is a module. A new module touches five places, nothing else:
    config change, so it must be cheap and safe to run when nothing moved —
    guard any `didSet` that does real work on the value having changed.
 2. A `SettingsPage` entry in `SettingsPages.all`, naming the `SettingsGroup` it
-   belongs under as its `parent` (that is what the sidebar draws), plus any
-   status-menu items in `StatusMenuController`.
+   belongs under as its `parent` (the sidebar draws the group, and the page
+   becomes one of its tabs), plus a tile in
+   `StatusPanelContent` if it is worth reaching from the menu bar.
+   The page itself follows `docs/design/rules.md`.
 3. A `Router+<Module>.swift` holding its route handlers, and one line per route
    in `Router.handle` under its own path prefix (e.g. `/zones/*`). Routes that
    cannot answer at once go in a `<Module>Routes` class, as `/shot/*` does.
@@ -110,6 +126,16 @@ outright. Shortening one means lowering its number in the same commit.
 so it is not a dependency; its rules are in `.swift-format`. CI pins the Xcode
 it takes it from, because versions can disagree. Format before counting lines:
 wrapping can push a file over the limit.
+
+To see a change to the interface without launching the app, have the snapshot
+tests draw it. They are skipped unless asked, and put nothing on screen unless
+`PLONK_GLASS=1` asks for real glass, which opens a window behind the others for
+a moment. Their other options are in their own comments:
+
+```sh
+PLONK_SNAPSHOT=/tmp/zones.png PLONK_PAGE=zones ./scripts/test.sh --filter PageSnapshotTests
+PLONK_SNAPSHOT=/tmp/panel.png PLONK_SURFACE=panel ./scripts/test.sh --filter SurfaceSnapshotTests
+```
 
 Anything that decides where a window lands is checked by hand, because none of
 it is reachable from the unit suite. `scripts/testbench.sh up 4` opens

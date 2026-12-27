@@ -6,34 +6,32 @@ struct VoicePage: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        PageShell(title: .pageVoice, subtitle: .voicePushToTalkHelp) {
-            SettingsCard(title: .voicePushToTalk) {
-                SettingBlock {
+        PageShell(title: .pageVoice) {
+            Columns {
+                SettingsSection(
+                    title: .voicePushToTalk, help: .voicePushToTalkHelp, notice: .info(.voiceOnThisMac)
+                ) {
                     ShortcutRows(model: model, actions: HotkeyAction.owned(by: "voice"))
+                        .preference(
+                            key: HelpTopicsKey.self,
+                            value: [HelpTopic(title: .voiceToTheAgent, text: .voiceToTheAgentHelp)])
                 }
-            }
-            SettingsCard(title: .voiceStraightToPlonk, note: .voiceStraightToPlonkHelp) {
-                ToggleRow(
-                    title: .voiceRunCommonHere,
-                    detail: .voiceRunCommonHereHelp,
-                    isOn: model.binding(\.voiceLocalCommands))
-                SettingBlock {
+                SettingsSection(title: .voiceStraightToPlonk, help: .voiceStraightToPlonkHelp) {
+                    ToggleRow(
+                        title: .voiceRunCommonHere,
+                        detail: .voiceRunCommonHereHelp,
+                        isOn: model.binding(\.voiceLocalCommands))
+                }
+            } trailing: {
+                SettingsSection(title: .voicePlonkUnderstands) {
                     ForEach(
-                        Array(LocalizedStringResource.voiceExamples.enumerated()),
-                        id: \.offset
+                        Array(LocalizedStringResource.voiceExamples.enumerated()), id: \.offset
                     ) { _, example in
                         Text(example)
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
+                            .font(.system(size: 13))
+                            .foregroundStyle(Ink.secondary)
+                            .frame(minHeight: 38)
                     }
-                }
-            }
-            SettingsCard(title: .voiceToTheAgent) {
-                SettingBlock {
-                    Text(.voiceToTheAgentHelp)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
