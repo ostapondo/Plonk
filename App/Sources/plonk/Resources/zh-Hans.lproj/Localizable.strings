@@ -503,7 +503,7 @@
 "menu.sendToZone %@ %lld" = "将 %1$@ 发送到分屏 %2$lld";
 "menu.noWindow" = "前台没有窗口";
 "menu.excluded %@" = "已忽略 %@";
-"menu.text" = "文本";
+"menu.text" = "文字";
 "menu.awake" = "保持唤醒";
 "menu.on" = "开";
 "menu.off" = "关";
