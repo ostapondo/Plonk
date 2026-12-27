@@ -38,7 +38,28 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: ./scripts/check-security-claims.sh
 
+  # Whether the macOS jobs have anything to say about this change. A job
+  # skipped by its own `if` counts as passed for the required checks; a
+  # `paths` filter on the workflow would leave them pending forever.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      swift: ${{ steps.diff.outputs.swift }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The merge commit and its parents. The first parent is the base.
+          fetch-depth: 2
+      - id: diff
+        # Every commit on main is built, whatever it touched.
+        if: github.event_name == 'pull_request'
+        run: ./scripts/swift-changed.sh HEAD^1 HEAD >> "$GITHUB_OUTPUT"
+
   app:
+    # Anything but a clear no runs it, a failed `changes` included: being
+    # skipped looks the same as passing.
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.swift != 'false' }}
     # The runner release.yml tests on, so a test that only fails there fails
     # here first instead of after the tag is pushed.
     runs-on: macos-26
@@ -56,6 +77,8 @@ jobs:
   # that does not have it. A job of its own rather than a matrix, because main
   # requires a check named exactly "app".
   app-macos-15:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.swift != 'false' }}
     runs-on: macos-15
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
@@ -85,8 +108,10 @@ jobs:
 
   # The catalog and the Swift that reads it are two files that have to agree,
   # and nothing about a mismatch is visible until a key shows up on screen.
+  # On Linux because it only reads files: macOS runners are the ones that run
+  # out, and this used to wait minutes for one to do fifteen seconds of work.
   strings:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

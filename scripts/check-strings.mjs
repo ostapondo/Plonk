@@ -11,8 +11,9 @@
 //   - a translation carries the same keys as English, no more and no less
 //   - no view smuggles a sentence back into the source
 //
-// Run from anywhere; it finds the repository itself. No dependencies, and
-// plutil is what reads the plural dictionary because it ships with macOS.
+// Run from anywhere; it finds the repository itself. Nothing to install:
+// python3 reads the plural dictionary, because it comes with the Command Line
+// Tools and with the Linux runner CI uses, where there is no plutil.
 
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -52,7 +53,8 @@ function readStrings(path) {
 
 function readPlurals(path) {
     if (!existsSync(path)) return new Map();
-    const json = execFileSync("plutil", ["-convert", "json", "-o", "-", path]);
+    const toJSON = "import json, plistlib, sys; print(json.dumps(plistlib.load(open(sys.argv[1], 'rb'))))";
+    const json = execFileSync("python3", ["-I", "-c", toJSON, path]);
     return new Map(Object.keys(JSON.parse(json)).map((key) => [key, ""]));
 }
 
