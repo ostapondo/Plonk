@@ -260,8 +260,8 @@ a fill, and an `Ink.edge` outline.
 
 ## Look at it before sending it
 
-The snapshot tests draw the real views to a PNG. They put nothing on screen and
-need no signing certificate.
+The snapshot tests draw the real views to a PNG. They need no
+signing certificate, and put nothing on screen unless `PLONK_GLASS=1` is set.
 
 ```sh
 PLONK_SNAPSHOT=/tmp/zones.png PLONK_PAGE=zones ./scripts/test.sh --filter PageSnapshotTests

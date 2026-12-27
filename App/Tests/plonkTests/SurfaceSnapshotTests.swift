@@ -11,7 +11,8 @@ import Testing
 ///
 /// `PLONK_SURFACE` is one or more of panel, icons, overlay, palette, zonesets
 /// and those in `WindowSurfaces`. `PLONK_STATE` changes the panel: a comma-separated list of awake,
-/// held, edge, nowindow, excluded, many, keys. No window is ever ordered in.
+/// held, edge, nowindow, excluded, many, keys. No window is ordered in,
+/// except by `PLONK_GLASS=1`.
 @MainActor
 struct SurfaceSnapshotTests {
     nonisolated private static let environment = PageSnapshotTests.environment

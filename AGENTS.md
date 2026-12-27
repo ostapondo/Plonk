@@ -128,8 +128,9 @@ it takes it from, because versions can disagree. Format before counting lines:
 wrapping can push a file over the limit.
 
 To see a change to the interface without launching the app, have the snapshot
-tests draw it. They are skipped unless asked, put nothing on screen, and list
-their other options in their own comments:
+tests draw it. They are skipped unless asked, and put nothing on screen unless
+`PLONK_GLASS=1` asks for real glass, which opens a window behind the others for
+a moment. Their other options are in their own comments:
 
 ```sh
 PLONK_SNAPSHOT=/tmp/zones.png PLONK_PAGE=zones ./scripts/test.sh --filter PageSnapshotTests

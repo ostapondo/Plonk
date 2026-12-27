@@ -20,7 +20,7 @@ import Testing
 /// and `PLONK_FULL=1` fills its lists and switches on what adds rows to it.
 /// `PLONK_PAGE=a,b` draws several, putting the page's name in the file's.
 ///
-/// What is behind the window is not in the picture: glass and the desktop blur
+/// Without `PLONK_GLASS=1`, what is behind the window is not in the picture: glass and the desktop blur
 /// are composited by the window server, so a flat colour stands in for them.
 @MainActor
 struct PageSnapshotTests {
