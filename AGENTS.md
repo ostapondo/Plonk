@@ -5,6 +5,8 @@ Rules for AI agents working in this repo.
 ## Layout
 
 - `App/` — Swift package, the menu bar app. One type per file, files stay under ~300 lines.
+- `docs/design/rules.md` — how the interface is drawn. **Read it before adding or
+  changing anything the user sees**: a page, a row, a panel, an icon, a colour.
 - `mcp/` — TypeScript MCP server: `src/server.ts` compiled to `dist/` via `npm run build`. Keep it a thin proxy; logic belongs in the app. Tests are `mcp/test/*.test.js`, run against `dist/` on the Node test runner with no extra dependencies. Tool description rules are in `mcp/AGENTS.md`.
 - `scripts/build.sh` — the only build entry point.
 
@@ -28,6 +30,7 @@ Inside `App/Sources/plonk/`, the pieces that are easy to get lost in:
   `SettingRows` what it is filled with. Pages compose those instead of spelling
   out colours. A row's `detail` goes behind the "?" of its section; anything the
   user must not miss, a warning or a live state, is a `notice` and stays visible.
+  Which component to use for what is in `docs/design/rules.md`.
 - `PageNavigation` decides which sidebar destination a page is a tab of. A page
   is always opened by its own id, never by its destination's.
 - `StatusPanelController` is the panel a left click on the menu bar icon opens:
@@ -67,6 +70,7 @@ is a module. A new module touches five places, nothing else:
    belongs under as its `parent` (the sidebar draws the group, and the page
    becomes one of its tabs), plus a tile in
    `StatusPanelContent` if it is worth reaching from the menu bar.
+   The page itself follows `docs/design/rules.md`.
 3. A `Router+<Module>.swift` holding its route handlers, and one line per route
    in `Router.handle` under its own path prefix (e.g. `/zones/*`). Routes that
    cannot answer at once go in a `<Module>Routes` class, as `/shot/*` does.
