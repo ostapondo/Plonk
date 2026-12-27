@@ -690,8 +690,8 @@
 "palette.ask %@ %@" = "Ask %1$@: “%2$@”";
 "palette.launchWorkspace %@" = "Launch workspace “%@”";
 "palette.useZoneSet %@" = "Use zone set “%@” on the main screen";
-"palette.pickZoneSet" = "Pick a zone set for this screen…";
-"palette.editZoneSets" = "Edit zone sets…";
+"palette.pickZoneSet" = "Pick a zone set for this screen";
+"palette.editZoneSets" = "Edit zone sets";
 "palette.stopAwake" = "Stop keeping the Mac awake";
 "palette.keepAwake" = "Keep the Mac awake";
 "palette.checkUpdates" = "Check for updates";
@@ -773,7 +773,6 @@
 "keys.rectangleURLs" = "Answer rectangle:// URLs too";
 "keys.rectangleURLsHelp" = "A URL scheme belongs to one app at a time, so turning this on takes rectangle:// from an installed Rectangle and its own URLs stop working. Off, Plonk still answers plonk://execute-action with the same action names.";
 "keys.setOnPage %@" = "Set on the %@ page";
-"palette.askTheAgent" = "ask the agent";
 "palette.hintNavigate" = "navigate";
 "palette.hintRun" = "run";
 "palette.hintClose" = "close";

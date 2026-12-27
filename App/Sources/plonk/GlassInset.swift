@@ -5,24 +5,28 @@ import SwiftUI
 
 extension Ink {
     /// A floating panel over other windows: the palettes.
-    static let floatRadius: CGFloat = 26
+    static let floatRadius: CGFloat = 22
 }
 
 private struct FloatingPanelSurface: ViewModifier {
+    let radius: CGFloat
     @Environment(\.glassOn) private var glassOn
 
     @ViewBuilder func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        // The window's own wash either way: these float over whatever is on
+        // the desktop, and their text has to keep its contrast there.
         if glassOn {
-            let shape = RoundedRectangle(cornerRadius: Ink.floatRadius, style: .continuous)
             // Clipped as well: glass draws behind the content but does not
             // stop a scrolled row from running out past the corners.
-            content.clipShape(shape).glassSurface(radius: Ink.floatRadius)
+            content.clipShape(shape)
+                .glassSurface(radius: radius, style: GlassStyle(tint: Ink.wash))
         } else {
-            let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
             content
+                .background(Ink.wash)
                 .background(VisualEffect(material: .popover))
                 .clipShape(shape)
-                .overlay(shape.strokeBorder(Ink.line))
+                .overlay(shape.strokeBorder(Ink.edge).allowsHitTesting(false))
         }
     }
 }
@@ -33,17 +37,19 @@ extension View {
         background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Ink.control))
     }
 
-    /// The row a list's arrow keys are on: a rounded wash of the accent,
-    /// inset from the panel edge, instead of a full-width bar.
-    func rowHighlight(_ on: Bool, radius: CGFloat = 10) -> some View {
+    /// The row a list's arrow keys are on: a lift, inset from the panel edge.
+    func rowHighlight(_ on: Bool, radius: CGFloat = 6) -> some View {
         background(
             RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(on ? Color.accentColor.opacity(0.16) : Color.clear))
+                .fill(on ? Ink.selected : Color.clear))
     }
 
     /// A tile that is itself a button, such as a quick action.
     func cardControl() -> some View { glassSurface(radius: Ink.radius, style: .control) }
 
-    /// The whole surface of a floating panel such as the command palette.
-    func floatingPanel() -> some View { modifier(FloatingPanelSurface()) }
+    /// The whole surface of a panel floating over other windows, such as the
+    /// command palette.
+    func floatingPanel(radius: CGFloat = Ink.floatRadius) -> some View {
+        modifier(FloatingPanelSurface(radius: radius))
+    }
 }

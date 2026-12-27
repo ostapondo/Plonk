@@ -40,7 +40,6 @@ extension LocalizedStringResource {
     static let paletteGroupGadgets = Self.key("palette.groupGadgets")
     static let paletteGroupSettings = Self.key("palette.groupSettings")
     static let paletteTheAgent = Self.key("palette.theAgent")
-    static let paletteAskTheAgent = Self.key("palette.askTheAgent")
     static let paletteHintNavigate = Self.key("palette.hintNavigate")
     static let paletteHintRun = Self.key("palette.hintRun")
     static let paletteHintClose = Self.key("palette.hintClose")

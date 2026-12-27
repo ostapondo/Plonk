@@ -157,7 +157,7 @@ extension AppDelegate {
                     id: "hotkey.\(action.rawValue)",
                     title: String(localized: action.title),
                     group: String(localized: action.group.title),
-                    keys: model.hotkeyParts[action.rawValue] ?? []
+                    keys: model.hotkeyParts[action.rawValue] ?? [], icon: action.symbol
                 ) { [weak self] in
                     self?.runOnTheFrontWindow { self?.perform(action) }
                 })
@@ -168,21 +168,26 @@ extension AppDelegate {
                 PlonkCommand(
                     id: "workspace.\(name)",
                     title: String(localized: .paletteLaunchWorkspace(name)),
-                    group: String(localized: .paletteGroupWorkspaces)
+                    group: String(localized: .paletteGroupWorkspaces),
+                    icon: "rectangle.on.rectangle"
                 ) { [weak self] in
                     self?.launchWorkspace(named: name, onScreen: nil)
                 })
         }
 
-        for name in model.zoneSetNames where store.config.isEnabled(.zones) {
+        for (index, name) in model.zoneSetNames.enumerated() where store.config.isEnabled(.zones) {
             // The main screen, said out loud: the palette has no cursor to read
             // a screen from the way the shortcut does.
             let title = model.displayName(forZoneSet: name)
+            // The shortcut swaps the screen under the pointer, so it is only
+            // this command's when there is no other screen to swap.
+            let key = model.screenCount == 1 ? model.hotkeyParts["layout\(index + 1)"] : nil
             result.append(
                 PlonkCommand(
                     id: "zoneset.\(name)",
                     title: String(localized: .paletteUseZoneSet(title)),
-                    group: String(localized: .paletteGroupZoneSets)
+                    group: String(localized: .paletteGroupZoneSets), keys: key ?? [],
+                    icon: "rectangle.split.2x1", zones: model.zoneSets[name] ?? []
                 ) { [weak self] in
                     self?.assignZoneSet(name, toScreen: 0)
                 })
@@ -193,14 +198,14 @@ extension AppDelegate {
                 PlonkCommand(
                     id: "app.zoneSetPalette",
                     title: String(localized: .palettePickZoneSet),
-                    group: String(localized: .paletteGroupZoneSets)
+                    group: String(localized: .paletteGroupZoneSets), icon: "rectangle.3.group"
                 ) { [weak self] in
                     self?.openZoneSetPalette()
                 })
             result.append(
                 PlonkCommand(
                     id: "app.editZones", title: String(localized: .paletteEditZoneSets),
-                    group: String(localized: .paletteGroupZoneSets)
+                    group: String(localized: .paletteGroupZoneSets), icon: "pencil"
                 ) { [weak self] in
                     self?.openZonePicker()
                 })
@@ -212,7 +217,7 @@ extension AppDelegate {
                     title: awake.wants
                         ? String(localized: .paletteStopAwake)
                         : String(localized: .paletteKeepAwake),
-                    group: String(localized: .paletteGroupGadgets)
+                    group: String(localized: .paletteGroupGadgets), icon: Feature.awake.icon
                 ) { [weak self] in
                     guard let self else { return }
                     setAwake(!awake.wants)
@@ -221,7 +226,7 @@ extension AppDelegate {
         result.append(
             PlonkCommand(
                 id: "app.update", title: String(localized: .paletteCheckUpdates),
-                group: String(localized: .paletteGroupGadgets)
+                group: String(localized: .paletteGroupGadgets), icon: "arrow.down.circle"
             ) { [weak self] in
                 self?.checkForUpdates()
             })
@@ -233,7 +238,8 @@ extension AppDelegate {
                     title: String(
                         localized:
                             .paletteOpenPage(String(localized: page.title))),
-                    group: String(localized: .paletteGroupSettings)
+                    group: String(localized: .paletteGroupSettings),
+                    icon: SettingsPages.groups.first { $0.id == page.parent }?.icon ?? "command"
                 ) { [weak self] in
                     self?.openPage(page.id)
                 })

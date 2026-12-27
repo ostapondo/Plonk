@@ -766,7 +766,6 @@
 "keys.rectangleURLs" = "同时处理 rectangle:// URL";
 "keys.rectangleURLsHelp" = "一个 URL 方案一次只能由一个应用处理。开启后，Plonk 会接管 rectangle://，原有 URL 将不再由 Rectangle 处理。关闭时，仍可通过 plonk://execute-action 使用相同的操作名称。";
 "keys.setOnPage %@" = "在 %@ 页面中设置";
-"palette.askTheAgent" = "询问 Agent";
 "palette.hintNavigate" = "导航";
 "palette.hintRun" = "运行";
 "palette.hintClose" = "关闭";

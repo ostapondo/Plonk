@@ -66,6 +66,7 @@ private let sample = [
         let row = PlonkCommand.ask("  put the browser left  ", agent: "claude-code") {}
         #expect(row?.title == "Ask claude-code: “put the browser left”")
         #expect(row?.group == "Agent")
+        #expect(row?.keys == ["⌘", "↩"])
     }
 
     @Test func withNoAgentSelectedItStaysVague() {

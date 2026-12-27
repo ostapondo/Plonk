@@ -119,7 +119,7 @@ final class WindowPresenter: NSObject {
         window.contentViewController = NSHostingController(rootView: content)
         window.setContentSize(
             window.contentViewController?.view.fittingSize
-                ?? NSSize(width: 560, height: 420))
+                ?? NSSize(width: 680, height: 460))
         return window
     }
 
