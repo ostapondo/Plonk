@@ -78,6 +78,7 @@
 "shot.afterCapture" = "截图后";
 "shot.afterQuickActions" = "快捷操作";
 "shot.afterEditor" = "打开编辑器";
+"shot.afterOpenEditor" = "打开编辑器";
 "shot.captureFailed" = "无法截取屏幕。请在系统设置中检查屏幕录制权限。";
 "shot.selectDisplayHint" = "按 F 选择全屏";
 "shot.selectMultipleWindowsHint" = "按住 Shift 截取多个窗口";
@@ -88,6 +89,7 @@
 "shot.copyFailed" = "无法复制截图。";
 "shot.scroll" = "滚动截图（S）";
 "shot.scrollTitle" = "滚动截图";
+"shot.scrollMode" = "滚动截图";
 "shot.scrollManual" = "手动滚动";
 "shot.scrollAutomatic" = "自动滚动";
 "shot.scrollStartAutomatic" = "开始自动滚动（空格）";
@@ -107,8 +109,8 @@
 "shot.selectionLock" = "锁定宽高比";
 "shot.selectionInvalid" = "请输入大于零的整数像素值。";
 "shot.selectionFitted %@ %@" = "已按截图大小调整为 %@ × %@ px";
-"shot.captureWindow" = "窗口截图";
-"shot.captureScreen" = "全屏截图";
+"shot.captureWindow" = "窗口";
+"shot.captureScreen" = "全屏";
 "shot.captureHelp" = "使用快捷操作调整区域选区，也可以标注、复制或保存截图。需要继续编辑时，可以打开编辑器。截图需要屏幕录制权限。";
 "shot.pinMode" = "置顶截图";
 "shot.pinStatic" = "静态";
@@ -189,8 +191,9 @@
 "mouse.fade" = "淡出时长";
 "mouse.fadeHelp" = "点击提示在屏幕上停留的时间。";
 "mouse.crosshairsCard" = "十字线";
-"mouse.crosshairs" = "在鼠标位置显示十字线";
+"mouse.crosshairs" = "显示十字线";
 "mouse.crosshairsHelp" = "横跨屏幕的水平和垂直线，方便对齐。";
+"mouse.crosshairsColour" = "颜色";
 "mouse.opacity" = "不透明度";
 "mouse.finding" = "聚焦鼠标位置";
 "mouse.findingHelp" = "使用下方的快捷键时，屏幕会变暗约一秒，仅保留鼠标周围的圆形亮区。";
@@ -544,10 +547,19 @@
 "updateError.wrongPayload %@" = "下载内容缺少预期的应用：%@。";
 
 /* Ruler. */
-"ruler.title" = "屏幕标尺";
 "ruler.measure" = "测量屏幕";
 "ruler.help" = "移动鼠标，Plonk 会测量从鼠标位置到边缘的水平和垂直距离，例如一行的宽度、工具栏的高度或两个元素之间的间距。两个数值分别标在对应的测量线上。拖动可测量直线距离。点击可复制结果，按空格键重新截取屏幕，按 Esc 结束。与截图一样，此功能需要屏幕录制权限。";
 "ruler.shortcut" = "快捷键";
+"ruler.how" = "操作方式";
+"ruler.hover" = "悬停";
+"ruler.hoverDoes" = "测量到最近边缘";
+"ruler.drag" = "拖动";
+"ruler.dragDoes" = "测量直线距离";
+"ruler.click" = "点击";
+"ruler.clickDoes" = "复制结果";
+"ruler.space" = "空格";
+"ruler.spaceDoes" = "重新截取屏幕";
+"ruler.escDoes" = "结束";
 "ruler.detection" = "边缘检测";
 "ruler.sensitivity" = "边缘灵敏度";
 "ruler.sensitivityHelp" = "值越小，越容易识别较淡的边界和较小的元素。值越大，只有差异明显的边界才会被识别。";
@@ -648,6 +660,10 @@
 
 /* Annotation styles: each tool's default colour and width. */
 "annotation.defaultStyles" = "默认样式";
+"annotation.regionHighlight" = "高亮选区";
+"annotation.stepNumber" = "步骤编号";
+"annotation.decrease %@" = "减小：%@";
+"annotation.increase %@" = "增大：%@";
 "annotation.colors" = "标注颜色";
 "annotation.widthUnit" = "pt";
 "annotation.pixelUnit" = "px";

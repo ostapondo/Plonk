@@ -13,11 +13,14 @@ struct NumberInput: View {
     var allowsStepping = false
     /// Without a border until the pointer is on it, for a value in a row.
     var quiet = false
+    /// Off where the row says what is wrong itself, with `draft.message`.
+    var showsError = true
     let onEvent: (Event) -> Void
 
     var body: some View {
         Input(
-            title: title, text: draft.text, width: width, unit: unit, error: error,
+            title: title, text: draft.text, width: width, unit: unit,
+            error: showsError ? draft.message(unit: unit) : nil,
             quiet: quiet, revision: draft.revision, handlesVerticalArrows: allowsStepping,
             normalize: NumberInputDraft.normalized,
             onEvent: handle
@@ -43,29 +46,32 @@ struct NumberInput: View {
             onEvent(.stepped(result))
         }
     }
+}
 
-    private var error: LocalizedStringResource? {
-        let integer = draft.precision == 0
-        switch draft.error {
+extension NumberInputDraft {
+    /// Why the draft cannot be taken, in words, or nil when it can.
+    func message(unit: LocalizedStringResource?) -> LocalizedStringResource? {
+        let integer = precision == 0
+        switch error {
         case nil: return nil
         case .required: return integer ? .numberInputRequiredInteger : .numberInputRequiredNumber
         case .overflow: return integer ? .numberInputIntegerOverflow : .numberInputNumberOverflow
         case .outOfRange(let value):
-            let attempted = reading(value)
-            if let min = draft.minimum, let max = draft.maximum {
+            let attempted = reading(value, unit)
+            if let min = minimum, let max = maximum {
                 let low = NSDecimalNumber(decimal: min).stringValue
-                let high = reading(max)
+                let high = reading(max, unit)
                 return integer
                     ? .numberInputIntegerRange(attempted, low, high)
                     : .numberInputNumberRange(attempted, low, high)
             }
-            if let min = draft.minimum { return .numberInputMinimum(attempted, reading(min)) }
-            if let max = draft.maximum { return .numberInputMaximum(attempted, reading(max)) }
+            if let min = minimum { return .numberInputMinimum(attempted, reading(min, unit)) }
+            if let max = maximum { return .numberInputMaximum(attempted, reading(max, unit)) }
             return nil
         }
     }
 
-    private func reading(_ value: Decimal) -> String {
+    private func reading(_ value: Decimal, _ unit: LocalizedStringResource?) -> String {
         let number = NSDecimalNumber(decimal: value).stringValue
         guard let unit else { return number }
         return String(localized: .numberInputWithUnit(number, String(localized: unit)))

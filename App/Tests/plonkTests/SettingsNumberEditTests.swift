@@ -117,6 +117,21 @@ struct SettingsNumberEditTests {
         #expect(field.draft.error == nil)
     }
 
+    @Test func aStepCommitsAtOnceAndStaysInRange() async throws {
+        let field = SettingsNumberEdit(NumberInputDraft(value: 4, minimum: 1, maximum: 12))
+        var writes: [Decimal] = []
+        let commit: (Decimal) -> Void = { writes.append($0) }
+        field.step(by: 1, commit: commit)
+        #expect(writes == [5])
+        field.draft.edit("12")
+        field.changed(commit: commit)
+        field.step(by: 1, commit: commit)
+        field.step(by: 1, commit: commit)
+        #expect(writes == [5, 12])
+        try await Task.sleep(for: .milliseconds(450))
+        #expect(writes == [5, 12])
+    }
+
     @Test func startingACompositionOrOverwritingADraftCancelsThePendingWrite() async throws {
         let field = SettingsNumberEdit(NumberInputDraft(value: 12, minimum: 0, maximum: 40))
         var writes: [Decimal] = []

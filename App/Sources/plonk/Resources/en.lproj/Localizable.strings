@@ -81,10 +81,11 @@
 
 /* Screenshots. */
 "shot.capture" = "Capture";
-"shot.captureRegion" = "Capture Region";
+"shot.captureRegion" = "Capture region";
 "shot.afterCapture" = "After capture";
 "shot.afterQuickActions" = "Quick Actions";
 "shot.afterEditor" = "Open Editor";
+"shot.afterOpenEditor" = "Open editor";
 "shot.captureFailed" = "Could not capture the display. Check Screen Recording permission in System Settings.";
 "shot.selectDisplayHint" = "Press F to select the full screen";
 "shot.selectMultipleWindowsHint" = "Hold Shift to capture multiple windows";
@@ -95,8 +96,9 @@
 "shot.copyFailed" = "Could not copy the screenshot.";
 "shot.scroll" = "Scrolling Capture (S)";
 "shot.scrollTitle" = "Scrolling Capture";
-"shot.scrollManual" = "Manual Scroll";
-"shot.scrollAutomatic" = "Automatic Scroll";
+"shot.scrollMode" = "Scrolling capture";
+"shot.scrollManual" = "Manual scroll";
+"shot.scrollAutomatic" = "Automatic scroll";
 "shot.scrollStartAutomatic" = "Start Automatic Scroll (Space)";
 "shot.scrollResumeManual" = "Switch to Manual Scroll (Space)";
 "shot.scrollSave" = "Save";
@@ -114,10 +116,10 @@
 "shot.selectionLock" = "Lock aspect ratio";
 "shot.selectionInvalid" = "Enter a positive whole number of pixels.";
 "shot.selectionFitted %@ %@" = "Fitted to the screenshot: %@ × %@ px";
-"shot.captureWindow" = "Capture Window";
-"shot.captureScreen" = "Capture Whole Screen";
+"shot.captureWindow" = "Window";
+"shot.captureScreen" = "Whole screen";
 "shot.captureHelp" = "Use Quick Actions to adjust a region or mark up, copy, and save a screenshot. Open the editor to keep working. Screenshots require Screen Recording access.";
-"shot.pinMode" = "Pin Screenshot";
+"shot.pinMode" = "Pin screenshot";
 "shot.pinStatic" = "Static";
 "shot.pinDynamic" = "Dynamic";
 "shot.pinStillAction" = "Pin Static";
@@ -130,7 +132,7 @@
 "shot.text" = "Text";
 "shot.textHelp" = "⌃⌥T selects an area and copies the words in it — including text in screenshots, videos and anything else that is only pixels. Recognition runs on this Mac; nothing is uploaded. Automatic follows the system language.";
 "shot.output" = "Output";
-"shot.copyOnSave" = "Copy to clipboard when saving";
+"shot.copyOnSave" = "Copy on save";
 "shot.saveFolder" = "Save folder";
 
 /* Voice. */
@@ -196,10 +198,11 @@
 "mouse.fade" = "Fade";
 "mouse.fadeHelp" = "How long a click stays on screen";
 "mouse.crosshairsCard" = "Crosshairs";
-"mouse.crosshairs" = "Crosshairs through the pointer";
+"mouse.crosshairs" = "Crosshairs";
 "mouse.crosshairsHelp" = "Full-width and full-height lines, for lining things up";
+"mouse.crosshairsColour" = "Colour";
 "mouse.opacity" = "Opacity";
-"mouse.finding" = "Finding the pointer";
+"mouse.finding" = "Find pointer";
 "mouse.findingHelp" = "The shortcut below dims the desk and leaves a circle round the pointer for about a second. This is that circle.";
 "mouse.circle" = "Circle";
 "mouse.circleHelp" = "How much of the screen stays bright around the pointer";
@@ -551,10 +554,19 @@
 "updateError.wrongPayload %@" = "The download did not contain the expected app: %@.";
 
 /* Ruler. */
-"ruler.title" = "Ruler";
-"ruler.measure" = "Measure the Screen";
+"ruler.measure" = "Measure the screen";
 "ruler.help" = "Hover and Plonk measures how far the pointer can travel each way before it meets an edge: the width of a row, the height of a bar, the gap between two things. Two numbers, drawn on the two lines they belong to, because the run across and the run down are separate answers. Drag instead for a straight-line distance. Click copies, Space takes a fresh picture of the screen, Escape finishes. Needs Screen Recording access, the same as a screenshot.";
 "ruler.shortcut" = "Shortcut";
+"ruler.how" = "How it works";
+"ruler.hover" = "Hover";
+"ruler.hoverDoes" = "Nearest edges";
+"ruler.drag" = "Drag";
+"ruler.dragDoes" = "Distance";
+"ruler.click" = "Click";
+"ruler.clickDoes" = "Copy";
+"ruler.space" = "Space";
+"ruler.spaceDoes" = "Refresh";
+"ruler.escDoes" = "Finish";
 "ruler.detection" = "Detection";
 "ruler.sensitivity" = "Edge sensitivity";
 "ruler.sensitivityHelp" = "Lower stops at fainter borders and finds smaller things; higher walks through more before it calls anything an edge.";
@@ -654,7 +666,11 @@
 "tool.mosaic" = "Mosaic";
 
 /* Annotation styles: each tool's default colour and width. */
-"annotation.defaultStyles" = "Default Styles";
+"annotation.defaultStyles" = "Default styles";
+"annotation.regionHighlight" = "Highlight region";
+"annotation.stepNumber" = "Step number";
+"annotation.decrease %@" = "Decrease: %@";
+"annotation.increase %@" = "Increase: %@";
 "annotation.colors" = "Annotation Colors";
 "annotation.widthUnit" = "pt";
 "annotation.pixelUnit" = "px";

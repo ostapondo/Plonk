@@ -11,11 +11,14 @@ struct MousePage: View {
 
     var body: some View {
         PageShell(title: .pageMouse, help: .mousePointerHelp) {
-            clicks
-            crosshairs
-            finding
-            SettingsSection(title: .commonShortcuts, help: .mouseShortcutsHelp) {
-                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "mouse"))
+            Columns {
+                clicks
+            } trailing: {
+                crosshairs
+                finding
+                SettingsSection(title: .commonShortcuts, help: .mouseShortcutsHelp) {
+                    ShortcutRows(model: model, actions: HotkeyAction.owned(by: "mouse"))
+                }
             }
         }
     }
@@ -91,7 +94,7 @@ struct MousePage: View {
                 isOn: model.binding(\.crosshairsEnabled))
             if model.config.crosshairsEnabled {
                 ColorRow(
-                    title: .mouseColour,
+                    title: .mouseCrosshairsColour,
                     fallback: look.tint,
                     following: .mouseColourFollowsZones,
                     custom: .mouseColourCustom,
