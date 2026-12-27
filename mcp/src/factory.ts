@@ -1,8 +1,10 @@
 // Builds a fully-registered Plonk MCP server. Each connected client gets its
 // own instance, so per-session state (clientInfo) stays separate.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { registerCodeMode } from "./codemode/tools.js";
 import { createRequire } from "node:module";
 import { call, type AgentIdentity, type IdentityHolder } from "./api.js";
+import { collect, type PlonkTool } from "./registry.js";
 import { register as registerState } from "./tools/state.js";
 import { register as registerLayouts } from "./tools/layouts.js";
 import { register as registerWorkspaces } from "./tools/workspaces.js";
@@ -17,19 +19,36 @@ import { register as registerUpdate } from "./tools/update.js";
 
 const { version } = createRequire(import.meta.url)("../package.json");
 
-export function createPlonkServer(): McpServer {
+const TOOLS = collect([
+  registerState,
+  registerWorkspaces,
+  registerLayouts,
+  registerZones,
+  registerAwake,
+  registerScreenshot,
+  registerAnnotate,
+  registerText,
+  registerRuler,
+  registerAgents,
+  registerUpdate,
+]);
+
+/** `code` offers the functions to a script the model writes; `tools` offers
+ * each as an MCP tool of its own, for clients that allow or hook tools by name. */
+export type Mode = "code" | "tools";
+
+export function modeFrom(args: string[], env: NodeJS.ProcessEnv): Mode {
+  return args.includes("--tools") || env.PLONK_MCP_MODE === "tools" ? "tools" : "code";
+}
+
+export function registerTool(server: McpServer, tool: PlonkTool): void {
+  server.registerTool(tool.name, { description: tool.description, inputSchema: tool.shape }, tool.handler as never);
+}
+
+export function createPlonkServer(mode: Mode = modeFrom(process.argv, process.env)): McpServer {
   const server = new McpServer({ name: "plonk", version });
-  registerState(server);
-  registerWorkspaces(server);
-  registerLayouts(server);
-  registerZones(server);
-  registerAwake(server);
-  registerScreenshot(server);
-  registerAnnotate(server);
-  registerText(server);
-  registerRuler(server);
-  registerAgents(server);
-  registerUpdate(server);
+  if (mode === "tools") for (const tool of TOOLS) registerTool(server, tool);
+  else registerCodeMode(server, TOOLS);
   return server;
 }
 

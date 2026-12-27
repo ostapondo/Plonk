@@ -4,6 +4,9 @@
 // Default transport is stdio: one process per client, spawned by it.
 // `--http [--port N]` serves Streamable HTTP at http://127.0.0.1:<port>/mcp
 // instead, for clients that cannot spawn a process — several at once.
+//
+// Code mode is the default: a few tools, one of which runs a script. `--tools`
+// (or PLONK_MCP_MODE=tools) offers every function as a tool of its own.
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { BASE, isAppReachable, processIdentityHolder } from "./api.js";
 import { bindClient, createPlonkServer } from "./factory.js";

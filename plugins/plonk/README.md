@@ -8,8 +8,10 @@ Two commands instead of finding a JSON config and restarting the client:
 ```
 
 That registers the MCP server, and Claude Code starts it whenever the plugin is
-enabled. The twenty-two tools then appear scoped as `mcp__plugin_plonk_plonk__*`,
-which matters if you write hooks against them.
+enabled. Three tools then appear, scoped as `mcp__plugin_plonk_plonk__*`:
+`run_code`, `search_api` and `install_update`. That matters if you write hooks
+against them. For one tool per function, see
+[One tool per function](../../docs/agents.md#one-tool-per-function).
 
 ## It needs the app
 
@@ -32,5 +34,5 @@ The zones, workspaces, OCR, keep-awake and voice all work with the MCP server
 switched off; this plugin only adds a fourth way in, next to drag, shortcut and
 voice.
 
-[Tools and arguments](../../docs/agents.md) · [Zones](../../docs/zones.md) ·
+[Functions and arguments](../../docs/agents.md) · [Zones](../../docs/zones.md) ·
 [Workspaces](../../docs/workspaces.md)

@@ -73,8 +73,15 @@ What changed in each release, from a user's side. The commit log has the rest.
   swatch you pick in Quick Actions, the editor or Settings matches the badge
   it draws.
 
+- **Agents use about 80% fewer tokens to load Plonk.** The MCP server now offers
+  three tools instead of twenty-two: an agent writes one short script that calls
+  the same functions, and only what it returns reaches the model. The script runs
+  in a sandbox with no files or network. If you allow, deny or hook Plonk's tools
+  by name, add `--tools` to the server's arguments to get them back.
+
 ### Fixed
 
+- `annotate_screenshot` returns the marked image, as it always said it did.
 - Typing a number that is out of range no longer takes the keyboard away from the
   field, which could save only the first digit of the correction.
 - The update check no longer sends the languages your Mac is set to. It names the

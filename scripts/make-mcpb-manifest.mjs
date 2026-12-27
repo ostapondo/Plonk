@@ -118,7 +118,7 @@ const manifest = {
     "Plonk is a macOS window manager with snap zones you draw yourself and workspaces that reopen your apps on the " +
     "right monitor. This bundle installs its MCP server, which lets an agent do the same things you can: place " +
     "windows, launch a saved workspace, hold sleep off, take a screenshot, read text off the screen with on-device " +
-    "OCR.\n\n" +
+    "OCR. The agent does it by writing one short script, which runs in a sandbox with no files or network.\n\n" +
     "The server is a bridge, not the app. It talks to Plonk over a loopback API on your own Mac, so **Plonk has to " +
     "be installed and running** for the tools to do anything: `brew install --cask ostapondo/plonk/plonk`. Nothing " +
     "leaves the machine — no account, no cloud, no telemetry.",

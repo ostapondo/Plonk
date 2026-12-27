@@ -2,6 +2,24 @@
 
 Rules for the MCP server package. Repo-wide rules live in `../AGENTS.md`.
 
+## Code mode
+
+By default the server offers three tools: `run_code`, `search_api` and
+`install_update`. Everything in `src/tools/*.ts` becomes a function that a script
+calls inside `run_code`; `--tools` offers the same declarations one tool each.
+
+- The list a client loads has a size limit in `test/codemode-tools.test.js`. The
+  `run_code` description carries signatures only; what a function does is in its own
+  description, which `search_api` returns.
+- A new tool needs an entry in `src/codemode/returns.ts`, or a script cannot know
+  what it gets back.
+- Something that quits the app, or that a user should be asked about by name,
+  goes in `DIRECT` in `src/codemode/tools.ts` and stays out of scripts.
+- The sandbox gets JSON strings and host functions, never an object of ours.
+  Do not add `fetch`, files, timers or modules to it, and do not swap it for
+  `node:vm`, which is not a security boundary. A new global needs a line in the
+  test that lists what must not be reachable.
+
 ## Tool descriptions are product surface
 
 The description strings in `src/tools/*.ts` are what AI agents read when

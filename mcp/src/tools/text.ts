@@ -1,8 +1,8 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ToolHost } from "../registry.js";
 import { z } from "zod";
 import { call, INTERACTIVE_TIMEOUT_MS, text } from "../api.js";
 
-export function register(server: McpServer): void {
+export function register(server: ToolHost): void {
   server.tool(
     "extract_text",
     "Read the words off the screen, or off a saved image, and return them as text. Recognition runs on the Mac itself and nothing is uploaded. " +

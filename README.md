@@ -133,7 +133,7 @@ Everything else is in the window.
 | **[Text and ruler](docs/features.md)** | `⌃⌥T` copies words out of pixels, on this Mac. `⌃⌥R` measures in points and pixels |
 | **[Pulse](docs/features.md)** | Keeps the Mac awake by timer, schedule, open app, charging state or process, then hands sleep back |
 | **[Pointer and shortcuts](docs/hotkeys.md)** | Find the cursor, ring clicks, jump displays, list the front app's own shortcuts, run any command by name |
-| **[Voice, CLI and agents](docs/agents.md)** | The same tools from speech, a shell, or twenty-two MCP tools |
+| **[Voice, CLI and agents](docs/agents.md)** | The same tools from speech, a shell, or a script an agent writes over MCP |
 
 Switch off what you do not use in **Settings > General**, under Tools. Off means
 off: its page and its part of the panel go, its shortcuts are released, and

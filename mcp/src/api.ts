@@ -187,6 +187,6 @@ export async function isAppReachable(timeoutMs = 2_000): Promise<boolean> {
 // An `error` key means the app refused or was unreachable; flagging it stops
 // the model from reading the failure as a successful call.
 export const text = (obj: object): CallToolResult => ({
-  content: [{ type: "text", text: JSON.stringify(obj, null, 2) }],
+  content: [{ type: "text", text: JSON.stringify(obj) }],
   ...("error" in obj ? { isError: true } : {}),
 });

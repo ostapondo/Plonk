@@ -1,4 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ToolHost } from "../registry.js";
 import { z } from "zod";
 import { call, text, type LaunchResults } from "../api.js";
 import { workspaceItemsSchema } from "../schemas.js";
@@ -7,7 +7,7 @@ import { workspaceItemsSchema } from "../schemas.js";
 // after 20 seconds per app.
 const LAUNCH_TIMEOUT_MS = 90_000;
 
-export function register(server: McpServer): void {
+export function register(server: ToolHost): void {
   server.tool(
     "save_workspace",
     "Save a workspace: the apps of a desktop setup, where each window goes, and what each app should open. Pass 'items' to describe the arrangement, or omit them to snapshot the windows exactly as they are on screen right now. Saving over an existing name replaces it. Saved workspaces are listed in get_state, with their full contents.",

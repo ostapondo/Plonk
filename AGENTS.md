@@ -7,7 +7,7 @@ Rules for AI agents working in this repo.
 - `App/` — Swift package, the menu bar app. One type per file, files stay under ~300 lines.
 - `docs/design/rules.md` — how the interface is drawn. **Read it before adding or
   changing anything the user sees**: a page, a row, a panel, an icon, a colour.
-- `mcp/` — TypeScript MCP server: `src/server.ts` compiled to `dist/` via `npm run build`. Keep it a thin proxy; logic belongs in the app. Tests are `mcp/test/*.test.js`, run against `dist/` on the Node test runner with no extra dependencies. Tool description rules are in `mcp/AGENTS.md`.
+- `mcp/` — TypeScript MCP server: `src/server.ts` compiled to `dist/` via `npm run build`. Keep it a thin proxy; logic belongs in the app. Tests are `mcp/test/*.test.js`, run against `dist/` on the Node test runner with no extra dependencies. It offers code mode by default, so a tool registered there becomes a function scripts call. Tool description rules are in `mcp/AGENTS.md`.
 - `scripts/build.sh` — the only build entry point.
 
 Inside `App/Sources/plonk/`, the pieces that are easy to get lost in:
@@ -75,7 +75,8 @@ is a module. A new module touches five places, nothing else:
    in `Router.handle` under its own path prefix (e.g. `/zones/*`). Routes that
    cannot answer at once go in a `<Module>Routes` class, as `/shot/*` does.
 4. An MCP tool file `mcp/src/tools/<module>.ts` with a `register(server)`
-   function, called from `createPlonkServer` in `mcp/src/factory.ts`.
+   function, listed in `TOOLS` in `mcp/src/factory.ts`, and what it returns in
+   `mcp/src/codemode/returns.ts`.
    `server.ts` only chooses a transport.
 5. A call to the manager's `apply` in `AppDelegate.applyConfig`.
 
