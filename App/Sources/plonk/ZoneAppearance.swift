@@ -7,7 +7,7 @@ struct ZoneAppearance: Equatable {
     /// window that lands there.
     var gap: CGFloat = 0
     var opacity: CGFloat = 1
-    /// nil follows the system accent colour.
+    /// One colour for the whole overlay. Nil gives each zone its own.
     var color: NSColor?
     var showNumbers = true
 
@@ -17,8 +17,9 @@ struct ZoneAppearance: Equatable {
     init(_ config: Config) {
         gap = CGFloat(config.zoneGap)
         opacity = CGFloat(config.zoneOpacity)
-        // Falls back to the app's accent, which itself falls back to the
-        // system one, so the overlay is part of the theme.
+        // Falls back to the accent, so the overlay is part of the theme, but
+        // only to one that was chosen: matching the system accent leaves each
+        // zone the colour of its number.
         color =
             Self.color(fromHex: config.zoneColorHex)
             ?? Self.color(fromHex: config.appearance.accentHex)
@@ -67,28 +68,47 @@ struct ZonePaint: Equatable {
     let ink: NSColor
     /// Nil for a zone that is not the target.
     let outline: NSColor?
+    /// The line round the outline, so a white one is seen on a white desktop.
+    let edge: NSColor?
 
     static let outlineWidth: CGFloat = 3
 
     init(tint: NSColor, opacity: CGFloat, target: Bool) {
         let strength = max(0, min(opacity, 1))
-        fill = tint.withAlphaComponent((target ? 0.96 : 0.8) * strength)
         // The zone colours all carry white. One the user picked may not.
-        let ink = Self.ink(on: tint)
-        self.ink = ink.withAlphaComponent(target ? 1 : 0.85)
+        ink = Self.ink(on: tint)
+        let away: NSColor = ink == .white ? .black : .white
         outline = target ? ink : nil
+        edge = target ? away.withAlphaComponent(0.6) : nil
+        guard !target else {
+            fill = tint.withAlphaComponent(0.96 * strength)
+            return
+        }
+        // The rest let some of the desktop through, and stand back from the
+        // target in shade rather than in how well they read: away from the
+        // ink, so that the small text holds over a white desktop too.
+        fill = (tint.usingColorSpace(.sRGB)?.blended(withFraction: 0.25, of: away) ?? tint)
+            .withAlphaComponent(0.88 * strength)
     }
 
     /// White, unless the colour is too light for large white text.
     static func ink(on tint: NSColor) -> NSColor {
-        guard let rgb = tint.usingColorSpace(.sRGB) else { return .white }
+        contrast(.white, tint) >= 3 ? .white : NSColor(srgbRed: 0.09, green: 0.09, blue: 0.09, alpha: 1)
+    }
+
+    /// WCAG's contrast ratio of two opaque colours.
+    static func contrast(_ one: NSColor, _ other: NSColor) -> CGFloat {
+        let (a, b) = (luminance(one), luminance(other))
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
+
+    private static func luminance(_ color: NSColor) -> CGFloat {
+        guard let rgb = color.usingColorSpace(.sRGB) else { return 0 }
         func linear(_ value: CGFloat) -> CGFloat {
             value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
         }
-        let light =
-            0.2126 * linear(rgb.redComponent) + 0.7152 * linear(rgb.greenComponent)
+        return 0.2126 * linear(rgb.redComponent) + 0.7152 * linear(rgb.greenComponent)
             + 0.0722 * linear(rgb.blueComponent)
-        return 1.05 / (light + 0.05) >= 3 ? .white : NSColor(srgbRed: 0.09, green: 0.09, blue: 0.09, alpha: 1)
     }
 }
 
