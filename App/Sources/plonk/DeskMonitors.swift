@@ -11,7 +11,6 @@ import SwiftUI
 struct DeskMonitors: View {
     @ObservedObject var model: AppModel
     let items: [WorkspaceItem]
-    @Environment(\.colorScheme) private var scheme
 
     /// The monitors this desk touches, in display order. A window saved without
     /// a screen belongs to the main one, which is where it will be put back.
@@ -20,15 +19,11 @@ struct DeskMonitors: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 5) {
-            if screens.isEmpty {
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(Color.primary.opacity(0.06))
-            }
-            ForEach(screens, id: \.self) { screen in
-                monitor(screen)
-            }
+        HStack(spacing: 8) {
+            if screens.isEmpty { Color.clear.well(radius: 8) }
+            ForEach(screens, id: \.self) { monitor($0) }
         }
+        .accessibilityHidden(true)
     }
 
     private func monitor(_ screen: Int) -> some View {
@@ -36,26 +31,20 @@ struct DeskMonitors: View {
         let set = model.zones(onScreen: screen)
         return GeometryReader { geo in
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(Color.primary.opacity(0.06))
                 ForEach(Array(windows.enumerated()), id: \.offset) { _, window in
                     tile(window, set: set, in: geo.size)
                 }
             }
         }
-        // Shaped like a screen rather than stretched to whatever is left: a bar
-        // the width of the card reads as a colour swatch, not as a monitor.
-        .aspectRatio(16.0 / 10, contentMode: .fit)
+        .padding(4)
+        .well(radius: 8)
     }
 
     private func tile(_ window: WorkspaceItem, set: [ZoneRect], in size: CGSize) -> some View {
         let frame = FracRect(window.x, window.y, window.w, window.h)
         let zone = ZoneGeometry.nearest(to: frame, in: set)
         return RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .fill(
-                zone.map { AnyShapeStyle(Ink.zoneGradient($0)) }
-                    ?? AnyShapeStyle(Color.primary.opacity(0.18))
-            )
+            .fill(zone.map { Ink.zone($0) } ?? Ink.switchOff)
             .frame(
                 width: max(window.w * size.width - 3, 2),
                 height: max(window.h * size.height - 3, 2)

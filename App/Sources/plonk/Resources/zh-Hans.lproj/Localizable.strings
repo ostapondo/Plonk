@@ -278,17 +278,14 @@
 "capture.screen" = "屏幕";
 
 /* Home. */
-"home.ready" = "一切就绪";
-"home.headline" = "多个窗口，一键排布。";
-"home.tagline" = "通过快捷键、菜单栏或连接本地 API 的 Agent 移动窗口、保存布局和恢复布局。";
+"home.headline" = "多个窗口，\n一键排布";
 "home.showZones" = "显示分屏";
-"home.editZonesButton" = "编辑分屏";
 "home.quickActions" = "快捷功能";
 "home.captureRegion" = "区域截图";
 "home.editZones" = "编辑分屏";
 "home.awakeOn" = "正在保持唤醒";
 "home.keepAwake" = "保持唤醒";
-"home.whatIsOn" = "当前设置";
+"home.whatIsOn" = "当前状态";
 "home.hotkeys" = "快捷键";
 "home.hotkeysDetail" = "⌃⌥ 加方向键、字母键或 Return";
 "home.hotkeysTaken %@" = "被其他应用占用的快捷键：%@";
@@ -298,7 +295,6 @@
 "home.keepAwakePaused" = "已暂停（使用电池）";
 "home.launchAtLogin" = "登录时启动";
 "home.launchAtLoginDetail" = "登录 Mac 时自动启动 Plonk。";
-"home.privacy" = "所有功能都在本机运行，无需账号或云服务，也不收集遥测数据。";
 "home.edgeSnapping" = "边缘贴靠";
 "home.rectangleTitle" = "此 Mac 已安装 Rectangle";
 "home.rectangleDetail" = "可以直接导入半屏、四角、最大化、居中、还原位置的快捷键和窗口间距。不会导入等分及其他固定网格在 Plonk 中由分屏布局实现。";
@@ -399,9 +395,9 @@
 "home.onlySelectedDrives" = "仅选定的 Agent 可以控制";
 "home.listening" = "监听中";
 "home.token" = "Token";
-"home.tokenStored" = "只有所有者有权访问";
+"home.tokenStored" = "只有所有者有权访问此文件";
 "home.reveal" = "显示";
-"home.loopbackOnly" = "本地 API 仅在回环地址上接受连接，拒绝来自浏览器的请求。API 通信仅限本机。";
+"home.loopbackOnly" = "本地 API 仅在回环地址上接受连接，拒绝来自浏览器的请求。所有功能都在本机运行，无需账号或云服务，也不收集遥测数据。";
 
 /* The first three steps, shown on Home until they are done. */
 "start.title" = "快速上手";
@@ -421,18 +417,20 @@
 "start.showZones" = "显示分屏";
 "start.copied" = "已复制";
 "start.copyCommand" = "复制命令";
+"start.done" = "已完成";
+"start.toDo" = "待完成";
 "start.how" = "查看方法";
 
 /* Workspaces. */
 "workspaces.grantAccessibility" = "请前往系统设置 → 隐私与安全性 → 辅助功能授予权限，然后重新启动 Plonk。";
 "workspaces.name" = "工作区名称";
-"workspaces.saveWhatIsOnScreen" = "保存当前窗口布局";
-"workspaces.saveHelp" = "输入名称并点按保存。Plonk 将记录每个已打开窗口的位置、所属应用和所在显示器。";
+"workspaces.saveHelp" = "输入名称并点按保存。Plonk 将记录每个已打开窗口的位置、所属应用和所在显示器。启动时窗口会先出现，随后移动到位。";
 "workspaces.none" = "尚无工作区。打开并排布所需的应用窗口，然后在上方保存。启动工作区时会打开缺少的应用，并恢复各窗口的位置。";
-"workspaces.listHelp" = "应用窗口会先打开，随后移到指定位置。";
 "workspaces.hideWindows" = "隐藏窗口";
 "workspaces.showWindows" = "显示窗口";
 "workspaces.launch" = "启动";
+"workspaces.launchNamed %@" = "启动%@";
+"workspaces.moreFor %@" = "%@的更多操作";
 "workspaces.launchOnMonitor" = "在指定显示器上启动";
 "workspaces.rename" = "重命名";
 "workspaces.recapture" = "用当前布局覆盖";
@@ -568,6 +566,8 @@
 "rules.none" = "尚未添加应用窗口放置规则。";
 "rules.thisScreen" = "应用打开时所在的屏幕";
 "rules.screenAway" = "尚未连接的显示器";
+"rules.zone" = "分屏";
+"rules.screen" = "显示器";
 "rules.remove" = "移除此规则";
 
 /* Zone sets: the picker, the canvas at the top of the Zones page, and the

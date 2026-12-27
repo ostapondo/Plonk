@@ -7,10 +7,8 @@ import Foundation
 extension LocalizedStringResource {
     static let workspacesGrantAccessibility = Self.key("workspaces.grantAccessibility")
     static let workspacesName = Self.key("workspaces.name")
-    static let workspacesSaveWhatIsOnScreen = Self.key("workspaces.saveWhatIsOnScreen")
     static let workspacesSaveHelp = Self.key("workspaces.saveHelp")
     static let workspacesNone = Self.key("workspaces.none")
-    static let workspacesListHelp = Self.key("workspaces.listHelp")
     static let workspacesHideWindows = Self.key("workspaces.hideWindows")
     static let workspacesShowWindows = Self.key("workspaces.showWindows")
     static let workspacesLaunch = Self.key("workspaces.launch")
@@ -24,6 +22,14 @@ extension LocalizedStringResource {
     static let workspacesOpenWithHint = Self.key("workspaces.openWithHint")
     static let workspacesArguments = Self.key("workspaces.arguments")
     static let workspacesArgumentsHint = Self.key("workspaces.argumentsHint")
+
+    static func workspacesLaunchNamed(_ name: String) -> LocalizedStringResource {
+        Self.key("workspaces.launchNamed \(name)")
+    }
+
+    static func workspacesMoreFor(_ name: String) -> LocalizedStringResource {
+        Self.key("workspaces.moreFor \(name)")
+    }
 
     static func workspacesMainDisplay(_ size: String) -> LocalizedStringResource {
         Self.key("workspaces.mainDisplay \(size)")

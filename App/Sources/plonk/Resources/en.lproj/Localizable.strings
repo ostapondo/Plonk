@@ -285,17 +285,14 @@
 "capture.screen" = "screen";
 
 /* Home. */
-"home.ready" = "EVERYTHING READY";
-"home.headline" = "Ten windows,\none keystroke.";
-"home.tagline" = "Snap, save and restore layouts — from the keyboard, the menu bar, or an agent talking to the local API.";
+"home.headline" = "Ten windows,\none keystroke";
 "home.showZones" = "Show zones";
-"home.editZonesButton" = "Edit zones";
 "home.quickActions" = "Quick actions";
 "home.captureRegion" = "Capture region";
 "home.editZones" = "Edit zones";
 "home.awakeOn" = "Awake: on";
 "home.keepAwake" = "Keep awake";
-"home.whatIsOn" = "What is on";
+"home.whatIsOn" = "On now";
 "home.hotkeys" = "Hotkeys";
 "home.hotkeysDetail" = "⌃⌥ with an arrow, a letter or Return";
 "home.hotkeysTaken %@" = "Taken by another app: %@";
@@ -305,7 +302,6 @@
 "home.keepAwakePaused" = "Paused: on battery";
 "home.launchAtLogin" = "Launch at login";
 "home.launchAtLoginDetail" = "Plonk starts automatically when you log in";
-"home.privacy" = "Everything runs on this Mac. No account, no cloud, no telemetry.";
 "home.edgeSnapping" = "Edge snapping";
 "home.rectangleTitle" = "Rectangle is set up on this Mac";
 "home.rectangleDetail" = "Its halves, corners, maximize, centre, restore and window gap can come across as they are. Thirds and the rest of the fixed grid are zone sets here, so those are left alone.";
@@ -403,12 +399,12 @@
 "home.setOneUp" = "Set one up";
 "home.driving" = "driving";
 "home.idle" = "idle";
-"home.onlySelectedDrives" = "Only the selected agent may drive";
+"home.onlySelectedDrives" = "Active agent only";
 "home.listening" = "listening";
 "home.token" = "Token";
-"home.tokenStored" = "stored with owner-only permissions";
+"home.tokenStored" = "Stored with owner-only permissions";
 "home.reveal" = "Reveal";
-"home.loopbackOnly" = "Loopback only. Browser requests are refused, and nothing leaves this Mac.";
+"home.loopbackOnly" = "Loopback only. Browser requests are refused. Everything runs on this Mac: no account, no cloud, no telemetry.";
 
 /* The first three steps, shown on Home until they are done. */
 "start.title" = "Getting started";
@@ -428,23 +424,25 @@
 "start.showZones" = "Show zones";
 "start.copied" = "Copied";
 "start.copyCommand" = "Copy command";
+"start.done" = "Done";
+"start.toDo" = "To do";
 "start.how" = "How";
 
 /* Workspaces. */
 "workspaces.grantAccessibility" = "Grant Accessibility access: System Settings, Privacy & Security, Accessibility. Then relaunch Plonk.";
 "workspaces.name" = "Workspace name";
-"workspaces.saveWhatIsOnScreen" = "Save What Is On Screen";
-"workspaces.saveHelp" = "Type a name and press Save. Every open window is captured with the app it belongs to and the monitor it sits on.";
+"workspaces.saveHelp" = "Type a name and press Save. Every open window is captured with the app it belongs to and the monitor it sits on. On launch windows appear first and move into place a moment later.";
 "workspaces.none" = "No workspaces yet. Open the apps you want, arrange them, and save above. Launching a workspace opens whatever is missing and puts every window back.";
-"workspaces.listHelp" = "Apps cannot be opened straight into position, so windows appear first and are moved a moment later.";
 "workspaces.hideWindows" = "Hide the windows";
 "workspaces.showWindows" = "Show the windows";
 "workspaces.launch" = "Launch";
-"workspaces.launchOnMonitor" = "Launch on Monitor";
+"workspaces.launchNamed %@" = "Launch %@";
+"workspaces.moreFor %@" = "More for %@";
+"workspaces.launchOnMonitor" = "Launch on monitor";
 "workspaces.rename" = "Rename";
-"workspaces.recapture" = "Recapture from Screen";
-"workspaces.moveExisting" = "Move Windows That Are Already Open";
-"workspaces.mainDisplay %@" = "Main Display (%@)";
+"workspaces.recapture" = "Recapture from screen";
+"workspaces.moveExisting" = "Move windows that are already open";
+"workspaces.mainDisplay %@" = "Main display (%@)";
 "workspaces.display %lld %@" = "Display %1$lld (%2$@)";
 "workspaces.openWith" = "What this app should open";
 "workspaces.remove" = "Remove from this workspace";
@@ -575,6 +573,8 @@
 "rules.none" = "No rules yet — no app is pinned to a zone.";
 "rules.thisScreen" = "The screen it opens on";
 "rules.screenAway" = "A screen that is not attached";
+"rules.zone" = "Zone";
+"rules.screen" = "Screen";
 "rules.remove" = "Remove this rule";
 
 /* Zone sets: the picker, the canvas at the top of the Zones page, and the
