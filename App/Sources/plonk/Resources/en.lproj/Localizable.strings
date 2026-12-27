@@ -61,7 +61,7 @@
 "awake.appsHelp" = "Runs while any of the apps below is open, and stops when the last one quits";
 "awake.noApps" = "No apps yet";
 "awake.addApp" = "Add an app";
-"awake.addRunning" = "Running";
+"awake.addRunning" = "Running app";
 "awake.unnamed" = "Unnamed";
 "awake.prompt" = "Watch";
 "awake.remove" = "Stop watching";
@@ -228,7 +228,7 @@
 "shortcut.maximize" = "Maximize";
 "shortcut.center" = "Center";
 "shortcut.flashZones" = "Show the zones, and hold to click one";
-"shortcut.captureRegion" = "Capture a region";
+"shortcut.captureRegion" = "Capture region";
 "shortcut.captureText" = "Copy text from a region";
 "shortcut.pushToTalk" = "Push to talk";
 "shortcut.putItBack" = "Put it back";
@@ -342,9 +342,9 @@
 "zones.focus" = "Move between windows";
 "zones.focusHelp" = "Focus follows the layout instead of the order things were last used: step to the window that is actually to the left, or cycle through the ones stacked in a zone.";
 "zones.restoreOnDisplayChange" = "Restore on reconnect";
-"zones.restoreOnDisplayChangeDetail" = "Windows Plonk placed return to the same spot on the same monitor when one is plugged in or unplugged";
+"zones.restoreOnDisplayChangeDetail" = "Windows Plonk placed return to the same spot on the same display when one is plugged in or unplugged";
 "zones.restoreEveryWindow" = "Restore every window";
-"zones.restoreEveryWindowDetail" = "Not only the windows Plonk placed. Where each one on screen sits is noted as it moves, per set of monitors, and put back when that set returns. Ignored apps stay where they are";
+"zones.restoreEveryWindowDetail" = "Not only the windows Plonk placed. Where each one on screen sits is noted as it moves, per set of displays, and put back when that set returns. Ignored apps stay where they are";
 "zones.placeNewWindows" = "New windows to last zone";
 "zones.placeNewWindowsDetail" = "Once an app's window has been put in a zone, its next ordinary window lands there too; dialogs and panels stay where they open. Forgotten when Plonk quits";
 "zones.autoFill" = "Fill empty zones";
@@ -360,7 +360,7 @@
 "zones.useTheAccent" = "Use the accent";
 "zones.numberTheZones" = "Number the zones";
 "zones.everyMonitor" = "Show on all screens";
-"zones.everyMonitorDetail" = "While dragging, every monitor shows its zones, not only the one under the cursor";
+"zones.everyMonitorDetail" = "While dragging, every screen shows its zones, not only the one under the cursor";
 "zones.edgeSpanning" = "Edge spanning";
 "zones.edgeSpanningHelp" = "How near the line between two zones covers both, without holding anything. 0 turns it off";
 "zones.grabAnywhere" = "Grab anywhere";
@@ -431,14 +431,14 @@
 /* Workspaces. */
 "workspaces.grantAccessibility" = "Grant Accessibility access: System Settings, Privacy & Security, Accessibility. Then relaunch Plonk.";
 "workspaces.name" = "Workspace name";
-"workspaces.saveHelp" = "Type a name and press Save. Every open window is captured with the app it belongs to and the monitor it sits on. On launch windows appear first and move into place a moment later.";
+"workspaces.saveHelp" = "Type a name and press Save. Every open window is captured with the app it belongs to and the display it sits on. On launch windows appear first and move into place a moment later.";
 "workspaces.none" = "No workspaces yet. Open the apps you want, arrange them, and save above. Launching a workspace opens whatever is missing and puts every window back.";
 "workspaces.hideWindows" = "Hide the windows";
 "workspaces.showWindows" = "Show the windows";
 "workspaces.launch" = "Launch";
 "workspaces.launchNamed %@" = "Launch %@";
 "workspaces.moreFor %@" = "More for %@";
-"workspaces.launchOnMonitor" = "Launch on monitor";
+"workspaces.launchOnMonitor" = "Launch on display";
 "workspaces.rename" = "Rename";
 "workspaces.recapture" = "Recapture from screen";
 "workspaces.moveExisting" = "Move windows that are already open";
@@ -463,7 +463,7 @@
 "app.needsAttention" = "Needs attention";
 "app.grantNamed %@" = "Grant %@";
 "app.openWorkspace %@" = "Open %@ in Workspaces";
-"app.reportBug" = "Report a Bug";
+"app.reportBug" = "Report a bug";
 "app.accessibility" = "Accessibility";
 "app.screenRecording" = "Screen Recording";
 
@@ -512,7 +512,7 @@
 "menu.sendTo %@" = "Send %@ to";
 "menu.sendToZone %@ %lld" = "Send %1$@ to zone %2$lld";
 "menu.noWindow" = "No window in front";
-"menu.excluded %@" = "%@ is excluded";
+"menu.excluded %@" = "%@ is ignored";
 "menu.text" = "Text";
 "menu.awake" = "Awake";
 "menu.on" = "On";
@@ -583,8 +583,8 @@
 "excluded.addApp" = "Add app";
 "excluded.add" = "Add";
 "excluded.matchedAnywhere" = "matched anywhere in an app's name or bundle id";
-"excluded.stopExcluding" = "Stop excluding this";
-"excluded.prompt" = "Exclude";
+"excluded.stopExcluding" = "Stop ignoring this";
+"excluded.prompt" = "Ignore";
 
 /* Where apps open: the rules list on the Zones page. */
 "rules.none" = "None";
@@ -603,7 +603,7 @@
 "zoneSet.quarters" = "Quarters";
 "zoneSet.priority" = "Priority";
 "zoneSet.custom" = "Custom";
-"zoneSet.emptyState" = "Create a layout or duplicate a template to get started";
+"zoneSet.emptyState" = "Make a set of your own, or duplicate a template";
 "zoneSet.edgeSnappingSubtitle" = "Halves, quarters and maximize at screen edges";
 "zoneSet.nameField" = "Name";
 "zoneSet.showOnScreen" = "Show on the selected screen";
@@ -619,7 +619,7 @@
 "zoneSet.zoneFacts %@ %@ %lld" = "%1$@ · %2$@ · gap %3$lld pt";
 "zoneSet.edgeHint" = "Windows dropped near an edge fill that half of the screen.";
 "zoneSet.preview" = "Preview";
-"zoneSet.previewHelp" = "Flash every screen's layout on the screens themselves";
+"zoneSet.previewHelp" = "Flash every screen's zone set on the screens themselves";
 "zoneSet.duplicate" = "Duplicate";
 "zoneSet.edit" = "Edit";
 "zoneSet.manage" = "Manage";
@@ -635,19 +635,19 @@
 "zoneSet.hintClose" = "close";
 
 /* The fullscreen zone editor. */
-"zoneEditor.name" = "Layout name";
+"zoneEditor.name" = "Set name";
 "zoneEditor.split" = "Split: click a zone to cut it into top and bottom, right-click (or ⇧-click) to cut it into left and right.";
 "zoneEditor.resize" = "Resize: drag a border or handle, and the neighboring zones follow. Dividers are pulled onto halves, thirds and quarters when they come close, and stay exactly where you drop them otherwise.";
 "zoneEditor.delete" = "Delete: ✕ removes a zone and neighbors fill the space.";
 "zoneEditor.deleteZone %lld" = "Delete zone %lld";
 "zoneEditor.keyboard" = "Keyboard: ⇥ selects, arrows move, ⇧arrows resize, S splits, ⇧S splits vertically, ⌫ deletes.";
-"zoneEditor.saveAndApply" = "Save & Apply";
+"zoneEditor.saveAndApply" = "Save and apply";
 "zoneEditor.gap" = "Gap";
 "zoneEditor.gapDefault %lld" = "Default (%lld pt)";
 "zoneEditor.gapOwn" = "Own";
 "zoneEditor.names" = "Names";
 "zoneEditor.namesHelp" = "Optional. A named zone can be spoken to and named to an agent: \"put this in chat\". The number still works, so a name cannot be one.";
-"zoneEditor.nameTaken %@" = "A layout named \"%@\" already exists.";
+"zoneEditor.nameTaken %@" = "A set named \"%@\" already exists.";
 "zoneEditor.nameUsedTwice %@" = "Two zones are called \"%@\". Give one of them another name.";
 "zoneEditor.nameIsANumber %@" = "\"%@\" cannot be a name: a number already means the zone in that place.";
 
@@ -750,7 +750,7 @@
 "hud.rectangleTook %@" = "Rectangle's shortcuts are in. Keys taken from %@";
 "hud.rectangleLeftBehind %@" = "Rectangle's shortcuts are in. Not these: %@";
 "hud.rectangleTookAndLeft %@ %@" = "Rectangle's shortcuts are in. Keys taken from %1$@; not imported: %2$@";
-"hud.rectangleUrlsOff" = "Answering rectangle:// URLs is off, on the Shortcuts page";
+"hud.rectangleUrlsOff" = "Answering rectangle:// URLs is off, on the Keyboard page";
 "hud.rectangleNoneMatched %@" = "Nothing in Rectangle's setup has a counterpart here: %@";
 "hud.urlUnreadable" = "That URL named no action";
 "hud.urlUnknown %@" = "Nothing here is called %@";

@@ -54,7 +54,7 @@
 "awake.appsHelp" = "只要下列应用中有一个在运行，就保持唤醒。最后一个应用退出后关闭。";
 "awake.noApps" = "尚未添加任何应用";
 "awake.addApp" = "添加应用";
-"awake.addRunning" = "正在运行";
+"awake.addRunning" = "正在运行的应用";
 "awake.unnamed" = "未命名";
 "awake.prompt" = "监视";
 "awake.remove" = "停止监视";
@@ -505,7 +505,7 @@
 "menu.sendTo %@" = "将 %@ 发送到";
 "menu.sendToZone %@ %lld" = "将 %1$@ 发送到分屏 %2$lld";
 "menu.noWindow" = "前台没有窗口";
-"menu.excluded %@" = "%@ 已排除";
+"menu.excluded %@" = "已忽略 %@";
 "menu.text" = "文本";
 "menu.awake" = "保持唤醒";
 "menu.on" = "开";
@@ -576,8 +576,8 @@
 "excluded.addApp" = "添加应用";
 "excluded.add" = "添加";
 "excluded.matchedAnywhere" = "匹配应用名称或包标识符中的任意部分";
-"excluded.stopExcluding" = "从排除列表移除";
-"excluded.prompt" = "排除";
+"excluded.stopExcluding" = "从忽略列表移除";
+"excluded.prompt" = "忽略";
 
 /* Where apps open: the rules list on the Zones page. */
 "rules.none" = "无";

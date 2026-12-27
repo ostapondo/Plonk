@@ -145,7 +145,7 @@ func drawEditor(at t: Double, alpha: CGFloat, in ctx: CGContext) {
         let press = pulse(t, 3.85, 3.95, 4.05, 4.15)
         fill(save, Ink.accent.withAlphaComponent(0.92 - 0.25 * press), radius: 9, in: ctx)
         text(
-            "Save & Apply", at: CGPoint(x: save.midX, y: save.midY - 6), size: 14.5,
+            "Save and apply", at: CGPoint(x: save.midX, y: save.midY - 6), size: 14.5,
             color: .white, weight: .semibold, align: .centre, in: ctx)
     }
 }
