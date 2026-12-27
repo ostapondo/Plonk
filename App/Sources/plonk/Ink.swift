@@ -50,7 +50,7 @@ enum Ink {
     /// Around something small that needs an outline: a key cap, a well.
     static let line = adaptive(dark: rgb(0xEDEDEB, 0.18), light: rgb(0x171717, 0.20))
     /// Around glass and controls.
-    static let edge = adaptive(dark: rgb(0xFFFFFF, 0.20), light: rgb(0xFFFFFF, 0.85))
+    static let edge = adaptive(dark: rgb(0xFFFFFF, 0.20), light: rgb(0x171717, 0.14))
 
     // MARK: Controls
 
