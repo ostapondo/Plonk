@@ -7,7 +7,7 @@ shortcuts, voice and agents — native, local and modular.<br>
 
 <p align="center">
   <img alt="Version" src="https://img.shields.io/github/v/release/ostapondo/Plonk?style=flat-square&color=8b5cf6&label=version">
-  <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-3a6bff?style=flat-square">
+  <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-3a6bff?style=flat-square">
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-ff4f81?style=flat-square">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-0-12d3a4?style=flat-square">
   <img alt="MIT" src="https://img.shields.io/badge/license-MIT-ffc531?style=flat-square">
@@ -53,7 +53,7 @@ between minor versions. [CHANGELOG.md](CHANGELOG.md) says what moved.
 
 ## Install
 
-macOS 13 or newer, Apple silicon.
+macOS 15 or newer, Apple silicon.
 
 ```sh
 brew install --cask ostapondo/plonk/plonk

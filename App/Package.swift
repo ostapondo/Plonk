@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "plonk",
     defaultLocalization: "en",
-    platforms: [.macOS(.v13)],
+    platforms: [.macOS(.v15)],
     targets: [
         .executableTarget(
             name: "plonk",
