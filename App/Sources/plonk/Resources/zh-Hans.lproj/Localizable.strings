@@ -307,6 +307,7 @@
 "home.rectangleMore" = "查看可导入的设置";
 
 /* Zones: the page, and the tuning below it. */
+"zones.behavior" = "行为";
 "zones.dragging" = "拖动";
 "zones.draggingHelp" = "拖动时按住修饰键，可在两种拖动模式之间临时切换。同时按住 ⌘，可让窗口横跨拖动起点和鼠标所在的两个分屏。";
 "zones.dragToSnap" = "拖动贴靠";
@@ -319,34 +320,30 @@
 "zones.modifierOption" = "⌥ Option";
 "zones.modifierCommand" = "⌘ Command";
 "zones.modifierControl" = "⌃ Control";
-"zones.shakeToSnap" = "摇晃窗口以显示分屏";
+"zones.shakeToSnap" = "摇晃以显示分屏";
 "zones.shakeToSnapDetail" = "拖动时左右晃动窗口，无需按住修饰键即可显示分屏。";
-"zones.presets" = "半屏、四分之一屏等";
-"zones.displaysAndSize" = "跨显示器移动与调整大小";
+"zones.presets" = "放置窗口";
+"zones.displaysAndSize" = "显示器与大小";
 "zones.displaysAndSizeHelp" = "移到另一台显示器时，目标布局中有相同编号的分屏就沿用该分屏，否则保留窗口在屏幕上所占的比例。放大和缩小以窗口中心为基准，将宽和高各调整 30 点。已贴在屏幕边缘的一侧会保持原位。";
-"zones.keys" = "快捷键";
-"zones.cycleHalves" = "重复按半屏快捷键可循环调整尺寸";
+"zones.cycleHalves" = "重复按键循环宽度";
 "zones.cycleHalvesDetail" = "再按 ⌃⌥←，窗口会依次占据左侧三分之二、左侧三分之一，再回到左半屏。其他三个方向也可这样切换。";
-"zones.numbered" = "编号分屏";
+"zones.numbered" = "按编号放置";
 "zones.numberedHelp" = "分屏编号显示在最前方窗口所在的屏幕上。按住第一个快捷键可保持显示分屏，此时点击分屏或按下其数字键，即可移动最前方窗口。⌃⌥0 将窗口恢复到首次被 Plonk 移动前的位置和大小。点击快捷键字段后可录入组合键，按 Esc 取消，按 Delete 解除绑定。";
-"zones.switching" = "切换分屏布局";
+"zones.switching" = "分屏布局";
 "zones.switchingHelp" = "将列表中对应位置的分屏布局应用到鼠标所在的屏幕。已在编号分屏中的窗口会移到新布局中相同编号的位置。最后一个快捷键会打开布局列表，可在其中选取布局或打开编辑器。";
 "zones.focus" = "在窗口之间切换";
 "zones.focusHelp" = "焦点按窗口的实际位置切换。你可以切换到左侧的窗口，也可以在同一分屏内的多个窗口之间循环切换。";
-"zones.desktopChanges" = "显示器变化时";
-"zones.restoreOnDisplayChange" = "显示器变化后恢复窗口位置";
+"zones.restoreOnDisplayChange" = "重新连接后恢复";
 "zones.restoreOnDisplayChangeDetail" = "接入或拔掉显示器后，Plonk 排布过的窗口会回到原显示器上的原位置。";
-"zones.restoreEveryWindow" = "恢复所有窗口的位置";
-"zones.restoreEveryWindowDetail" = "按显示器组合记录屏幕上每个窗口移动后的位置。当相同的显示器组合再次出现时恢复这些位置。排除列表中的应用不受影响。";
-"zones.placeNewWindows" = "新窗口沿用同一应用上次的分屏";
+"zones.restoreEveryWindow" = "恢复所有窗口";
+"zones.restoreEveryWindowDetail" = "不只恢复 Plonk 排布过的窗口。按显示器组合记录屏幕上每个窗口移动后的位置，当相同的显示器组合再次出现时恢复。忽略的应用不受影响。";
+"zones.placeNewWindows" = "新窗口沿用上次分屏";
 "zones.placeNewWindowsDetail" = "应用窗口被放入分屏后，该应用接下来打开的普通窗口也会进入同一分屏。对话框和面板保持原位。退出 Plonk 后清除这项记录。";
-"zones.autoFill" = "用新窗口填充空分屏";
+"zones.autoFill" = "填充空分屏";
 "zones.autoFillDetail" = "如果新窗口所在的显示器有空分屏，就将窗口放入第一个空分屏。应用规则和上次使用的分屏优先。对话框和面板保持原位。";
-"zones.pageHelp" = "绘制你需要的分屏，再通过拖动、快捷键或语音把窗口放进去。";
 "zones.shortcutsHelp" = "点击快捷键可修改，按 Delete 解除绑定。";
-"zones.overlay" = "分屏遮罩";
-"zones.overlayHelp" = "贴靠后的窗口四周会留出指定间距。鼠标靠近两个分屏的分界线时，可以直接让窗口横跨两个分屏，无需按键。设为 0 可关闭跨分屏贴靠。";
-"zones.gap" = "默认间距";
+"zones.overlay" = "外观";
+"zones.gap" = "间距";
 "zones.gapHelp" = "窗口贴靠后四周保留的空间。可在编辑器中为单个布局另设间距。";
 "zones.opacity" = "不透明度";
 "zones.colour" = "颜色";
@@ -354,21 +351,22 @@
 "zones.colourCustom" = "自定义颜色";
 "zones.useTheAccent" = "使用强调色";
 "zones.numberTheZones" = "显示分屏编号";
-"zones.everyMonitor" = "拖动时显示所有显示器的分屏";
+"zones.everyMonitor" = "在所有显示器上显示";
+"zones.everyMonitorDetail" = "拖动时，所有显示器都会显示分屏，而不只是鼠标所在的显示器。";
 "zones.edgeSpanning" = "跨分屏贴靠";
-"zones.edgeSpanningHelp" = "鼠标距分界线多近时可贴靠两个分屏。设为 0 可关闭。";
-"zones.grabMove" = "从窗口任意位置拖动";
-"zones.grabMoveHelp" = "此功能默认关闭，因为许多 Mac 应用已将 Option 拖动用于复制图层或文件等操作。排除列表中的应用不受影响。拖动时按住分屏修饰键，仍可正常显示分屏。";
-"zones.grabAnywhere" = "从窗口任意位置移动";
-"zones.grabAnywhereDetail" = "按住指定键，即可从窗口内任意位置拖动，无需抓住标题栏。";
-"zones.hold" = "按住";
+"zones.edgeSpanningHelp" = "鼠标距分界线多近时可贴靠两个分屏，无需按键。设为 0 可关闭。";
+"zones.grabAnywhere" = "从任意位置拖动";
+"zones.grabAnywhereDetail" = "按住指定键，即可从窗口内任意位置拖动，无需抓住标题栏。此功能默认关闭，因为许多 Mac 应用已将 Option 拖动用于复制文件等操作。忽略的应用不受影响。拖动时按住分屏修饰键，仍可正常显示分屏。";
+"zones.hold" = "拖动按键";
 "zones.rightDragResizes" = "用右键拖动调整大小";
 "zones.rightDragResizesDetail" = "拖动离起点最近的窗口边缘或角。";
 "zones.showSizeWhileDragging" = "拖动时显示大小";
-"zones.exclusions" = "排除的应用";
+"zones.exclusions" = "忽略的应用";
 "zones.exclusionsHelp" = "拖动和快捷键会跳过这些应用，例如游戏、远程桌面或自行管理窗口尺寸和位置的应用。你仍可让 Agent 明确指定并排布它们的窗口。";
-"zones.rules" = "应用窗口放置规则";
-"zones.rulesHelp" = "列表中的应用会将新窗口放入指定分屏。如果规则指定了显示器，也会将窗口移到该显示器。规则可匹配应用名称或包标识符中的任意部分，完全匹配应用名称的规则优先。放置时依次采用应用规则、上次使用的分屏和空分屏。排除列表中的应用、对话框和面板不受规则影响。";
+"zones.windows" = "窗口";
+"zones.appRules" = "应用规则";
+"zones.rules" = "在分屏中打开";
+"zones.rulesHelp" = "列表中的应用会将新窗口放入指定分屏。如果规则指定了显示器，也会将窗口移到该显示器。规则可匹配应用名称或包标识符中的任意部分，完全匹配应用名称的规则优先。放置时依次采用应用规则、上次使用的分屏和空分屏。忽略的应用、对话框和面板不受规则影响。";
 
 /* Appearance. */
 "appearance.pageHelp" = "主题决定所有面板的外观，强调色也会应用到分屏遮罩和浮层提示。";
@@ -554,18 +552,21 @@
 "ruler.detectionHelp" = "此值决定相邻像素要相差多少才会被识别为边缘，最大值为 255。大多数界面可设为 10，渐变和阴影的差异通常更小，边框的差异则更大。照片或有噪点的视频每个像素都可能略有差异，可适当调高此值。";
 
 /* The apps Plonk keeps its hands off. */
-"excluded.none" = "尚未排除任何应用，Plonk 可以移动所有窗口。";
+"excluded.none" = "无";
 "excluded.chooseApp" = "选取应用";
-"excluded.addRunning" = "添加正在运行的应用";
+"excluded.addRunning" = "正在运行的应用";
 "excluded.unnamed" = "?";
-"excluded.orType" = "或输入名称";
+"excluded.orType" = "输入名称";
+"excluded.addApp" = "添加应用";
 "excluded.add" = "添加";
 "excluded.matchedAnywhere" = "匹配应用名称或包标识符中的任意部分";
 "excluded.stopExcluding" = "从排除列表移除";
 "excluded.prompt" = "排除";
 
 /* Where apps open: the rules list on the Zones page. */
-"rules.none" = "尚未添加应用窗口放置规则。";
+"rules.none" = "无";
+"rules.add" = "添加规则";
+"rules.screen" = "显示器";
 "rules.thisScreen" = "应用打开时所在的屏幕";
 "rules.screenAway" = "尚未连接的显示器";
 "rules.remove" = "移除此规则";
@@ -588,13 +589,13 @@
 "zoneSet.rename" = "重命名";
 "zoneSet.edgeSnapping" = "边缘贴靠";
 "zoneSet.newSet" = "新建布局";
+"zoneSet.moreSets" = "更多布局";
 "zoneSet.defaultName" = "布局";
 "zoneSet.copyName %@" = "%@ 副本";
 "zoneSet.screen %lld" = "显示器 %lld";
 "zoneSet.screenWithSize %lld %@" = "显示器 %1$lld · %2$@";
-"zoneSet.summary %lld %@ %@ %lld" = "显示器 %1$lld · %2$@ · %3$@ · 间距 %4$lld px";
+"zoneSet.zoneFacts %@ %@ %lld" = "%1$@ · %2$@ · 间距 %3$lld pt";
 "zoneSet.edgeHint" = "将窗口拖放到靠近屏幕边缘的位置，即可填满对应的半屏。";
-"zoneSet.zoneHint" = "将窗口拖入分屏，或按 ⌃⌥ 和分屏对应的数字键。";
 "zoneSet.preview" = "预览";
 "zoneSet.previewHelp" = "在每台显示器上短暂显示其分屏布局。";
 "zoneSet.duplicate" = "创建副本";

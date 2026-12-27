@@ -12,6 +12,11 @@ import Testing
 /// `PLONK_SIZE` is the window, "1040x720"; `PLONK_THEME` is dark or light;
 /// `PLONK_WARN=1` takes the permissions away; `PLONK_OFF` is a comma-separated
 /// list of features to switch off; `PLONK_GLASS=1` asks for Liquid Glass.
+/// `PLONK_SCREENS` is how many displays there are, 1 to 4, or "portrait" for
+/// four with the upright one first. `PLONK_SET` is the zone set on the first:
+/// "edge" for none, and a name Plonk does not ship makes a set with named
+/// zones. `PLONK_TAB=shortcuts` opens the Zones page on its second tab,
+/// and `PLONK_FULL=1` fills its lists and switches on what adds rows to it.
 /// `PLONK_PAGE=a,b` draws several, putting the page's name in the file's.
 ///
 /// What is behind the window is not in the picture: glass and the desktop blur
@@ -58,14 +63,22 @@ struct PageSnapshotTests {
         }
         config.appearance.liquidGlass = environment["PLONK_GLASS"] == "1"
         config.gettingStartedHidden = true
+        if environment["PLONK_FULL"] == "1" {
+            config.grabMoveEnabled = true
+            config.zoneGap = 40
+            config.appRules = [AppRule(app: "com.apple.Safari", zone: 2), AppRule(app: "steam", zone: 1)]
+            config.excludedApps = ["com.apple.finder", "parallels"]
+        }
         model.config = config
         model.settingsGroups = SettingsPages.groups
-        model.settingsPages = SettingsPages.all
+        model.settingsPages = SettingsPages.all.map { page in
+            guard page.id == "zones", environment["PLONK_TAB"] == "shortcuts" else { return page }
+            return SettingsPage(id: page.id, title: page.title, parent: page.parent) {
+                AnyView(ZonesPage(model: $0, tab: .shortcuts))
+            }
+        }
         model.appVersion = "0.4.4"
-        model.screenCount = 2
-        model.screenAssignments = [0: "Priority", 1: "Halves"]
-        model.screenDescriptions = ["5120 × 2880", "1728 × 1117"]
-        model.screenSizes = [CGSize(width: 5120, height: 2880), CGSize(width: 1728, height: 1117)]
+        attachScreens(environment, to: model)
         model.connectedAgents = ["Claude Code", "Cursor"]
         model.supportedTextLanguages = ["en-US", "uk-UA"]
         for (action, hotkey) in config.resolvedHotkeys {
@@ -77,6 +90,33 @@ struct PageSnapshotTests {
         model.screenRecordingGranted = !warned
         if warned { model.apiWarning = String(localized: .warningApiDidNotStart) }
         return model
+    }
+
+    private static func attachScreens(_ environment: [String: String], to model: AppModel) {
+        var screens: [(name: String, size: CGSize, set: String)] = [
+            ("Studio Display", CGSize(width: 5120, height: 2880), "Priority"),
+            ("Built-in Retina Display", CGSize(width: 1728, height: 1117), "Halves"),
+            ("Ultrawide", CGSize(width: 3440, height: 1440), "Thirds"),
+            ("Portrait", CGSize(width: 1080, height: 1920), "Quarters"),
+        ]
+        let wanted = environment["PLONK_SCREENS"] ?? "2"
+        if wanted == "portrait" { screens.insert(screens.removeLast(), at: 0) }
+        screens = Array(screens.prefix(Int(wanted) ?? screens.count))
+        if let set = environment["PLONK_SET"] {
+            screens[0].set = set == "edge" ? "" : set
+            if set != "edge", BuiltinZoneSets.all[set] == nil {
+                model.config.zoneSets[set] = [
+                    ZoneRect(0, 0, 0.2, 0.7, name: "chat"), ZoneRect(0, 0.7, 0.2, 0.3),
+                    ZoneRect(0.2, 0, 0.55, 1, name: "editor"), ZoneRect(0.75, 0, 0.25, 0.3, name: "build log"),
+                    ZoneRect(0.75, 0.3, 0.25, 0.3), ZoneRect(0.75, 0.6, 0.25, 0.4, name: "notes and references"),
+                ]
+            }
+        }
+        model.screenCount = screens.count
+        model.screenNames = screens.map(\.name)
+        model.screenSizes = screens.map(\.size)
+        model.screenDescriptions = screens.map { "\(Int($0.size.width)) × \(Int($0.size.height))" }
+        for (index, screen) in screens.enumerated() { model.screenAssignments[index] = screen.set }
     }
 
     static func png(of view: some View, size: CGSize, dark: Bool) async throws -> Data {
