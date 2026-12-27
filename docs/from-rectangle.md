@@ -29,14 +29,15 @@ are your thirds. Draw something else and the same three keys follow it.
 
 ## If you changed yours
 
-Plonk looks once, at launch, and if it finds a Rectangle setup on the Mac the
-Home page opens with the offer on it: **Take its shortcuts**. Taking it or
-turning it down settles it, and it is not asked again. With no Rectangle on the
+Plonk looks at launch, and if it finds a Rectangle setup on the Mac the Home
+page carries the offer: **Take its shortcuts**, or **Not now**. Either answer
+settles it, and it is not asked again. With no Rectangle on the
 Mac nothing is shown at all.
 
-The same thing lives permanently under **Shortcuts → From Rectangle**, at the
-top of the page rather than under the shortcut list. Either one reads the setup
-you have and takes the bindings that mean the same thing in both apps.
+The same thing lives permanently in **Settings > Keyboard**, under **From
+Rectangle** at the bottom of the page: **Import from Rectangle**. Either one
+reads the setup you have and takes the bindings that mean the same thing in both
+apps.
 
 It looks in two places, in this order: the preferences of an installed
 Rectangle, and then `~/Library/Application Support/Rectangle/RectangleConfig.json`
@@ -88,8 +89,8 @@ are named, and told to use a zone number instead.
 
 ### Or let Plonk answer `rectangle://` directly
 
-**Shortcuts → From Rectangle → Answer rectangle:// URLs too** skips the
-substitution. Your existing scripts keep the URLs they have and Plonk receives
+**Answer rectangle:// URLs**, in Settings > Keyboard under From Rectangle, skips
+the substitution. Your existing scripts keep the URLs they have and Plonk receives
 them.
 
 It is off by default, and the reason is worth reading before you turn it on. A
@@ -112,9 +113,9 @@ whichever registered it first gets the key and the other silently does nothing.
 Pick one to hold the window shortcuts, or move one app's bindings.
 
 Rectangle has an **Ignore app** feature for exactly this: focus Plonk, open the
-Rectangle menu, and select it. Plonk's own equivalent is the exclusions list on
-the Zones page, which is for apps that manage their own geometry rather than
-for other window managers.
+Rectangle menu, and select it. Plonk's own equivalent is **Ignored apps**, in
+Zones > Behavior under App rules, which is for apps that manage their own
+geometry rather than for other window managers.
 
 Tiling managers that own every window on screen — yabai, Amethyst — are a
 different matter. They will pull a window straight back out of a zone. Run one

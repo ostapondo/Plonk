@@ -5,7 +5,8 @@
 </p>
 
 <p align="center">
-  All on <code>⌃⌥</code>. Every one of them is rebindable, and any of them can be unbound.
+  All on <code>⌃⌥</code>. Every one of them is rebindable, and any of them can be unbound, in
+  Settings > Keyboard.
 </p>
 
 | | |
@@ -34,8 +35,8 @@ With the screenshot canvas focused:
 | --- | --- |
 | `Esc` | Cancel |
 | `Return` | Copy the selection |
-| `T` | Pin the selection using the mode in Screenshot settings |
-| `⌘S` | Save to the screenshot folder |
+| `T` | Pin the selection, static or live as the Capture page says |
+| `⌘S` | Save to the folder named on the Capture page |
 | `⌘Z` · `⌘⇧Z` | Undo · redo a mark |
 
 These follow the letter a key types, so on AZERTY or Dvorak `⌘Z` is the key
