@@ -30,6 +30,8 @@ What changed in each release, from a user's side. The commit log has the rest.
 - The menu bar icon turns gold while Plonk keeps the Mac awake and faint while
   that is on hold. A dot beside it means an update is ready or a permission is
   missing.
+- Liquid Glass shows more of the desktop through the main window, and its
+  buttons, sidebar and command bar have an edge that catches the light.
 - The app icon is the same cube in the new colors, on graphite.
 - **Each zone has its own muted color**, the same in the overlay, the editor, the
   panel and every picture of a set. The overlay draws the number large at the

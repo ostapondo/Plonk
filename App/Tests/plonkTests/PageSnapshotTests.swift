@@ -11,7 +11,8 @@ import Testing
 ///
 /// `PLONK_SIZE` is the window, "1040x720"; `PLONK_THEME` is dark or light;
 /// `PLONK_WARN=1` takes the permissions away; `PLONK_OFF` is a comma-separated
-/// list of features to switch off; `PLONK_GLASS=1` asks for Liquid Glass.
+/// list of features to switch off; `PLONK_GLASS=1` draws Liquid Glass, which
+/// puts a window behind all others for a moment.
 /// `PLONK_SCREENS` is how many displays there are, 1 to 4, or "portrait" for
 /// four with the upright one first. `PLONK_SET` is the zone set on the first:
 /// "edge" for none, and a name Plonk does not ship makes a set with named
@@ -42,7 +43,8 @@ struct PageSnapshotTests {
             try #require(model.visiblePages.contains { $0.id == page })
             model.selectedPage = page
             let png = try await Self.png(
-                of: MainWindowView(model: model), size: CGSize(width: size[0], height: size[1]), dark: dark)
+                of: MainWindowView(model: model), size: CGSize(width: size[0], height: size[1]), dark: dark,
+                titled: true)
             var url = URL(fileURLWithPath: path)
             if pages.count > 1 {
                 let name = url.deletingPathExtension().lastPathComponent
@@ -123,7 +125,10 @@ struct PageSnapshotTests {
         for (index, screen) in screens.enumerated() { model.screenAssignments[index] = screen.set }
     }
 
-    static func png(of view: some View, size: CGSize, dark: Bool) async throws -> Data {
+    static func png(of view: some View, size: CGSize, dark: Bool, titled: Bool = false) async throws -> Data {
+        if environment["PLONK_GLASS"] == "1" {
+            return try await LiveWindow.png(of: view, size: size, dark: dark, titled: titled)
+        }
         // Never ordered in, so nothing appears on the screen of whoever runs it.
         let window = NSWindow(
             contentRect: CGRect(origin: .zero, size: size), styleMask: [.borderless],

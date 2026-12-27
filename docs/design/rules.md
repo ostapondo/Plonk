@@ -32,7 +32,8 @@ not to be typed into a view.
 | `Ink.warning` | `#F0B35A` | `#8A5200` | Something is off |
 | `Ink.error` | `#FF9A8F` | `#B3261E` | Something failed |
 | `Ink.page` | `#18181A` | `#FAFAF9` | The window's own color, solid |
-| `Ink.wash` | page at 76% | page at 78% | The same, over the desktop |
+| `Ink.wash` | page at 76% | page at 78% | The same, in the glass of a palette or panel |
+| `Ink.ground` | page at 62% | page at 50% | Over the glass the main window stands on |
 | `Ink.panel` | white 7% | white 42% | The sidebar without glass |
 | `Ink.bar` | `#3A3A3C` 42% | white 46% | The command bar |
 | `Ink.control` | white 10% | white 55% | Buttons, selects, tiles |
@@ -42,6 +43,7 @@ not to be typed into a view.
 | `Ink.hairline` | `#EDEDEB` 9% | `#171717` 10% | Between rows, under tabs |
 | `Ink.line` | `#EDEDEB` 18% | `#171717` 20% | Round a key cap or a well |
 | `Ink.edge` | white 20% | `#171717` 14% | Round glass and controls |
+| `Ink.rim` | white 26% | white 90% | Light on the top edge of glass, fading by the middle |
 | `Ink.accent` | `#9CB5A6` | `#3D6350` | Switches that are on, sliders, the prompt |
 | `Ink.prominent`, `Ink.onProminent` | `#EDEDEB`, `#161617` | `#1F211F`, `#FFFFFF` | The one main button, and its text |
 | `Ink.lit` | `#FCA829` | `#B87400` | The Awake icon while it is on |
@@ -60,7 +62,8 @@ and never replaces it. A set that is not in use is drawn grey.
 - Do not use a zone color for a button, a badge or a heading.
 - Do not use the accent to decorate. A selected row is a lift (`Ink.selected`),
   not a tint.
-- No gradients, glows or colored shadows.
+- No gradients, glows or colored shadows. The light on the edge of glass is the one
+  exception, and `GlassSurface` draws it.
 - Use the `Ink` text tokens, not SwiftUI's `.secondary` and `.tertiary`: those are
   too faint over the desktop.
 
@@ -200,6 +203,10 @@ a fill, and an `Ink.edge` outline.
   Read `\.glassOn` if the drawing really has to differ.
 - A new window applies `.glass(from: model)` at its root.
 - Glass is for what floats or can be pressed. Text sits on the page.
+- Glass keeps the fill and the outline. Over a plain page it has nothing to bend and
+  disappears without them. A caller adds neither; `GlassSurface` draws both.
+- The main window stands on glass, so the desktop's colors show through. A system
+  material there turns them grey.
 - Check both. Without glass, in the light theme, a control still needs a visible
   outline.
 
@@ -268,13 +275,14 @@ PLONK_SNAPSHOT=/tmp/home.png PLONK_STATE=attention ./scripts/test.sh --filter Ho
 | `PLONK_SIZE` | `620x720` for the narrow window; `1040x720` without it |
 | `PLONK_SCREENS` | `1` to `4`, or `portrait` |
 | `PLONK_WARN=1`, `PLONK_FULL=1` | With every warning, and with lists filled |
+| `PLONK_GLASS=1` | Real Liquid Glass over a colored desktop, on macOS 26. Opens a window behind the others for a moment |
 | `PLONK_OFF` | Tools to switch off, with commas |
 | `PLONK_SET`, `PLONK_TAB=shortcuts` | The zone set on the first display, `edge` for none; the second tab of Zones |
 | `PLONK_STATE` | For the panel: `awake`, `held`, `edge`, `nowindow`, `excluded`, `many`, `keys` |
 
-A change to a page is checked at 1040 and 620, dark and light. The pictures leave
-out glass and the blur of the desktop, which the window server draws, so look at
-those once in the running app. [`shots/`](shots) has what the pages look like now.
+A change to a page is checked at 1040 and 620, dark and light. Without
+`PLONK_GLASS=1` the pictures show solid surfaces, so look with it too: glass is
+what most people on macOS 26 see. [`shots/`](shots) has what the pages look like now.
 
 ## Do and do not
 

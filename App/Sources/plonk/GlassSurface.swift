@@ -10,6 +10,8 @@ struct GlassStyle {
     var interactive = false
     /// The fallback's colour. Without one it is a bare material.
     var fill: Color?
+    /// The fill over real glass, where it should be thinner than `fill`.
+    var glassFill: Color?
     /// Whether the fallback blurs what is under it. Only something that floats
     /// over content needs to; on the page, blur on blur is fog.
     var floats = true
@@ -22,7 +24,7 @@ struct GlassStyle {
     /// The sidebar.
     static let panel = GlassStyle(fill: Ink.panel, floats: false)
     /// The command bar, with the page scrolling beneath it.
-    static let bar = GlassStyle(interactive: true, fill: Ink.bar)
+    static let bar = GlassStyle(interactive: true, fill: Ink.bar, glassFill: Ink.bar.opacity(0.4))
 }
 
 /// Whether glass is drawn: the system has to support it and the user has to
@@ -57,18 +59,35 @@ extension EnvironmentValues {
 struct GlassSurface<S: InsettableShape>: ViewModifier {
     var shape: S
     var style: GlassStyle = .plain
+    /// Off for a window's own ground, which has the window's edge.
+    var edged = true
     @Environment(\.glassOn) private var glassOn
 
     @ViewBuilder func body(content: Content) -> some View {
         #if compiler(>=6.2)
             if glassOn, #available(macOS 26, *) {
-                content.glassEffect(glass, in: shape)
+                // Over a plain page glass has nothing to bend and all but
+                // disappears, so it carries the fill and the edge as well.
+                content
+                    .background { if let fill = style.glassFill ?? style.fill { shape.fill(fill) } }
+                    .glassEffect(glass, in: shape)
+                    .overlay {
+                        if edged {
+                            shape.strokeBorder(Ink.edge).allowsHitTesting(false)
+                            shape.strokeBorder(rim).allowsHitTesting(false)
+                        }
+                    }
             } else {
                 materialSurface(content)
             }
         #else
             materialSurface(content)
         #endif
+    }
+
+    /// Light caught by the top edge, gone by the middle.
+    private var rim: LinearGradient {
+        LinearGradient(colors: [Ink.rim, .clear], startPoint: .top, endPoint: .center)
     }
 
     #if compiler(>=6.2)

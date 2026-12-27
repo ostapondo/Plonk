@@ -30,6 +30,9 @@ enum Ink {
     /// The window's own colour, solid. Laid thin over the desktop as `wash`.
     static let page = adaptive(dark: rgb(0x18181A), light: rgb(0xFAFAF9))
     static let wash = adaptive(dark: rgb(0x18181A, 0.76), light: rgb(0xFAFAF9, 0.78))
+    /// Over the glass a whole window stands on: thin enough for the desktop's
+    /// colours, thick enough for the text.
+    static let ground = adaptive(dark: rgb(0x18181A, 0.62), light: rgb(0xFAFAF9, 0.5))
     /// The sidebar, where there is no glass to draw it with.
     static let panel = adaptive(dark: rgb(0xFFFFFF, 0.07), light: rgb(0xFFFFFF, 0.42))
     /// The command bar's tint, over the blur of what scrolls beneath it.
@@ -51,6 +54,9 @@ enum Ink {
     static let line = adaptive(dark: rgb(0xEDEDEB, 0.18), light: rgb(0x171717, 0.20))
     /// Around glass and controls.
     static let edge = adaptive(dark: rgb(0xFFFFFF, 0.20), light: rgb(0x171717, 0.14))
+
+    /// The light on the top edge of glass, over `edge`.
+    static let rim = adaptive(dark: rgb(0xFFFFFF, 0.26), light: rgb(0xFFFFFF, 0.90))
 
     // MARK: Controls
 

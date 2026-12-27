@@ -44,7 +44,8 @@ struct HomeSnapshotTests {
                     of: page, size: CGSize(width: width, height: window.height), dark: dark)
             default:
                 apply(state, to: model)
-                png = try await PageSnapshotTests.png(of: MainWindowView(model: model), size: window, dark: dark)
+                png = try await PageSnapshotTests.png(
+                    of: MainWindowView(model: model), size: window, dark: dark, titled: true)
             }
             let name = "\(url.deletingPathExtension().lastPathComponent)-\(state).png"
             try png.write(to: url.deletingLastPathComponent().appendingPathComponent(name))
