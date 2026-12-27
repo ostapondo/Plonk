@@ -30,6 +30,7 @@ What changed in each release, from a user's side. The commit log has the rest.
 - The menu bar icon turns gold while Plonk keeps the Mac awake and faint while
   that is on hold. A dot beside it means an update is ready or a permission is
   missing.
+- The app icon is the same cube in the new colours, on graphite.
 - **Each zone has its own muted colour**, the same in the overlay, the editor, the
   panel and every picture of a set. The overlay draws the number large at the
   lower left and outlines the zone that will take the window in white.
