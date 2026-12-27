@@ -11,6 +11,8 @@ struct SidebarRow: View {
     var badgeDetail: String?
     /// A small mark on the icon in the rail, for a fact worth seeing there.
     var dot = false
+    /// What VoiceOver says instead of the title, where the title is not enough.
+    var spoken: String?
     var tint: Color?
     var selected = false
     let rail: Bool
@@ -52,7 +54,7 @@ struct SidebarRow: View {
         .onHover { hovered = $0 }
         .sidebarSelection(selected)
         .railLabel(title, detail: badgeDetail, shown: rail && (hovered || focused))
-        .accessibilityLabel(title)
+        .accessibilityLabel(spoken ?? title)
         .accessibilityValue(badgeDetail ?? badge ?? "")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

@@ -43,6 +43,7 @@ extension LocalizedStringResource {
     static let updateAutomaticallyDetail = Self.key("update.automaticallyDetail")
     static let updateChecks = Self.key("update.checks")
     static let updatePrivacy = Self.key("update.privacy")
+    static let updatePrivacyShort = Self.key("update.privacyShort")
     static let updateOff = Self.key("update.off")
     static let updateChecking = Self.key("update.checking")
     static let updateCheckRunning = Self.key("update.checkRunning")

@@ -15,9 +15,11 @@ struct HomePage: View {
             if model.rectangleFound { RectangleOffer(model: model) }
             if model.showsGettingStarted { GettingStartedCard(model: model) }
             hero
-            VStack(alignment: .leading, spacing: 8) {
-                SectionHead(title: .homeQuickActions)
-                quickActions
+            if !actions.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionHead(title: .homeQuickActions)
+                    quickActions
+                }
             }
             Columns {
                 switches
@@ -70,6 +72,7 @@ struct HomePage: View {
         let icon: String
         let feature: Feature
         var hotkey: HotkeyAction?
+        var help = ""
         let run: () -> Void
     }
 
@@ -88,10 +91,19 @@ struct HomePage: View {
                 model.actions?.openZonePicker()
             },
             QuickAction(
-                id: "awake", title: model.awakeHeld ? .homeAwakeOn : .homeKeepAwake, icon: "waveform.path.ecg",
-                feature: .awake
+                id: "awake", title: Self.awakeTitle(held: model.awakeHeld, on: model.awakeOn),
+                icon: "waveform.path.ecg",
+                feature: .awake,
+                help: model.awakeHeld && !model.awakeOn ? String(localized: model.awakeStatus) : ""
             ) { model.actions?.setAwake(!model.awakeHeld) },
         ].filter { model.isEnabled($0.feature) }
+    }
+
+    /// Asked for and running are two things, and the menu panel has a word for
+    /// the first without the second.
+    static func awakeTitle(held: Bool, on: Bool) -> LocalizedStringResource {
+        guard held else { return .homeKeepAwake }
+        return on ? .homeAwakeOn : .menuOnHold
     }
 
     /// One row, or two to a row where the names would not fit in one.
@@ -125,6 +137,7 @@ struct HomePage: View {
                 [.interaction, .focusEffect], RoundedRectangle(cornerRadius: Ink.radius, style: .continuous))
         }
         .buttonStyle(.plain)
+        .help(action.help)
     }
 
     // MARK: - Switches

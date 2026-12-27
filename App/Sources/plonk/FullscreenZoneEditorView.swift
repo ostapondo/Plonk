@@ -19,6 +19,8 @@ struct FullscreenZoneEditorView: View {
     @State private var error: String?
     @State private var selected: Int?
     @State private var ownGap = false
+    @State private var explainsNames = false
+    @State private var explainsEditing = false
     @State private var gapEdit = ZoneGapEdit(saved: 0)
     /// Which zone's name field has the cursor, by index. Dropped when zones
     /// come or go, since the index would then point at another zone's name.
@@ -57,15 +59,7 @@ struct FullscreenZoneEditorView: View {
             LineField(title: .zoneEditorName, text: $name)
             gapRow
             namesRow
-            VStack(alignment: .leading, spacing: 2) {
-                Text(.zoneEditorSplit)
-                Text(.zoneEditorResize)
-                Text(.zoneEditorDelete)
-                Text(.zoneEditorKeyboard)
-            }
-            .font(.system(size: 12))
-            .foregroundStyle(Ink.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+            howRow
             if let error { NoticeText(Notice(text: error, tone: .warning)) }
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
@@ -114,7 +108,10 @@ struct FullscreenZoneEditorView: View {
     /// so when a name will not be kept.
     private var namesRow: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(.zoneEditorNames)
+            HStack(spacing: 8) {
+                Text(.zoneEditorNames)
+                HelpDisclosure(subject: String(localized: .zoneEditorNames), shown: $explainsNames)
+            }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], alignment: .leading, spacing: 8) {
                 ForEach(draft.indices, id: \.self) { index in
                     HStack(spacing: 6) {
@@ -130,11 +127,33 @@ struct FullscreenZoneEditorView: View {
                     }
                 }
             }
-            Text(.zoneEditorNamesHelp)
-                .font(.system(size: 12))
-                .foregroundStyle(Ink.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if explainsNames { explanation([.zoneEditorNamesHelp]) }
         }
+    }
+
+    /// Enough to start with. The rest, the keys among it, is a click away.
+    private var howRow: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(.zoneEditorHint)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Ink.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HelpDisclosure(subject: String(localized: .zoneSetEdit), shown: $explainsEditing)
+            }
+            if explainsEditing {
+                explanation([.zoneEditorSplit, .zoneEditorResize, .zoneEditorDelete, .zoneEditorKeyboard])
+            }
+        }
+    }
+
+    private func explanation(_ lines: [LocalizedStringResource]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { Text($1) }
+        }
+        .font(.system(size: 12))
+        .foregroundStyle(Ink.secondary)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func name(of index: Int) -> Binding<String> {

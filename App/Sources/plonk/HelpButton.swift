@@ -21,17 +21,45 @@ struct HelpButton: View {
             Button {
                 shown.toggle()
             } label: {
-                Text(verbatim: "?")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Ink.secondary)
-                    .frame(width: 20, height: 20)
-                    .overlay(Circle().strokeBorder(Ink.line))
-                    .contentShape([.interaction, .focusEffect], Circle())
+                HelpMark()
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(.commonAbout(subject)))
             .popover(isPresented: $shown, arrowEdge: .bottom) { HelpText(topics: topics) }
         }
+    }
+}
+
+private struct HelpMark: View {
+    var open = false
+
+    var body: some View {
+        Text(verbatim: "?")
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(open ? Ink.text : Ink.secondary)
+            .frame(width: 20, height: 20)
+            .background(Circle().fill(open ? Ink.selected : .clear))
+            .overlay(Circle().strokeBorder(Ink.line))
+            .contentShape([.interaction, .focusEffect], Circle())
+    }
+}
+
+/// The same "?" that opens the explanation in place, under whatever it stands
+/// beside. For a panel over the whole screen, where a popover would cover what
+/// is being worked on and take Escape for itself.
+struct HelpDisclosure: View {
+    let subject: String
+    @Binding var shown: Bool
+
+    var body: some View {
+        Button {
+            shown.toggle()
+        } label: {
+            HelpMark(open: shown)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(.commonAbout(subject)))
+        .accessibilityAddTraits(shown ? .isSelected : [])
     }
 }
 

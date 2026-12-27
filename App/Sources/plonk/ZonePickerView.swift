@@ -71,7 +71,7 @@ struct ZonePickerView: View {
 
     private var edgeSnapping: some View {
         ZoneSetCard(
-            name: String(localized: .zoneSetEdgeSnapping), zones: [], hint: .zoneSetEdgeSnappingSubtitle,
+            name: String(localized: .zoneSetEdgeSnapping), zones: [], hint: .zoneSetEdgeHint,
             isSelected: assigned.isEmpty,
             onSelect: { model.actions?.assignZoneSet("", toScreen: screen) })
     }

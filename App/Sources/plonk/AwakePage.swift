@@ -74,11 +74,12 @@ struct AwakePage: View {
                 detail: .awakeAllowOnBatteryHelp,
                 isOn: model.binding(\.awakeAllowOnBattery))
             if model.hasLid {
-                // On the page and not behind the "?": it asks for a password
-                // and it stops the whole Mac sleeping.
+                // The two facts worth knowing before pressing it are on the
+                // page, not behind the "?".
                 ToggleRow(
                     title: .awakeLidClosed,
-                    notice: .info(.awakeLidClosedHelp),
+                    detail: .awakeLidClosedHelp,
+                    notice: .info(.awakeLidClosedShort),
                     isOn: model.binding(\.awakeLidClosed))
             }
         }

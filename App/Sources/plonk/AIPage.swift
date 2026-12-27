@@ -26,7 +26,8 @@ struct AIPage: View {
 
     var body: some View {
         PageShell(title: .pageAI) {
-            Columns {
+            // Two only where a command fits on its line.
+            Columns(breakpoint: 720) {
                 // With nothing connected there is no picker worth showing, and
                 // the useful section is the one that connects something, so
                 // that goes first until it has been run.
@@ -90,15 +91,31 @@ struct AIPage: View {
         }
     }
 
-    /// The command itself is in the "?" and on hover: it is worth reading
-    /// before it goes into a terminal, and too long to print on the row.
+    /// What Copy copies is under the name, because it goes into a terminal or
+    /// a config next. Where it is cut, the whole of it is on hover and in the
+    /// "?".
     private func command(_ client: LocalizedStringResource, _ line: String) -> some View {
-        SettingRow(title: client, detail: LocalizedStringResource(stringLiteral: line)) {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(client).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: line)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(Ink.secondary)
+                    .lineLimit(1)
+                    .textSelection(.enabled)
+                    .help(line)
+            }
+            Spacer(minLength: 0)
             Button(String(localized: copied == line ? .aiCopied : .aiCopy)) { copy(line) }
                 .buttonStyle(.chip)
-                .help(line)
+                .fixedSize()
                 .accessibilityLabel(Text(.aiCopyFor(String(localized: client))))
         }
+        .font(.system(size: 13))
+        .padding(.vertical, 8)
+        .preference(
+            key: HelpTopicsKey.self,
+            value: [HelpTopic(title: client, text: LocalizedStringResource(stringLiteral: line))])
     }
 
     private func copy(_ text: String) {

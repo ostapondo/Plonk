@@ -85,6 +85,7 @@ struct ShortcutsPage: View {
             ToggleRow(
                 title: .keysRectangleURLs,
                 detail: .keysRectangleURLsHelp,
+                notice: .info(.keysRectangleURLsShort),
                 isOn: model.binding(
                     \.holdsRectangleURLs,
                     set: { $0.update(\.handleRectangleURLs, to: $1) }))

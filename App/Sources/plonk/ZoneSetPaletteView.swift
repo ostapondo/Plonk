@@ -64,21 +64,17 @@ struct ZoneSetPaletteView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            Text(.zoneSetTitle).font(.system(size: 17, weight: .medium))
+            Text(.zoneSetTitle).font(.system(size: 17, weight: .medium)).fixedSize()
             Spacer(minLength: 0)
-            Text(screenLabel).font(.system(size: 12)).muted()
+            Text(model.screenTitle(screenIndex))
+                .font(.system(size: 12))
+                .muted()
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .help(model.screenTitle(screenIndex))
         }
         .padding(.horizontal, 20)
         .frame(height: PaletteMetrics.fieldHeight)
-    }
-
-    private var screenLabel: String {
-        let size = model.screenDescription(screenIndex)
-        guard model.screenCount > 1 else { return size }
-        return String(
-            localized: size.isEmpty
-                ? .zoneSetScreen(screenIndex + 1)
-                : .zoneSetScreenWithSize(screenIndex + 1, size))
     }
 
     private var list: some View {
@@ -145,7 +141,7 @@ struct ZoneSetPaletteView: View {
                     .font(.system(size: 14))
                     .muted()
             } else {
-                ZoneShape(zones: row.zones)
+                ZoneShape(zones: row.zones, coloured: row.name == assigned)
             }
         }
         .frame(width: 48, height: 32)

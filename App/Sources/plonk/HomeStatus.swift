@@ -39,6 +39,7 @@ struct HomeStatus: View {
                 .accessibilityElement(children: .combine)
             }
             ToggleRow(title: .aiExclusive, isOn: model.binding(\.agentExclusive))
+                .disabled(model.config.selectedAgent == nil)
         }
     }
 
@@ -56,12 +57,15 @@ struct HomeStatus: View {
             title: .aiLocalApi, help: .homeLoopbackOnly,
             notice: model.apiWarning.map { Notice(text: $0, tone: .warning) }
         ) {
-            line {
-                Text(verbatim: "127.0.0.1:\(ControlServer.port)")
-                    .font(.system(size: 12, design: .monospaced))
-                    .textSelection(.enabled)
-                Spacer(minLength: 0)
-                if model.apiWarning == nil { fact(.homeListening) }
+            SettingBlock {
+                HStack(spacing: 10) {
+                    Text(verbatim: "127.0.0.1:\(ControlServer.port)")
+                        .font(.system(size: 12, design: .monospaced))
+                        .textSelection(.enabled)
+                    Spacer(minLength: 0)
+                    if model.apiWarning == nil { fact(.homeListening) }
+                }
+                NoticeText(.info(.homeLoopbackShort))
             }
             // Shown, never copied: a token on the pasteboard is a token every
             // other app on the Mac can read, and the MCP server reads the file
