@@ -13,9 +13,9 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Changed
 
-- The stated requirement is now macOS 15 or newer, the oldest version Plonk is
-  tested on. It still opens on macOS 13 and 14, but nothing checks that it
-  works there.
+- **Plonk now needs macOS 15 or newer**, the oldest version it is tested on. It
+  no longer opens on macOS 13 or 14. On those, stay on 0.4.4 and turn off the
+  automatic update check: 0.4.4 would offer this version and install it.
 - **Edit screenshot annotations after drawing them.** Drag a shape, line,
   arrow, highlight or mosaic to move it, or pull its handles to resize it;
   each drag is one undo step. While a drawing tool is selected, highlights and
