@@ -68,8 +68,10 @@ jobs:
 
   # The catalog and the Swift that reads it are two files that have to agree,
   # and nothing about a mismatch is visible until a key shows up on screen.
+  # On Linux because it only reads files: macOS runners are the ones that run
+  # out, and this used to wait minutes for one to do fifteen seconds of work.
   strings:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
