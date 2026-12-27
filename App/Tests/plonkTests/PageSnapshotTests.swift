@@ -44,7 +44,7 @@ struct PageSnapshotTests {
     }
 
     /// A desk with something in every place a page can show it.
-    private static func model(_ environment: [String: String]) -> AppModel {
+    static func model(_ environment: [String: String]) -> AppModel {
         let model = AppModel()
         var config = Config()
         for name in ["Work", "Review", "Writing"] {

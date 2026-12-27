@@ -2,18 +2,14 @@ import AppKit
 import SwiftUI
 
 // The two things that answer "can an agent actually reach this?" — who is
-// connected, and where the API is. Both were only visible on other pages, which
-// is the wrong place for the question a new user asks first.
+// connected, and where the API is.
 
 struct HomeStatus: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        Columns {
-            agents
-        } trailing: {
-            api
-        }
+        agents
+        api
     }
 
     // MARK: - Agents
@@ -21,36 +17,28 @@ struct HomeStatus: View {
     private var agents: some View {
         SettingsSection(title: .homeConnectedAgents) {
             if model.connectedAgents.isEmpty {
-                row {
+                line {
                     Text(.homeNoAgentYet)
-                        .font(.system(size: 12.5))
                         .foregroundStyle(Ink.secondary)
-                    Spacer()
-                    Button(String(localized: .homeSetOneUp)) { model.selectedPage = "ai" }
-                        .buttonStyle(.link)
-                        .font(.system(size: 12))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Button(String(localized: .homeSetOneUp)) { model.selectedPage = "ai" }.buttonStyle(.homeLink)
                 }
             }
             ForEach(model.connectedAgents, id: \.self) { name in
-                row {
+                let driving = driving(name)
+                line {
                     Circle()
-                        .fill(driving(name) ? Color.green : Color.secondary)
-                        .frame(width: 7, height: 7)
-                    Text(name).font(.system(size: 12.5))
-                    Spacer()
-                    Text(driving(name) ? LocalizedStringResource.homeDriving : .homeIdle)
-                        .font(.system(size: 11.5))
-                        .muted()
+                        .fill(driving ? Ink.accent : Ink.switchOff)
+                        .frame(width: 6, height: 6)
+                        .accessibilityHidden(true)
+                    Text(name).lineLimit(1)
+                    Spacer(minLength: 0)
+                    fact(driving ? .homeDriving : .homeIdle)
                 }
+                .accessibilityElement(children: .combine)
             }
-            row {
-                Text(.homeOnlySelectedDrives)
-                    .font(.system(size: 12))
-                    .foregroundStyle(Ink.secondary)
-                Spacer()
-                Toggle(isOn: model.binding(\.agentExclusive)) { Text(.homeOnlySelectedDrives) }
-                    .labelsHidden().toggleStyle(.ink)
-            }
+            ToggleRow(title: .homeOnlySelectedDrives, isOn: model.binding(\.agentExclusive))
         }
     }
 
@@ -64,49 +52,34 @@ struct HomeStatus: View {
     // MARK: - Local API
 
     private var api: some View {
-        SettingsSection(title: .aiLocalApi) {
-            row {
+        SettingsSection(
+            title: .aiLocalApi, help: .homeLoopbackOnly,
+            notice: model.apiWarning.map { Notice(text: $0, tone: .warning) }
+        ) {
+            line {
                 Text(verbatim: "127.0.0.1:\(ControlServer.port)")
                     .font(.system(size: 12, design: .monospaced))
                     .textSelection(.enabled)
-                Spacer()
-                if let warning = model.apiWarning {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                        .help(warning)
-                } else {
-                    Text(.homeListening).font(.system(size: 11.5)).muted()
-                }
+                Spacer(minLength: 0)
+                if model.apiWarning == nil { fact(.homeListening) }
             }
             // Shown, never copied: a token on the pasteboard is a token every
             // other app on the Mac can read, and the MCP server reads the file
             // for itself.
-            row {
-                Text(.homeToken).font(.system(size: 12.5))
-                Spacer()
-                Text(.homeTokenStored)
-                    .font(.system(size: 11.5))
-                    .muted()
-                Button(String(localized: .homeReveal)) { revealToken() }
-                    .buttonStyle(.link)
-                    .font(.system(size: 12))
-            }
-            row {
-                Text(.homeLoopbackOnly)
-                    .font(.caption)
-                    .muted()
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+            SettingRow(title: .homeToken, detail: .homeTokenStored) {
+                Button(String(localized: .homeReveal)) {
+                    NSWorkspace.shared.activateFileViewerSelecting([APIToken.url()])
+                }
+                .buttonStyle(.homeLink)
             }
         }
     }
 
-    private func revealToken() {
-        NSWorkspace.shared.activateFileViewerSelecting([APIToken.url()])
+    private func fact(_ text: LocalizedStringResource) -> some View {
+        Text(text).font(.system(size: 12)).muted()
     }
 
-    private func row<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        SettingBlock { HStack(spacing: 9) { content() } }
+    private func line<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        SettingBlock { HStack(spacing: 10) { content() } }
     }
 }

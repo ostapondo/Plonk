@@ -4,11 +4,8 @@ import Foundation
 // Resources/en.lproj/Localizable.strings.
 
 extension LocalizedStringResource {
-    static let homeReady = Self.key("home.ready")
     static let homeHeadline = Self.key("home.headline")
-    static let homeTagline = Self.key("home.tagline")
     static let homeShowZones = Self.key("home.showZones")
-    static let homeEditZonesButton = Self.key("home.editZonesButton")
     static let homeQuickActions = Self.key("home.quickActions")
     static let homeCaptureRegion = Self.key("home.captureRegion")
     static let homeEditZones = Self.key("home.editZones")
@@ -23,7 +20,6 @@ extension LocalizedStringResource {
     static let homeKeepAwakePaused = Self.key("home.keepAwakePaused")
     static let homeLaunchAtLogin = Self.key("home.launchAtLogin")
     static let homeLaunchAtLoginDetail = Self.key("home.launchAtLoginDetail")
-    static let homePrivacy = Self.key("home.privacy")
     static let homeEdgeSnapping = Self.key("home.edgeSnapping")
     static let homeRectangleTitle = Self.key("home.rectangleTitle")
     static let homeRectangleDetail = Self.key("home.rectangleDetail")
@@ -76,6 +72,8 @@ extension LocalizedStringResource {
     static let rulesThisScreen = Self.key("rules.thisScreen")
     static let rulesScreenAway = Self.key("rules.screenAway")
     static let rulesRemove = Self.key("rules.remove")
+    static let rulesZone = Self.key("rules.zone")
+    static let rulesScreen = Self.key("rules.screen")
     static let zonesPageHelp = Self.key("zones.pageHelp")
     static let zonesShortcutsHelp = Self.key("zones.shortcutsHelp")
     static let zonesOverlay = Self.key("zones.overlay")
@@ -152,6 +150,8 @@ extension LocalizedStringResource {
     static let startShowZones = Self.key("start.showZones")
     static let startCopied = Self.key("start.copied")
     static let startCopyCommand = Self.key("start.copyCommand")
+    static let startDone = Self.key("start.done")
+    static let startToDo = Self.key("start.toDo")
     static let startHow = Self.key("start.how")
 
     static func startProgress(_ done: Int, _ total: Int) -> LocalizedStringResource {

@@ -74,116 +74,83 @@ struct GettingStartedCard: View {
     private var guide: GettingStarted { model.gettingStarted }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 4) {
             header
-            VStack(spacing: 0) {
-                ForEach(Array(guide.steps.enumerated()), id: \.element.id) { index, step in
-                    if index > 0 { Hairline() }
-                    row(step)
-                }
+            ForEach(Array(guide.steps.enumerated()), id: \.element.id) { index, step in
+                if index > 0 { Hairline() }
+                row(step)
             }
-            .insetSurface()
-            neverAsked
         }
-        .padding(14)
-        .modifier(GuideSurface())
+        .padding(.horizontal, 14)
+        .padding(.top, 12)
+        .padding(.bottom, 6)
+        .card()
     }
 
+    /// Behind the "?" is the shorter list, and the one nobody else prints: what
+    /// is never asked for. Two permissions is the whole of it, and this is what
+    /// makes that number mean something.
     private var header: some View {
         HStack(spacing: 8) {
-            Text(.startTitle).font(.subheadline.bold())
+            Text(.startTitle)
+                .font(.system(size: 14, weight: .medium))
+                .accessibilityAddTraits(.isHeader)
             Text(.startProgress(guide.doneCount, guide.steps.count))
-                .font(.caption2.weight(.medium).monospacedDigit())
-                .foregroundStyle(Ink.secondary)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(Capsule().fill(Color.primary.opacity(0.07)))
-            Spacer()
+                .font(.system(size: 12).monospacedDigit())
+                .muted()
+            HelpButton(subject: String(localized: .startTitle), topics: [HelpTopic(text: .startNeverAsked)])
+            Spacer(minLength: 0)
             Button(String(localized: .startHide)) { model.actions?.update(\.gettingStartedHidden, to: true) }
-                .buttonStyle(.link)
-                .font(.caption)
+                .buttonStyle(.homeLink)
                 .help(String(localized: .startHideHelp))
         }
     }
 
-    /// The shorter list, and the one nobody else prints: what is never asked
-    /// for. Two permissions is the whole of it, and this is what makes that
-    /// number mean something.
-    private var neverAsked: some View {
-        HStack(alignment: .top, spacing: 7) {
-            Image(systemName: "eye.slash")
-                .font(.system(size: 11))
-                .muted()
-            Text(.startNeverAsked)
-                .font(.caption)
-                .muted()
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    @ViewBuilder
     private func row(_ step: GettingStarted.Step) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Image(systemName: step.done ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: 15))
-                .foregroundStyle(step.done ? Color.green : Color.secondary.opacity(0.5))
-            VStack(alignment: .leading, spacing: 1) {
+                .foregroundStyle(step.done ? Ink.accent : Ink.tertiary)
+                .accessibilityLabel(Text(step.done ? .startDone : .startToDo))
+            VStack(alignment: .leading, spacing: 2) {
                 Text(step.title)
-                    .font(.callout.weight(.medium))
-                    .strikethrough(step.done, color: .secondary)
-                    .foregroundStyle(step.done ? .secondary : .primary)
+                    .font(.system(size: 13))
+                    .foregroundStyle(step.done ? Ink.tertiary : Ink.text)
                 if !step.done {
-                    Text(step.detail).font(.caption).foregroundStyle(Ink.secondary)
+                    Text(step.detail)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Ink.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             if !step.done { action(for: step).buttonStyle(.chip) }
         }
-        .padding(.horizontal, 11)
-        .padding(.vertical, 9)
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder
     private func action(for step: GettingStarted.Step) -> some View {
         switch step.id {
         case "grant":
-            Button(String(localized: .startGrantButton)) {
-                PrivacySettings.openAccessibility()
-            }
+            Button(String(localized: .startGrantButton), action: PrivacySettings.openAccessibility)
+                .accessibilityLabel(Text(step.title))
         case "record":
-            Button(String(localized: .startGrantButton)) {
-                PrivacySettings.openScreenRecording()
-            }
+            Button(String(localized: .startGrantButton), action: PrivacySettings.openScreenRecording)
+                .accessibilityLabel(Text(step.title))
         case "snap":
             Button(String(localized: .startShowZones)) { model.actions?.flashZones() }
         default:
-            HStack(spacing: 6) {
+            HStack(spacing: 12) {
+                Button(String(localized: .startHow)) { model.selectedPage = "ai" }
+                    .buttonStyle(.homeLink)
                 Button(String(localized: copied ? LocalizedStringResource.startCopied : .startCopyCommand)) {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(Self.connectCommand, forType: .string)
                     copied = true
                 }
                 .help(Self.connectCommand)
-                Button(String(localized: .startHow)) { model.selectedPage = "ai" }
-                    .buttonStyle(.link)
-                    .font(.caption)
             }
-        }
-    }
-}
-
-/// The guide is the one card tinted with the accent, so it reads as something
-/// to finish rather than one more setting.
-private struct GuideSurface: ViewModifier {
-    @Environment(\.glassOn) private var glassOn
-
-    @ViewBuilder func body(content: Content) -> some View {
-        if glassOn {
-            content.glassSurface(radius: Ink.radius, style: GlassStyle(tint: Color.accentColor.opacity(0.14)))
-        } else {
-            content
-                .background(RoundedRectangle(cornerRadius: 12).fill(Color.accentColor.opacity(0.08)))
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor.opacity(0.28)))
         }
     }
 }

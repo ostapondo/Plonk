@@ -61,8 +61,8 @@ struct AppRuleList: View {
         let count = named.map { model.zones(onScreen: $0).count } ?? mostZones
         var choices = Array(1...max(count, 1))
         if !choices.contains(rule.zone) { choices.append(rule.zone) }
-        return Picker(
-            "",
+        return SelectMenu(
+            title: .rulesZone,
             selection: Binding(
                 get: { rule.zone },
                 set: { zone in
@@ -70,14 +70,7 @@ struct AppRuleList: View {
                     changed.zone = zone
                     write(changed)
                 }
-            )
-        ) {
-            ForEach(choices, id: \.self) { zone in
-                Text(.shortcutZone(zone)).tag(zone)
-            }
-        }
-        .labelsHidden()
-        .fixedSize()
+            ), options: choices.map { SelectOption(.shortcutZone($0), $0) })
     }
 
     /// The most zones any attached screen has: what a rule that follows the
@@ -92,9 +85,11 @@ struct AppRuleList: View {
     /// a screen holds the zone to what that screen has, the way the route
     /// does, so the row cannot say a zone that will never fire.
     private func screenPicker(_ rule: AppRule, attached: [(index: Int, uuid: String)], named: Int?) -> some View {
-        let away = named == nil ? rule.screenUUID : nil
-        return Picker(
-            "",
+        var options = [SelectOption(.rulesThisScreen, String?.none)]
+        options += attached.map { SelectOption(.zoneSetScreen($0.index + 1), $0.uuid) }
+        if named == nil, let away = rule.screenUUID { options.append(SelectOption(.rulesScreenAway, away)) }
+        return SelectMenu(
+            title: .rulesScreen,
             selection: Binding(
                 get: { rule.screenUUID },
                 set: { uuid in
@@ -106,18 +101,7 @@ struct AppRuleList: View {
                     if count > 0 { changed.zone = min(changed.zone, count) }
                     write(changed)
                 }
-            )
-        ) {
-            Text(.rulesThisScreen).tag(String?.none)
-            ForEach(attached, id: \.uuid) { screen in
-                Text(.zoneSetScreen(screen.index + 1)).tag(String?.some(screen.uuid))
-            }
-            if let away {
-                Text(.rulesScreenAway).tag(String?.some(away))
-            }
-        }
-        .labelsHidden()
-        .fixedSize()
+            ), options: options)
     }
 
     /// A new app goes into zone 1 on the screen it opens on; the row is where

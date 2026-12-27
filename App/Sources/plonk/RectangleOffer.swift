@@ -16,38 +16,28 @@ struct RectangleOffer: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        HStack(alignment: .top, spacing: 11) {
-            Image(systemName: "arrow.down.left.and.arrow.up.right.rectangle")
-                .font(.system(size: 15))
-                .foregroundStyle(Ink.accent)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(.homeRectangleTitle).font(.callout.weight(.medium))
-                Text(.homeRectangleDetail)
-                    .font(.caption)
-                    .foregroundStyle(Ink.secondary)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Text(.homeRectangleTitle)
+                    .font(.system(size: 14, weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 9) {
-                    Button(String(localized: .homeRectangleTake)) {
-                        model.actions?.importFromRectangle()
-                    }
-                    Button(String(localized: .homeRectangleNotNow)) {
-                        model.actions?.dismissRectangleOffer()
-                    }
-                    .buttonStyle(.link)
-                    .font(.caption)
-                    Spacer()
-                    // The rest of the story: the URL scheme, and which keys are
-                    // deliberately not taken.
-                    Button(String(localized: .homeRectangleMore)) {
-                        model.selectedPage = "shortcuts"
-                    }
-                    .buttonStyle(.link)
-                    .font(.caption)
-                }
-                .padding(.top, 5)
+                    .accessibilityAddTraits(.isHeader)
+                HelpButton(
+                    subject: String(localized: .homeRectangleTitle), topics: [HelpTopic(text: .homeRectangleDetail)])
+            }
+            FlowLayout(spacing: 12) {
+                Button(String(localized: .homeRectangleTake)) { model.actions?.importFromRectangle() }
+                    .buttonStyle(.chip)
+                Button(String(localized: .homeRectangleNotNow)) { model.actions?.dismissRectangleOffer() }
+                    .buttonStyle(.homeLink)
+                // The rest of the story: the URL scheme, and which keys are
+                // deliberately not taken.
+                Button(String(localized: .homeRectangleMore)) { model.selectedPage = "shortcuts" }
+                    .buttonStyle(.homeLink)
             }
         }
-        .padding(13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
         .card()
     }
 }
