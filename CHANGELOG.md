@@ -4,6 +4,8 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ## Unreleased
 
+## 0.4.5 — 2026-12-27
+
 ### Added
 
 - **Select windows in a region screenshot.** With Quick Actions enabled, click
