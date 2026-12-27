@@ -790,6 +790,8 @@
 "keys.guideHelp" = "从最前方应用的菜单读取快捷键，即使该应用没有帮助文档也可以使用。再次按下可关闭。";
 "keys.paletteHelp" = "输入名称即可运行 Plonk 命令。其他请求可按 ⌘Return 发送给当前 Agent。再次按下快捷键可关闭面板。";
 "keys.restoreDefaults" = "恢复默认设置";
+"keys.restoreTitle" = "要恢复默认快捷键吗？";
+"keys.restoreDetail" = "你修改、清除或导入的所有快捷键都会恢复为 Plonk 的默认设置。此操作无法撤销。";
 "keys.zoneRun" = "分屏 1 至 9";
 "keys.zoneSetRun" = "分屏布局 1 至 9";
 "keys.focusRun" = "聚焦该方向的窗口";

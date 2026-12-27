@@ -109,46 +109,54 @@ struct ZonesPage: View {
     }
 }
 
-/// The keys. Two columns of about the same length, so neither runs on alone.
-private struct ZonesShortcuts: View {
+/// The keys: where a window goes on the left, everything done by number or by
+/// direction on the right.
+struct ZonesShortcuts: View {
     @ObservedObject var model: AppModel
+    /// Whether the numbered runs start opened.
+    var expanded = false
 
-    /// The placements: everything that is not one of the grouped sections and
-    /// not flashing the overlay, which moves no window and is filed with the
-    /// zones it shows instead.
-    private var placements: [HotkeyAction] {
-        let grouped: Set<HotkeyAction.Group> = [.numberedZones, .zoneSets, .focus, .other, .displays, .size]
-        return HotkeyAction.owned(by: "zones").filter { !grouped.contains($0.group) }
-    }
-
-    private func actions(_ groups: HotkeyAction.Group...) -> [HotkeyAction] {
-        groups.flatMap { HotkeyAction.owned(by: "zones", group: $0) }
-    }
+    private static let placements = [HotkeyAction.Group.halves, .quarters, .wholeScreen]
+        .flatMap { HotkeyAction.owned(by: "zones", group: $0) }
+    private static let numbered: [HotkeyAction] = [.unsnap, .showZones]
+    private static let sets: [HotkeyAction] = [.zoneSetPalette]
+    private static let displays = [HotkeyAction.Group.displays, .size]
+        .flatMap { HotkeyAction.owned(by: "zones", group: $0) }
+    private static let stacked: [HotkeyAction] = [.cycleZone, .cycleZoneBack]
+    /// Everything on the tab, for the test that nothing was left off it.
+    static let shown =
+        placements + numbered + sets + displays + stacked
+        + [ShortcutRun.zones, .zoneSets, .focus].flatMap(\.actions)
 
     var body: some View {
         Columns {
             SettingsSection(title: .zonesPresets, help: .zonesShortcutsHelp) {
-                ShortcutRows(model: model, actions: placements)
+                ShortcutRows(model: model, actions: Self.placements, pictured: true)
                 ToggleRow(
                     title: .zonesCycleHalves,
                     detail: .zonesCycleHalvesDetail,
                     isOn: model.binding(\.presetsCycleOnRepeat))
             }
-            SettingsSection(title: .zonesDisplaysAndSize, help: .zonesDisplaysAndSizeHelp) {
-                ShortcutRows(model: model, actions: actions(.displays, .size))
-            }
-            SettingsSection(title: .zonesFocus, help: .zonesFocusHelp) {
-                ShortcutRows(model: model, actions: actions(.focus))
-            }
         } trailing: {
-            // Showing the zones first, then the zones themselves: it is the
-            // way to see which number is which before pressing one of them.
             SettingsSection(title: .zonesNumbered, help: .zonesNumberedHelp) {
-                ShortcutRows(model: model, actions: actions(.other, .numberedZones))
+                run(.zones)
+                ShortcutRows(model: model, actions: Self.numbered)
             }
             SettingsSection(title: .zonesSwitching, help: .zonesSwitchingHelp) {
-                ShortcutRows(model: model, actions: actions(.zoneSets))
+                run(.zoneSets)
+                ShortcutRows(model: model, actions: Self.sets)
+            }
+            SettingsSection(title: .zonesDisplaysAndSize, help: .zonesDisplaysAndSizeHelp) {
+                ShortcutRows(model: model, actions: Self.displays)
+            }
+            SettingsSection(title: .zonesFocus, help: .zonesFocusHelp) {
+                run(.focus)
+                ShortcutRows(model: model, actions: Self.stacked)
             }
         }
+    }
+
+    private func run(_ run: ShortcutRun) -> some View {
+        ShortcutRunRows(model: model, run: run, pictured: true, open: expanded)
     }
 }

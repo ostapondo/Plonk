@@ -69,6 +69,8 @@ extension LocalizedStringResource {
     static let keysGuideHelp = Self.key("keys.guideHelp")
     static let keysPaletteHelp = Self.key("keys.paletteHelp")
     static let keysRestoreDefaults = Self.key("keys.restoreDefaults")
+    static let keysRestoreTitle = Self.key("keys.restoreTitle")
+    static let keysRestoreDetail = Self.key("keys.restoreDetail")
     static let keysZoneRun = Self.key("keys.zoneRun")
     static let keysZoneSetRun = Self.key("keys.zoneSetRun")
     static let keysFocusRun = Self.key("keys.focusRun")

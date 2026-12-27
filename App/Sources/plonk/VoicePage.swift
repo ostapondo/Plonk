@@ -9,7 +9,7 @@ struct VoicePage: View {
         PageShell(title: .pageVoice) {
             Columns {
                 SettingsSection(title: .voicePushToTalk, help: .voicePushToTalkHelp) {
-                    ShortcutRows(model: model, actions: HotkeyAction.owned(by: "voice"), pictured: false)
+                    ShortcutRows(model: model, actions: HotkeyAction.owned(by: "voice"))
                         .preference(
                             key: HelpTopicsKey.self,
                             value: [HelpTopic(title: .voiceToTheAgent, text: .voiceToTheAgentHelp)])

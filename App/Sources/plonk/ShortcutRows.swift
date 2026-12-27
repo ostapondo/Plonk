@@ -6,14 +6,12 @@ import SwiftUI
 ///     SettingsSection(title: .commonShortcuts) {
 ///         ShortcutRows(model: model, actions: HotkeyAction.owned(by: "shot"))
 ///     }
-///
-/// The picture shows where the window lands, because a shape is quicker to
-/// recognise than "Bottom Left" is to read.
 struct ShortcutRows: View {
     @ObservedObject var model: AppModel
     let actions: [HotkeyAction]
-    /// Off for a long list of every shortcut, where the names are enough.
-    var pictured = true
+    /// Draws where the window lands in front of the name, for the actions that
+    /// place one. A shape is quicker to recognise than "Bottom left" is to read.
+    var pictured = false
     @State private var recording: HotkeyAction?
 
     var body: some View {
@@ -23,7 +21,7 @@ struct ShortcutRows: View {
     private func row(_ action: HotkeyAction) -> some View {
         let name = name(action)
         return HStack(spacing: 10) {
-            if pictured { thumbnail(action) }
+            if pictured { picture(action) }
             Text(name).font(.system(size: 13)).lineLimit(2)
             Spacer(minLength: 12)
             if model.unavailableHotkeys.contains(action.rawValue) { TakenMark() }
@@ -56,42 +54,18 @@ struct ShortcutRows: View {
         return String(localized: action.title)
     }
 
-    /// A screen with the target area filled in, same language as the drag
-    /// overlay.
-    ///
-    /// A numbered zone draws the set that is actually on the main screen, the
-    /// target filled and the rest outlined round it, because "Zone 5" names
-    /// nothing on its own — the picture is the only thing on the row that says
-    /// where the window lands. A number the set has no zone for draws an empty
-    /// screen, which is exactly what pressing it does.
-    private func thumbnail(_ action: HotkeyAction) -> some View {
-        let size = CGSize(width: 34, height: 21)
-        return ZStack {
-            RoundedRectangle(cornerRadius: 3)
-                .strokeBorder(Ink.line, lineWidth: 1)
-            if let frac = action.preset?.frac {
-                area(frac.x, frac.y, frac.w, frac.h, in: size, inset: 3, fill: 0.75)
-            } else if let number = action.zoneNumber {
-                // Tighter inset than a preset gets: a six-zone set drawn with
-                // the three-point one loses its narrow zones altogether.
-                ForEach(Array(model.zones(onScreen: 0).enumerated()), id: \.offset) { index, zone in
-                    area(
-                        zone.x, zone.y, zone.w, zone.h, in: size, inset: 1.5,
-                        fill: index + 1 == number ? 0.75 : 0)
-                }
-            } else if let set = zoneSet(action) {
-                // The whole arrangement rather than one zone of it, so it is
-                // filled throughout and more faintly than a target is.
-                ForEach(Array(set.zones.enumerated()), id: \.offset) { _, zone in
-                    area(zone.x, zone.y, zone.w, zone.h, in: size, inset: 1.5, fill: 0.45)
-                }
-            } else {
-                Image(systemName: action.symbol)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Ink.tertiary)
-            }
+    /// Only for an action that ends in a placement. Any other would need a
+    /// symbol, which says less than the name beside it.
+    @ViewBuilder private func picture(_ action: HotkeyAction) -> some View {
+        if let frac = action.preset?.frac {
+            PlacementPicture(zones: [ZoneRect(frac.x, frac.y, frac.w, frac.h)], target: 0)
+        } else if let number = action.zoneNumber {
+            // The set on the main screen. A number it has no zone for draws the
+            // others alone, which is what pressing it does.
+            PlacementPicture(zones: model.zones(onScreen: 0), target: number - 1)
+        } else if action.layoutNumber != nil {
+            PlacementPicture(zones: zoneSet(action)?.zones ?? [])
         }
-        .frame(width: size.width, height: size.height)
     }
 
     /// The set a zone-set shortcut applies today, by its place in the list.
@@ -116,26 +90,5 @@ struct ShortcutRows: View {
         }
         guard let name = names.first ?? nil, names.allSatisfy({ $0 == name }) else { return nil }
         return (number, name)
-    }
-
-    /// One rectangle of that picture. Filled where the window lands, outlined
-    /// where it is only one of the zones around it.
-    private func area(
-        _ x: Double, _ y: Double, _ w: Double, _ h: Double,
-        in size: CGSize, inset: CGFloat, fill: Double
-    ) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 1.5)
-        return Group {
-            if fill > 0 {
-                shape.fill(Ink.tertiary.opacity(fill))
-            } else {
-                shape.strokeBorder(Ink.line, lineWidth: 0.75)
-            }
-        }
-        .frame(
-            width: max(w * size.width - inset, 2),
-            height: max(h * size.height - inset, 2)
-        )
-        .position(x: (x + w / 2) * size.width, y: (y + h / 2) * size.height)
     }
 }

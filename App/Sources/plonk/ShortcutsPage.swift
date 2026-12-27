@@ -6,11 +6,23 @@ import SwiftUI
 struct ShortcutsPage: View {
     @ObservedObject var model: AppModel
 
+    @State private var restoring = false
+
     var body: some View {
         PageShell(title: .pageShortcuts) {
-            Button(String(localized: .keysRestoreDefaults)) { model.actions?.resetHotkeys() }
+            // Every key of the user's own goes at once, and nothing brings them
+            // back. In the alert Escape cancels, and Return restores nothing.
+            Button(String(localized: .keysRestoreDefaults)) { restoring = true }
                 .buttonStyle(.chip)
                 .disabled(!model.config.hotkeysEnabled)
+                .alert(String(localized: .keysRestoreTitle), isPresented: $restoring) {
+                    Button(String(localized: .keysRestoreDefaults), role: .destructive) {
+                        model.actions?.resetHotkeys()
+                    }
+                    Button(String(localized: .commonCancel), role: .cancel) {}
+                } message: {
+                    Text(.keysRestoreDetail)
+                }
         } content: {
             SettingsSection(title: .tabGeneral, help: .keysHotkeysDetail) {
                 ToggleRow(title: .keysHotkeys, isOn: model.binding(\.hotkeysEnabled))
@@ -25,7 +37,7 @@ struct ShortcutsPage: View {
     private var dimmed: Dimmed { Dimmed(off: !model.config.hotkeysEnabled) }
 
     private func general(_ action: HotkeyAction, help: LocalizedStringResource) -> some View {
-        ShortcutRows(model: model, actions: [action], pictured: false)
+        ShortcutRows(model: model, actions: [action])
             .preference(key: HelpTopicsKey.self, value: [HelpTopic(title: action.title, text: help)])
             .modifier(dimmed)
     }
@@ -48,7 +60,7 @@ struct ShortcutsPage: View {
             SettingsSection(title: group.title) {
                 ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in
                     switch row {
-                    case .action(let action): ShortcutRows(model: model, actions: [action], pictured: false)
+                    case .action(let action): ShortcutRows(model: model, actions: [action])
                     case .run(let run): ShortcutRunRows(model: model, run: run)
                     }
                 }

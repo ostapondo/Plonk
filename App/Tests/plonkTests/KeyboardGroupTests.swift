@@ -11,6 +11,11 @@ struct KeyboardGroupsTests {
         #expect(all == HotkeyAction.allCases.map(\.rawValue).sorted())
     }
 
+    @Test func everyZoneShortcutIsOnTheZonesTabOnce() {
+        let owned = HotkeyAction.owned(by: "zones").map(\.rawValue).sorted()
+        #expect(ZonesShortcuts.shown.map(\.rawValue).sorted() == owned)
+    }
+
     @Test func aFeatureThatIsOffHasNoRows() {
         let columns = KeyboardGroup.columns { $0 != .voice }
         let actions = columns.joined().flatMap(\.rows).flatMap(\.actions)

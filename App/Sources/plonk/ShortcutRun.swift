@@ -50,7 +50,16 @@ struct ShortcutRun: Identifiable {
 struct ShortcutRunRows: View {
     @ObservedObject var model: AppModel
     let run: ShortcutRun
-    @State private var open = false
+    /// As in `ShortcutRows`, for the ones it opens into.
+    var pictured = false
+    @State private var open: Bool
+
+    init(model: AppModel, run: ShortcutRun, pictured: Bool = false, open: Bool = false) {
+        self.model = model
+        self.run = run
+        self.pictured = pictured
+        _open = State(initialValue: open)
+    }
 
     var body: some View {
         Button {
@@ -68,7 +77,7 @@ struct ShortcutRunRows: View {
             }
         }
         if open {
-            ShortcutRows(model: model, actions: run.actions, pictured: false).padding(.leading, 16)
+            ShortcutRows(model: model, actions: run.actions, pictured: pictured).padding(.leading, 16)
         }
     }
 
