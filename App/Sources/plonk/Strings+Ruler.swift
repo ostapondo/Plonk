@@ -4,10 +4,19 @@ import Foundation
 // Resources/en.lproj/Localizable.strings.
 
 extension LocalizedStringResource {
-    static let rulerTitle = Self.key("ruler.title")
     static let rulerMeasure = Self.key("ruler.measure")
     static let rulerHelp = Self.key("ruler.help")
     static let rulerShortcut = Self.key("ruler.shortcut")
+    static let rulerHow = Self.key("ruler.how")
+    static let rulerHover = Self.key("ruler.hover")
+    static let rulerHoverDoes = Self.key("ruler.hoverDoes")
+    static let rulerDrag = Self.key("ruler.drag")
+    static let rulerDragDoes = Self.key("ruler.dragDoes")
+    static let rulerClick = Self.key("ruler.click")
+    static let rulerClickDoes = Self.key("ruler.clickDoes")
+    static let rulerSpace = Self.key("ruler.space")
+    static let rulerSpaceDoes = Self.key("ruler.spaceDoes")
+    static let rulerEscDoes = Self.key("ruler.escDoes")
     static let rulerDetection = Self.key("ruler.detection")
     static let rulerSensitivity = Self.key("ruler.sensitivity")
     static let rulerSensitivityHelp = Self.key("ruler.sensitivityHelp")

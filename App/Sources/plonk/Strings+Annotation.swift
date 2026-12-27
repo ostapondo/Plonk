@@ -7,6 +7,8 @@ extension LocalizedStringResource {
     static let annotationFontSize = Self.key("annotation.fontSize")
     static let annotationStepDiameter = Self.key("annotation.stepDiameter")
     static let annotationDefaultStyles = Self.key("annotation.defaultStyles")
+    static let annotationRegionHighlight = Self.key("annotation.regionHighlight")
+    static let annotationStepNumber = Self.key("annotation.stepNumber")
     static let annotationColors = Self.key("annotation.colors")
     static let annotationWidthUnit = Self.key("annotation.widthUnit")
     static let annotationPixelUnit = Self.key("annotation.pixelUnit")
@@ -24,6 +26,16 @@ extension LocalizedStringResource {
     static func annotationWidthTitle(_ kind: Self) -> Self {
         let name = String(localized: kind)
         return Self.key("annotation.widthTitle \(name)")
+    }
+
+    static func annotationDecrease(_ size: Self) -> Self {
+        let name = String(localized: size)
+        return Self.key("annotation.decrease \(name)")
+    }
+
+    static func annotationIncrease(_ size: Self) -> Self {
+        let name = String(localized: size)
+        return Self.key("annotation.increase \(name)")
     }
 
     static let annotationRed = Self.key("annotation.red")
