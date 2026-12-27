@@ -66,19 +66,19 @@ extension LocalizedStringResource {
 
     static let keysHotkeys = Self.key("keys.hotkeys")
     static let keysHotkeysDetail = Self.key("keys.hotkeysDetail")
-    static let keysGuide = Self.key("keys.guide")
     static let keysGuideHelp = Self.key("keys.guideHelp")
-    static let keysPalette = Self.key("keys.palette")
     static let keysPaletteHelp = Self.key("keys.paletteHelp")
     static let keysRestoreDefaults = Self.key("keys.restoreDefaults")
+    static let keysZoneRun = Self.key("keys.zoneRun")
+    static let keysZoneSetRun = Self.key("keys.zoneSetRun")
+    static let keysFocusRun = Self.key("keys.focusRun")
+    static let keysCustom = Self.key("keys.custom")
+    static let keysDisplaysAndSize = Self.key("keys.displaysAndSize")
+    static let keysCaptureAndPointer = Self.key("keys.captureAndPointer")
     static let keysFromRectangle = Self.key("keys.fromRectangle")
     static let keysImportRectangle = Self.key("keys.importRectangle")
     static let keysImportRectangleButton = Self.key("keys.importRectangleButton")
     static let keysImportRectangleHelp = Self.key("keys.importRectangleHelp")
     static let keysRectangleURLs = Self.key("keys.rectangleURLs")
     static let keysRectangleURLsHelp = Self.key("keys.rectangleURLsHelp")
-
-    static func keysSetOnPage(_ page: String) -> LocalizedStringResource {
-        Self.key("keys.setOnPage \(page)")
-    }
 }

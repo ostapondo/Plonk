@@ -4,6 +4,7 @@ import Foundation
 
 extension LocalizedStringResource {
     static let awakeSubtitle = Self.key("awake.subtitle")
+    static let awakeNow = Self.key("awake.now")
     static let awakeKeepNow = Self.key("awake.keepNow")
     static let awakeAvailable = Self.key("awake.available")
     static let awakeAvailableHelp = Self.key("awake.availableHelp")
@@ -29,11 +30,16 @@ extension LocalizedStringResource {
     static let awakeApps = Self.key("awake.apps")
     static let awakeAppsHelp = Self.key("awake.appsHelp")
     static let awakeNoApps = Self.key("awake.noApps")
+    static let awakeAddApp = Self.key("awake.addApp")
     static let awakeChooseApp = Self.key("awake.chooseApp")
     static let awakeAddRunning = Self.key("awake.addRunning")
     static let awakeUnnamed = Self.key("awake.unnamed")
     static let awakePrompt = Self.key("awake.prompt")
     static let awakeRemove = Self.key("awake.remove")
+
+    static func awakeRemoveNamed(_ app: String) -> LocalizedStringResource {
+        Self.key("awake.removeNamed \(app)")
+    }
 
     static let awakePower = Self.key("awake.power")
     static let awakeKeepDisplayOn = Self.key("awake.keepDisplayOn")

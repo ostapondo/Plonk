@@ -18,20 +18,30 @@ extension LocalizedStringResource {
     static let aiTrySaying = Self.key("ai.trySaying")
     static let aiClickToCopy = Self.key("ai.clickToCopy")
     static let aiCopied = Self.key("ai.copied")
+    static let aiCopy = Self.key("ai.copy")
+
+    static func aiCopyFor(_ client: String) -> LocalizedStringResource {
+        Self.key("ai.copyFor \(client)")
+    }
+
+    static func aiShowMore(_ count: Int) -> LocalizedStringResource {
+        Self.key("ai.showMore \(count)")
+    }
 
     static func aiAgentOffline(_ name: String) -> LocalizedStringResource {
         Self.key("ai.agentOffline \(name)")
     }
 
     /// What to try saying to an agent. Copied to the clipboard on click, so
-    /// these are sentences a translator should rewrite, not transliterate.
+    /// these are sentences a translator should rewrite, not transliterate. The
+    /// first four are on the page before it is asked for more.
     static let aiExamples: [LocalizedStringResource] = [
         Self.key("ai.example1"),
         Self.key("ai.example2"),
-        Self.key("ai.example3"),
         Self.key("ai.example4"),
-        Self.key("ai.example5"),
         Self.key("ai.example6"),
+        Self.key("ai.example3"),
+        Self.key("ai.example5"),
         Self.key("ai.example7"),
     ]
 
@@ -41,6 +51,7 @@ extension LocalizedStringResource {
     static let voiceRunCommonHereHelp = Self.key("voice.runCommonHereHelp")
     static let voiceStraightToPlonk = Self.key("voice.straightToPlonk")
     static let voiceStraightToPlonkHelp = Self.key("voice.straightToPlonkHelp")
+    static let voicePlonkUnderstands = Self.key("voice.plonkUnderstands")
     static let voiceToTheAgent = Self.key("voice.toTheAgent")
     static let voiceToTheAgentHelp = Self.key("voice.toTheAgentHelp")
 

@@ -102,10 +102,14 @@ extension LocalizedStringResource {
     static let zonesExclusions = Self.key("zones.exclusions")
     static let zonesExclusionsHelp = Self.key("zones.exclusionsHelp")
 
-    static let appearancePageHelp = Self.key("appearance.pageHelp")
     static let appearanceTheme = Self.key("appearance.theme")
     static let appearanceThemeNote = Self.key("appearance.themeNote")
     static let appearanceAccent = Self.key("appearance.accent")
+
+    static func appearanceAccentNamed(_ hex: String) -> LocalizedStringResource {
+        Self.key("appearance.accentNamed \(hex)")
+    }
+
     static let appearanceAccentNote = Self.key("appearance.accentNote")
     static let appearanceMatchSystemAccent = Self.key("appearance.matchSystemAccent")
     static let appearanceMaterial = Self.key("appearance.material")
