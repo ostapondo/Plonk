@@ -65,10 +65,10 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # No `swift build` before it: the tests link against the app, so this
-      # compiles and links the same executable, and a build of its own only
-      # did part of that work twice.
-      - name: Build and test
+      - name: Build
+        run: swift build
+        working-directory: App
+      - name: Test
         run: ./scripts/test.sh
 
   # The README says macOS 15 or newer, and the job above only runs the app on
@@ -84,7 +84,10 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build and test
+      - name: Build
+        run: swift build
+        working-directory: App
+      - name: Test
         run: ./scripts/test.sh
 
   mcp:
