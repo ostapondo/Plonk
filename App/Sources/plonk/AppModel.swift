@@ -113,6 +113,8 @@ final class AppModel: ObservableObject {
     @Published var screenAssignments: [Int: String] = [:]
     @Published var screenCount = 1
     @Published var screenDescriptions: [String] = []
+    /// What macOS calls each screen.
+    @Published var screenNames: [String] = []
     /// Each screen's visible area in points, for drawing to scale.
     @Published var screenSizes: [CGSize] = []
     @Published var accessibilityGranted = false
@@ -210,6 +212,12 @@ extension AppModel {
     /// The size line for a screen, or nothing for one that has gone away.
     func screenDescription(_ index: Int) -> String {
         screenDescriptions.indices.contains(index) ? screenDescriptions[index] : ""
+    }
+
+    /// The screen's own name, or its number where macOS gives none.
+    func screenName(_ index: Int) -> String {
+        let name = screenNames.indices.contains(index) ? screenNames[index] : ""
+        return name.isEmpty ? String(localized: .zoneSetScreen(index + 1)) : name
     }
 
     func screenSize(_ index: Int) -> CGSize {

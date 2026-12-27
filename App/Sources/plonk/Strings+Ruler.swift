@@ -27,6 +27,7 @@ extension LocalizedStringResource {
     static let excludedAddRunning = Self.key("excluded.addRunning")
     static let excludedUnnamed = Self.key("excluded.unnamed")
     static let excludedOrType = Self.key("excluded.orType")
+    static let excludedAddApp = Self.key("excluded.addApp")
     static let excludedAdd = Self.key("excluded.add")
     static let excludedMatchedAnywhere = Self.key("excluded.matchedAnywhere")
     static let excludedStopExcluding = Self.key("excluded.stopExcluding")

@@ -61,6 +61,14 @@ struct MeasureRow: View {
     }
 
     var body: some View {
+        // The title keeps its line; in a narrow column the slider is shorter.
+        ViewThatFits(in: .horizontal) {
+            row(slider: 110)
+            row(slider: 52)
+        }
+    }
+
+    private func row(slider: CGFloat) -> some View {
         SettingRow(title: title, detail: help) {
             HStack(alignment: .top, spacing: 12) {
                 MeasureSlider(
@@ -71,7 +79,7 @@ struct MeasureRow: View {
                     move: { edit.previewSliderReading(Decimal($0)) },
                     end: { edit.endSliderTracking(Decimal($0), commit: save) }
                 )
-                .frame(width: 110, height: 22)
+                .frame(width: slider, height: 22)
                 SettingsNumberInput(
                     title: title, edit: edit, value: unit.reading(value), unit: unit.suffix,
                     allowsStepping: true, commit: save

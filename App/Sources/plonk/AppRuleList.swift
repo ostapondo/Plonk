@@ -21,20 +21,21 @@ struct AppRuleList: View {
         // Once per redraw, not once per row: each is a display UUID per
         // screen, and the page redraws on every change to the model.
         let attached = screens
-        if model.config.appRules.isEmpty {
-            Text(.rulesNone)
-                .foregroundStyle(Ink.secondary)
+        SettingRow(
+            title: .zonesRules, detail: .zonesRulesHelp,
+            notice: model.config.appRules.isEmpty ? .info(.rulesNone) : nil
+        ) {
+            AppAdder(title: .rulesAdd, prompt: .excludedAdd) { add($0) }
         }
         ForEach(model.config.appRules, id: \.app) { rule in
-            row(rule, attached: attached)
+            SettingBlock { row(rule, attached: attached) }
         }
-        AppAdder(prompt: .excludedAdd) { add($0) }
     }
 
-    private func row(_ rule: AppRule, attached: [(index: Int, uuid: String)]) -> some View {
+    @ViewBuilder private func row(_ rule: AppRule, attached: [(index: Int, uuid: String)]) -> some View {
         let known = AppPicker.installedApp(for: rule.app)
         let named = attached.first { $0.uuid == rule.screenUUID }?.index
-        return AppRow(title: known?.name ?? rule.app, icon: known?.icon, removeHelp: .rulesRemove) {
+        AppRow(title: known?.name ?? rule.app, icon: known?.icon, removeHelp: .rulesRemove) {
             model.actions?.update(\.appRules, to: AppRules.remove(app: rule.app, from: model.config.appRules))
         } subtitle: {
             if known != nil {
@@ -42,10 +43,12 @@ struct AppRuleList: View {
             } else {
                 Text(.excludedMatchedAnywhere)
             }
-        } accessory: {
+        }
+        FlowLayout {
             zonePicker(rule, named: named)
             screenPicker(rule, attached: attached, named: named)
         }
+        .padding(.leading, 30)
     }
 
     /// Every edit goes back by the rule's own identity, its app, so a row
@@ -70,7 +73,8 @@ struct AppRuleList: View {
                     changed.zone = zone
                     write(changed)
                 }
-            ), options: choices.map { SelectOption(.shortcutZone($0), $0) })
+            ),
+            options: choices.map { SelectOption(.shortcutZone($0), $0) })
     }
 
     /// The most zones any attached screen has: what a rule that follows the
@@ -85,9 +89,10 @@ struct AppRuleList: View {
     /// a screen holds the zone to what that screen has, the way the route
     /// does, so the row cannot say a zone that will never fire.
     private func screenPicker(_ rule: AppRule, attached: [(index: Int, uuid: String)], named: Int?) -> some View {
-        var options = [SelectOption(.rulesThisScreen, String?.none)]
-        options += attached.map { SelectOption(.zoneSetScreen($0.index + 1), $0.uuid) }
-        if named == nil, let away = rule.screenUUID { options.append(SelectOption(.rulesScreenAway, away)) }
+        let away = named == nil ? rule.screenUUID : nil
+        var choices = [SelectOption(.rulesThisScreen, String?.none)]
+        choices += attached.map { SelectOption(verbatim: model.screenName($0.index), $0.uuid) }
+        if let away { choices.append(SelectOption(.rulesScreenAway, away)) }
         return SelectMenu(
             title: .rulesScreen,
             selection: Binding(
@@ -101,7 +106,8 @@ struct AppRuleList: View {
                     if count > 0 { changed.zone = min(changed.zone, count) }
                     write(changed)
                 }
-            ), options: options)
+            ),
+            options: choices)
     }
 
     /// A new app goes into zone 1 on the screen it opens on; the row is where

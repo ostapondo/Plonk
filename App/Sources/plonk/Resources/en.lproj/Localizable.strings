@@ -320,6 +320,7 @@
 "home.rectangleMore" = "What else carries over";
 
 /* Zones: the page, and the tuning below it. */
+"zones.behavior" = "Behavior";
 "zones.dragging" = "Dragging";
 "zones.draggingHelp" = "Holding the modifier while dragging inverts the mode, so the other behaviour is always available. Hold ⌘ as well and the zone you started over and the one under the cursor are dropped into as one.";
 "zones.dragToSnap" = "Drag to snap";
@@ -332,56 +333,53 @@
 "zones.modifierOption" = "⌥ Option";
 "zones.modifierCommand" = "⌘ Command";
 "zones.modifierControl" = "⌃ Control";
-"zones.shakeToSnap" = "Shake to show the zones";
+"zones.shakeToSnap" = "Shake to show zones";
 "zones.shakeToSnapDetail" = "Wiggle a window sideways while dragging it and the zones come up without the modifier";
-"zones.presets" = "Halves, quarters and the rest";
-"zones.displaysAndSize" = "Between displays, and by size";
+"zones.presets" = "Place a window";
+"zones.displaysAndSize" = "Displays and size";
 "zones.displaysAndSizeHelp" = "Throwing keeps the zone number where the other display's set has that zone, and the window's share of the screen otherwise. Larger and smaller change both sides by 30 points about the centre; a side against the screen edge stays there.";
-"zones.keys" = "Keys";
-"zones.cycleHalves" = "Press a half twice to cycle its width";
+"zones.cycleHalves" = "Repeat to cycle width";
 "zones.cycleHalvesDetail" = "⌃⌥← again takes the left two thirds, then the left third, then the half again. The other three halves do the same";
-"zones.numbered" = "Numbered zones";
+"zones.numbered" = "Zones by number";
 "zones.numberedHelp" = "The numbers the overlay draws, on whichever screen the front window is on. Hold the first key and the zones stay up: click one, or press its digit while holding, and the front window goes there. ⌃⌥0 gives a window back the frame it had before Plonk first moved it. Click a key field and press the combination; Esc cancels, Delete unbinds.";
-"zones.switching" = "Switch zone sets";
+"zones.switching" = "Zone sets";
 "zones.switchingHelp" = "Applies the set at that place in the list of zone sets, to whichever screen the cursor is on. Windows already sitting in a numbered zone move to where that number is in the new set. The last shortcut puts the same list on screen to pick from, or to open one in the editor.";
 "zones.focus" = "Move between windows";
 "zones.focusHelp" = "Focus follows the layout instead of the order things were last used: step to the window that is actually to the left, or cycle through the ones stacked in a zone.";
-"zones.desktopChanges" = "When the desktop changes";
-"zones.restoreOnDisplayChange" = "Put windows back after a display change";
+"zones.restoreOnDisplayChange" = "Restore on reconnect";
 "zones.restoreOnDisplayChangeDetail" = "Windows Plonk placed return to the same spot on the same monitor when one is plugged in or unplugged";
-"zones.restoreEveryWindow" = "Put every window back, not only the ones Plonk placed";
-"zones.restoreEveryWindowDetail" = "Where each window on screen sits is noted as it moves, per set of monitors, and put back when that set returns. Apps left alone stay left alone";
-"zones.placeNewWindows" = "Send new windows where that app's last one went";
+"zones.restoreEveryWindow" = "Restore every window";
+"zones.restoreEveryWindowDetail" = "Not only the windows Plonk placed. Where each one on screen sits is noted as it moves, per set of monitors, and put back when that set returns. Ignored apps stay where they are";
+"zones.placeNewWindows" = "New windows to last zone";
 "zones.placeNewWindowsDetail" = "Once an app's window has been put in a zone, its next ordinary window lands there too; dialogs and panels stay where they open. Forgotten when Plonk quits";
-"zones.autoFill" = "Fill empty zones with new windows";
+"zones.autoFill" = "Fill empty zones";
 "zones.autoFillDetail" = "A window that opens on a screen with a free zone goes into the first one. A rule or a habit for its app comes first; dialogs and panels stay where they open";
-"zones.pageHelp" = "Draw the boxes you actually want, then drop windows into them — with a drag, a key, or by saying so out loud.";
 "zones.shortcutsHelp" = "Click a key to change it; Delete unbinds";
-"zones.overlay" = "Overlay";
-"zones.overlayHelp" = "The gap is real, not decoration: a window dropped into a zone keeps that much space around it. Edge spanning covers both zones when the cursor comes that close to the line between them, without holding anything; zero switches it off.";
-"zones.gap" = "Default gap";
-"zones.gapHelp" = "Empty space kept around every snapped window, unless the layout sets its own in the editor";
+"zones.overlay" = "Look";
+"zones.gap" = "Gap";
+"zones.gapHelp" = "Empty space kept around every snapped window, unless the zone set has a gap of its own";
 "zones.opacity" = "Opacity";
 "zones.colour" = "Colour";
 "zones.colourFollowsAccent" = "Following the app's accent colour";
 "zones.colourCustom" = "A colour of its own";
 "zones.useTheAccent" = "Use the accent";
 "zones.numberTheZones" = "Number the zones";
-"zones.everyMonitor" = "Show every monitor's zones while dragging";
+"zones.everyMonitor" = "Show on all screens";
+"zones.everyMonitorDetail" = "While dragging, every monitor shows its zones, not only the one under the cursor";
 "zones.edgeSpanning" = "Edge spanning";
-"zones.edgeSpanningHelp" = "How near the line between two zones covers both. 0 turns it off";
-"zones.grabMove" = "Grab and move";
-"zones.grabMoveHelp" = "Off by default, because option-drag already means something inside plenty of Mac apps — duplicating a layer, copying a file. Anything in the exception list below is never grabbed. Add the zones modifier while dragging and the zones appear as usual.";
-"zones.grabAnywhere" = "Grab windows anywhere";
-"zones.grabAnywhereDetail" = "Hold the key and drag from any point inside a window, instead of aiming for the title bar";
-"zones.hold" = "Hold";
+"zones.edgeSpanningHelp" = "How near the line between two zones covers both, without holding anything. 0 turns it off";
+"zones.grabAnywhere" = "Grab anywhere";
+"zones.grabAnywhereDetail" = "Hold a key and drag from any point inside a window, instead of aiming for the title bar. Off by default, because option-drag already means something in plenty of Mac apps, like copying a file. Ignored apps are never grabbed. Add the zones modifier while dragging and the zones appear as usual";
+"zones.hold" = "Grab with";
 "zones.rightDragResizes" = "Right-drag resizes";
 "zones.rightDragResizesDetail" = "Pulls the edge or corner nearest where the drag started";
-"zones.showSizeWhileDragging" = "Show the size while dragging";
-"zones.exclusions" = "Leave these alone";
-"zones.exclusionsHelp" = "Dragging and the shortcuts skip these — games, remote desktops, anything that manages its own geometry. Asking an agent to place one still works, because that names the window on purpose.";
-"zones.rules" = "Where apps open";
-"zones.rulesHelp" = "An app on this list opens its windows into that zone from then on, and onto that screen if one is named. Matched anywhere in the app's name or bundle id, the way an exclusion is; a rule that names the app exactly wins over a bare word. A rule beats the habit of where the last window went, and both beat filling an empty zone. An app on the exceptions list is left alone even with a rule, and so are dialogs and panels.";
+"zones.showSizeWhileDragging" = "Show size while dragging";
+"zones.exclusions" = "Ignored apps";
+"zones.exclusionsHelp" = "Dragging and the shortcuts skip these: games, remote desktops, anything that manages its own windows. Asking an agent to place one still works, because that names the window on purpose";
+"zones.windows" = "Windows";
+"zones.appRules" = "App rules";
+"zones.rules" = "Open in a zone";
+"zones.rulesHelp" = "An app on this list opens its windows into that zone, and onto that screen if one is named. Matched anywhere in the app's name or bundle id; a rule that names the app exactly wins over a bare word. A rule beats the habit of where the last window went, and both beat filling an empty zone. Ignored apps are left alone even with a rule, and so are dialogs and panels";
 
 /* Appearance. */
 "appearance.theme" = "Theme";
@@ -587,22 +585,24 @@
 "ruler.detectionHelp" = "How different one pixel has to be from the pixel beside it, on a scale of 255, before Plonk calls that boundary an edge. Ten suits most interfaces: gradients and shadows step by less, borders by more. Raise it for a photograph or a noisy video, where every pixel differs a little from the last.";
 
 /* The apps Plonk keeps its hands off. */
-"excluded.none" = "Nothing is excluded — Plonk will move any window.";
-"excluded.chooseApp" = "Choose App";
-"excluded.addRunning" = "Add Running App";
+"excluded.none" = "None";
+"excluded.chooseApp" = "Choose app";
+"excluded.addRunning" = "Running app";
 "excluded.unnamed" = "?";
-"excluded.orType" = "or type a name";
+"excluded.orType" = "Type a name";
+"excluded.addApp" = "Add app";
 "excluded.add" = "Add";
 "excluded.matchedAnywhere" = "matched anywhere in an app's name or bundle id";
 "excluded.stopExcluding" = "Stop excluding this";
 "excluded.prompt" = "Exclude";
 
 /* Where apps open: the rules list on the Zones page. */
-"rules.none" = "No rules yet — no app is pinned to a zone.";
+"rules.none" = "None";
+"rules.add" = "Add rule";
+"rules.screen" = "Screen";
 "rules.thisScreen" = "The screen it opens on";
 "rules.screenAway" = "A screen that is not attached";
 "rules.zone" = "Zone";
-"rules.screen" = "Screen";
 "rules.remove" = "Remove this rule";
 
 /* Zone sets: the picker, the canvas at the top of the Zones page, and the
@@ -623,13 +623,13 @@
 "zoneSet.rename" = "Rename";
 "zoneSet.edgeSnapping" = "Edge snapping";
 "zoneSet.newSet" = "New set";
+"zoneSet.moreSets" = "More sets";
 "zoneSet.defaultName" = "Set";
 "zoneSet.copyName %@" = "%@ copy";
 "zoneSet.screen %lld" = "Screen %lld";
 "zoneSet.screenWithSize %lld %@" = "Screen %1$lld — %2$@";
-"zoneSet.summary %lld %@ %@ %lld" = "Screen %1$lld · %2$@ · %3$@ · gap %4$lld px";
+"zoneSet.zoneFacts %@ %@ %lld" = "%1$@ · %2$@ · gap %3$lld pt";
 "zoneSet.edgeHint" = "Windows dropped near an edge fill that half of the screen.";
-"zoneSet.zoneHint" = "Drop a window on a zone while dragging, or press ⌃⌥ and its number.";
 "zoneSet.preview" = "Preview";
 "zoneSet.previewHelp" = "Flash every screen's layout on the screens themselves";
 "zoneSet.duplicate" = "Duplicate";
