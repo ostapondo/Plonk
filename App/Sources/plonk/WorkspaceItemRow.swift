@@ -17,7 +17,7 @@ struct WorkspaceItemRow: View {
             AppIcon(path: item.bundlePath, size: 18)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.app).font(.callout).lineLimit(1)
-                Text(placement).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                Text(placement).font(.caption2).foregroundStyle(Ink.secondary).lineLimit(1)
             }
             Spacer(minLength: 8)
             Button {
@@ -29,7 +29,7 @@ struct WorkspaceItemRow: View {
                     systemName: (item.urls?.isEmpty == false || item.args?.isEmpty == false)
                         ? "doc.text.fill" : "doc.text"
                 )
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Ink.secondary)
             }
             .buttonStyle(.borderless)
             .help(String(localized: .workspacesOpenWith))
@@ -41,7 +41,7 @@ struct WorkspaceItemRow: View {
                 Image(systemName: "minus.circle")
             }
             .buttonStyle(.borderless)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Ink.secondary)
             .help(String(localized: .workspacesRemove))
         }
         .padding(.vertical, 6)
@@ -78,7 +78,7 @@ struct WorkspaceItemRow: View {
                 .font(.system(size: 12, design: .monospaced))
                 .frame(height: 54)
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.gray.opacity(0.3)))
-            Text(hint).font(.caption2).foregroundStyle(.secondary)
+            Text(hint).font(.caption2).foregroundStyle(Ink.secondary)
         }
     }
 

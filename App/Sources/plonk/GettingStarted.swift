@@ -78,7 +78,7 @@ struct GettingStartedCard: View {
             header
             VStack(spacing: 0) {
                 ForEach(Array(guide.steps.enumerated()), id: \.element.id) { index, step in
-                    if index > 0 { Divider() }
+                    if index > 0 { Hairline() }
                     row(step)
                 }
             }
@@ -94,7 +94,7 @@ struct GettingStartedCard: View {
             Text(.startTitle).font(.subheadline.bold())
             Text(.startProgress(guide.doneCount, guide.steps.count))
                 .font(.caption2.weight(.medium).monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Ink.secondary)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(Capsule().fill(Color.primary.opacity(0.07)))
@@ -133,7 +133,7 @@ struct GettingStartedCard: View {
                     .strikethrough(step.done, color: .secondary)
                     .foregroundStyle(step.done ? .secondary : .primary)
                 if !step.done {
-                    Text(step.detail).font(.caption).foregroundStyle(.secondary)
+                    Text(step.detail).font(.caption).foregroundStyle(Ink.secondary)
                 }
             }
             Spacer(minLength: 8)

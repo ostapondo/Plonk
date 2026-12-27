@@ -23,7 +23,7 @@ struct AppRuleList: View {
         let attached = screens
         if model.config.appRules.isEmpty {
             Text(.rulesNone)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Ink.secondary)
         }
         ForEach(model.config.appRules, id: \.app) { rule in
             row(rule, attached: attached)

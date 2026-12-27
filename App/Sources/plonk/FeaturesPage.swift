@@ -8,15 +8,12 @@ struct FeaturesPage: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        PageShell(title: .pageFeatures, subtitle: .featuresHelp) {
-            SettingsCard(title: .featuresSwitches) {
+        PageShell(title: .pageFeatures, help: .featuresHelp) {
+            SettingsSection(title: .featuresSwitches) {
                 ForEach(Feature.allCases) { feature in
-                    SettingRow(title: feature.title, detail: feature.detail) {
-                        Toggle("", isOn: model.binding(feature))
-                            .labelsHidden()
-                            .toggleStyle(.switch)
-                            .controlSize(.small)
-                    }
+                    ToggleRow(
+                        title: feature.title, detail: feature.detail, icon: feature.icon,
+                        isOn: model.binding(feature))
                 }
             }
         }

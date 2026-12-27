@@ -19,12 +19,12 @@ struct HomeStatus: View {
     // MARK: - Agents
 
     private var agents: some View {
-        SettingsCard(title: .homeConnectedAgents) {
+        SettingsSection(title: .homeConnectedAgents) {
             if model.connectedAgents.isEmpty {
                 row {
                     Text(.homeNoAgentYet)
                         .font(.system(size: 12.5))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Ink.secondary)
                     Spacer()
                     Button(String(localized: .homeSetOneUp)) { model.selectedPage = "ai" }
                         .buttonStyle(.link)
@@ -46,10 +46,10 @@ struct HomeStatus: View {
             row {
                 Text(.homeOnlySelectedDrives)
                     .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Ink.secondary)
                 Spacer()
-                Toggle("", isOn: model.binding(\.agentExclusive))
-                    .labelsHidden().toggleStyle(.switch).controlSize(.small)
+                Toggle(isOn: model.binding(\.agentExclusive)) { Text(.homeOnlySelectedDrives) }
+                    .labelsHidden().toggleStyle(.ink)
             }
         }
     }
@@ -64,9 +64,9 @@ struct HomeStatus: View {
     // MARK: - Local API
 
     private var api: some View {
-        SettingsCard(title: .aiLocalApi) {
+        SettingsSection(title: .aiLocalApi) {
             row {
-                Text("127.0.0.1:\(ControlServer.port)")
+                Text(verbatim: "127.0.0.1:\(ControlServer.port)")
                     .font(.system(size: 12, design: .monospaced))
                     .textSelection(.enabled)
                 Spacer()

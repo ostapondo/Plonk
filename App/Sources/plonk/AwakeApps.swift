@@ -14,7 +14,7 @@ struct AwakeApps: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if model.config.awakeApps.isEmpty {
-                Text(.awakeNoApps).foregroundStyle(.secondary)
+                Text(.awakeNoApps).foregroundStyle(Ink.secondary)
             }
             ForEach(model.config.awakeApps, id: \.self) { id in
                 row(for: id)

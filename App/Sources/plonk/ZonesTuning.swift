@@ -24,9 +24,9 @@ struct ZonesTuning: View {
     // a list of unrelated things rather than one question about how the overlay
     // is drawn.
     private var appearance: some View {
-        SettingsCard(
+        SettingsSection(
             title: .zonesOverlay,
-            note: .zonesOverlayHelp
+            help: .zonesOverlayHelp
         ) {
             MeasureRow(
                 title: .zonesGap, help: .zonesGapHelp,
@@ -69,7 +69,7 @@ struct ZonesTuning: View {
     // MARK: - Keys
 
     private var keys: some View {
-        SettingsCard(title: .zonesKeys) {
+        SettingsSection(title: .zonesKeys) {
             ToggleRow(
                 title: .zonesCycleHalves,
                 detail: .zonesCycleHalvesDetail,
@@ -80,7 +80,7 @@ struct ZonesTuning: View {
     // MARK: - Desktop changes
 
     private var desktopChanges: some View {
-        SettingsCard(title: .zonesDesktopChanges) {
+        SettingsSection(title: .zonesDesktopChanges) {
             ToggleRow(
                 title: .zonesRestoreOnDisplayChange,
                 detail: .zonesRestoreOnDisplayChangeDetail,
@@ -107,9 +107,9 @@ struct ZonesTuning: View {
     // MARK: - Rules
 
     private var rules: some View {
-        SettingsCard(
+        SettingsSection(
             title: .zonesRules,
-            note: .zonesRulesHelp
+            help: .zonesRulesHelp
         ) {
             SettingBlock {
                 AppRuleList(model: model)
@@ -120,9 +120,9 @@ struct ZonesTuning: View {
     // MARK: - Exclusions
 
     private var exclusions: some View {
-        SettingsCard(
+        SettingsSection(
             title: .zonesExclusions,
-            note: .zonesExclusionsHelp
+            help: .zonesExclusionsHelp
         ) {
             SettingBlock {
                 ExcludedApps(model: model)

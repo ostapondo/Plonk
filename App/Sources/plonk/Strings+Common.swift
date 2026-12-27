@@ -10,6 +10,13 @@ extension LocalizedStringResource {
     static let commonSave = Self.key("common.save")
     static let commonDelete = Self.key("common.delete")
     static let commonDone = Self.key("common.done")
+    static let commonMore = Self.key("common.more")
+
+    /// What a "?" button is called: its subject is the heading beside it.
+    static func commonAbout(_ subject: String) -> LocalizedStringResource {
+        Self.key("common.about \(subject)")
+    }
+
     static let commonPoints = Self.key("common.points")
     static let commonPercent = Self.key("common.percent")
     static let commonMilliseconds = Self.key("common.milliseconds")

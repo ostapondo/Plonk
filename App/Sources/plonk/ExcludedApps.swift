@@ -17,7 +17,7 @@ struct ExcludedApps: View {
     var body: some View {
         if model.config.excludedApps.isEmpty {
             Text(.excludedNone)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Ink.secondary)
         }
         ForEach(model.config.excludedApps, id: \.self) { pattern in
             row(for: pattern)

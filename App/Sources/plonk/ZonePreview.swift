@@ -4,7 +4,6 @@ import SwiftUI
 /// the same fractions the overlay uses, so it is a picture of the real layout.
 struct ZonePreview: View {
     let zones: [ZoneRect]
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         VStack(spacing: 0) {
@@ -16,7 +15,7 @@ struct ZonePreview: View {
             }
             .padding(.horizontal, 8)
             .frame(height: 15)
-            .background(Ink.raised(scheme))
+            .background(Ink.control)
             GeometryReader { geo in
                 ZStack(alignment: .topLeading) {
                     ForEach(Array(zones.enumerated()), id: \.offset) { index, zone in
@@ -33,11 +32,11 @@ struct ZonePreview: View {
             .padding(6)
         }
         .background(
-            RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
-                .fill(Ink.raised(scheme).opacity(0.5))
+            RoundedRectangle(cornerRadius: Ink.radius, style: .continuous)
+                .fill(Ink.control.opacity(0.5))
         )
-        .clipShape(RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous).strokeBorder(Ink.stroke(scheme)))
+        .clipShape(RoundedRectangle(cornerRadius: Ink.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Ink.radius, style: .continuous).strokeBorder(Ink.line))
     }
 
     /// Zone two is drawn as the drop target, so the picture shows what the
@@ -49,10 +48,10 @@ struct ZonePreview: View {
         let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
         return
             shape
-            .fill(lit ? Ink.raised(scheme) : Ink.card(scheme))
+            .fill(lit ? Ink.control : Ink.control)
             .overlay(
                 shape.strokeBorder(
-                    lit ? Ink.controlTint(scheme) : Ink.stroke(scheme),
+                    lit ? Ink.accent : Ink.line,
                     lineWidth: lit ? 1.5 : 1)
             )
             .overlay(number(index + 1, lit: lit))
@@ -63,6 +62,6 @@ struct ZonePreview: View {
     private func number(_ value: Int, lit: Bool) -> some View {
         Text("\(value)")
             .font(.system(size: 11, weight: .medium).monospacedDigit())
-            .foregroundStyle(lit ? Ink.controlTint(scheme) : Color.secondary)
+            .foregroundStyle(lit ? Ink.accent : Color.secondary)
     }
 }

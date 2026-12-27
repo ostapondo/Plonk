@@ -84,7 +84,21 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 个 Agent</string>
+			<string>%lld 个已连接</string>
+		</dict>
+	</dict>
+	<key>app.savedCount %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@desks@</string>
+		<key>desks</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%lld 个工作区</string>
 		</dict>
 	</dict>
 </dict>

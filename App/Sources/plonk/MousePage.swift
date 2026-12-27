@@ -10,14 +10,12 @@ struct MousePage: View {
     private var look: PointerAppearance { PointerAppearance(model.config) }
 
     var body: some View {
-        PageShell(title: .pageMouse, subtitle: .mousePointerHelp) {
+        PageShell(title: .pageMouse, help: .mousePointerHelp) {
             clicks
             crosshairs
             finding
-            SettingsCard(title: .commonShortcuts, note: .mouseShortcutsHelp) {
-                SettingBlock {
-                    ShortcutRows(model: model, actions: HotkeyAction.owned(by: "mouse"))
-                }
+            SettingsSection(title: .commonShortcuts, help: .mouseShortcutsHelp) {
+                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "mouse"))
             }
         }
     }
@@ -25,7 +23,7 @@ struct MousePage: View {
     // MARK: - The ring
 
     private var clicks: some View {
-        SettingsCard(title: .mouseClicks) {
+        SettingsSection(title: .mouseClicks) {
             ToggleRow(
                 title: .mouseRingClicks,
                 detail: .mouseRingClicksHelp,
@@ -86,7 +84,7 @@ struct MousePage: View {
     // MARK: - The lines
 
     private var crosshairs: some View {
-        SettingsCard(title: .mouseCrosshairsCard) {
+        SettingsSection(title: .mouseCrosshairsCard) {
             ToggleRow(
                 title: .mouseCrosshairs,
                 detail: .mouseCrosshairsHelp,
@@ -124,7 +122,7 @@ struct MousePage: View {
     /// No switch of its own: finding the pointer is a shortcut, so this card
     /// is what the flash looks like when the shortcut is pressed.
     private var finding: some View {
-        SettingsCard(title: .mouseFinding, note: .mouseFindingHelp) {
+        SettingsSection(title: .mouseFinding, help: .mouseFindingHelp) {
             MeasureRow(
                 title: .mouseCircle, help: .mouseCircleHelp,
                 range: Config.spotlightRadiusRange, value: model.config.spotlightRadius

@@ -23,7 +23,7 @@ struct WorkspacesPage: View {
     private let columns = [GridItem(.adaptive(minimum: 330), spacing: 11, alignment: .top)]
 
     var body: some View {
-        PageShell(title: .pageWorkspaces, subtitle: .workspacesSaveHelp) {
+        PageShell(title: .pageWorkspaces, help: .workspacesSaveHelp) {
             saveForm
             if !model.accessibilityGranted {
                 Label(
@@ -37,7 +37,7 @@ struct WorkspacesPage: View {
             if model.workspaceNames.isEmpty {
                 Text(.workspacesNone)
                     .font(.system(size: 12.5))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 11) {
@@ -86,7 +86,7 @@ struct WorkspacesPage: View {
             if expanded.contains(name) {
                 VStack(spacing: 0) {
                     ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                        Divider()
+                        Hairline()
                         WorkspaceItemRow(model: model, workspace: name, index: index, item: item)
                             // Removing an item shifts the rows below it; the id
                             // drops their editor state instead of handing it on.
@@ -189,10 +189,10 @@ struct WorkspacesPage: View {
                     AppIcon(path: items.first { $0.app == app }?.bundlePath, size: 12)
                     Text(app).font(.system(size: 11)).lineLimit(1)
                 }
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Ink.secondary)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
-                .background(Capsule().fill(Ink.capFill))
+                .background(Capsule().fill(Ink.control))
             }
             Spacer(minLength: 0)
         }

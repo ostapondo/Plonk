@@ -23,7 +23,7 @@ struct AIPage: View {
     }
 
     var body: some View {
-        PageShell(title: .pageAI, subtitle: .aiAgentsHelp) {
+        PageShell(title: .pageAI, help: .aiAgentsHelp) {
             // With nothing connected there is no picker worth showing, and the
             // useful card is the command that connects something — so that goes
             // first until it has been run.
@@ -40,29 +40,26 @@ struct AIPage: View {
 
     @ViewBuilder
     private var agents: some View {
-        SettingsCard(title: .aiAgents) {
+        SettingsSection(title: .aiAgents) {
             if agentChoices.isEmpty {
                 SettingBlock {
                     Text(.aiNoAgents)
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Ink.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 SettingRow(title: .aiActiveAgent) {
-                    Picker("", selection: selectedAgent) {
-                        Text(.aiAnyAgent).tag("")
-                        Divider()
-                        ForEach(agentChoices, id: \.self) { name in
-                            Text(
-                                model.connectedAgents.contains(name)
-                                    ? name
-                                    : String(localized: .aiAgentOffline(name))
-                            ).tag(name)
-                        }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
+                    SelectMenu(
+                        title: .aiActiveAgent, selection: selectedAgent,
+                        sections: [
+                            [SelectOption(.aiAnyAgent, "")],
+                            agentChoices.map { name in
+                                SelectOption(
+                                    verbatim: model.connectedAgents.contains(name)
+                                        ? name : String(localized: .aiAgentOffline(name)), name)
+                            },
+                        ])
                 }
                 ToggleRow(
                     title: .aiExclusive,
@@ -75,11 +72,11 @@ struct AIPage: View {
     }
 
     private var connect: some View {
-        SettingsCard(title: .aiConnect, note: .aiConnectHelp) {
+        SettingsSection(title: .aiConnect, help: .aiConnectHelp) {
             SettingRow(title: .aiLocalApi) {
-                Text("127.0.0.1:\(ControlServer.port)")
+                Text(verbatim: "127.0.0.1:\(ControlServer.port)")
                     .font(.system(size: 11.5, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Ink.secondary)
             }
             command("Claude Code", "claude mcp add plonk -- npx -y plonk-mcp")
             command("Codex CLI", "codex mcp add plonk -- npx -y plonk-mcp")
@@ -96,15 +93,16 @@ struct AIPage: View {
                 Text(line)
                     .font(.system(size: 11.5, design: .monospaced))
                     .textSelection(.enabled)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Ink.secondary)
             }
         }
     }
 
     private var examples: some View {
-        SettingsCard(
+        SettingsSection(
             title: .aiTrySaying,
-            note: copied == nil ? .aiClickToCopy : .aiCopied
+            help: .aiClickToCopy,
+            notice: copied == nil ? nil : .info(.aiCopied)
         ) {
             ForEach(Array(LocalizedStringResource.aiExamples.enumerated()), id: \.offset) { _, example in
                 SettingBlock {

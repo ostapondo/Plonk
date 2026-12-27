@@ -11,16 +11,19 @@ struct NumberInput: View {
     var unit: LocalizedStringResource?
     var width: CGFloat = 56
     var allowsStepping = false
+    /// Without a border until the pointer is on it, for a value in a row.
+    var quiet = false
     let onEvent: (Event) -> Void
 
     var body: some View {
         Input(
             title: title, text: draft.text, width: width, unit: unit, error: error,
-            revision: draft.revision, handlesVerticalArrows: allowsStepping, normalize: NumberInputDraft.normalized,
+            quiet: quiet, revision: draft.revision, handlesVerticalArrows: allowsStepping,
+            normalize: NumberInputDraft.normalized,
             onEvent: handle
         ) {
             if let unit {
-                Text(unit).font(.caption).foregroundStyle(.secondary)
+                Text(unit).font(.system(size: 12, design: .monospaced)).foregroundStyle(Ink.text)
             }
         }
     }

@@ -8,6 +8,8 @@
 "common.save" = "保存";
 "common.delete" = "删除";
 "common.done" = "完成";
+"common.more" = "更多操作";
+"common.about %@" = "关于%@";
 "common.points" = "pt";
 "common.percent" = "%";
 "common.milliseconds" = "毫秒";
@@ -451,18 +453,21 @@
 "app.version %@" = "版本 %@";
 "app.nameVersion %@" = "Plonk %@";
 "app.runACommand" = "运行命令";
-"app.workspaces" = "工作区";
+"app.pages" = "页面";
+"app.saved" = "已保存";
+"app.needsAttention" = "需要处理";
+"app.grantNamed %@" = "授权%@";
 "app.openWorkspace %@" = "在工作区中打开 %@";
 "app.reportBug" = "报告问题";
 "app.allPermissionsGranted" = "已授予所有权限";
 "app.accessibility" = "辅助功能";
 "app.screenRecording" = "屏幕录制";
 
-"group.home" = "首页";
-"group.layout" = "布局";
 "group.capture" = "截取";
-"group.automation" = "自动化";
+"group.agents" = "Agent";
 "group.settings" = "设置";
+"tab.general" = "通用";
+"tab.connect" = "连接";
 "page.home" = "首页";
 "page.zones" = "分屏";
 "page.workspaces" = "工作区";

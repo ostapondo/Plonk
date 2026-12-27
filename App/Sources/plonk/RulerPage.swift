@@ -10,19 +10,17 @@ struct RulerPage: View {
         Double(EdgeDetector.toleranceRange.lowerBound)...Double(EdgeDetector.toleranceRange.upperBound)
 
     var body: some View {
-        PageShell(title: .pageRuler, subtitle: .rulerHelp) {
-            SettingsCard(title: .rulerTitle) {
+        PageShell(title: .pageRuler, help: .rulerHelp) {
+            SettingsSection(title: .rulerTitle) {
                 SettingBlock {
                     Button(String(localized: .rulerMeasure)) { model.actions?.startRuler() }
                         .buttonStyle(.chipProminent)
                 }
             }
-            SettingsCard(title: .rulerShortcut) {
-                SettingBlock {
-                    ShortcutRows(model: model, actions: HotkeyAction.owned(by: "ruler"))
-                }
+            SettingsSection(title: .rulerShortcut) {
+                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "ruler"))
             }
-            SettingsCard(title: .rulerDetection, note: .rulerDetectionHelp) {
+            SettingsSection(title: .rulerDetection, help: .rulerDetectionHelp) {
                 // A count of grey levels, so no unit: "10 pt" would be a lie
                 // and "10 %" a different one.
                 MeasureRow(

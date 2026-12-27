@@ -16,49 +16,45 @@ struct AwakePage: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        PageShell(title: .pageAwake, subtitle: .awakeSubtitle) {
+        PageShell(title: .pageAwake, help: .awakeSubtitle) {
             // Only when the level that needs the grant is on: Accessibility
             // buys the assertion nothing, so asking for it before then would be
             // a demand for a permission the page does not use.
             if model.config.awakeAvailable && !model.awakeTrusted {
-                SettingsCard {
+                SettingsSection {
                     SettingRow(title: .awakeNeedsAccessibility) {
                         Button(String(localized: .awakeOpenSettings)) {
                             PrivacySettings.openAccessibility()
                         }
+                        .buttonStyle(.chip)
                     }
                 }
             }
-            SettingsCard {
+            SettingsSection {
                 ToggleRow(
                     title: .awakeKeepNow,
-                    detail: statusDetail,
+                    notice: status,
                     isOn: model.binding(\.awakeHeld, set: { $0.setAwake($1) }))
                 ToggleRow(
                     title: .awakeAvailable,
                     detail: .awakeAvailableHelp,
                     isOn: model.binding(\.awakeAvailable))
-                SettingRow(title: .awakeTurnOffAfter) {
-                    Picker("", selection: model.binding(\.awakeTimeoutMinutes)) {
-                        Text(.awakeNever).tag(0)
-                        Text(.awakeAfter15Minutes).tag(15)
-                        Text(.awakeAfter30Minutes).tag(30)
-                        Text(.awakeAfter1Hour).tag(60)
-                        Text(.awakeAfter2Hours).tag(120)
-                        Text(.awakeAfter4Hours).tag(240)
-                        Text(.awakeAfter8Hours).tag(480)
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
+                SelectRow(
+                    title: .awakeTurnOffAfter, selection: model.binding(\.awakeTimeoutMinutes),
+                    options: [
+                        SelectOption(.awakeNever, 0), SelectOption(.awakeAfter15Minutes, 15),
+                        SelectOption(.awakeAfter30Minutes, 30), SelectOption(.awakeAfter1Hour, 60),
+                        SelectOption(.awakeAfter2Hours, 120), SelectOption(.awakeAfter4Hours, 240),
+                        SelectOption(.awakeAfter8Hours, 480),
+                    ])
             }
-            SettingsCard(title: .awakeStarts, note: .awakeStartsHelp) {
+            SettingsSection(title: .awakeStarts, help: .awakeStartsHelp) {
                 ToggleRow(
                     title: .awakeOnASchedule,
                     detail: .awakeOnAScheduleHelp,
                     isOn: model.binding(\.awakeSchedule.enabled))
                 if model.config.awakeSchedule.enabled {
-                    SettingRow(title: .awakeFrom, detail: emptyWindowHelp) {
+                    SettingRow(title: .awakeFrom, notice: emptyWindow) {
                         DatePicker(
                             "", selection: time(\.awakeSchedule.start),
                             displayedComponents: .hourAndMinute
@@ -90,7 +86,7 @@ struct AwakePage: View {
                     detail: .awakeAutoWhileChargingHelp,
                     isOn: model.binding(\.awakeAutoWhileCharging))
             }
-            SettingsCard(title: .awakePower) {
+            SettingsSection(title: .awakePower) {
                 ToggleRow(
                     title: .awakeKeepDisplayOn,
                     detail: .awakeKeepDisplayOnHelp,
@@ -112,14 +108,14 @@ struct AwakePage: View {
     /// The toggle says what was asked for; this says what is actually
     /// happening, which is not the same thing on battery, without
     /// Accessibility, or when the schedule is what turned it on.
-    private var statusDetail: LocalizedStringResource? {
-        model.awakeOn || model.awakeHeld ? model.awakeStatus : nil
+    private var status: Notice? {
+        model.awakeOn || model.awakeHeld ? .info(model.awakeStatus) : nil
     }
 
     /// Two equal times describe no window at all rather than a whole day, so
     /// say so on the row instead of silently doing nothing.
-    private var emptyWindowHelp: LocalizedStringResource? {
-        model.config.awakeSchedule.start == model.config.awakeSchedule.end ? .awakeSameTimeHelp : nil
+    private var emptyWindow: Notice? {
+        model.config.awakeSchedule.start == model.config.awakeSchedule.end ? .warning(.awakeSameTimeHelp) : nil
     }
 
     // MARK: - Days

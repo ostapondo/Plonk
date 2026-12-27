@@ -9,7 +9,9 @@ struct SettingsNumberInput: View {
     let commit: (Decimal) -> Void
 
     var body: some View {
-        NumberInput(title: title, draft: $edit.draft, unit: unit, allowsStepping: allowsStepping) { event in
+        NumberInput(
+            title: title, draft: $edit.draft, unit: unit, width: 40, allowsStepping: allowsStepping, quiet: true
+        ) { event in
             switch event {
             case .changed: edit.changed(commit: commit)
             case .compositionStarted, .cancelled: edit.cancelPending()

@@ -138,13 +138,13 @@ struct AppRow<Subtitle: View, Accessory: View>: View {
             } else {
                 Image(systemName: "questionmark.app.dashed")
                     .frame(width: 20)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Ink.secondary)
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
                 subtitle()
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Ink.secondary)
             }
             Spacer(minLength: 8)
             accessory()
@@ -152,7 +152,7 @@ struct AppRow<Subtitle: View, Accessory: View>: View {
                 Image(systemName: "minus.circle.fill")
             }
             .buttonStyle(.borderless)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Ink.secondary)
             .help(String(localized: removeHelp))
         }
     }

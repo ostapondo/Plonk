@@ -13,6 +13,13 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ### Changed
 
+- **The main window has a new layout.** The sidebar lists Home, Zones,
+  Workspaces, Capture, Agents and Settings; the other pages are tabs inside
+  Capture, Agents and Settings. In a narrow window it shrinks to icons that show
+  their name under the pointer. Explanations moved behind a "?" beside each
+  heading, while warnings and errors stay on the page.
+- A command bar at the bottom of the window replaces the sidebar's search
+  field. Click it or press Command-K to open the command palette.
 - **Plonk now needs macOS 15 or newer**, the oldest version it is tested on. It
   no longer opens on macOS 13 or 14. On those, stay on 0.4.4 and turn off the
   automatic update check: 0.4.4 would offer this version and install it.

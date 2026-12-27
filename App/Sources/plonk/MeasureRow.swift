@@ -61,16 +61,8 @@ struct MeasureRow: View {
     }
 
     var body: some View {
-        if let help {
-            line.help(String(localized: help))
-        } else {
-            line
-        }
-    }
-
-    private var line: some View {
-        SettingRow(title: title) {
-            HStack(alignment: .top, spacing: 9) {
+        SettingRow(title: title, detail: help) {
+            HStack(alignment: .top, spacing: 12) {
                 MeasureSlider(
                     title: title, range: shown,
                     value: NSDecimalNumber(decimal: edit.draft.value).intValue,
@@ -79,10 +71,14 @@ struct MeasureRow: View {
                     move: { edit.previewSliderReading(Decimal($0)) },
                     end: { edit.endSliderTracking(Decimal($0), commit: save) }
                 )
-                .frame(width: 132, height: 22)
+                .frame(width: 110, height: 22)
                 SettingsNumberInput(
                     title: title, edit: edit, value: unit.reading(value), unit: unit.suffix,
-                    allowsStepping: true, commit: save)
+                    allowsStepping: true, commit: save
+                )
+                // The same width whatever the unit, so the sliders of a section
+                // line up.
+                .frame(minWidth: 64, alignment: .trailing)
             }
         }
     }

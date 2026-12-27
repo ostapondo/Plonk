@@ -25,7 +25,7 @@ struct ZonesPage: View {
     }
 
     var body: some View {
-        PageShell(title: .pageZones, subtitle: .zonesPageHelp) {
+        PageShell(title: .pageZones, help: .zonesPageHelp) {
             // The settings first: which zones this screen has, the two ways
             // to drop a window into one by hand, and how all of it behaves.
             // Cards are paired by length so neither column leaves a run of
@@ -37,20 +37,19 @@ struct ZonesPage: View {
                 grabMove
             }
             ZonesTuning(model: model)
-            // The keys close the page under a rule of their own: one card,
-            // taller than everything above it put together, and set once.
-            SectionHead(title: .commonShortcuts, note: .zonesShortcutsHelp)
-                .padding(.top, 8)
-            shortcutCard
+            // The keys close the page: longer than everything above them put
+            // together, and set once.
+            SectionHead(title: .commonShortcuts, help: .zonesShortcutsHelp)
+            shortcuts
         }
     }
 
     // MARK: - Dragging
 
     private var dragging: some View {
-        SettingsCard(
+        SettingsSection(
             title: .zonesDragging,
-            note: .zonesDraggingHelp
+            help: .zonesDraggingHelp
         ) {
             ToggleRow(
                 title: .zonesDragToSnap,
@@ -59,8 +58,7 @@ struct ZonesPage: View {
             SegmentedRow(
                 title: .zonesShowZones,
                 selection: model.binding(\.zonesRequireShift),
-                options: [(.zonesWhileDragging, false), (.zonesWithTheModifier, true)],
-                stacked: true)
+                options: [(.zonesWhileDragging, false), (.zonesWithTheModifier, true)])
             SegmentedRow(
                 title: .zonesModifier,
                 selection: model.binding(\.zonesModifier),
@@ -68,8 +66,7 @@ struct ZonesPage: View {
                     (.zonesModifierShift, "shift"),
                     (.zonesModifierOption, "option"),
                     (.zonesModifierControl, "control"),
-                ],
-                stacked: true)
+                ])
             ToggleRow(
                 title: .zonesShakeToSnap,
                 detail: .zonesShakeToSnapDetail,
@@ -79,29 +76,26 @@ struct ZonesPage: View {
 
     // MARK: - Shortcuts
 
-    // One card rather than four: the groups are sections of one subject, and
-    // four separate cards read as a scatter. Each section is a heading, its
-    // rows, and its explanation right under them instead of floating beneath
-    // whichever card happened to be last.
-    private var shortcutCard: some View {
-        SettingsCard {
-            CardSection(title: .zonesPresets, first: true) {
+    private var shortcuts: some View {
+        Columns {
+            SettingsSection(title: .zonesPresets) {
                 ShortcutRows(model: model, actions: presetActions)
             }
-            CardSection(title: .zonesDisplaysAndSize, note: .zonesDisplaysAndSizeHelp) {
+            SettingsSection(title: .zonesFocus, help: .zonesFocusHelp) {
+                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "zones", group: .focus))
+            }
+        } trailing: {
+            SettingsSection(title: .zonesNumbered, help: .zonesNumberedHelp) {
+                ShortcutRows(model: model, actions: numberedActions)
+            }
+            SettingsSection(title: .zonesSwitching, help: .zonesSwitchingHelp) {
+                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "zones", group: .zoneSets))
+            }
+            SettingsSection(title: .zonesDisplaysAndSize, help: .zonesDisplaysAndSizeHelp) {
                 ShortcutRows(
                     model: model,
                     actions: HotkeyAction.owned(by: "zones", group: .displays)
                         + HotkeyAction.owned(by: "zones", group: .size))
-            }
-            CardSection(title: .zonesNumbered, note: .zonesNumberedHelp) {
-                ShortcutRows(model: model, actions: numberedActions)
-            }
-            CardSection(title: .zonesSwitching, note: .zonesSwitchingHelp) {
-                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "zones", group: .zoneSets))
-            }
-            CardSection(title: .zonesFocus, note: .zonesFocusHelp) {
-                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "zones", group: .focus))
             }
         }
     }
@@ -109,9 +103,9 @@ struct ZonesPage: View {
     // MARK: - Grab and move
 
     private var grabMove: some View {
-        SettingsCard(
+        SettingsSection(
             title: .zonesGrabMove,
-            note: .zonesGrabMoveHelp
+            help: .zonesGrabMoveHelp
         ) {
             ToggleRow(
                 title: .zonesGrabAnywhere,

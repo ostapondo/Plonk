@@ -7,7 +7,9 @@ import Foundation
 extension LocalizedStringResource {
     static let appName = Self.key("app.name")
     static let appRunACommand = Self.key("app.runACommand")
-    static let appWorkspaces = Self.key("app.workspaces")
+    static let appPages = Self.key("app.pages")
+    static let appSaved = Self.key("app.saved")
+    static let appNeedsAttention = Self.key("app.needsAttention")
     static let appReportBug = Self.key("app.reportBug")
     static let appAllPermissionsGranted = Self.key("app.allPermissionsGranted")
     static let appAccessibility = Self.key("app.accessibility")
@@ -26,15 +28,24 @@ extension LocalizedStringResource {
         Self.key("app.openWorkspace \(name)")
     }
 
+    static func appSavedCount(_ count: Int) -> LocalizedStringResource {
+        Self.key("app.savedCount \(count)")
+    }
+
+    static func appGrantNamed(_ permission: String) -> LocalizedStringResource {
+        Self.key("app.grantNamed \(permission)")
+    }
+
     static func appAgentCount(_ count: Int) -> LocalizedStringResource {
         Self.key("app.agentCount \(count)")
     }
 
-    static let groupHome = Self.key("group.home")
-    static let groupLayout = Self.key("group.layout")
     static let groupCapture = Self.key("group.capture")
-    static let groupAutomation = Self.key("group.automation")
+    static let groupAgents = Self.key("group.agents")
     static let groupSettings = Self.key("group.settings")
+
+    static let tabGeneral = Self.key("tab.general")
+    static let tabConnect = Self.key("tab.connect")
 
     static let pageHome = Self.key("page.home")
     static let pageZones = Self.key("page.zones")

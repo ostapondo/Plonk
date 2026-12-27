@@ -6,13 +6,11 @@ struct VoicePage: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        PageShell(title: .pageVoice, subtitle: .voicePushToTalkHelp) {
-            SettingsCard(title: .voicePushToTalk) {
-                SettingBlock {
-                    ShortcutRows(model: model, actions: HotkeyAction.owned(by: "voice"))
-                }
+        PageShell(title: .pageVoice, help: .voicePushToTalkHelp) {
+            SettingsSection(title: .voicePushToTalk) {
+                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "voice"))
             }
-            SettingsCard(title: .voiceStraightToPlonk, note: .voiceStraightToPlonkHelp) {
+            SettingsSection(title: .voiceStraightToPlonk, help: .voiceStraightToPlonkHelp) {
                 ToggleRow(
                     title: .voiceRunCommonHere,
                     detail: .voiceRunCommonHereHelp,
@@ -24,15 +22,15 @@ struct VoicePage: View {
                     ) { _, example in
                         Text(example)
                             .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Ink.secondary)
                     }
                 }
             }
-            SettingsCard(title: .voiceToTheAgent) {
+            SettingsSection(title: .voiceToTheAgent) {
                 SettingBlock {
                     Text(.voiceToTheAgentHelp)
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Ink.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

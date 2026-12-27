@@ -7,7 +7,7 @@ import AppKit
 enum TrafficLights {
     /// How far down from the window's top edge the buttons are centred: in
     /// the middle of the strip `MainSidebar` leaves clear for them.
-    static let centre: CGFloat = Ink.inset + 20
+    static let centre: CGFloat = Ink.inset + 24
 
     /// AppKit lays the buttons out again on every resize and when the window
     /// enters or leaves full screen, so the move is re-applied then, and it is
@@ -35,12 +35,11 @@ enum TrafficLights {
         let nudge = { [weak window] in
             guard let window else { return }
             // Where the close button's left edge goes, from the window's edge.
-            // In the wide sidebar it lines up with the search field, ten points
-            // into the panel. In the rail the three sit centred, because a row
+            // In the wide sidebar it lines up with the row icons. In the rail the three sit centred, because a row
             // of lights that nearly spans the panel reads as crooked the moment
             // it is off by a little.
             let rail = window.frame.width < MainWindowView.railBelow
-            let left = Ink.inset + (rail ? (MainWindowView.rail - span) / 2 : 10)
+            let left = Ink.inset + (rail ? (MainWindowView.rail - span) / 2 : 20)
             for (button, origin) in home {
                 // Vertical placement is stated from the window's top edge and
                 // converted into the button's superview, so it holds whichever

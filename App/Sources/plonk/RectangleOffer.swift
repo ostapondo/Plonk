@@ -14,18 +14,17 @@ import SwiftUI
 
 struct RectangleOffer: View {
     @ObservedObject var model: AppModel
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         HStack(alignment: .top, spacing: 11) {
             Image(systemName: "arrow.down.left.and.arrow.up.right.rectangle")
                 .font(.system(size: 15))
-                .foregroundStyle(Ink.controlTint(scheme))
+                .foregroundStyle(Ink.accent)
             VStack(alignment: .leading, spacing: 3) {
                 Text(.homeRectangleTitle).font(.callout.weight(.medium))
                 Text(.homeRectangleDetail)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 9) {
                     Button(String(localized: .homeRectangleTake)) {

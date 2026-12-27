@@ -13,15 +13,15 @@ struct UpdatePage: View {
     private var hasUpdate: Bool { !model.updateAvailableVersion.isEmpty }
 
     var body: some View {
-        PageShell(title: .pageUpdate, subtitle: .updateInstallHelp) {
-            SettingsCard {
+        PageShell(title: .pageUpdate, help: .updateInstallHelp) {
+            SettingsSection {
                 SettingRow(title: .updateInstalled) {
                     Text(
                         model.appVersion.isEmpty
                             ? String(localized: .updateUnbundled) : model.appVersion
                     )
                     .font(.system(size: 12, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Ink.secondary)
                 }
                 if hasUpdate {
                     SettingRow(title: .updateAvailable) {
@@ -58,7 +58,7 @@ struct UpdatePage: View {
                 }
             }
             if hasUpdate && !model.updateNotes.isEmpty {
-                SettingsCard(title: .updateWhatsNew(model.updateAvailableVersion)) {
+                SettingsSection(title: .updateWhatsNew(model.updateAvailableVersion)) {
                     SettingBlock {
                         ScrollView {
                             Text(model.updateNotes)
@@ -70,7 +70,7 @@ struct UpdatePage: View {
                     }
                 }
             }
-            SettingsCard(note: .updatePrivacy) {
+            SettingsSection(notice: .info(.updatePrivacy)) {
                 ToggleRow(
                     title: .updateAutomatically,
                     detail: .updateAutomaticallyDetail,

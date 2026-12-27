@@ -6,19 +6,18 @@ import SwiftUI
 
 struct AppearancePage: View {
     @ObservedObject var model: AppModel
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        PageShell(title: .pageAppearance, subtitle: .appearancePageHelp) {
-            SectionHead(title: .appearanceTheme, note: .appearanceThemeNote)
+        PageShell(title: .pageAppearance, help: .appearancePageHelp) {
+            SectionHead(title: .appearanceTheme, help: .appearanceThemeNote)
             themes
             SectionHead(title: .appearanceAccent)
             accents
             Text(.appearanceAccentNote)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            SettingsCard(title: .appearanceMaterial) {
+            SettingsSection(title: .appearanceMaterial) {
                 // Shown off where it cannot be on, so the switch and the line
                 // under it say the same thing.
                 ToggleRow(
@@ -56,11 +55,11 @@ struct AppearancePage: View {
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .strokeBorder(Ink.stroke(scheme)))
+                            .strokeBorder(Ink.line))
                 HStack(spacing: 7) {
                     Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 13))
-                        .foregroundStyle(selected ? Ink.controlTint(scheme) : Color.secondary)
+                        .foregroundStyle(selected ? Ink.accent : Color.secondary)
                     Text(theme.title).font(.system(size: 12.5, weight: .medium))
                     Spacer(minLength: 4)
                     Text(theme.note).font(.system(size: 10.5)).muted()
@@ -68,11 +67,11 @@ struct AppearancePage: View {
             }
             .padding(10)
             .frame(maxWidth: .infinity)
-            .insetSurface(radius: Ink.insetRadius + 2)
+            .insetSurface(radius: Ink.radius + 2)
             .overlay(
-                RoundedRectangle(cornerRadius: Ink.insetRadius + 2, style: .continuous)
+                RoundedRectangle(cornerRadius: Ink.radius + 2, style: .continuous)
                     .strokeBorder(
-                        selected ? Ink.controlTint(scheme) : Ink.stroke(scheme),
+                        selected ? Ink.accent : Ink.line,
                         lineWidth: selected ? 1.5 : 1)
             )
             .contentShape(Rectangle())
@@ -125,7 +124,7 @@ struct AppearancePage: View {
 
     private var systemAccent: some View {
         HStack(spacing: 9) {
-            Text(.appearanceMatchSystemAccent).font(.system(size: 12)).foregroundStyle(.secondary)
+            Text(.appearanceMatchSystemAccent).font(.system(size: 12)).foregroundStyle(Ink.secondary)
                 .lineLimit(1)
             Toggle(
                 "",
@@ -134,7 +133,7 @@ struct AppearancePage: View {
                     set: { chooseAccent($0 ? nil : AppearanceSettings.accentChoices.first) }
                 )
             )
-            .labelsHidden().toggleStyle(.switch).controlSize(.small)
+            .labelsHidden().toggleStyle(.ink)
             .help(String(localized: .appearanceFollowSystemAccent))
         }
         .fixedSize()

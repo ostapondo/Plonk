@@ -9,8 +9,8 @@ struct ShotPage: View {
     @State private var folderDraft = ""
 
     var body: some View {
-        PageShell(title: .pageShot, subtitle: .shotCaptureHelp) {
-            SettingsCard(title: .shotCapture) {
+        PageShell(title: .pageShot, help: .shotCaptureHelp) {
+            SettingsSection(title: .shotCapture) {
                 SettingBlock {
                     HStack(spacing: 8) {
                         // Chips, not system buttons: bordered draws its label in
@@ -25,30 +25,19 @@ struct ShotPage: View {
                             .buttonStyle(.chip)
                     }
                 }
-                SettingRow(title: .shotAfterCapture) {
-                    Picker("", selection: model.binding(\.shotAfterCapture)) {
-                        Text(.shotAfterQuickActions).tag(ShotAfterCapture.quickActions)
-                        Text(.shotAfterEditor).tag(ShotAfterCapture.editor)
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-                SettingRow(title: .shotPinMode) {
-                    Picker("", selection: model.binding(\.shotPinMode)) {
-                        ForEach(ShotPinMode.allCases, id: \.self) { mode in Text(mode.title).tag(mode) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-                SettingRow(title: .shotScrollTitle) {
-                    Picker("", selection: model.binding(\.shotScrollMode)) {
-                        ForEach(ShotScrollMode.allCases, id: \.self) { mode in Text(mode.title).tag(mode) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
+                SelectRow(
+                    title: .shotAfterCapture, selection: model.binding(\.shotAfterCapture),
+                    options: [
+                        SelectOption(.shotAfterQuickActions, .quickActions), SelectOption(.shotAfterEditor, .editor),
+                    ])
+                SelectRow(
+                    title: .shotPinMode, selection: model.binding(\.shotPinMode),
+                    options: ShotPinMode.allCases.map { SelectOption($0.title, $0) })
+                SelectRow(
+                    title: .shotScrollTitle, selection: model.binding(\.shotScrollMode),
+                    options: ShotScrollMode.allCases.map { SelectOption($0.title, $0) })
             }
-            SettingsCard(title: .annotationDefaultStyles) {
+            SettingsSection(title: .annotationDefaultStyles) {
                 ForEach(Annotation.Kind.styleOrder) { kind in
                     if let path = kind.stylePath {
                         let style = model.binding(path)
@@ -61,24 +50,22 @@ struct ShotPage: View {
                 AnnotationStyleSettingRow(kind: .stepNumber, width: stepStyle.width, color: stepStyle.color)
                 AnnotationStyleSettingRow(kind: .mosaic, width: model.binding(\.shotAnnotationStyles.mosaicBlockSize))
             }
-            SettingsCard(title: .commonShortcuts) {
-                SettingBlock {
-                    ShortcutRows(model: model, actions: HotkeyAction.owned(by: "shot"))
-                }
+            SettingsSection(title: .commonShortcuts) {
+                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "shot"))
             }
-            SettingsCard(title: .shotText, note: .shotTextHelp) {
+            SettingsSection(title: .shotText, help: .shotTextHelp) {
                 SettingRow(title: .shotLanguage) {
-                    Picker("", selection: language) {
-                        Text(.shotLanguageAutomatic).tag("")
-                        Divider()
-                        ForEach(model.supportedTextLanguages, id: \.self) { Text($0).tag($0) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
+                    SelectMenu(
+                        title: .shotLanguage, selection: language,
+                        sections: [
+                            [SelectOption(.shotLanguageAutomatic, "")],
+                            model.supportedTextLanguages.map { SelectOption(verbatim: $0, $0) },
+                        ]
+                    )
                     .disabled(model.supportedTextLanguages.isEmpty)
                 }
             }
-            SettingsCard(title: .shotOutput) {
+            SettingsSection(title: .shotOutput) {
                 ToggleRow(
                     title: .shotCopyOnSave,
                     isOn: model.binding(\.shotCopyToClipboard))
@@ -102,7 +89,7 @@ struct ShotPage: View {
                 }
                 if !model.shotStatus.isEmpty {
                     SettingBlock {
-                        Text(model.shotStatus).font(.caption).foregroundStyle(.secondary)
+                        Text(model.shotStatus).font(.caption).foregroundStyle(Ink.secondary)
                     }
                 }
             }

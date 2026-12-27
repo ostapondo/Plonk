@@ -3,15 +3,26 @@ import SwiftUI
 // Liquid Glass on macOS 26, and the closest material everywhere older. Every
 // glass shape in the app goes through here, so the fallback is decided once.
 
-/// How a piece of glass behaves: plain, tinted with the accent, or reacting to
-/// the pointer the way a control does.
+/// How a piece of glass behaves: plain, tinted, or reacting to the pointer the
+/// way a control does; and what stands in for it where there is no glass.
 struct GlassStyle {
     var tint: Color?
     var interactive = false
+    /// The fallback's colour. Without one it is a bare material.
+    var fill: Color?
+    /// Whether the fallback blurs what is under it. Only something that floats
+    /// over content needs to; on the page, blur on blur is fog.
+    var floats = true
 
     static let plain = GlassStyle()
-    static let control = GlassStyle(interactive: true)
-    static func prominent(_ tint: Color) -> GlassStyle { GlassStyle(tint: tint, interactive: true) }
+    /// Buttons, selects, tiles that can be pressed.
+    static let control = GlassStyle(interactive: true, fill: Ink.control, floats: false)
+    /// A group of buttons whose segments react themselves.
+    static let field = GlassStyle(fill: Ink.control, floats: false)
+    /// The sidebar.
+    static let panel = GlassStyle(fill: Ink.panel, floats: false)
+    /// The command bar, with the page scrolling beneath it.
+    static let bar = GlassStyle(interactive: true, fill: Ink.bar)
 }
 
 /// Whether glass is drawn: the system has to support it and the user has to
@@ -46,7 +57,6 @@ extension EnvironmentValues {
 struct GlassSurface<S: InsettableShape>: ViewModifier {
     var shape: S
     var style: GlassStyle = .plain
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.glassOn) private var glassOn
 
     @ViewBuilder func body(content: Content) -> some View {
@@ -73,13 +83,10 @@ struct GlassSurface<S: InsettableShape>: ViewModifier {
     private func materialSurface(_ content: Content) -> some View {
         content
             .background {
-                if let tint = style.tint {
-                    shape.fill(tint)
-                } else {
-                    shape.fill(.regularMaterial)
-                }
+                if style.floats { shape.fill(style.fill == nil ? .regularMaterial : .ultraThinMaterial) }
+                if let fill = style.tint ?? style.fill { shape.fill(fill) }
             }
-            .overlay(shape.strokeBorder(Ink.glassEdge(scheme)))
+            .overlay(shape.strokeBorder(Ink.edge).allowsHitTesting(false))
     }
 }
 
@@ -97,7 +104,7 @@ extension View {
     }
 
     func glassCapsule(_ style: GlassStyle = .plain) -> some View {
-        modifier(GlassSurface(shape: Capsule(style: .continuous), style: style))
+        modifier(GlassSurface(shape: Capsule(style: .circular), style: style))
     }
 }
 

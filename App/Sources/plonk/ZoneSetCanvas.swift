@@ -13,7 +13,6 @@ import SwiftUI
 
 struct ZoneSetCanvas: View {
     @ObservedObject var model: AppModel
-    @Environment(\.colorScheme) private var scheme
     @State private var chosen = 0
 
     /// Clamped on read, because a display can go away while this page is open
@@ -67,7 +66,7 @@ struct ZoneSetCanvas: View {
                 .lineLimit(1)
             Text(subtitle)
                 .font(.system(size: 12.5))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Ink.secondary)
                 .lineLimit(1)
         }
     }
@@ -162,14 +161,14 @@ struct ZoneSetCanvas: View {
                 if plus { Image(systemName: "plus").font(.system(size: 10, weight: .bold)) }
                 Text(title).font(.system(size: 12.5, weight: .semibold)).lineLimit(1)
             }
-            .foregroundStyle(selected ? AnyShapeStyle(Ink.page(scheme)) : AnyShapeStyle(.secondary))
+            .foregroundStyle(selected ? AnyShapeStyle(Ink.page) : AnyShapeStyle(.secondary))
             .padding(.horizontal, 12)
             .frame(height: 25)
             .background(
                 Capsule().fill(
                     selected
                         ? AnyShapeStyle(Color.primary.opacity(0.92))
-                        : AnyShapeStyle(Ink.capFill))
+                        : AnyShapeStyle(Ink.control))
             )
             .contentShape(Capsule())
         }

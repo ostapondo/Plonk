@@ -24,8 +24,8 @@ struct ShortcutsPage: View {
     }
 
     var body: some View {
-        PageShell(title: .pageShortcuts, subtitle: .keysHotkeysDetail) {
-            SettingsCard {
+        PageShell(title: .pageShortcuts, help: .keysHotkeysDetail) {
+            SettingsSection {
                 ToggleRow(
                     title: .keysHotkeys,
                     isOn: model.binding(\.hotkeysEnabled))
@@ -35,32 +35,23 @@ struct ShortcutsPage: View {
             // shortcuts is a button they scroll past.
             fromRectangle
             Group {
-                // One card in sections, the same shape as the Zones page: the
-                // groups are sections of one subject, and a dozen cards read
-                // as a scatter. The two editable bindings lead; every group
-                // after them navigates to the page that owns it.
-                SettingsCard {
-                    CardSection(title: .shortcutGroupGuide, note: .keysGuideHelp, first: true) {
-                        ShortcutRows(model: model, actions: [.shortcutGuide])
-                    }
-                    CardSection(title: .keysPalette, note: .keysPaletteHelp) {
-                        ShortcutRows(model: model, actions: [.commandPalette])
-                    }
-                    ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
-                        CardSection(title: group.name) {
-                            LazyVGrid(
-                                columns: ShortcutRows.columns,
-                                alignment: .leading, spacing: 7
-                            ) {
-                                ForEach(group.actions) { row($0) }
-                            }
-                        }
+                // The two editable bindings lead; every group after them
+                // navigates to the page that owns it.
+                SettingsSection(title: .shortcutGroupGuide, help: .keysGuideHelp) {
+                    ShortcutRows(model: model, actions: [.shortcutGuide])
+                }
+                SettingsSection(title: .keysPalette, help: .keysPaletteHelp) {
+                    ShortcutRows(model: model, actions: [.commandPalette])
+                }
+                ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
+                    SettingsSection(title: group.name) {
+                        ForEach(group.actions) { row($0) }
                     }
                 }
                 // Last, and only here: it throws away every binding above, so
                 // it belongs after them rather than beside the way in.
                 Button(String(localized: .keysRestoreDefaults)) { model.actions?.resetHotkeys() }
-                    .controlSize(.small)
+                    .buttonStyle(.chip)
             }
             .opacity(model.config.hotkeysEnabled ? 1 : 0.5)
             .disabled(!model.config.hotkeysEnabled)
@@ -73,11 +64,12 @@ struct ShortcutsPage: View {
     /// the keys are doing, so greying the switch would misdescribe the surface
     /// SECURITY.md documents.
     private var fromRectangle: some View {
-        SettingsCard(title: .keysFromRectangle) {
+        SettingsSection(title: .keysFromRectangle) {
             SettingRow(title: .keysImportRectangle, detail: .keysImportRectangleHelp) {
                 Button(String(localized: .keysImportRectangleButton)) {
                     model.actions?.importFromRectangle()
                 }
+                .buttonStyle(.chip)
             }
             .opacity(model.config.hotkeysEnabled ? 1 : 0.5)
             .disabled(!model.config.hotkeysEnabled)
@@ -95,7 +87,7 @@ struct ShortcutsPage: View {
             model.selectedPage = action.page
         } label: {
             HStack(spacing: 10) {
-                Text(action.title).font(.system(size: 12.5))
+                Text(action.title).font(.system(size: 13))
                 Spacer(minLength: 12)
                 if model.unavailableHotkeys.contains(action.rawValue) {
                     Image(systemName: "exclamationmark.triangle.fill")
@@ -108,9 +100,7 @@ struct ShortcutsPage: View {
                     .font(.caption.weight(.semibold))
                     .muted()
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .insetSurface()
+            .frame(minHeight: 38)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -9,7 +9,6 @@ import SwiftUI
 
 struct HomePage: View {
     @ObservedObject var model: AppModel
-    @Environment(\.colorScheme) private var scheme
 
     private var guide: GettingStarted { model.gettingStarted }
 
@@ -25,11 +24,11 @@ struct HomePage: View {
                     .padding(11)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
+                        RoundedRectangle(cornerRadius: Ink.radius, style: .continuous)
                             .fill(Color.orange.opacity(0.10))
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
+                        RoundedRectangle(cornerRadius: Ink.radius, style: .continuous)
                             .strokeBorder(Color.orange.opacity(0.35)))
             }
             if model.rectangleFound {
@@ -73,7 +72,7 @@ struct HomePage: View {
                     Text(.homeReady)
                         .font(.system(size: 10, weight: .bold))
                         .kerning(1)
-                        .foregroundStyle(Ink.controlTint(scheme))
+                        .foregroundStyle(Ink.accent)
                 }
                 .opacity(model.allPermissionsGranted ? 1 : 0)
                 Text(.homeHeadline)
@@ -82,7 +81,7 @@ struct HomePage: View {
                     .padding(.top, 9)
                 Text(.homeTagline)
                     .font(.system(size: 12.5))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 7)
                 HStack(spacing: 9) {
@@ -160,7 +159,7 @@ struct HomePage: View {
             VStack(alignment: .leading, spacing: 9) {
                 HStack {
                     Image(systemName: icon).font(.system(size: 16))
-                        .foregroundStyle(Ink.controlTint(scheme))
+                        .foregroundStyle(Ink.accent)
                     Spacer(minLength: 6)
                     KeyCaps(parts: keys)
                 }
@@ -190,21 +189,21 @@ struct HomePage: View {
             // Rows for a feature the user switched off are left out: a switch
             // for a thing the app is not doing would be a switch that lies.
             if model.isEnabled(.zones) {
-                Divider()
+                Hairline()
                 switchRow(
                     .homeDragToSnap, "rectangle.3.group",
                     detail: .homeDragToSnapDetail,
                     toggle: model.binding(\.dragSnapEnabled))
             }
             if model.isEnabled(.awake) {
-                Divider()
+                Hairline()
                 switchRow(
                     .homeKeepAwake, "waveform.path.ecg",
                     detail: model.awakeHeld && !model.awakeOn
                         ? LocalizedStringResource.homeKeepAwakePaused : .homeKeepAwakeDetail,
                     toggle: model.binding(\.awakeHeld, set: { $0.setAwake($1) }))
             }
-            Divider()
+            Hairline()
             switchRow(
                 .homeLaunchAtLogin, "power",
                 detail: .homeLaunchAtLoginDetail,
@@ -221,13 +220,13 @@ struct HomePage: View {
         toggle: Binding<Bool>
     ) -> some View {
         HStack(spacing: 11) {
-            Image(systemName: icon).frame(width: 20).foregroundStyle(.secondary)
+            Image(systemName: icon).frame(width: 20).foregroundStyle(Ink.secondary)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.system(size: 12.5, weight: .medium))
-                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(detail).font(.caption).foregroundStyle(Ink.secondary).lineLimit(1)
             }
             Spacer()
-            Toggle("", isOn: toggle).labelsHidden().toggleStyle(.switch).controlSize(.small)
+            Toggle(isOn: toggle) { Text(title) }.labelsHidden().toggleStyle(.ink)
         }
         .padding(11)
     }

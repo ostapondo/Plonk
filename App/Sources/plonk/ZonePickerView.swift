@@ -79,7 +79,7 @@ struct ZonePickerView: View {
                     .frame(width: 110, height: 62)
                     .insetSurface()
                     .overlay(
-                        RoundedRectangle(cornerRadius: Ink.insetRadius, style: .continuous)
+                        RoundedRectangle(cornerRadius: Ink.radius, style: .continuous)
                             .strokeBorder(
                                 selectedScreen == screen ? Color.accentColor : Color.gray.opacity(0.3),
                                 lineWidth: selectedScreen == screen ? 2 : 1)
@@ -197,9 +197,9 @@ private struct ZoneSetCard: View {
             .aspectRatio(16.0 / 10.0, contentMode: .fit)
         }
         .padding(10)
-        .insetSurface(radius: Ink.insetRadius + 2)
+        .insetSurface(radius: Ink.radius + 2)
         .overlay(
-            RoundedRectangle(cornerRadius: Ink.insetRadius + 2, style: .continuous)
+            RoundedRectangle(cornerRadius: Ink.radius + 2, style: .continuous)
                 .strokeBorder(
                     isSelected ? Color.accentColor : Color.gray.opacity(0.25),
                     lineWidth: isSelected ? 2 : 1)

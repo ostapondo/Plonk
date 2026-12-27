@@ -15,6 +15,8 @@
 "common.save" = "Save";
 "common.delete" = "Delete";
 "common.done" = "Done";
+"common.more" = "More actions";
+"common.about %@" = "About %@";
 "common.points" = "pt";
 "common.percent" = "%";
 "common.milliseconds" = "ms";
@@ -287,7 +289,7 @@
 "home.headline" = "Ten windows,\none keystroke.";
 "home.tagline" = "Snap, save and restore layouts — from the keyboard, the menu bar, or an agent talking to the local API.";
 "home.showZones" = "Show zones";
-"home.editZonesButton" = "Edit zones…";
+"home.editZonesButton" = "Edit zones";
 "home.quickActions" = "Quick actions";
 "home.captureRegion" = "Capture region";
 "home.editZones" = "Edit zones";
@@ -458,18 +460,21 @@
 "app.version %@" = "Version %@";
 "app.nameVersion %@" = "Plonk %@";
 "app.runACommand" = "Run a command";
-"app.workspaces" = "Workspaces";
+"app.pages" = "Pages";
+"app.saved" = "Saved";
+"app.needsAttention" = "Needs attention";
+"app.grantNamed %@" = "Grant %@";
 "app.openWorkspace %@" = "Open %@ in Workspaces";
 "app.reportBug" = "Report a Bug";
 "app.allPermissionsGranted" = "All permissions granted";
 "app.accessibility" = "Accessibility";
 "app.screenRecording" = "Screen Recording";
 
-"group.home" = "Home";
-"group.layout" = "Layout";
 "group.capture" = "Capture";
-"group.automation" = "Automation";
+"group.agents" = "Agents";
 "group.settings" = "Settings";
+"tab.general" = "General";
+"tab.connect" = "Connect";
 "page.home" = "Home";
 "page.zones" = "Zones";
 "page.workspaces" = "Workspaces";
@@ -557,7 +562,7 @@
 
 /* The apps Plonk keeps its hands off. */
 "excluded.none" = "Nothing is excluded — Plonk will move any window.";
-"excluded.chooseApp" = "Choose App…";
+"excluded.chooseApp" = "Choose App";
 "excluded.addRunning" = "Add Running App";
 "excluded.unnamed" = "?";
 "excluded.orType" = "or type a name";
@@ -587,7 +592,7 @@
 "zoneSet.nameField" = "Name";
 "zoneSet.showOnScreen" = "Show on the selected screen";
 "zoneSet.emptyCard" = "Empty — draw zones in the editor";
-"zoneSet.rename" = "Rename…";
+"zoneSet.rename" = "Rename";
 "zoneSet.edgeSnapping" = "Edge snapping";
 "zoneSet.newSet" = "New set";
 "zoneSet.defaultName" = "Set";
@@ -600,8 +605,8 @@
 "zoneSet.preview" = "Preview";
 "zoneSet.previewHelp" = "Flash every screen's layout on the screens themselves";
 "zoneSet.duplicate" = "Duplicate";
-"zoneSet.edit" = "Edit…";
-"zoneSet.manage" = "Manage…";
+"zoneSet.edit" = "Edit";
+"zoneSet.manage" = "Manage";
 "zoneSet.manageHelp" = "Rename, delete and compare every set";
 "zoneSet.title" = "Zone sets";
 "zoneSet.onThisScreenNow" = "On this screen now";

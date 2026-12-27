@@ -64,7 +64,7 @@ struct CommandPaletteView: View {
                                 row(command)
                             }
                         } header: {
-                            Eyebrow(verbatim: section.name, size: 9.5, kerning: 0.9)
+                            Text(section.name).font(.system(size: 12)).muted()
                                 .padding(.horizontal, 16)
                                 .padding(.top, 11)
                                 .padding(.bottom, 4)

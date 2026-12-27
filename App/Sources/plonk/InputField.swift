@@ -21,7 +21,8 @@ final class InputField: NSTextField, NSTextFieldDelegate {
     var onEvent: (Event) -> Void = { _ in }
     var handlesVerticalArrows = false
 
-    init() {
+    /// `quiet` drops the bezel, for a value read more often than it is edited.
+    init(quiet: Bool = false) {
         super.init(frame: .zero)
         let inputCell = Cell(textCell: "")
         inputCell.usesSingleLineMode = true
@@ -33,6 +34,13 @@ final class InputField: NSTextField, NSTextFieldDelegate {
         controlSize = .small
         alignment = .right
         font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
+        if quiet {
+            isBezeled = false
+            isBordered = false
+            drawsBackground = false
+            textColor = NSColor(Ink.text)
+            font = .monospacedSystemFont(ofSize: 12, weight: .regular)
+        }
         delegate = self
     }
 

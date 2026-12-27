@@ -23,9 +23,13 @@ Inside `App/Sources/plonk/`, the pieces that are easy to get lost in:
 - `ConfigStore` is the only way a setting is written. `update` clamps and saves
   it, then `didMutate` fires and `AppDelegate.applyConfig` hands the whole
   config to every manager. Nothing pushes a single field at a manager itself.
-- `Ink` holds the surfaces, the radius and the accent gradient every page draws
-  with, and `SettingRows` the rows a settings card is made of. Pages compose
-  those instead of spelling out colours.
+- `Ink` holds the colours and radii every page draws with, `PageShell` the title,
+  tabs and scrolling every page sits in, and `SettingsSection` and
+  `SettingRows` what it is filled with. Pages compose those instead of spelling
+  out colours. A row's `detail` goes behind the "?" of its section; anything the
+  user must not miss, a warning or a live state, is a `notice` and stays visible.
+- `PageNavigation` decides which sidebar destination a page is a tab of. A page
+  is always opened by its own id, never by its destination's.
 - `Resources/en.lproj/Localizable.strings` holds every word the user reads, and
   the `Strings+*.swift` files declare the keys that reach it. Views hold keys,
   never sentences — see "Text" below.
@@ -53,8 +57,9 @@ is a module. A new module touches five places, nothing else:
    config change, so it must be cheap and safe to run when nothing moved —
    guard any `didSet` that does real work on the value having changed.
 2. A `SettingsPage` entry in `SettingsPages.all`, naming the `SettingsGroup` it
-   belongs under as its `parent` (that is what the sidebar draws), plus any
-   status-menu items in `StatusMenuController`.
+   belongs under as its `parent` (the sidebar draws the group, and the page
+   becomes one of its tabs), plus any status-menu items in
+   `StatusMenuController`.
 3. A `Router+<Module>.swift` holding its route handlers, and one line per route
    in `Router.handle` under its own path prefix (e.g. `/zones/*`). Routes that
    cannot answer at once go in a `<Module>Routes` class, as `/shot/*` does.

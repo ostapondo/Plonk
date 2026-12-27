@@ -98,9 +98,25 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>one</key>
-			<string>1 agent</string>
+			<string>1 connected</string>
 			<key>other</key>
-			<string>%lld agents</string>
+			<string>%lld connected</string>
+		</dict>
+	</dict>
+	<key>app.savedCount %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@desks@</string>
+		<key>desks</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>1 saved</string>
+			<key>other</key>
+			<string>%lld saved</string>
 		</dict>
 	</dict>
 </dict>
