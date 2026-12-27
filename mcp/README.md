@@ -1,4 +1,6 @@
 # plonk-mcp
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-ostapondo-plonk-c0679cee/badge.svg)](https://www.tensorblock.co/mcp/servers/github-ostapondo-plonk-c0679cee)
+
 
 The MCP server for [Plonk](https://github.com/ostapondo/plonk), a macOS menu bar
 app with zones, workspaces, screenshots, on-device text recognition, a ruler and
