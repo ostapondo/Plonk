@@ -145,7 +145,7 @@ window.
   strings. `./scripts/lint.sh` checks the part a script can check,
   and `./scripts/format.sh` lays the Swift out for you.
 - Anything you can see follows [docs/design/rules.md](docs/design/rules.md):
-  colours, spacing, which component to use, and how to render a page to a picture
+  colors, spacing, which component to use, and how to render a page to a picture
   without launching the app.
 - Text the user reads goes in `App/Sources/plonk/Resources/en.lproj/`, never in
   a view. `node scripts/check-strings.mjs` says so if you forget, and AGENTS.md

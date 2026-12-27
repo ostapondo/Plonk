@@ -11,9 +11,9 @@
 
 | | |
 | --- | --- |
-| `⌃⌥` arrows, `U I J K`, `↩`, `C` | Halves, quarters, maximize, centre. A half pressed again takes two thirds, then a third |
+| `⌃⌥` arrows, `U I J K`, `↩`, `C` | Halves, quarters, maximize, center. A half pressed again takes two thirds, then a third |
 | `⌃⌥⌘←` · `⌃⌥⌘→` | Throw the window to the previous · next display |
-| `⌃⌥-` · `⌃⌥=` | Smaller · larger, 30 points about the centre |
+| `⌃⌥-` · `⌃⌥=` | Smaller · larger, 30 points about the center |
 | `⌃⌥1`–`⌃⌥9`, `⌃⌥0` | Into a numbered zone, or back where it was |
 | `⌃⌥⇧1`–`⌃⌥⇧9` | Swap the whole zone set on this screen |
 | `⌃⌥L` | The zone sets as a list on screen — pick one, or press `E` to edit it |

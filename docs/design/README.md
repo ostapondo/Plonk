@@ -1,6 +1,6 @@
 # Design
 
-- **[rules.md](rules.md)** is how the interface is drawn: colours, spacing, words,
+- **[rules.md](rules.md)** is how the interface is drawn: colors, spacing, words,
   which component to use, and how to render a page without launching the app. Read
   it before changing anything a user sees.
 - **[shots/](shots)** is what the app looks like now. The snapshot tests drew these
@@ -17,12 +17,12 @@ node docs/design/art/render.mjs card-menu  # one of them
 The pictures are drawings. When the app changes, check that they still show
 something it does: the names, the port and the buttons in them are real ones.
 
-The diagrams in `docs/*.svg` use the zone colours and a grey that reads on both a
+The diagrams in `docs/*.svg` use the zone colors and a grey that reads on both a
 light and a dark page.
 
 ## Influences
 
 The redesign followed the *unslop* skill by Damir Sokolovsky: take the direction
-from the product itself, then spacing, colour, icons, words, type and layout in
+from the product itself, then spacing, color, icons, words, type and layout in
 that order, and leave out the effects that make interfaces look alike. Here the
-product is windows in numbered places, so numbered places are what has colour.
+product is windows in numbered places, so numbered places are what has color.

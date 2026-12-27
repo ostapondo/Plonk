@@ -30,7 +30,7 @@ Behavior.
 | **Or hover the line** | Bring the cursor near the border between two zones and both light up, with no `⌘` held |
 | **Whole sets** | `⌃⌥⇧1`–`⌃⌥⇧9` swap the set on the screen the cursor is on. Windows already sitting in a numbered zone move to where that number is now |
 | **Picking one** | `⌃⌥L` draws the sets for that screen as a list: arrows or the digit to pick, `return` to use it, `E` to open it in the editor, `N` for a new one |
-| **Look** | Opacity, colour, numbers on or off, every screen's zones shown while dragging. Each zone has a colour of its own until you pick one colour for all of them |
+| **Look** | Opacity, color, numbers on or off, every screen's zones shown while dragging. Each zone has a color of its own until you pick one color for all of them |
 | **Gap** | Under Windows, 0 to start with. It is real: a window keeps that much space around it. This is the default, and a set can have its own in the editor's Gap row |
 | **Displays** | With **Restore on reconnect** on, unplug a monitor and plug it back in and the windows go back where they sat, and with **Restore every window** not only the ones Plonk placed: the desk on screen is noted as windows move, per set of monitors, and put back when that set returns. A window Plonk placed that the note has no line for returns to its zone |
 | **Names** | A zone can be called something — chat, editor, log — in the editor. The overlay draws it under the number, "put this in chat" works out loud, and an agent can hand `snap_window` the name instead of the number |

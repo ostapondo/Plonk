@@ -15,7 +15,7 @@ alone, and both apps landed on it.
 | Left, right, top, bottom half | `⌃⌥←` `⌃⌥→` `⌃⌥↑` `⌃⌥↓` | the same |
 | Corners | `⌃⌥U` `⌃⌥I` `⌃⌥J` `⌃⌥K` | the same |
 | Maximize | `⌃⌥↩` | the same |
-| Centre | `⌃⌥C` | the same |
+| Center | `⌃⌥C` | the same |
 | Next, previous display | `⌃⌥⌘→` `⌃⌥⌘←` | the same |
 | Larger, smaller | `⌃⌥=` `⌃⌥-` | the same |
 | Put it back | `⌃⌥⌫` | `⌃⌥0` |
@@ -44,7 +44,7 @@ Rectangle, and then `~/Library/Application Support/Rectangle/RectangleConfig.jso
 if you exported your settings from the old machine. Rectangle does not have to
 be running, or still installed, for the second one.
 
-What comes across: the eight halves and corners, maximize, centre, restore,
+What comes across: the eight halves and corners, maximize, center, restore,
 next and previous display, and larger and smaller.
 What does not: thirds, fourths, sixths, eighths, ninths, and the rest of the
 fixed grid. Those are not missing features, they are zone sets here, and there

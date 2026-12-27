@@ -9,19 +9,19 @@ Everything named in `code` is a real type, modifier or token in
 
 ## The short version
 
-- The desk is the subject. Pictures of zones carry the colour, everything else is
+- The desk is the subject. Pictures of zones carry the color, everything else is
   graphite, glass and text.
-- **Colour is a zone number.** The one accent marks a control that is on.
+- **Color is a zone number.** The one accent marks a control that is on.
 - **Few words.** A row has a name and a control. The explanation is behind "?".
 - **Nothing the user must act on is hidden.** Warnings, errors and live states
   are on the page.
 - Compose what exists. A page that needs a new component is rare, and a page that
-  needs a hex colour is wrong.
+  needs a hex color is wrong.
 
-## Colour
+## Color
 
-All colours come from `Ink`. A token resolves light and dark by itself, so a view
-never reads the colour scheme. The values are here to compare against a picture,
+All colors come from `Ink`. A token resolves light and dark by itself, so a view
+never reads the color scheme. The values are here to compare against a picture,
 not to be typed into a view.
 
 | Token | Dark | Light | For |
@@ -31,7 +31,7 @@ not to be typed into a view.
 | `Ink.tertiary`, `.muted()` | `#B2B2AF` | `#4C4F4C` | Headings, subtitles, units, icons |
 | `Ink.warning` | `#F0B35A` | `#8A5200` | Something is off |
 | `Ink.error` | `#FF9A8F` | `#B3261E` | Something failed |
-| `Ink.page` | `#18181A` | `#FAFAF9` | The window's own colour, solid |
+| `Ink.page` | `#18181A` | `#FAFAF9` | The window's own color, solid |
 | `Ink.wash` | page at 76% | page at 78% | The same, over the desktop |
 | `Ink.panel` | white 7% | white 42% | The sidebar without glass |
 | `Ink.bar` | `#3A3A3C` 42% | white 46% | The command bar |
@@ -54,19 +54,19 @@ index:
 | `#A6533F` | `#8C6929` | `#397768` | `#476983` | `#637438` | `#A04E57` |
 
 They are the same in light and dark, and all of them carry white text. Past six
-they repeat, so the number is always drawn: colour repeats what the number says
+they repeat, so the number is always drawn: color repeats what the number says
 and never replaces it. A set that is not in use is drawn grey.
 
-- Do not use a zone colour for a button, a badge or a heading.
+- Do not use a zone color for a button, a badge or a heading.
 - Do not use the accent to decorate. A selected row is a lift (`Ink.selected`),
   not a tint.
-- No gradients, glows or coloured shadows.
+- No gradients, glows or colored shadows.
 - Use the `Ink` text tokens, not SwiftUI's `.secondary` and `.tertiary`: those are
   too faint over the desktop.
 
-The user can change two things. An accent chosen in Settings > Appearance colours
-the zone overlay and the pointer tools, not the controls in the window, and Colour
-in Zones > Behavior paints the whole overlay in one colour. `ZoneAppearance`
+The user can change two things. An accent chosen in Settings > Appearance colors
+the zone overlay and the pointer tools, not the controls in the window, and Color
+in Zones > Behavior paints the whole overlay in one color. `ZoneAppearance`
 decides between them.
 
 ## Space and shape
@@ -216,8 +216,9 @@ a fill, and an `Ink.edge` outline.
   permission or, if there is none, an update. `StatusIconState` decides, and the
   tooltip says the same in words.
 - **Overlay** while dragging: flat zones, a white number at the lower left, the name
-  under it. The zone that will take the window is stronger and has a white outline,
-  so it does not depend on colour. No shadows, and nothing that moves without the
+  under it. The zone that will take the window is stronger and has a white outline with a
+  thin dark edge,
+  so it does not depend on color. No shadows, and nothing that moves without the
   pointer.
 - **Palettes** use `floatingPanel()`, a list with `rowHighlight`, and `PaletteFooter`
   for the keys. They work entirely from the keyboard, and Escape closes them.
@@ -238,7 +239,7 @@ a fill, and an `Ink.edge` outline.
 
 - An icon without words has a label. A picture has one, or is hidden when the text
   beside it says the same.
-- State is said with a trait or a value (`.isSelected`), not only with colour.
+- State is said with a trait or a value (`.isSelected`), not only with color.
 - Everything works from the keyboard, and the focus ring follows the shape of the
   control (`contentShape` with `.focusEffect`).
 - Text keeps 4.5 to 1 against what is behind it, over a light desktop and a dark
@@ -277,7 +278,7 @@ those once in the running app. [`shots/`](shots) has what the pages look like no
 | --- | --- |
 | `SettingRow(…, detail:)` | A paragraph under a heading |
 | `Notice` for a missing permission | A warning behind "?" |
-| `Ink.zone(index)` with the number drawn | A zone told by colour alone |
+| `Ink.zone(index)` with the number drawn | A zone told by color alone |
 | `.chipProminent` once | Two main buttons side by side |
 | `MoreMenu` when it is tight | A label cut with "…" |
 | "Launch at login" | "Launch at Login…" |
