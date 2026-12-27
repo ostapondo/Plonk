@@ -94,8 +94,10 @@ extension UpdateDecision {
     /// the first failure is the answer: the caller stops there, so a download
     /// that failed the digest is never unpacked, and one that is not the app we
     /// were offered is never handed to the signature check.
-    static func verdict(on verification: VerificationResult, expecting release: Release,
-                        identifier expected: String?) -> UpdateDecision {
+    static func verdict(
+        on verification: VerificationResult, expecting release: Release,
+        identifier expected: String?
+    ) -> UpdateDecision {
         if verification.digestMatched == false { return .refuse(.digestMismatch) }
         guard let payload = verification.payload else { return .proceed }
         if let refusal = payload.refusal(expecting: release, identifier: expected) {

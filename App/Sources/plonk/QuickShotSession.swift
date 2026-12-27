@@ -15,28 +15,33 @@ final class QuickShotSession: NSObject {
     var windowCapture: ShotWindowCaptureBatch?
     let selectionMode: QuickShotSelectionMode
     var extending = false
-    lazy var magnifier = QuickShotMagnifierTracker(windows: { [weak self] in self?.windows ?? [] },
-                                                   isWaiting: { [weak self] in self?.canSample ?? false })
+    lazy var magnifier = QuickShotMagnifierTracker(
+        windows: { [weak self] in self?.windows ?? [] },
+        isWaiting: { [weak self] in self?.canSample ?? false })
     var scrolling: ScrollShotSession?
     private var captureTask: Task<Void, Never>?
 
-    init(mode: CaptureMode = .region, previousApp: NSRunningApplication?, model: AppModel, lastRegion: ShotRegionRecord?,
-         rememberRegion: @escaping (ShotRegionRecord) -> Void, folder: @escaping () -> String,
-         onClose: @escaping () -> Void,
-         onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
-         onRecognize: @escaping (NSImage) -> Void = { _ in },
-         onFinish: @escaping (Bool, String?) -> Void, onImage: ((NSImage?) -> Void)? = nil,
-         pinMode: ShotPinMode? = nil, onPin: QuickShotDelivery.Pin? = nil) {
-        selectionMode = QuickShotSelectionMode(mode: mode, afterCapture: model.config.shotAfterCapture,
-                                               returnsImage: onImage != nil)
+    init(
+        mode: CaptureMode = .region, previousApp: NSRunningApplication?, model: AppModel, lastRegion: ShotRegionRecord?,
+        rememberRegion: @escaping (ShotRegionRecord) -> Void, folder: @escaping () -> String,
+        onClose: @escaping () -> Void,
+        onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
+        onRecognize: @escaping (NSImage) -> Void = { _ in },
+        onFinish: @escaping (Bool, String?) -> Void, onImage: ((NSImage?) -> Void)? = nil,
+        pinMode: ShotPinMode? = nil, onPin: QuickShotDelivery.Pin? = nil
+    ) {
+        selectionMode = QuickShotSelectionMode(
+            mode: mode, afterCapture: model.config.shotAfterCapture,
+            returnsImage: onImage != nil)
         self.previousApp = previousApp
         self.model = model
         self.lastRegion = lastRegion
         annotation = ShotAnnotationState(defaults: model.config.shotAnnotationStyles)
-        delivery = QuickShotDelivery(folder: folder, annotation: annotation, rememberRegion: rememberRegion,
-                                     onEditor: onEditor, onRecognize: onRecognize, onFinish: onFinish,
-                                     afterCapture: model.config.shotAfterCapture, onImage: onImage,
-                                     pinMode: pinMode, onPin: onPin)
+        delivery = QuickShotDelivery(
+            folder: folder, annotation: annotation, rememberRegion: rememberRegion,
+            onEditor: onEditor, onRecognize: onRecognize, onFinish: onFinish,
+            afterCapture: model.config.shotAfterCapture, onImage: onImage,
+            pinMode: pinMode, onPin: onPin)
         self.onClose = onClose
         super.init()
         delivery.close = { [weak self] in self?.close(restoreFocus: $0) }
@@ -85,13 +90,14 @@ final class QuickShotSession: NSObject {
     @discardableResult
     func addWindow(for screen: NSScreen, bitmap: ShotBitmap, previewFrame: CGRect? = nil) -> QuickShotWindow {
         let allowsScrolling = previewFrame == nil && selectionMode.keepsRegion && !delivery.completesOnSelect
-        let window = QuickShotWindow(frame: screen.frame, visibleFrame: screen.visibleFrame, bitmap: bitmap,
-                                     previewFrame: previewFrame, model: model, annotation: annotation,
-                                     regionDisplay: .init(screen: screen, bitmap: bitmap), lastRegion: lastRegion,
-                                     selectionMode: selectionMode, allowsColorCopy: delivery.allowsColorCopy,
-                                     pinMode: previewFrame == nil ? delivery.pinMode : nil,
-                                     pinDisplayID: ScreenIdentity.displayID(for: screen),
-                                     allowsScrolling: allowsScrolling)
+        let window = QuickShotWindow(
+            frame: screen.frame, visibleFrame: screen.visibleFrame, bitmap: bitmap,
+            previewFrame: previewFrame, model: model, annotation: annotation,
+            regionDisplay: .init(screen: screen, bitmap: bitmap), lastRegion: lastRegion,
+            selectionMode: selectionMode, allowsColorCopy: delivery.allowsColorCopy,
+            pinMode: previewFrame == nil ? delivery.pinMode : nil,
+            pinDisplayID: ScreenIdentity.displayID(for: screen),
+            allowsScrolling: allowsScrolling)
         window.isPinPending = { [weak delivery] in delivery?.isPinPending == true }
         window.canvas.onCancel = { [weak self] in self?.cancel() }
         window.canvas.onOutput = { [weak self, weak window] action, crop in
@@ -142,7 +148,8 @@ final class QuickShotSession: NSObject {
 
     func selectEntireDisplay(in window: QuickShotWindow) {
         guard !window.canvas.fixed, selectionMode.allowsRegion, windows.contains(where: { $0 === window }),
-              !windows.contains(where: \.canvas.hasMarks) else { return }
+            !windows.contains(where: \.canvas.hasMarks)
+        else { return }
         window.canvas.select()
         guard onClose != nil else { return }
         if window.isVisible { window.focusCanvas() }
@@ -170,8 +177,10 @@ final class QuickShotSession: NSObject {
             object: NSApp
         )
         inputMonitor = NSEvent.addLocalMonitorForEvents(
-            matching: [.keyDown, .flagsChanged, .mouseMoved, .mouseEntered, .mouseExited,
-                       .leftMouseDown, .leftMouseDragged, .leftMouseUp]
+            matching: [
+                .keyDown, .flagsChanged, .mouseMoved, .mouseEntered, .mouseExited,
+                .leftMouseDown, .leftMouseDragged, .leftMouseUp,
+            ]
         ) { [weak self] event in
             guard let self else { return event }
             if scrolling != nil, event.type != .keyDown { return event }
@@ -179,9 +188,10 @@ final class QuickShotSession: NSObject {
             case .keyDown: return handleShortcut(event) ? nil : event
             case .flagsChanged: shiftChanged(held: event.modifierFlags.contains(.shift))
             case .mouseMoved, .mouseEntered, .mouseExited:
-                updatePointer(at: event.type == .mouseMoved
-                    ? event.window?.convertPoint(toScreen: event.locationInWindow) ?? NSEvent.mouseLocation
-                    : NSEvent.mouseLocation)
+                updatePointer(
+                    at: event.type == .mouseMoved
+                        ? event.window?.convertPoint(toScreen: event.locationInWindow) ?? NSEvent.mouseLocation
+                        : NSEvent.mouseLocation)
             default:
                 if windowCapture != nil { return nil }
                 if event.type == .leftMouseDown { updatePointer(at: NSEvent.mouseLocation) }
@@ -199,7 +209,7 @@ final class QuickShotSession: NSObject {
         // Another display's panel or the Save As sheet can take focus during this event.
         DispatchQueue.main.async { [weak self] in
             guard let self, onClose != nil,
-                  !windows.contains(where: { $0.isKeyWindow || $0.attachedSheet?.isKeyWindow == true })
+                !windows.contains(where: { $0.isKeyWindow || $0.attachedSheet?.isKeyWindow == true })
             else { return }
             cancel()
         }
@@ -249,7 +259,8 @@ final class QuickShotSession: NSObject {
         windows.removeAll()
         onClose()
         if shouldRestore, let previousApp,
-           previousApp.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+            previousApp.processIdentifier != ProcessInfo.processInfo.processIdentifier
+        {
             previousApp.activate()
         }
         delivery.cancelPendingCapture()

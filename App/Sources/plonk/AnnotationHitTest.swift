@@ -26,8 +26,10 @@ struct AnnotationHitTest {
     let annotations: [Annotation]
     let selected: Annotation?
 
-    func hit(at point: CGPoint, size: CGSize, viewport: CGRect, allowsText: Bool = false,
-             drawing: Bool = false) -> Hit? {
+    func hit(
+        at point: CGPoint, size: CGSize, viewport: CGRect, allowsText: Bool = false,
+        drawing: Bool = false
+    ) -> Hit? {
         let controls = selected.map { ShapeControls($0, size: size, viewport: viewport) }
         if let selected, let handle = controls?.handle(at: point) { return .handle(selected, handle) }
         if let mark = frontMark(at: point, size: size, viewport: viewport, drawing: drawing) {
@@ -51,8 +53,10 @@ struct AnnotationHitTest {
         return frontTolerance
     }
 
-    private func coverage(at point: CGPoint, in mark: Annotation, size: CGSize, viewport: CGRect,
-                          drawing: Bool) -> Coverage? {
+    private func coverage(
+        at point: CGPoint, in mark: Annotation, size: CGSize, viewport: CGRect,
+        drawing: Bool
+    ) -> Coverage? {
         switch mark.kind {
         case .mosaic:
             guard let frame = mark.mosaic?.frame(in: size, viewport: viewport) else { return nil }
@@ -72,9 +76,12 @@ struct AnnotationHitTest {
         func containsStroke(width: CGFloat) -> Bool {
             let reach = width / 2
             guard width > 0, point.x >= bounds.minX - reach, point.x <= bounds.maxX + reach,
-                  point.y >= bounds.minY - reach, point.y <= bounds.maxY + reach else { return false }
-            return path.copy(strokingWithWidth: width, lineCap: style.lineCap, lineJoin: style.lineJoin,
-                             miterLimit: style.miterLimit).contains(point)
+                point.y >= bounds.minY - reach, point.y <= bounds.maxY + reach
+            else { return false }
+            return path.copy(
+                strokingWithWidth: width, lineCap: style.lineCap, lineJoin: style.lineJoin,
+                miterLimit: style.miterLimit
+            ).contains(point)
         }
 
         let width = style.lineWidth

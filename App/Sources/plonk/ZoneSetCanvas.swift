@@ -78,9 +78,11 @@ struct ZoneSetCanvas: View {
         guard assigned != nil else {
             return String(localized: .zoneSetScreenWithSize(screen + 1, size))
         }
-        return String(localized: .zoneSetSummary(screen + 1, size,
-                                                 String(localized: .zoneSetZoneCount(zones.count)),
-                                                 Int(model.config.zoneGap(forSet: assigned))))
+        return String(
+            localized: .zoneSetSummary(
+                screen + 1, size,
+                String(localized: .zoneSetZoneCount(zones.count)),
+                Int(model.config.zoneGap(forSet: assigned))))
     }
 
     private var actions: some View {
@@ -97,8 +99,9 @@ struct ZoneSetCanvas: View {
             .help(String(localized: .zoneSetPreviewHelp))
             if let assigned {
                 Button(String(localized: .zoneSetDuplicate)) {
-                    model.actions?.editZoneSet(model.zoneSetCopyName(assigned),
-                                               seed: zones, onScreen: screen)
+                    model.actions?.editZoneSet(
+                        model.zoneSetCopyName(assigned),
+                        seed: zones, onScreen: screen)
                 }
             }
             Button(String(localized: .zoneSetManage)) { model.actions?.openZonePicker() }
@@ -150,8 +153,10 @@ struct ZoneSetCanvas: View {
     /// The selected pill is ink rather than the accent: the accent is already
     /// the selected row in the sidebar, and two accents on one screen stop
     /// meaning "this one".
-    private func tab(_ title: String, selected: Bool, plus: Bool = false,
-                     action: @escaping () -> Void) -> some View {
+    private func tab(
+        _ title: String, selected: Bool, plus: Bool = false,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             HStack(spacing: 5) {
                 if plus { Image(systemName: "plus").font(.system(size: 10, weight: .bold)) }
@@ -160,8 +165,12 @@ struct ZoneSetCanvas: View {
             .foregroundStyle(selected ? AnyShapeStyle(Ink.page(scheme)) : AnyShapeStyle(.secondary))
             .padding(.horizontal, 12)
             .frame(height: 25)
-            .background(Capsule().fill(selected ? AnyShapeStyle(Color.primary.opacity(0.92))
-                                                : AnyShapeStyle(Ink.capFill)))
+            .background(
+                Capsule().fill(
+                    selected
+                        ? AnyShapeStyle(Color.primary.opacity(0.92))
+                        : AnyShapeStyle(Ink.capFill))
+            )
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -186,8 +195,9 @@ struct ZoneSetCanvas: View {
         }
         .frame(height: 288)
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(Color.primary.opacity(0.05)))
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.primary.opacity(0.05)))
     }
 
     private func tile(index: Int, zone: ZoneRect, in size: CGSize) -> some View {
@@ -213,8 +223,10 @@ struct ZoneSetCanvas: View {
                     .foregroundStyle(Ink.zoneInk(index).opacity(0.85))
                     .padding(9)
             }
-            .frame(width: max(zone.w * size.width - 2 * inset, 1),
-                   height: max(zone.h * size.height - 2 * inset, 1))
+            .frame(
+                width: max(zone.w * size.width - 2 * inset, 1),
+                height: max(zone.h * size.height - 2 * inset, 1)
+            )
             .offset(x: zone.x * size.width + inset, y: zone.y * size.height + inset)
     }
 

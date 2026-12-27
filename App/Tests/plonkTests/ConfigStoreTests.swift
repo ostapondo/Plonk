@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 // The store: the one way a setting is written, and what it promises whoever
@@ -12,7 +13,7 @@ struct ConfigStoreTests {
         let store = ConfigStore(directory: dir.url)
         store.update {
             $0.workspaces["work"] = Workspace(items: [
-                WorkspaceItem(app: "Safari", x: 0, y: 0, w: 0.5, h: 1),
+                WorkspaceItem(app: "Safari", x: 0, y: 0, w: 0.5, h: 1)
             ])
         }
 

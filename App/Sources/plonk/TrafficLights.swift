@@ -46,15 +46,18 @@ enum TrafficLights {
                 // converted into the button's superview, so it holds whichever
                 // way that view's coordinates run and however tall the bar is.
                 let mid = NSPoint(x: 0, y: window.frame.height - centre)
-                let y = (button.superview?.convert(mid, from: nil).y ?? origin.y + button.frame.height / 2)
+                let y =
+                    (button.superview?.convert(mid, from: nil).y ?? origin.y + button.frame.height / 2)
                     - button.frame.height / 2
                 button.setFrameOrigin(NSPoint(x: origin.x - first + left, y: y))
             }
         }
         nudge()
-        for name in [NSWindow.didResizeNotification, NSWindow.didEndLiveResizeNotification,
-                     NSWindow.didEnterFullScreenNotification, NSWindow.didExitFullScreenNotification,
-                     NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
+        for name in [
+            NSWindow.didResizeNotification, NSWindow.didEndLiveResizeNotification,
+            NSWindow.didEnterFullScreenNotification, NSWindow.didExitFullScreenNotification,
+            NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification,
+        ] {
             NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { _ in
                 nudge()
             }

@@ -98,12 +98,22 @@ final class DragSnapManager {
 
     func start() {
         guard monitors.isEmpty else { return }
-        if let m = addMonitor(.leftMouseDragged, { [weak self] event in
-            self?.handleDrag(event)
-        }) { monitors.append(m) }
-        if let m = addMonitor(.leftMouseUp, { [weak self] _ in
-            self?.handleMouseUp()
-        }) { monitors.append(m) }
+        if let m = addMonitor(
+            .leftMouseDragged,
+            { [weak self] event in
+                self?.handleDrag(event)
+            })
+        {
+            monitors.append(m)
+        }
+        if let m = addMonitor(
+            .leftMouseUp,
+            { [weak self] _ in
+                self?.handleMouseUp()
+            })
+        {
+            monitors.append(m)
+        }
     }
 
     func stop() {
@@ -122,8 +132,9 @@ final class DragSnapManager {
         hideAll()
         var appearance = look
         appearance.gap = gap
-        overlay(for: screenIndex).show(zones: zones, highlighted: [],
-                                       visible: screens[screenIndex].visibleFrame, appearance: appearance)
+        overlay(for: screenIndex).show(
+            zones: zones, highlighted: [],
+            visible: screens[screenIndex].visibleFrame, appearance: appearance)
     }
 
     func hidePreviews() {
@@ -140,8 +151,9 @@ final class DragSnapManager {
             let zones = zonesForScreen?(index) ?? []
             guard !zones.isEmpty else { continue }
             shownAny = true
-            overlay(for: index).show(zones: zones, highlighted: [], visible: screen.visibleFrame,
-                                     appearance: look(on: index))
+            overlay(for: index).show(
+                zones: zones, highlighted: [], visible: screen.visibleFrame,
+                appearance: look(on: index))
         }
         guard shownAny else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in
@@ -172,10 +184,14 @@ final class DragSnapManager {
                 return
             }
             guard let win = windows.focusedWindow(of: app),
-                  let frame = windows.frame(ofWindow: win) else { return }
+                let frame = windows.frame(ofWindow: win)
+            else { return }
             state = .watching(win: win, startFrame: frame)
         case .watching(let win, let startFrame):
-            guard let f = windows.frame(ofWindow: win) else { state = .idle; return }
+            guard let f = windows.frame(ofWindow: win) else {
+                state = .idle
+                return
+            }
             let moved = abs(f.minX - startFrame.minX) > 4 || abs(f.minY - startFrame.minY) > 4
             let resized = abs(f.width - startFrame.width) > 2 || abs(f.height - startFrame.height) > 2
             if moved && !resized {
@@ -194,8 +210,9 @@ final class DragSnapManager {
     }
 
     private func drop(_ win: AXUIElement, startFrame: CGRect, into zone: (screenIndex: Int, frac: FracRect)) {
-        windows.apply(frac: zone.frac, toWindow: win, screenIndex: zone.screenIndex,
-                      gap: look(on: zone.screenIndex).gap)
+        windows.apply(
+            frac: zone.frac, toWindow: win, screenIndex: zone.screenIndex,
+            gap: look(on: zone.screenIndex).gap)
         onSnap?(win, startFrame, zone.frac, zone.screenIndex)
     }
 

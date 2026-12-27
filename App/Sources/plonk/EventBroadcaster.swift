@@ -22,7 +22,8 @@ final class EventBroadcaster {
     private var keepalive: Timer?
 
     func attach(_ conn: NWConnection, rev: Int) {
-        let head = "HTTP/1.1 200 OK\r\n"
+        let head =
+            "HTTP/1.1 200 OK\r\n"
             + "Content-Type: text/event-stream\r\n"
             + "Cache-Control: no-cache\r\n"
             + "Connection: keep-alive\r\n\r\n"
@@ -41,8 +42,10 @@ final class EventBroadcaster {
     }
 
     private static func frame(rev: Int, what: String) -> String {
-        let payload = (try? JSONSerialization.data(withJSONObject: ["rev": rev, "what": what],
-                                                   options: [.sortedKeys]))
+        let payload =
+            (try? JSONSerialization.data(
+                withJSONObject: ["rev": rev, "what": what],
+                options: [.sortedKeys]))
             .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         return "data: \(payload)\n\n"
     }
@@ -73,12 +76,14 @@ final class EventBroadcaster {
 
     /// A send that fails is the client gone; drop the connection.
     private func send(_ data: Data, to conn: NWConnection) {
-        conn.send(content: data, completion: .contentProcessed { [weak self] error in
-            guard error != nil else { return }
-            DispatchQueue.main.async {
-                conn.cancel()
-                self?.forget(conn)
-            }
-        })
+        conn.send(
+            content: data,
+            completion: .contentProcessed { [weak self] error in
+                guard error != nil else { return }
+                DispatchQueue.main.async {
+                    conn.cancel()
+                    self?.forget(conn)
+                }
+            })
     }
 }

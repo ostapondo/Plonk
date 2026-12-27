@@ -28,8 +28,9 @@ struct ScrollShotStitcher {
             return .accepted
         }
         guard frame.width == snapshot.width,
-              previousSamples.count == min(192, frame.width) * frame.height * 4,
-              let samples = Self.samples(frame) else { return .rejected }
+            previousSamples.count == min(192, frame.width) * frame.height * 4,
+            let samples = Self.samples(frame)
+        else { return .rejected }
         let overlap = ScrollShotOverlap(previous: previousSamples, current: samples, height: frame.height)
         if overlap.matches(displacement: 0) { return .unchanged }
         guard !requiresReference, let alignment = overlap.align(knownFooter: footer) else { return .rejected }
@@ -39,7 +40,8 @@ struct ScrollShotStitcher {
         let height = displacement + alignment.footer
         let newRows = CGRect(x: 0, y: frame.height - height, width: frame.width, height: height)
         guard let strip = frame.cropping(to: newRows),
-              let storage = ScrollShotImage.canvas(width: frame.width, height: height) else { return .full }
+            let storage = ScrollShotImage.canvas(width: frame.width, height: height)
+        else { return .full }
         storage.draw(strip, in: CGRect(x: 0, y: 0, width: frame.width, height: height))
         guard let compact = storage.makeImage(), snapshot.replaceTail(alignment.footer, with: compact)
         else { return .full }
@@ -52,8 +54,11 @@ struct ScrollShotStitcher {
         let width = min(192, image.width)
         var bytes = [UInt8](repeating: 0, count: width * image.height * 4)
         let drawn = bytes.withUnsafeMutableBytes { buffer in
-            guard let context = ScrollShotImage.canvas(width: width, height: image.height,
-                                                       data: buffer.baseAddress) else { return false }
+            guard
+                let context = ScrollShotImage.canvas(
+                    width: width, height: image.height,
+                    data: buffer.baseAddress)
+            else { return false }
             context.interpolationQuality = .none
             context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: image.height))
             return true

@@ -56,10 +56,12 @@ struct StepBadge {
 
     func drawNumber(in context: GraphicsContext, ink: Color) {
         let font = NSFont.monospacedDigitSystemFont(ofSize: Self.typeSize * scale, weight: .medium)
-        let label = NSAttributedString(string: String(number), attributes: [
-            NSAttributedString.Key(kCTFontAttributeName as String): font,
-            NSAttributedString.Key(kCTForegroundColorAttributeName as String): NSColor(ink).cgColor,
-        ])
+        let label = NSAttributedString(
+            string: String(number),
+            attributes: [
+                NSAttributedString.Key(kCTFontAttributeName as String): font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): NSColor(ink).cgColor,
+            ])
         let line = CTLineCreateWithAttributedString(label as CFAttributedString)
         let glyphBounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         context.withCGContext { cg in

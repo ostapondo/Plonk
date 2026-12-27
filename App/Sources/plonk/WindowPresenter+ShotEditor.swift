@@ -3,9 +3,11 @@ import SwiftUI
 
 extension WindowPresenter {
     @discardableResult
-    func showShotEditor(image: NSImage, history: AnnotationHistory = .init(), annotation: ShotAnnotationState? = nil,
-                        selectedID: UUID? = nil, mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil,
-                        scrollable: Bool = false, onRepin: ((AnnotationHistory) -> Bool)? = nil) -> Bool {
+    func showShotEditor(
+        image: NSImage, history: AnnotationHistory = .init(), annotation: ShotAnnotationState? = nil,
+        selectedID: UUID? = nil, mosaicSource: ShotMosaicSource? = nil, textDraft: ShotTextDraft? = nil,
+        scrollable: Bool = false, onRepin: ((AnnotationHistory) -> Bool)? = nil
+    ) -> Bool {
         if onRepin != nil, let open = shotEditor {
             // The open editor may hold unsaved marks, so the pin waits and stays where it is.
             NSApp.activate(ignoringOtherApps: true)
@@ -35,11 +37,13 @@ extension WindowPresenter {
             }
         }
         window.contentViewController = NSHostingController(
-            rootView: ShotEditorView(model: model, image: image, history: history, annotation: annotation,
-                                     selectedID: selectedID, mosaicSource: mosaicSource, textDraft: textDraft,
-                                     scrollable: scrollable,
-                                     defaultFolder: shotFolder(),
-                                     onRepin: repin) {
+            rootView: ShotEditorView(
+                model: model, image: image, history: history, annotation: annotation,
+                selectedID: selectedID, mosaicSource: mosaicSource, textDraft: textDraft,
+                scrollable: scrollable,
+                defaultFolder: shotFolder(),
+                onRepin: repin
+            ) {
                 [weak self] copied, path in
                 self?.shotEditor?.close()
                 self?.onShotFinished?(copied, path)

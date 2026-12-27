@@ -12,16 +12,17 @@ struct AnnotationText: Equatable {
 extension String {
     var hasVisibleAnnotationContent: Bool {
         unicodeScalars.contains { scalar in
-            !scalar.properties.isWhitespace && !scalar.properties.isDefaultIgnorableCodePoint &&
-                !CharacterSet.controlCharacters.contains(scalar)
+            !scalar.properties.isWhitespace && !scalar.properties.isDefaultIgnorableCodePoint
+                && !CharacterSet.controlCharacters.contains(scalar)
         }
     }
 }
 
 extension Annotation {
     static func text(at point: CGPoint, content: String = "", style: AnnotationStyle, captureWidth: CGFloat) -> Self {
-        Annotation(kind: .text, points: [point], colorIndex: style.color.index, width: 0,
-                   text: AnnotationText(content: content, fontSize: style.width, pointFraction: 1 / max(1, captureWidth)))
+        Annotation(
+            kind: .text, points: [point], colorIndex: style.color.index, width: 0,
+            text: AnnotationText(content: content, fontSize: style.width, pointFraction: 1 / max(1, captureWidth)))
     }
 
     var textStyle: AnnotationStyle? {
@@ -43,8 +44,9 @@ extension Annotation {
     func textPlacement(in image: CGRect) -> ShotTextLayout.Placement? {
         guard let text else { return nil }
         let anchor = textOrigin(in: image.size)
-        return ShotTextLayout.Placement(origin: CGPoint(x: image.minX + anchor.x, y: image.minY + anchor.y),
-                                        scale: image.width * text.pointFraction, fontSize: text.fontSize)
+        return ShotTextLayout.Placement(
+            origin: CGPoint(x: image.minX + anchor.x, y: image.minY + anchor.y),
+            scale: image.width * text.pointFraction, fontSize: text.fontSize)
     }
 
     func textBounds(in image: CGRect) -> CGRect {
@@ -55,7 +57,8 @@ extension Annotation {
 
     func drawText(in context: GraphicsContext, size: CGSize) {
         guard let text, let textStyle,
-              let placement = textPlacement(in: CGRect(origin: .zero, size: size)) else { return }
+            let placement = textPlacement(in: CGRect(origin: .zero, size: size))
+        else { return }
         let layout = ShotTextLayout(text.content, style: textStyle)
         layout.draw(in: context, at: placement.origin, scale: placement.scale)
     }

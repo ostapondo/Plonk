@@ -65,8 +65,9 @@ extension Router {
         case .attached(_, let keys):
             screenKeys = keys
         case .omitted, .invalidType:
-            return .badRequest("body must include screen; omit name for the default set "
-                               + "(\(BuiltinZoneSets.defaultName)), pass \"edge\" for edge snapping")
+            return .badRequest(
+                "body must include screen; omit name for the default set "
+                    + "(\(BuiltinZoneSets.defaultName)), pass \"edge\" for edge snapping")
         case .notFound(let index):
             return .notFound("no screen \(index)")
         }
@@ -108,7 +109,8 @@ extension Router {
     /// screens are renumbered.
     func setAppRuleRoute(_ body: [String: Any]) -> HTTPResponse {
         guard let app = Self.trimmedName(body["app"]),
-              let zone = (body["zone"] as? NSNumber)?.intValue else {
+            let zone = (body["zone"] as? NSNumber)?.intValue
+        else {
             return .badRequest("body must be {\"app\", \"zone\": 1-based index, \"screen\"?}")
         }
         guard zone >= 1 else {
@@ -139,8 +141,10 @@ extension Router {
         guard let stored = store.config.appRules.first(where: { AppRules.same($0.app, app) }) else {
             return .badRequest("app must not be blank")
         }
-        return .ok(["ok": true, "rule": stored.asDict(screenIndex: screenIndex),
-                    "rules": store.config.appRules.count])
+        return .ok([
+            "ok": true, "rule": stored.asDict(screenIndex: screenIndex),
+            "rules": store.config.appRules.count,
+        ])
     }
 
     /// Why a zone number cannot be used on a screen, as the answer to send.
@@ -153,8 +157,10 @@ extension Router {
     func numberedZones(onScreen screen: Int, holding number: Int) -> Result<[ZoneRect], ZoneRefusal> {
         let zones = store.config.zones(forKeys: ScreenIdentity.keys(forIndex: screen))
         guard !zones.isEmpty else {
-            return .failure(ZoneRefusal(response: .badRequest(
-                "screen \(screen) uses edge snapping, so it has no numbered zones")))
+            return .failure(
+                ZoneRefusal(
+                    response: .badRequest(
+                        "screen \(screen) uses edge snapping, so it has no numbered zones")))
         }
         guard zones.indices.contains(number - 1) else {
             return .failure(ZoneRefusal(response: .badRequest("screen \(screen) has zones 1...\(zones.count)")))
@@ -178,7 +184,8 @@ extension Router {
     /// or by the name the set gives one, so "chat" is wherever chat is today.
     func placeInZoneRoute(_ body: [String: Any]) -> HTTPResponse {
         guard let app = Self.trimmedName(body["app"]), let wanted = body["zone"],
-              wanted is NSNumber || wanted is String else {
+            wanted is NSNumber || wanted is String
+        else {
             return .badRequest("body must be {\"app\", \"zone\": 1-based index or name, \"title\"?, \"screen\"?}")
         }
         let title = body["title"] as? String
@@ -205,9 +212,10 @@ extension Router {
             let named = names.isEmpty ? "" : ", named " + names.map { "\"\($0)\"" }.joined(separator: ", ")
             return .badRequest("screen \(screen) has zones 1...\(zones.count)\(named)")
         }
-        let error = windows.place(app: app, titleContains: title, screen: screen,
-                                  frac: zones[index].frac,
-                                  gap: CGFloat(store.config.zoneGap(forKeys: ScreenIdentity.keys(forIndex: screen))))
+        let error = windows.place(
+            app: app, titleContains: title, screen: screen,
+            frac: zones[index].frac,
+            gap: CGFloat(store.config.zoneGap(forKeys: ScreenIdentity.keys(forIndex: screen))))
         if let error { return .failed(error) }
         var reply: [String: Any] = ["ok": true, "app": app, "screen": screen, "zone": index + 1, "zones": zones.count]
         if let name = zones[index].name { reply["name"] = name }

@@ -12,20 +12,23 @@ enum Ink {
 
     /// The ground: what the window is, behind the sidebar and the page.
     static func page(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 0.105, green: 0.111, blue: 0.108)
-                        : Color(red: 0.925, green: 0.931, blue: 0.922)
+        scheme == .dark
+            ? Color(red: 0.105, green: 0.111, blue: 0.108)
+            : Color(red: 0.925, green: 0.931, blue: 0.922)
     }
 
     /// Everything that is not the ground sits on one of these, a step in front.
     static func card(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 0.19, green: 0.201, blue: 0.193)
-                        : Color(red: 0.989, green: 0.991, blue: 0.984)
+        scheme == .dark
+            ? Color(red: 0.19, green: 0.201, blue: 0.193)
+            : Color(red: 0.989, green: 0.991, blue: 0.984)
     }
 
     /// A step above a card: selected rows, insets, the strip behind a preview.
     static func raised(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 0.235, green: 0.247, blue: 0.237)
-                        : Color(red: 0.945, green: 0.952, blue: 0.939)
+        scheme == .dark
+            ? Color(red: 0.235, green: 0.247, blue: 0.237)
+            : Color(red: 0.945, green: 0.952, blue: 0.939)
     }
 
     /// The pill under the sidebar row that is open: a lift, not the accent.
@@ -57,8 +60,9 @@ enum Ink {
     }
 
     static func controlTint(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 0.61, green: 0.71, blue: 0.65)
-                        : Color(red: 0.30, green: 0.43, blue: 0.36)
+        scheme == .dark
+            ? Color(red: 0.61, green: 0.71, blue: 0.65)
+            : Color(red: 0.30, green: 0.43, blue: 0.36)
     }
 
     static func shadow(_ scheme: ColorScheme) -> Color {
@@ -71,15 +75,19 @@ enum Ink {
 
     /// `color` taken apart into HSB, changed by `adjust`, and put back
     /// together in device RGB. Unchanged when it has no RGB form.
-    static func rebuilt(_ color: Color,
-                        _ adjust: (inout CGFloat, inout CGFloat, inout CGFloat) -> Void) -> Color {
+    static func rebuilt(
+        _ color: Color,
+        _ adjust: (inout CGFloat, inout CGFloat, inout CGFloat) -> Void
+    ) -> Color {
         guard let base = NSColor(color).usingColorSpace(.deviceRGB) else { return color }
         var hue = base.hueComponent
         var saturation = base.saturationComponent
         var brightness = base.brightnessComponent
         adjust(&hue, &saturation, &brightness)
-        return Color(nsColor: NSColor(deviceHue: hue, saturation: saturation,
-                                      brightness: brightness, alpha: base.alphaComponent))
+        return Color(
+            nsColor: NSColor(
+                deviceHue: hue, saturation: saturation,
+                brightness: brightness, alpha: base.alphaComponent))
     }
 }
 
@@ -146,9 +154,11 @@ private struct CardSurface: ViewModifier {
             // content makes SwiftUI rasterize the whole subtree offscreen on
             // every layout pass.
             content
-                .background(shape.fill(.regularMaterial)
-                    .overlay(shape.fill(Ink.card(scheme).opacity(scheme == .dark ? 0.40 : 0.55)))
-                    .shadow(color: Ink.shadow(scheme), radius: 14, y: 5))
+                .background(
+                    shape.fill(.regularMaterial)
+                        .overlay(shape.fill(Ink.card(scheme).opacity(scheme == .dark ? 0.40 : 0.55)))
+                        .shadow(color: Ink.shadow(scheme), radius: 14, y: 5)
+                )
                 .overlay(shape.strokeBorder(Ink.glassEdge(scheme)))
         }
     }
@@ -246,9 +256,12 @@ struct ChipButtonStyle: ButtonStyle {
             if glassOn {
                 label.glassCapsule(prominent ? .prominent(Color.accentColor) : .control)
             } else {
-                label.background(Capsule(style: .continuous)
-                    .fill(prominent ? AnyShapeStyle(Color.accentColor)
-                                    : AnyShapeStyle(Color.primary.opacity(scheme == .dark ? 0.10 : 0.07))))
+                label.background(
+                    Capsule(style: .continuous)
+                        .fill(
+                            prominent
+                                ? AnyShapeStyle(Color.accentColor)
+                                : AnyShapeStyle(Color.primary.opacity(scheme == .dark ? 0.10 : 0.07))))
             }
         }
         // Interactive glass answers a press itself; only the fallback dims.

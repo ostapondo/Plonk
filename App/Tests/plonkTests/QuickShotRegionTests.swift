@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -8,15 +9,17 @@ struct QuickShotRegionTests {
     @Test(arguments: [false, true])
     func overlayCanReceiveKeysWithoutActivatingOrAnimating(_ fixed: Bool) throws {
         _ = NSApplication.shared
-        let context = try #require(CGContext(
-            data: nil, width: 320, height: 240, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 320, height: 240, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let frame = CGRect(x: 0, y: 0, width: 320, height: 240)
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
         let model = AppModel()
-        let window = QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap,
-                                     previewFrame: fixed ? frame : nil, model: model,
-                                     annotation: ShotAnnotationState(defaults: model.config.shotAnnotationStyles))
+        let window = QuickShotWindow(
+            frame: frame, visibleFrame: frame, bitmap: bitmap,
+            previewFrame: fixed ? frame : nil, model: model,
+            annotation: ShotAnnotationState(defaults: model.config.shotAnnotationStyles))
 
         #expect(window.styleMask.contains(.nonactivatingPanel))
         #expect(window.animationBehavior == .none)
@@ -27,9 +30,10 @@ struct QuickShotRegionTests {
 
     @Test func regionFrameFollowsTheAreaBeingDrawn() throws {
         _ = NSApplication.shared
-        let context = try #require(CGContext(
-            data: nil, width: 800, height: 800, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 800, height: 800, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.setFillColor(NSColor.white.cgColor)
         context.fill(CGRect(x: 0, y: 0, width: 800, height: 800))
         let size = CGSize(width: 400, height: 400)
@@ -85,9 +89,10 @@ struct QuickShotRegionTests {
 
     @Test func aRestoredRegionIsCutFromTheCurrentBitmap() throws {
         _ = NSApplication.shared
-        let context = try #require(CGContext(
-            data: nil, width: 1600, height: 1000, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 1600, height: 1000, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
         context.fill(CGRect(x: 0, y: 0, width: 1600, height: 1000))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 800, height: 500))
@@ -116,9 +121,10 @@ struct QuickShotRegionTests {
     func pinButtonAppearsBesideTheSelectionAndDeliversItsCrop(_ mode: ShotPinMode) throws {
         _ = NSApplication.shared
         let frame = CGRect(x: 0, y: 0, width: 800, height: 500)
-        let context = try #require(CGContext(
-            data: nil, width: 800, height: 500, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 800, height: 500, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
         let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame, pinMode: mode)
         let pin = try #require(canvas.subviews.compactMap { $0 as? QuickShotButton }.first)
@@ -132,9 +138,10 @@ struct QuickShotRegionTests {
         #expect(pin.frame == CGRect(x: 312, y: 76, width: 32, height: 32))
         #expect(pin.image?.size == CGSize(width: 24, height: 24))
         #expect(pin.image?.isTemplate == true)
-        #expect(!toolbar.subviews.compactMap { $0 as? QuickShotButton }.contains {
-            $0.accessibilityLabel() == pin.accessibilityLabel()
-        })
+        #expect(
+            !toolbar.subviews.compactMap { $0 as? QuickShotButton }.contains {
+                $0.accessibilityLabel() == pin.accessibilityLabel()
+            })
 
         var crop: ShotCrop?
         canvas.onOutput = { action, value in
@@ -159,9 +166,10 @@ struct QuickShotRegionTests {
 
     @Test func exactDimensionsAreUsedByTheSavedRetinaCrop() throws {
         _ = NSApplication.shared
-        let context = try #require(CGContext(
-            data: nil, width: 1600, height: 1000, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 1600, height: 1000, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 800, height: 500))
         let frame = CGRect(origin: .zero, size: bitmap.displaySize)
         let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame)
@@ -191,15 +199,17 @@ struct QuickShotRegionTests {
     @Test func openingTheEditorPassesTheLineCropAndItsRedoHistory() throws {
         _ = NSApplication.shared
         let frame = CGRect(x: 0, y: 0, width: 800, height: 500)
-        let context = try #require(CGContext(
-            data: nil, width: 800, height: 500, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 800, height: 500, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.setFillColor(NSColor.white.cgColor)
         context.fill(frame)
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: frame.size)
         let annotation = ShotAnnotationState(defaults: .init(line: .init(width: 8, color: .red)))
-        let canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: frame,
-                                     annotation: annotation)
+        let canvas = QuickShotCanvas(
+            bitmap: bitmap, size: frame.size, safeArea: frame,
+            annotation: annotation)
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = canvas
 
@@ -267,10 +277,14 @@ struct QuickShotRegionTests {
         return try #require(NSBitmapImageRep(cgImage: image).colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
     }
 
-    private func mouse(_ type: NSEvent.EventType, at point: CGPoint, in view: NSView, window: NSWindow) throws -> NSEvent {
-        try #require(NSEvent.mouseEvent(with: type, location: view.convert(point, to: nil), modifierFlags: [],
-                                         timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                         eventNumber: 0, clickCount: 1, pressure: 1))
+    private func mouse(_ type: NSEvent.EventType, at point: CGPoint, in view: NSView, window: NSWindow) throws
+        -> NSEvent
+    {
+        try #require(
+            NSEvent.mouseEvent(
+                with: type, location: view.convert(point, to: nil), modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 0, clickCount: 1, pressure: 1))
     }
 
     private func input(_ text: String, command: Selector, in window: NSWindow) throws {

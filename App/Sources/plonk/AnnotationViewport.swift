@@ -26,10 +26,11 @@ struct AnnotationViewport {
 
     func viewRect(for pixels: CGRect) -> CGRect {
         let origin = ImageFit.unitPoint(pixels.origin, in: pixelViewport)
-        return CGRect(x: imageFrame.minX + origin.x * imageFrame.width,
-                      y: imageFrame.minY + origin.y * imageFrame.height,
-                      width: pixels.width / pixelViewport.width * imageFrame.width,
-                      height: pixels.height / pixelViewport.height * imageFrame.height)
+        return CGRect(
+            x: imageFrame.minX + origin.x * imageFrame.width,
+            y: imageFrame.minY + origin.y * imageFrame.height,
+            width: pixels.width / pixelViewport.width * imageFrame.width,
+            height: pixels.height / pixelViewport.height * imageFrame.height)
     }
 
     static func pixelPoint(_ point: CGPoint, in viewport: CGRect) -> CGPoint {
@@ -37,8 +38,9 @@ struct AnnotationViewport {
             let edge = pixel.rounded()
             return abs(pixel - edge) <= 2 * pixel.ulp ? edge : pixel
         }
-        return CGPoint(x: snap(viewport.minX + point.x * viewport.width),
-                       y: snap(viewport.minY + point.y * viewport.height))
+        return CGPoint(
+            x: snap(viewport.minX + point.x * viewport.width),
+            y: snap(viewport.minY + point.y * viewport.height))
     }
 
     static func referenceWidth(for kind: Annotation.Kind, viewWidth: CGFloat, pixelWidth: CGFloat?) -> CGFloat {

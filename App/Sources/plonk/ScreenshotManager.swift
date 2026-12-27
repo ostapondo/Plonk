@@ -40,8 +40,10 @@ enum ScreenshotManager {
     /// without raising it or taking focus. `-l` asks the window server for that
     /// window's own image. Agent captures omit shadows by default.
     @discardableResult
-    static func captureWindow(_ id: CGWindowID, includingShadow: Bool = false,
-                              completion: @escaping (NSImage?) -> Void) -> Process? {
+    static func captureWindow(
+        _ id: CGWindowID, includingShadow: Bool = false,
+        completion: @escaping (NSImage?) -> Void
+    ) -> Process? {
         run((includingShadow ? [] : ["-o"]) + ["-l", String(id)], completion: completion)
     }
 
@@ -80,11 +82,13 @@ enum ScreenshotManager {
 
     static func pngData(from image: NSImage) -> Data? {
         if let rep = image.representations.compactMap({ $0 as? NSBitmapImageRep }).first,
-           let data = rep.representation(using: .png, properties: [:]) {
+            let data = rep.representation(using: .png, properties: [:])
+        {
             return data
         }
         guard let tiff = image.tiffRepresentation,
-              let rep = NSBitmapImageRep(data: tiff) else { return nil }
+            let rep = NSBitmapImageRep(data: tiff)
+        else { return nil }
         return rep.representation(using: .png, properties: [:])
     }
 
@@ -102,8 +106,9 @@ enum ScreenshotManager {
     static func save(_ image: NSImage, to destination: Destination) -> String? {
         let url = destination.url
         guard let data = pngData(from: image) else { return nil }
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
-                                                 withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(
+            at: url.deletingLastPathComponent(),
+            withIntermediateDirectories: true)
         do {
             try data.write(to: url, options: .atomic)
             return url.path
@@ -130,13 +135,16 @@ enum ScreenshotManager {
         guard longest > maxDimension, longest > 0 else { return nil }
 
         let ratio = maxDimension / longest
-        let size = NSSize(width: max((pixelWidth * ratio).rounded(), 1),
-                          height: max((pixelHeight * ratio).rounded(), 1))
-        guard let rep = NSBitmapImageRep(
-            bitmapDataPlanes: nil, pixelsWide: Int(size.width), pixelsHigh: Int(size.height),
-            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
-        ) else { return nil }
+        let size = NSSize(
+            width: max((pixelWidth * ratio).rounded(), 1),
+            height: max((pixelHeight * ratio).rounded(), 1))
+        guard
+            let rep = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(size.width), pixelsHigh: Int(size.height),
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+            )
+        else { return nil }
         rep.size = size
 
         NSGraphicsContext.saveGraphicsState()

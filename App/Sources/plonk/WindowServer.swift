@@ -27,26 +27,30 @@ enum WindowServer {
     /// enough to place in a zone and excluding Plonk. `onScreenOnly` asks for
     /// what is on the current Space and not hidden, which is cheaper than the
     /// whole list and is what "empty" means when a zone is being filled.
-    static func windows(onScreenOnly: Bool,
-                        excluding own: pid_t = ProcessInfo.processInfo.processIdentifier,
-                        levels: Set<Int>? = [NSWindow.Level.normal.rawValue],
-                        minimumSide: CGFloat = WindowServer.minimumSide) -> [Window] {
+    static func windows(
+        onScreenOnly: Bool,
+        excluding own: pid_t = ProcessInfo.processInfo.processIdentifier,
+        levels: Set<Int>? = [NSWindow.Level.normal.rawValue],
+        minimumSide: CGFloat = WindowServer.minimumSide
+    ) -> [Window] {
         let options: CGWindowListOption = onScreenOnly ? [.optionOnScreenOnly, .excludeDesktopElements] : .optionAll
         let info = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
         return info.compactMap { entry in
             guard let id = entry[kCGWindowNumber as String] as? CGWindowID,
-                  let pid = entry[kCGWindowOwnerPID as String] as? pid_t, pid != own,
-                  let level = entry[kCGWindowLayer as String] as? Int,
-                  levels?.contains(level) ?? (level >= NSWindow.Level.normal.rawValue),
-                  (entry[kCGWindowAlpha as String] as? Double ?? 1) > 0,
-                  let boundsDict = entry[kCGWindowBounds as String] as? [String: Any],
-                  let bounds = CGRect(dictionaryRepresentation: boundsDict as CFDictionary),
-                  bounds.width >= minimumSide, bounds.height >= minimumSide else { return nil }
-            return Window(id: id, pid: pid, level: level, bounds: bounds,
-                          // The key is only present when it is true.
-                          onScreen: entry[kCGWindowIsOnscreen as String] as? Bool ?? false,
-                          ownerName: entry[kCGWindowOwnerName as String] as? String ?? "?",
-                          title: entry[kCGWindowName as String] as? String ?? "")
+                let pid = entry[kCGWindowOwnerPID as String] as? pid_t, pid != own,
+                let level = entry[kCGWindowLayer as String] as? Int,
+                levels?.contains(level) ?? (level >= NSWindow.Level.normal.rawValue),
+                (entry[kCGWindowAlpha as String] as? Double ?? 1) > 0,
+                let boundsDict = entry[kCGWindowBounds as String] as? [String: Any],
+                let bounds = CGRect(dictionaryRepresentation: boundsDict as CFDictionary),
+                bounds.width >= minimumSide, bounds.height >= minimumSide
+            else { return nil }
+            return Window(
+                id: id, pid: pid, level: level, bounds: bounds,
+                // The key is only present when it is true.
+                onScreen: entry[kCGWindowIsOnscreen as String] as? Bool ?? false,
+                ownerName: entry[kCGWindowOwnerName as String] as? String ?? "?",
+                title: entry[kCGWindowName as String] as? String ?? "")
         }
     }
 
@@ -59,7 +63,7 @@ enum WindowServer {
 
     static func screenshotWindow(_ window: Window, displays: [(frame: CGRect, visible: CGRect)]) -> Window? {
         guard window.level > NSWindow.Level.normal.rawValue,
-              let (frame, visible) = displays.first(where: { sameFrame($0.frame, window.bounds) })
+            let (frame, visible) = displays.first(where: { sameFrame($0.frame, window.bounds) })
         else { return window }
         if window.level == NSWindow.Level.modalPanel.rawValue { return window }
         guard window.level == Int(CGWindowLevelForKey(.dockWindow)) else { return nil }
@@ -73,8 +77,9 @@ enum WindowServer {
         } else {
             return nil
         }
-        return Window(id: window.id, pid: window.pid, level: window.level, bounds: edge,
-                      onScreen: window.onScreen, ownerName: window.ownerName, title: window.title)
+        return Window(
+            id: window.id, pid: window.pid, level: window.level, bounds: edge,
+            onScreen: window.onScreen, ownerName: window.ownerName, title: window.title)
     }
 
     static func closedWindows(in ids: Set<CGWindowID>) -> Set<CGWindowID> {

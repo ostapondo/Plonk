@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 /// Where an app's new windows open, as a rule rather than a habit.
@@ -33,19 +34,26 @@ struct AppRuleTests {
     /// One bad rule must not cost the user every other setting, which is
     /// what a strict decoder would do to a hand-edited file.
     @Test func aBrokenRuleDecodesToSomethingClampCanDeal() throws {
-        var config = try Config.decode(Data("""
-        {"appRules": [{"app": "Safari"}, {"app": "Mail", "zone": "2"}, {"zone": 3}, {"app": "Notes", "zone": 2.5}]}
-        """.utf8))
+        var config = try Config.decode(
+            Data(
+                """
+                {"appRules": [{"app": "Safari"}, {"app": "Mail", "zone": "2"}, {"zone": 3}, {"app": "Notes", "zone": 2.5}]}
+                """.utf8))
         #expect(config.appRules.count == 4)
         config.clamp()
-        #expect(config.appRules == [AppRule(app: "Safari", zone: 1), AppRule(app: "Mail", zone: 1),
-                                    AppRule(app: "Notes", zone: 1)])
+        #expect(
+            config.appRules == [
+                AppRule(app: "Safari", zone: 1), AppRule(app: "Mail", zone: 1),
+                AppRule(app: "Notes", zone: 1),
+            ])
     }
 
     @Test func clampKeepsOneRulePerApp() {
         var config = Config()
-        config.appRules = [AppRule(app: "Safari", zone: 1), AppRule(app: " safari\n", zone: 2),
-                           AppRule(app: " Mail ", zone: 3)]
+        config.appRules = [
+            AppRule(app: "Safari", zone: 1), AppRule(app: " safari\n", zone: 2),
+            AppRule(app: " Mail ", zone: 3),
+        ]
         config.clamp()
         #expect(config.appRules == [AppRule(app: "Safari", zone: 1), AppRule(app: "Mail", zone: 3)])
     }
@@ -63,9 +71,11 @@ struct AppRuleTests {
     }
 
     @Test func aRuleDecodesWithoutAScreen() throws {
-        let config = try Config.decode(Data("""
-        {"appRules": [{"app": "com.apple.Safari", "zone": 2}], "autoFillZones": true}
-        """.utf8))
+        let config = try Config.decode(
+            Data(
+                """
+                {"appRules": [{"app": "com.apple.Safari", "zone": 2}], "autoFillZones": true}
+                """.utf8))
         #expect(config.appRules == [AppRule(app: "com.apple.Safari", zone: 2)])
         #expect(config.autoFillZones)
     }
@@ -81,8 +91,10 @@ struct AppRuleTests {
     /// may grow, and a rule for a zone it lacks is simply not followed.
     @Test func clampRepairsWhatItCanAndDropsAnEmptyPattern() {
         var config = Config()
-        config.appRules = [AppRule(app: "x", zone: 99), AppRule(app: "   ", zone: 1),
-                           AppRule(app: "y", zone: 0, screenUUID: " ")]
+        config.appRules = [
+            AppRule(app: "x", zone: 99), AppRule(app: "   ", zone: 1),
+            AppRule(app: "y", zone: 0, screenUUID: " "),
+        ]
         config.clamp()
         #expect(config.appRules == [AppRule(app: "x", zone: 99), AppRule(app: "y", zone: 1)])
     }
@@ -126,8 +138,10 @@ struct AppRuleTests {
     /// falls on.
     @Test func aSpanningWindowTakesEveryZoneItCovers() {
         #expect(ZoneGeometry.firstEmpty(halves, in: visible, occupied: [visible]) == nil)
-        let quarters = [ZoneRect(0, 0, 0.5, 0.5), ZoneRect(0.5, 0, 0.5, 0.5),
-                        ZoneRect(0, 0.5, 0.5, 0.5), ZoneRect(0.5, 0.5, 0.5, 0.5)]
+        let quarters = [
+            ZoneRect(0, 0, 0.5, 0.5), ZoneRect(0.5, 0, 0.5, 0.5),
+            ZoneRect(0, 0.5, 0.5, 0.5), ZoneRect(0.5, 0.5, 0.5, 0.5),
+        ]
         let topRow = CGRect(x: 0, y: 0, width: 1000, height: 300)
         #expect(ZoneGeometry.firstEmpty(quarters, in: visible, occupied: [topRow]) == 2)
     }

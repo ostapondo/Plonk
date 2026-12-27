@@ -9,8 +9,10 @@ struct ShotCrop {
     let mosaicSource: ShotMosaicSource
     let scrollable: Bool
 
-    init?(bitmap: ShotBitmap, rect: CGRect, history: AnnotationHistory, selectedID: UUID? = nil,
-          textDraft: ShotTextDraft? = nil, scrollable: Bool = false) {
+    init?(
+        bitmap: ShotBitmap, rect: CGRect, history: AnnotationHistory, selectedID: UUID? = nil,
+        textDraft: ShotTextDraft? = nil, scrollable: Bool = false
+    ) {
         guard let image = bitmap.crop(rect) else { return nil }
         let selection = ShotSelection(pixels: bitmap.size, view: bitmap.displaySize)
         self.image = image

@@ -33,7 +33,10 @@ struct CommandPaletteView: View {
         }
         .frame(width: 560)
         .floatingPanel()
-        .onAppear { focused = true; startMonitor() }
+        .onAppear {
+            focused = true
+            startMonitor()
+        }
         .onDisappear(perform: stopMonitor)
     }
 
@@ -121,7 +124,10 @@ struct CommandPaletteView: View {
         .rowHighlight(selected)
         .padding(.horizontal, 6)
         .contentShape(Rectangle())
-        .onTapGesture { selection = index; runSelected() }
+        .onTapGesture {
+            selection = index
+            runSelected()
+        }
         .id(command.id)
     }
 
@@ -171,11 +177,18 @@ struct CommandPaletteView: View {
         stopMonitor()
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             switch Int(event.keyCode) {
-            case 125: move(1); return nil      // down
-            case 126: move(-1); return nil     // up
-            case 53: onClose(); return nil     // escape
+            case 125:
+                move(1)
+                return nil  // down
+            case 126:
+                move(-1)
+                return nil  // up
+            case 53:
+                onClose()
+                return nil  // escape
             case 36 where event.modifierFlags.contains(.command):
-                askSelected(); return nil      // return
+                askSelected()
+                return nil  // return
             default: return event
             }
         }

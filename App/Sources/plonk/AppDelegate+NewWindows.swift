@@ -11,8 +11,9 @@ extension AppDelegate {
         newWindows.zoneGap = { [weak self] index in self?.zoneGapPoints(onScreen: index) ?? 0 }
         newWindows.wants = { [weak self] app in
             guard let self else { return false }
-            return newWindowPlacement.wants(name: app.localizedName ?? "", bundleID: app.bundleIdentifier,
-                                            hasHabit: app.bundleIdentifier.flatMap(snapMemory.habit(ofApp:)) != nil)
+            return newWindowPlacement.wants(
+                name: app.localizedName ?? "", bundleID: app.bundleIdentifier,
+                hasHabit: app.bundleIdentifier.flatMap(snapMemory.habit(ofApp:)) != nil)
         }
         newWindows.placement = { [weak self] app, frame in self?.placement(for: app, frame: frame) }
         // Remembered so it can be put back, but not as the app's habit: a
@@ -20,9 +21,10 @@ extension AppDelegate {
         // itself would otherwise become the reason for the next one.
         newWindows.onPlaced = { [weak self] window, before, answer in
             guard let self else { return }
-            snapMemory.record(window, wasAt: before, placedAt: answer.frac,
-                              screenUUID: ScreenIdentity.uuid(forIndex: answer.screen),
-                              zoneIndex: answer.zoneIndex)
+            snapMemory.record(
+                window, wasAt: before, placedAt: answer.frac,
+                screenUUID: ScreenIdentity.uuid(forIndex: answer.screen),
+                zoneIndex: answer.zoneIndex)
             router?.changes.bump("windows")
         }
         newWindows.start()
@@ -53,8 +55,9 @@ extension AppDelegate {
         // it at the same frame is a real occupant and stays.
         placing = (app.processIdentifier, frame)
         defer { placing = nil }
-        return newWindowPlacement.decide(name: app.localizedName ?? "", bundleID: app.bundleIdentifier,
-                                         habit: habit, openedOn: windows.screenIndex(containing: frame))
+        return newWindowPlacement.decide(
+            name: app.localizedName ?? "", bundleID: app.bundleIdentifier,
+            habit: habit, openedOn: windows.screenIndex(containing: frame))
     }
 
     /// The first zone on a screen with nothing visible in it. What the
@@ -65,13 +68,16 @@ extension AppDelegate {
         let screens = windows.screens()
         guard !zones.isEmpty, screens.indices.contains(index) else { return nil }
         var onScreen = WindowServer.windows(onScreenOnly: true)
-        if let placing, let own = onScreen.firstIndex(where: {
-            $0.pid == placing.pid && WindowServer.sameFrame($0.bounds, placing.frame)
-        }) {
+        if let placing,
+            let own = onScreen.firstIndex(where: {
+                $0.pid == placing.pid && WindowServer.sameFrame($0.bounds, placing.frame)
+            })
+        {
             onScreen.remove(at: own)
         }
         let own = placing.map { CGPoint(x: $0.frame.midX, y: $0.frame.midY) }
-        return ZoneGeometry.firstEmpty(zones, in: screens[index].visible, occupied: onScreen.map(\.bounds),
-                                       preferring: own)
+        return ZoneGeometry.firstEmpty(
+            zones, in: screens[index].visible, occupied: onScreen.map(\.bounds),
+            preferring: own)
     }
 }

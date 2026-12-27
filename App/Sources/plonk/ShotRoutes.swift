@@ -22,8 +22,13 @@ final class ShotRoutes {
     /// Set by AppDelegate. Separate from `capture` because it fails in ways a
     /// caller can act on — the window was never there, or it is minimized — and
     /// those deserve better than one nil standing for all of them.
-    var captureWindow: ((WindowCapture.Query, Bool,
-                         @escaping (Result<NSImage, WindowCapture.Failure>) -> Void) -> Void)?
+    var captureWindow:
+        (
+            (
+                WindowCapture.Query, Bool,
+                @escaping (Result<NSImage, WindowCapture.Failure>) -> Void
+            ) -> Void
+        )?
     var didSave: ((String) -> Void)?
     var announce: ((_ text: String, _ imagePath: String?) -> Void)?
 
@@ -59,10 +64,13 @@ final class ShotRoutes {
     }
 
     /// Photographs a named window, whatever is stacked in front of it.
-    private func appCaptureRoute(_ body: [String: Any], annotate: Bool,
-                                 respond: @escaping (HTTPResponse) -> Void) {
-        let query = WindowCapture.Query(app: Router.trimmedName(body["app"]),
-                                        titleContains: Router.trimmedName(body["title_contains"]))
+    private func appCaptureRoute(
+        _ body: [String: Any], annotate: Bool,
+        respond: @escaping (HTTPResponse) -> Void
+    ) {
+        let query = WindowCapture.Query(
+            app: Router.trimmedName(body["app"]),
+            titleContains: Router.trimmedName(body["title_contains"]))
         // Checked before the closure, so a request that names no window is
         // answered the same way whether or not capture has been wired up yet.
         guard !query.isEmpty else {
@@ -96,14 +104,17 @@ final class ShotRoutes {
 
     /// What every capture does once it has an image: hand it to the editor, or
     /// write it, copy it and say where it went.
-    private func finish(_ image: NSImage, body: [String: Any], annotate: Bool,
-                        respond: @escaping (HTTPResponse) -> Void) {
+    private func finish(
+        _ image: NSImage, body: [String: Any], annotate: Bool,
+        respond: @escaping (HTTPResponse) -> Void
+    ) {
         if annotate {
             respond(.ok(["ok": true, "editor_open": true]))
             return
         }
 
-        let destination: ScreenshotManager.Destination = (body["path"] as? String)
+        let destination: ScreenshotManager.Destination =
+            (body["path"] as? String)
             .map { .path($0) } ?? .folder(store.config.shotFolder)
         guard let path = ScreenshotManager.save(image, to: destination) else {
             respond(.failed("could not write \(destination.url.path)"))
@@ -116,7 +127,8 @@ final class ShotRoutes {
             result["clipboard"] = true
         }
         if (body["preview"] as? Bool) == true,
-           let preview = ScreenshotManager.writePreview(image, maxDimension: Self.previewMaxDimension) {
+            let preview = ScreenshotManager.writePreview(image, maxDimension: Self.previewMaxDimension)
+        {
             result["preview_path"] = preview
         }
         didSave?(path)
@@ -127,7 +139,8 @@ final class ShotRoutes {
 
     /// Burns agent-supplied marks into an existing capture.
     func annotateRoute(_ body: [String: Any]) -> HTTPResponse {
-        guard let path = Router.trimmedName(body["path"]), let raw = body["marks"] as? [[String: Any]], !raw.isEmpty else {
+        guard let path = Router.trimmedName(body["path"]), let raw = body["marks"] as? [[String: Any]], !raw.isEmpty
+        else {
             return .badRequest("body must be {\"path\", \"marks\": [{kind, points:[{x,y}], color?, width?}]}")
         }
         let marks = raw.compactMap { Annotation(dict: $0) }
@@ -139,7 +152,8 @@ final class ShotRoutes {
         guard let image = NSImage(contentsOfFile: expanded) else {
             return .notFound("no readable image at \(expanded)")
         }
-        let destination: ScreenshotManager.Destination = (body["output"] as? String)
+        let destination: ScreenshotManager.Destination =
+            (body["output"] as? String)
             .map { .path($0) } ?? .path(Self.markedPath(for: expanded))
         let copy = (body["clipboard"] as? Bool) ?? true
 
@@ -147,7 +161,8 @@ final class ShotRoutes {
         // only plain strings cross back out.
         let written: (path: String, preview: String?)? = MainActor.assumeIsolated {
             guard let marked = image.annotated(with: marks),
-                  let saved = ScreenshotManager.save(marked, to: destination) else { return nil }
+                let saved = ScreenshotManager.save(marked, to: destination)
+            else { return nil }
             if copy { ScreenshotManager.copyToClipboard(marked) }
             return (saved, ScreenshotManager.writePreview(marked, maxDimension: Self.previewMaxDimension))
         }
@@ -156,8 +171,9 @@ final class ShotRoutes {
         var result: [String: Any] = ["ok": true, "path": written.path, "marks": marks.count]
         if copy { result["clipboard"] = true }
         if let preview = written.preview { result["preview_path"] = preview }
-        announce?(String(localized: copy ? LocalizedStringResource.hudCopiedToClipboard : .hudSaved),
-                  written.preview ?? written.path)
+        announce?(
+            String(localized: copy ? LocalizedStringResource.hudCopiedToClipboard : .hudSaved),
+            written.preview ?? written.path)
         return .ok(result)
     }
 

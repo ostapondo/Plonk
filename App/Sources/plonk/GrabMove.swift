@@ -105,12 +105,9 @@ final class GrabMove {
     func start() {
         guard tap == nil, windows.isTrusted else { return }
         let mask: CGEventMask =
-            (1 << CGEventType.leftMouseDown.rawValue) |
-            (1 << CGEventType.leftMouseDragged.rawValue) |
-            (1 << CGEventType.leftMouseUp.rawValue) |
-            (1 << CGEventType.rightMouseDown.rawValue) |
-            (1 << CGEventType.rightMouseDragged.rawValue) |
-            (1 << CGEventType.rightMouseUp.rawValue)
+            (1 << CGEventType.leftMouseDown.rawValue) | (1 << CGEventType.leftMouseDragged.rawValue)
+            | (1 << CGEventType.leftMouseUp.rawValue) | (1 << CGEventType.rightMouseDown.rawValue)
+            | (1 << CGEventType.rightMouseDragged.rawValue) | (1 << CGEventType.rightMouseUp.rawValue)
         tap = EventTap(mask: mask, options: .defaultTap, name: "grab-and-move") { [unowned self] type, event in
             handle(type: type, event: event)
         }
@@ -136,8 +133,9 @@ final class GrabMove {
         case .leftMouseDown, .rightMouseDown:
             let right = type == .rightMouseDown
             guard NSEvent.ModifierFlags(rawValue: UInt(event.flags.rawValue)).contains(modifierFlag),
-                  !(right && !allowResize),
-                  let press = event.copy() else { break }
+                !(right && !allowResize),
+                let press = event.copy()
+            else { break }
             state = .resolving(press: press, point: point, right: right, travelled: false)
             resolve(at: point, right: right)
             return nil
@@ -145,8 +143,9 @@ final class GrabMove {
         case .leftMouseDragged, .rightMouseDragged:
             switch state {
             case .resolving(let press, let start, let right, let travelled):
-                state = .resolving(press: press, point: start, right: right,
-                                   travelled: travelled || moved(from: start, to: point))
+                state = .resolving(
+                    press: press, point: start, right: right,
+                    travelled: travelled || moved(from: start, to: point))
                 return nil
             case .grabbing(var grab):
                 if !grab.moved {
@@ -223,8 +222,10 @@ final class GrabMove {
                 hand(press)
                 return
             }
-            state = .grabbing(Grab(window: window, startFrame: frame, startPoint: point,
-                                   handle: handle, press: press, moved: travelled))
+            state = .grabbing(
+                Grab(
+                    window: window, startFrame: frame, startPoint: point,
+                    handle: handle, press: press, moved: travelled))
             // A drag that outran the lookup is already a drag.
             if travelled, !right { onGrabBegan?(window, frame) }
         }

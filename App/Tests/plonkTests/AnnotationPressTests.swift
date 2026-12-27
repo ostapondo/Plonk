@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -12,11 +13,12 @@ struct AnnotationPressTests {
             AnnotationPress(hit: hit, tool: .stepNumber, clicks: 1, allowsDrawing: drawing)
         }
         guard case .edit(_, true) = press(.body(mark)),
-              case .edit(_, false) = press(.handle(mark, .resize(.zero))),
-              case .edit(_, false) = press(.outline(mark)),
-              case .edit(_, false) = press(.body(mark), drawing: false),
-              case .placeStep = press(nil),
-              case .unhandled = press(nil, drawing: false) else {
+            case .edit(_, false) = press(.handle(mark, .resize(.zero))),
+            case .edit(_, false) = press(.outline(mark)),
+            case .edit(_, false) = press(.body(mark), drawing: false),
+            case .placeStep = press(nil),
+            case .unhandled = press(nil, drawing: false)
+        else {
             Issue.record("Unexpected step placement target")
             return
         }

@@ -78,8 +78,10 @@ extension UpdateManager {
     /// Unpacks, checks, and hands over to the swap script. Runs off the main
     /// queue: it waits on `ditto` and on the signature check, and the main
     /// queue is where the routes are answered.
-    private func stage(_ archive: URL, of release: Release,
-                       requirement: SecRequirement, into installed: URL) {
+    private func stage(
+        _ archive: URL, of release: Release,
+        requirement: SecRequirement, into installed: URL
+    ) {
         set(phase: .verifying, status: .updateVerifying)
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self else { return }
@@ -171,8 +173,10 @@ extension UpdateManager {
 
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/bin/sh")
-            task.arguments = [script.path, String(ProcessInfo.processInfo.processIdentifier),
-                              staged.path, installed.path]
+            task.arguments = [
+                script.path, String(ProcessInfo.processInfo.processIdentifier),
+                staged.path, installed.path,
+            ]
             try task.run()
         } catch {
             try? FileManager.default.removeItem(at: staging)

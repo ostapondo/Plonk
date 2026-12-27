@@ -36,8 +36,9 @@ final class QuickShotTooltip: NSPanel {
         label.stringValue = String(localized: button.tooltipTitle)
         let labelSize = label.intrinsicContentSize
         let size = CGSize(width: ceil(labelSize.width) + 18, height: ceil(labelSize.height) + 10)
-        let frame = QuickShotLayout.tooltip(size: size, anchorX: buttonFrame.midX, toolbar: barFrame,
-                                           area: screen.visibleFrame)
+        let frame = QuickShotLayout.tooltip(
+            size: size, anchorX: buttonFrame.midX, toolbar: barFrame,
+            area: screen.visibleFrame)
         level = NSWindow.Level(rawValue: window.level.rawValue + 1)
         collectionBehavior = window.collectionBehavior
         setFrame(frame, display: false)

@@ -44,8 +44,9 @@ struct ShapeControls {
                 [-1, 0, 1].compactMap { x in
                     guard x != 0 || y != 0 else { return nil }
                     let direction = CGPoint(x: x, y: y)
-                    let center = CGPoint(x: rect.midX + direction.x * rect.width / 2,
-                                         y: rect.midY + direction.y * rect.height / 2)
+                    let center = CGPoint(
+                        x: rect.midX + direction.x * rect.width / 2,
+                        y: rect.midY + direction.y * rect.height / 2)
                     return (.resize(direction), center)
                 }
             }
@@ -58,7 +59,8 @@ struct ShapeControls {
     func handle(at point: CGPoint) -> Target? {
         func distance(_ center: CGPoint) -> CGFloat { hypot(center.x - point.x, center.y - point.y) }
         guard let closest = handles.min(by: { distance($0.center) < distance($1.center) }),
-              distance(closest.center) <= Self.radius + Self.border / 2 else { return nil }
+            distance(closest.center) <= Self.radius + Self.border / 2
+        else { return nil }
         return closest.target
     }
 

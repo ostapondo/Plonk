@@ -11,8 +11,10 @@ struct AnnotationStyle: Codable, Equatable {
         return next
     }
 
-    static func draggedWidth(from start: Int, horizontal: CGFloat, vertical: CGFloat,
-                             in range: ClosedRange<Int>) -> Int {
+    static func draggedWidth(
+        from start: Int, horizontal: CGFloat, vertical: CGFloat,
+        in range: ClosedRange<Int>
+    ) -> Int {
         let steps = ((horizontal + vertical) / 4).rounded(.towardZero)
         return Int((CGFloat(start) + steps).clamped(to: CGFloat(range.lowerBound)...CGFloat(range.upperBound)))
     }
@@ -34,7 +36,8 @@ extension AnnotationStyle {
             style.width = Int(width.rounded().clamped(to: -1_000_000...1_000_000))
         }
         if let name = try? container.decode(String.self, forKey: .color),
-           let color = AnnotationColor(rawValue: name.lowercased()) {
+            let color = AnnotationColor(rawValue: name.lowercased())
+        {
             style.color = color
         }
         return style
@@ -62,4 +65,5 @@ extension Annotation.Kind {
 
     var stylePath: WritableKeyPath<Config, AnnotationStyle>? {
         AnnotationStyles.path(for: self).map { (\Config.shotAnnotationStyles).appending(path: $0) }
-    }}
+    }
+}

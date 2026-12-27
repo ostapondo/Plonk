@@ -12,8 +12,10 @@ final class StatusMenuController: NSObject {
     private let toolsMenu = NSMenu()
     /// Rebuilt every time the menu opens, and after every flip, so the switches
     /// show what config holds now.
-    private let featuresHost = NSHostingView(rootView: StatusMenuFeatures(isOn: { _ in true },
-                                                                          toggle: { _, _ in }))
+    private let featuresHost = NSHostingView(
+        rootView: StatusMenuFeatures(
+            isOn: { _ in true },
+            toggle: { _, _ in }))
 
     var isAwakeRequested: () -> Bool = { false }
     var isFeatureEnabled: (Feature) -> Bool = { _ in true }
@@ -56,15 +58,17 @@ final class StatusMenuController: NSObject {
         menu.addItem(.separator())
 
         // Filled in on demand, so it tracks saved workspaces without wiring.
-        let workspaces = NSMenuItem(title: String(localized: .menuLaunchWorkspace),
-                                    action: nil, keyEquivalent: "")
+        let workspaces = NSMenuItem(
+            title: String(localized: .menuLaunchWorkspace),
+            action: nil, keyEquivalent: "")
         workspaces.tag = Self.workspacesTag
         workspaces.submenu = NSMenu()
         menu.addItem(workspaces)
 
         // Also filled in on demand: agents come and go with their MCP sessions.
-        let agents = NSMenuItem(title: String(localized: .menuActiveAgent),
-                                action: nil, keyEquivalent: "")
+        let agents = NSMenuItem(
+            title: String(localized: .menuActiveAgent),
+            action: nil, keyEquivalent: "")
         agents.tag = Self.agentsTag
         agents.submenu = NSMenu()
         menu.addItem(agents)
@@ -82,8 +86,9 @@ final class StatusMenuController: NSObject {
         // from the icon once this one has closed, so they have the room and
         // the menu stays a list of things to do.
         menu.addItem(entry(.menuTools, #selector(openTools)))
-        featuresHost.frame = NSRect(x: 0, y: 0, width: StatusMenuFeatures.width,
-                                    height: StatusMenuFeatures.height)
+        featuresHost.frame = NSRect(
+            x: 0, y: 0, width: StatusMenuFeatures.width,
+            height: StatusMenuFeatures.height)
         let switches = NSMenuItem()
         switches.view = featuresHost
         toolsMenu.addItem(switches)
@@ -113,8 +118,10 @@ final class StatusMenuController: NSObject {
         button.toolTip = tooltip
     }
 
-    private func entry(_ title: LocalizedStringResource, _ action: Selector, key: String = "",
-                       modifiers: NSEvent.ModifierFlags = [.control, .option]) -> NSMenuItem {
+    private func entry(
+        _ title: LocalizedStringResource, _ action: Selector, key: String = "",
+        modifiers: NSEvent.ModifierFlags = [.control, .option]
+    ) -> NSMenuItem {
         let item = NSMenuItem(title: String(localized: title), action: action, keyEquivalent: key)
         if !key.isEmpty { item.keyEquivalentModifierMask = modifiers }
         item.target = self
@@ -181,8 +188,9 @@ extension StatusMenuController: NSMenuDelegate {
         item.isEnabled = !workspaceNames.isEmpty
         submenu.removeAllItems()
         guard !workspaceNames.isEmpty else {
-            let empty = NSMenuItem(title: String(localized: .menuNoWorkspaces),
-                                   action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(
+                title: String(localized: .menuNoWorkspaces),
+                action: nil, keyEquivalent: "")
             empty.isEnabled = false
             submenu.addItem(empty)
             return
@@ -199,15 +207,17 @@ extension StatusMenuController: NSMenuDelegate {
         submenu.removeAllItems()
         let entries = agentEntries()
         guard !entries.isEmpty else {
-            let empty = NSMenuItem(title: String(localized: .menuNoAgents),
-                                   action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(
+                title: String(localized: .menuNoAgents),
+                action: nil, keyEquivalent: "")
             empty.isEnabled = false
             submenu.addItem(empty)
             return
         }
 
-        let any = NSMenuItem(title: String(localized: .menuAnyAgent),
-                             action: #selector(selectAgent(_:)), keyEquivalent: "")
+        let any = NSMenuItem(
+            title: String(localized: .menuAnyAgent),
+            action: #selector(selectAgent(_:)), keyEquivalent: "")
         any.target = self
         any.state = hasSelection() ? .off : .on
         submenu.addItem(any)
@@ -220,9 +230,10 @@ extension StatusMenuController: NSMenuDelegate {
         }
 
         submenu.addItem(.separator())
-        let exclusive = NSMenuItem(title: String(localized: .menuOnlySelectedAgent),
-                                   action: hasSelection() ? #selector(toggleExclusive) : nil,
-                                   keyEquivalent: "")
+        let exclusive = NSMenuItem(
+            title: String(localized: .menuOnlySelectedAgent),
+            action: hasSelection() ? #selector(toggleExclusive) : nil,
+            keyEquivalent: "")
         exclusive.target = self
         exclusive.state = isExclusive() ? .on : .off
         submenu.addItem(exclusive)

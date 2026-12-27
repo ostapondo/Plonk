@@ -39,8 +39,9 @@ enum ShotKeyCommand: Equatable {
     }
 
     init?(event: NSEvent) {
-        self.init(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
-                  flags: event.modifierFlags, repeating: event.isARepeat)
+        self.init(
+            keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
+            flags: event.modifierFlags, repeating: event.isARepeat)
     }
 
     /// `characters` is the event's `charactersIgnoringModifiers`. On a Latin layout the
@@ -79,7 +80,8 @@ enum ShotKeyCommand: Equatable {
 
     private static func letter(keyCode: Int, characters: String?) -> Character? {
         if let typed = characters?.lowercased(), typed.count == 1, let char = typed.first,
-           char.isASCII, char.isLetter {
+            char.isASCII, char.isLetter
+        {
             return char
         }
         switch keyCode {

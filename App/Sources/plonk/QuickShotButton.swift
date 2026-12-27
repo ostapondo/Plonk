@@ -13,15 +13,19 @@ final class QuickShotButton: NSButton {
         }
     }
 
-    init(symbol: String, icon: NSImage? = nil, title: LocalizedStringResource,
-         cancel: Bool = false, invoke: @escaping () -> Void) {
+    init(
+        symbol: String, icon: NSImage? = nil, title: LocalizedStringResource,
+        cancel: Bool = false, invoke: @escaping () -> Void
+    ) {
         self.invoke = invoke
         tooltipTitle = title
         super.init(frame: .zero)
         let label = String(localized: title)
         imagePosition = .imageOnly
         isBordered = false
-        let tint = cancel ? NSColor(srgbRed: 1, green: 92 / 255, blue: 103 / 255, alpha: 1)
+        let tint =
+            cancel
+            ? NSColor(srgbRed: 1, green: 92 / 255, blue: 103 / 255, alpha: 1)
             : Self.toolInk
         contentTintColor = tint
         focusRingType = .exterior

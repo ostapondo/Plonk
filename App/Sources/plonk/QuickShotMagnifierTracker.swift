@@ -26,15 +26,17 @@ final class QuickShotMagnifierTracker {
         let windows = windows()
         let waiting = isWaiting()
         // During a drag only its starting canvas samples, even on another display.
-        let target = windows.first { $0.canvas.isDraggingRegionBoundary }
+        let target =
+            windows.first { $0.canvas.isDraggingRegionBoundary }
             ?? (waiting ? windows.first { $0.magnifier != nil && NSMouseInRect(pointer, $0.frame, false) } : nil)
         if current !== target { current?.magnifier?.hide() }
         current = target
         guard let target, let magnifier = target.magnifier else { return }
         let canvas = target.canvas
         magnifier.showsHex = canvas.regionFrame == nil
-        magnifier.update(at: target.canvasPoint(at: pointer), in: canvas.bounds,
-                         avoiding: waiting ? canvas.hint.flatMap { $0.isHidden ? nil : $0.frame } : canvas.regionFrame, zoom: zoom)
+        magnifier.update(
+            at: target.canvasPoint(at: pointer), in: canvas.bounds,
+            avoiding: waiting ? canvas.hint.flatMap { $0.isHidden ? nil : $0.frame } : canvas.regionFrame, zoom: zoom)
     }
 
     func zoom(increasing: Bool) {

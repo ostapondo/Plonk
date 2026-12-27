@@ -2,7 +2,8 @@ import AppKit
 
 final class InputField: NSTextField, NSTextFieldDelegate {
     enum Event: Equatable {
-        case changed(String), compositionStarted, confirmed, blurred, cancelled
+        case changed(String)
+        case compositionStarted, confirmed, blurred, cancelled
         case stepped(Int)
     }
 
@@ -62,8 +63,9 @@ final class InputField: NSTextField, NSTextFieldDelegate {
         }
         super.viewWillMove(toWindow: newWindow)
         if let newWindow {
-            NotificationCenter.default.addObserver(self, selector: #selector(windowResignedKey),
-                                                   name: NSWindow.didResignKeyNotification, object: newWindow)
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(windowResignedKey),
+                name: NSWindow.didResignKeyNotification, object: newWindow)
         }
     }
 

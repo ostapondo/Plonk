@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -33,22 +34,26 @@ struct SettingsNumberEditTests {
         let commit: (Decimal) -> Void = { writes.append(($0, now)) }
 
         field.draft.edit("1")
-        let first = field.changed(now: { now }, sleepUntil: { deadline in
-            #expect(deadline == editedAt.advanced(by: .milliseconds(400)))
-            await withCheckedContinuation { sleeping.yield($0) }
-        }, commit: commit)
+        let first = field.changed(
+            now: { now },
+            sleepUntil: { deadline in
+                #expect(deadline == editedAt.advanced(by: .milliseconds(400)))
+                await withCheckedContinuation { sleeping.yield($0) }
+            }, commit: commit)
         let expired = try #require(await waiter.next())
 
         now = editedAt.advanced(by: .milliseconds(425))
         let lastEditedAt = now
         field.draft.edit("12")
-        let last = field.changed(now: { now }, sleepUntil: { deadline in
-            await first.value
-            #expect(writes.isEmpty)
-            #expect(field.draft.value == 4)
-            #expect(deadline == lastEditedAt.advanced(by: .milliseconds(400)))
-            now = deadline
-        }, commit: commit)
+        let last = field.changed(
+            now: { now },
+            sleepUntil: { deadline in
+                await first.value
+                #expect(writes.isEmpty)
+                #expect(field.draft.value == 4)
+                #expect(deadline == lastEditedAt.advanced(by: .milliseconds(400)))
+                now = deadline
+            }, commit: commit)
         expired.resume()
         await last.value
         #expect(writes.map(\.0) == [12])
@@ -62,10 +67,12 @@ struct SettingsNumberEditTests {
         var writes: [Decimal] = []
 
         field.draft.edit("12")
-        let task = field.changed(now: { now }, sleepUntil: { deadline in
-            #expect(deadline == editedAt.advanced(by: .milliseconds(400)))
-            #expect(deadline <= now)
-        }, commit: { writes.append($0) })
+        let task = field.changed(
+            now: { now },
+            sleepUntil: { deadline in
+                #expect(deadline == editedAt.advanced(by: .milliseconds(400)))
+                #expect(deadline <= now)
+            }, commit: { writes.append($0) })
         now = editedAt.advanced(by: .milliseconds(450))
         await task.value
         #expect(writes == [12])

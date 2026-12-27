@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import Testing
+
 @testable import plonk
 
 struct ShotPinModeTests {
@@ -12,7 +13,8 @@ struct ShotPinModeTests {
     }
 
     @Test func retiredPinCommandsIgnorePreviouslyCustomizedHotkeysAndURLs() throws {
-        let config = try Config.decode(Data(#"{"hotkeys":{"cropLive":"ctrl+option+k","cropStill":"ctrl+option+p"}}"#.utf8))
+        let config = try Config.decode(
+            Data(#"{"hotkeys":{"cropLive":"ctrl+option+k","cropStill":"ctrl+option+p"}}"#.utf8))
         for name in ["cropLive", "cropStill"] {
             #expect(!Config().activeHotkeys.keys.contains { $0.rawValue == name })
             #expect(!config.activeHotkeys.keys.contains { $0.rawValue == name })

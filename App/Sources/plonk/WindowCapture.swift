@@ -87,8 +87,9 @@ enum WindowCapture {
             // Titles need Screen Recording; without it every one is empty,
             // and a title query then finds nothing. capture() preflights the
             // permission so that never reaches anyone as a bad match.
-            return Candidate(id: window.id, app: window.ownerName, bundleID: bundleIDs[window.pid] ?? "",
-                             title: window.title, bounds: window.bounds, onScreen: window.onScreen)
+            return Candidate(
+                id: window.id, app: window.ownerName, bundleID: bundleIDs[window.pid] ?? "",
+                title: window.title, bounds: window.bounds, onScreen: window.onScreen)
         }
     }
 
@@ -130,7 +131,10 @@ enum WindowCapture {
     /// for the same question.
     private static func rank(_ candidate: Candidate, _ query: Query) -> Int? {
         if let title = query.titleContains, !title.isEmpty,
-           !candidate.title.localizedCaseInsensitiveContains(title) { return nil }
+            !candidate.title.localizedCaseInsensitiveContains(title)
+        {
+            return nil
+        }
         guard let app = query.app, !app.isEmpty else { return 0 }
 
         if candidate.app.compare(app, options: .caseInsensitive) == .orderedSame { return 0 }
@@ -166,8 +170,10 @@ enum WindowCapture {
     /// only the first cannot be photographed, so one that will not come out
     /// stands for itself rather than for the whole app. The blame stays with
     /// the best match either way: that is the window the caller named.
-    private static func photograph(_ remaining: [Candidate], blaming named: Candidate,
-                                   completion: @escaping (Result<NSImage, Failure>) -> Void) {
+    private static func photograph(
+        _ remaining: [Candidate], blaming named: Candidate,
+        completion: @escaping (Result<NSImage, Failure>) -> Void
+    ) {
         guard let next = remaining.first else {
             completion(.failure(.captureFailed(named)))
             return

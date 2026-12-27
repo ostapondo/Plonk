@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 struct LocalizationTests {
@@ -38,7 +39,8 @@ struct LocalizationTests {
     @Test(arguments: ["en", "zh-Hans"])
     func numberRangeErrorIncludesTheAttemptedReadingAndTheLimits(_ language: String) throws {
         let resource = LocalizedStringResource.numberInputIntegerRange("65 px", "4", "64 px")
-        let text = String(localized: resource.defaultValue, bundle: try catalog(language), locale: Locale(identifier: language))
+        let text = String(
+            localized: resource.defaultValue, bundle: try catalog(language), locale: Locale(identifier: language))
         #expect(text.contains("65 px"))
         #expect(text.contains(" 4 "))
         #expect(text.contains("64 px"))
@@ -74,8 +76,9 @@ struct LocalizationTests {
     func countsThroughTheModuleFollowTheShownCatalog(count: Int) throws {
         let language = try #require(Localization.bundle.preferredLocalizations.first)
         let resource = LocalizedStringResource.workspacesAppCount(count)
-        let expected = String(localized: resource.defaultValue, bundle: try catalog(language),
-                              locale: Locale(identifier: language))
+        let expected = String(
+            localized: resource.defaultValue, bundle: try catalog(language),
+            locale: Locale(identifier: language))
 
         #expect(String(localized: resource) == expected)
     }
@@ -104,9 +107,10 @@ struct LocalizationTests {
     }
 
     private func catalog(_ language: String) throws -> Bundle {
-        let folder = try #require(Localization.bundle.localizations.first {
-            $0.caseInsensitiveCompare(language) == .orderedSame
-        })
+        let folder = try #require(
+            Localization.bundle.localizations.first {
+                $0.caseInsensitiveCompare(language) == .orderedSame
+            })
         let url = try #require(Localization.bundle.url(forResource: folder, withExtension: "lproj"))
         return try #require(Bundle(url: url))
     }

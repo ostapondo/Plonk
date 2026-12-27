@@ -10,8 +10,9 @@ class PinnedShotHoverView: NSView {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let tracking { removeTrackingArea(tracking) }
-        let tracking = NSTrackingArea(rect: .zero, options: [.activeAlways, .inVisibleRect, .mouseEnteredAndExited],
-                                      owner: self, userInfo: nil)
+        let tracking = NSTrackingArea(
+            rect: .zero, options: [.activeAlways, .inVisibleRect, .mouseEnteredAndExited],
+            owner: self, userInfo: nil)
         addTrackingArea(tracking)
         self.tracking = tracking
     }

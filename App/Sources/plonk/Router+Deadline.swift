@@ -17,16 +17,19 @@ extension Router {
 
     struct InvalidDeadline: Error {
         var response: HTTPResponse {
-            .badRequest("\"until\" must be a time of day like \"17:00\" or an "
-                        + "ISO-8601 timestamp like \"2026-08-08T17:00:00Z\"")
+            .badRequest(
+                "\"until\" must be a time of day like \"17:00\" or an "
+                    + "ISO-8601 timestamp like \"2026-08-08T17:00:00Z\"")
         }
     }
 
     /// "17:00" or "17:00:00" is the next such moment — today when it is still
     /// ahead, tomorrow when it has passed, which is what someone setting an
     /// alarm at midnight means. An ISO-8601 timestamp is taken as written.
-    static func parseDeadline(_ raw: String, now: Date = Date(),
-                              calendar: Calendar = .current) -> Date? {
+    static func parseDeadline(
+        _ raw: String, now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> Date? {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

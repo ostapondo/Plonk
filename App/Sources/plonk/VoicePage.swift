@@ -13,12 +13,15 @@ struct VoicePage: View {
                 }
             }
             SettingsCard(title: .voiceStraightToPlonk, note: .voiceStraightToPlonkHelp) {
-                ToggleRow(title: .voiceRunCommonHere,
-                          detail: .voiceRunCommonHereHelp,
-                          isOn: model.binding(\.voiceLocalCommands))
+                ToggleRow(
+                    title: .voiceRunCommonHere,
+                    detail: .voiceRunCommonHereHelp,
+                    isOn: model.binding(\.voiceLocalCommands))
                 SettingBlock {
-                    ForEach(Array(LocalizedStringResource.voiceExamples.enumerated()),
-                            id: \.offset) { _, example in
+                    ForEach(
+                        Array(LocalizedStringResource.voiceExamples.enumerated()),
+                        id: \.offset
+                    ) { _, example in
                         Text(example)
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)

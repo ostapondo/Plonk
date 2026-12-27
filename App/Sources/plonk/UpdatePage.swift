@@ -16,10 +16,12 @@ struct UpdatePage: View {
         PageShell(title: .pageUpdate, subtitle: .updateInstallHelp) {
             SettingsCard {
                 SettingRow(title: .updateInstalled) {
-                    Text(model.appVersion.isEmpty
-                         ? String(localized: .updateUnbundled) : model.appVersion)
-                        .font(.system(size: 12, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                    Text(
+                        model.appVersion.isEmpty
+                            ? String(localized: .updateUnbundled) : model.appVersion
+                    )
+                    .font(.system(size: 12, design: .monospaced))
+                    .foregroundStyle(.secondary)
                 }
                 if hasUpdate {
                     SettingRow(title: .updateAvailable) {
@@ -69,9 +71,10 @@ struct UpdatePage: View {
                 }
             }
             SettingsCard(note: .updatePrivacy) {
-                ToggleRow(title: .updateAutomatically,
-                          detail: .updateAutomaticallyDetail,
-                          isOn: model.binding(\.updateCheckAutomatically))
+                ToggleRow(
+                    title: .updateAutomatically,
+                    detail: .updateAutomaticallyDetail,
+                    isOn: model.binding(\.updateCheckAutomatically))
             }
         }
     }

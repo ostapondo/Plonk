@@ -21,8 +21,10 @@ struct ShotWindowTargets {
 
     init(windows: [WindowServer.Window]) {
         frontToBack = windows.map {
-            Entry(id: $0.id, bounds: $0.bounds, isSelectable: $0.level == NSWindow.Level.normal.rawValue
-                  && $0.bounds.width >= WindowServer.minimumSide && $0.bounds.height >= WindowServer.minimumSide)
+            Entry(
+                id: $0.id, bounds: $0.bounds,
+                isSelectable: $0.level == NSWindow.Level.normal.rawValue
+                    && $0.bounds.width >= WindowServer.minimumSide && $0.bounds.height >= WindowServer.minimumSide)
         }
     }
 
@@ -51,7 +53,8 @@ struct ShotWindowTargets {
 
     func highlight(at point: CGPoint, on display: CGRect) -> CGRect? {
         guard CGRect(origin: .zero, size: display.size).contains(point),
-              let window = frontWindow(at: point, from: display), window.isSelectable else { return nil }
+            let window = frontWindow(at: point, from: display), window.isSelectable
+        else { return nil }
         return localBounds(of: window, on: display)
     }
 

@@ -1,4 +1,5 @@
 import Testing
+
 @testable import plonk
 
 /// The card that decides whether a new install ever moves a window. Its rules
@@ -6,10 +7,13 @@ import Testing
 /// set up, so they are worth pinning down.
 struct GettingStartedTests {
 
-    private func guide(accessibility: Bool = false, recording: Bool = false,
-                       snapped: Bool = false, agent: Bool = false) -> GettingStarted {
-        GettingStarted(accessibilityGranted: accessibility, screenRecordingGranted: recording,
-                       snapped: snapped, agentConnected: agent)
+    private func guide(
+        accessibility: Bool = false, recording: Bool = false,
+        snapped: Bool = false, agent: Bool = false
+    ) -> GettingStarted {
+        GettingStarted(
+            accessibilityGranted: accessibility, screenRecordingGranted: recording,
+            snapped: snapped, agentConnected: agent)
     }
 
     private func done(_ guide: GettingStarted) -> [String] {

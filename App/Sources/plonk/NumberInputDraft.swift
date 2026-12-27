@@ -2,7 +2,10 @@ import Foundation
 
 struct NumberInputDraft {
     enum Check { case editing, confirmation }
-    enum ValidationError: Equatable { case required, overflow, outOfRange(Decimal) }
+    enum ValidationError: Equatable {
+        case required, overflow
+        case outOfRange(Decimal)
+    }
     enum Result: Equatable {
         case value(Decimal)
         case empty
@@ -19,8 +22,10 @@ struct NumberInputDraft {
     private(set) var error: ValidationError?
     private(set) var revision = 0
 
-    init(value: Decimal, precision: Int = 0, minimum: Decimal? = nil,
-         maximum: Decimal? = nil, emptyValue: Decimal? = nil) {
+    init(
+        value: Decimal, precision: Int = 0, minimum: Decimal? = nil,
+        maximum: Decimal? = nil, emptyValue: Decimal? = nil
+    ) {
         precondition(precision >= 0)
         if let minimum, let maximum { precondition(minimum <= maximum) }
         self.precision = precision
@@ -50,7 +55,8 @@ struct NumberInputDraft {
     @discardableResult
     mutating func edit(_ proposed: String) -> Bool {
         guard let accepted = Self.normalized(proposed), text != accepted,
-              precision > 0 || !accepted.contains(".") else { return false }
+            precision > 0 || !accepted.contains(".")
+        else { return false }
         text = accepted
         isEdited = true
         error = nil
@@ -114,7 +120,8 @@ struct NumberInputDraft {
         while fraction.last == "0" { fraction = fraction.dropLast() }
         let canonical = fraction.isEmpty ? digits : digits + "." + fraction
         guard let number = Decimal(string: canonical, locale: Locale(identifier: "en_US_POSIX")),
-              NSDecimalNumber(decimal: number).stringValue == canonical else { return nil }
+            NSDecimalNumber(decimal: number).stringValue == canonical
+        else { return nil }
         return number
     }
 

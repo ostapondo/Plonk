@@ -12,8 +12,9 @@ final class ShotPixelSampler {
     private lazy var colorContext: CGContext? = {
         guard let sRGB = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
         let format = CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
-        return CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
-                         space: sRGB, bitmapInfo: format)
+        return CGContext(
+            data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+            space: sRGB, bitmapInfo: format)
     }()
 
     init(image: CGImage) {
@@ -24,14 +25,16 @@ final class ShotPixelSampler {
     // Keep fractional pixel coordinates so the view can magnify around the pointer.
     func position(at point: CGPoint, in area: CGRect) -> CGPoint? {
         guard !area.isEmpty, area.contains(point) else { return nil }
-        return CGPoint(x: (point.x - area.minX) / area.width * pixelBounds.width,
-                       y: (point.y - area.minY) / area.height * pixelBounds.height)
+        return CGPoint(
+            x: (point.x - area.minX) / area.width * pixelBounds.width,
+            y: (point.y - area.minY) / area.height * pixelBounds.height)
     }
 
     func hex(at pixel: CGPoint) -> String? {
         let rect = CGRect(origin: pixel, size: CGSize(width: 1, height: 1))
         guard let source = image.cropping(to: rect), let colorContext,
-              let bytes = colorContext.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
+            let bytes = colorContext.data?.assumingMemoryBound(to: UInt8.self)
+        else { return nil }
         colorContext.setBlendMode(.copy)
         colorContext.draw(source, in: CGRect(x: 0, y: 0, width: 1, height: 1))
         let alpha = Int(bytes[3])
@@ -42,11 +45,15 @@ final class ShotPixelSampler {
 
     func neighborhood(around pixel: CGPoint, side: Int) -> Neighborhood? {
         let radius = CGFloat(side / 2)
-        let requested = CGRect(x: pixel.x - radius, y: pixel.y - radius,
-                               width: CGFloat(side), height: CGFloat(side))
+        let requested = CGRect(
+            x: pixel.x - radius, y: pixel.y - radius,
+            width: CGFloat(side), height: CGFloat(side))
         let available = requested.intersection(pixelBounds)
         guard let image = image.cropping(to: available) else { return nil }
-        return Neighborhood(image: image, offset: CGPoint(x: available.minX - requested.minX,
-                                                          y: available.minY - requested.minY))
+        return Neighborhood(
+            image: image,
+            offset: CGPoint(
+                x: available.minX - requested.minX,
+                y: available.minY - requested.minY))
     }
 }

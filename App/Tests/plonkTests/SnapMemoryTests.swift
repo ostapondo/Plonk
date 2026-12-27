@@ -1,6 +1,7 @@
 import ApplicationServices
 import CoreGraphics
 import Testing
+
 @testable import plonk
 
 struct SnapMemoryTests {
@@ -21,8 +22,9 @@ struct SnapMemoryTests {
         let memory = SnapMemory()
         let window = element(2)
         memory.record(window, wasAt: before, placedAt: half, screenUUID: "A")
-        memory.record(window, wasAt: CGRect(x: 0, y: 0, width: 500, height: 1000),
-                      placedAt: FracRect(0.5, 0, 0.5, 1), screenUUID: "A")
+        memory.record(
+            window, wasAt: CGRect(x: 0, y: 0, width: 500, height: 1000),
+            placedAt: FracRect(0.5, 0, 0.5, 1), screenUUID: "A")
         #expect(memory.takeOriginal(of: window) == before)
     }
 

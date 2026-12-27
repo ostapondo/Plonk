@@ -10,10 +10,12 @@ struct AnnotationStyleSettingRow: View {
         self.kind = kind
         _width = width
         self.color = color
-        _edit = StateObject(wrappedValue: SettingsNumberEdit(NumberInputDraft(
-            value: Decimal(width.wrappedValue), minimum: Decimal(kind.widthRange.lowerBound),
-            maximum: Decimal(kind.widthRange.upperBound)
-        )))
+        _edit = StateObject(
+            wrappedValue: SettingsNumberEdit(
+                NumberInputDraft(
+                    value: Decimal(width.wrappedValue), minimum: Decimal(kind.widthRange.lowerBound),
+                    maximum: Decimal(kind.widthRange.upperBound)
+                )))
     }
 
     var body: some View {
@@ -28,8 +30,10 @@ struct AnnotationStyleSettingRow: View {
                 if let color {
                     AnnotationPalette(selection: color)
                 }
-                SettingsNumberInput(title: title, edit: edit, value: Decimal(width), unit: kind.sizeControl.unit,
-                                    allowsStepping: true) { width = NSDecimalNumber(decimal: $0).intValue }
+                SettingsNumberInput(
+                    title: title, edit: edit, value: Decimal(width), unit: kind.sizeControl.unit,
+                    allowsStepping: true
+                ) { width = NSDecimalNumber(decimal: $0).intValue }
             }
         }
     }

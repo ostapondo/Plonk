@@ -42,11 +42,12 @@ enum StatusIcon {
 
     static let idle: NSImage = {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
-            drawCube(faceColors: [
-                NSColor.black.withAlphaComponent(0.5),
-                NSColor.black.withAlphaComponent(1.0),
-                NSColor.black.withAlphaComponent(0.8),
-            ], stickerColor: .black, outlineColor: .black, punchOut: true)
+            drawCube(
+                faceColors: [
+                    NSColor.black.withAlphaComponent(0.5),
+                    NSColor.black.withAlphaComponent(1.0),
+                    NSColor.black.withAlphaComponent(0.8),
+                ], stickerColor: .black, outlineColor: .black, punchOut: true)
             return true
         }
         image.isTemplate = true
@@ -83,8 +84,9 @@ enum StatusIcon {
 
     private static func drawLit(_ palette: Palette) {
         drawGlow(palette.glow)
-        drawCube(faceColors: palette.faces, stickerColor: palette.sticker,
-                 outlineColor: palette.outline, punchOut: false)
+        drawCube(
+            faceColors: palette.faces, stickerColor: palette.sticker,
+            outlineColor: palette.outline, punchOut: false)
     }
 
     // Cube coordinates: du along the right edge, dv along the left edge,
@@ -105,14 +107,19 @@ enum StatusIcon {
         for step in stride(from: 9.0, to: 4.0, by: -1.0) {
             let alpha = 0.055 * (10.0 - step)
             color.withAlphaComponent(alpha).setFill()
-            NSBezierPath(ovalIn: NSRect(x: center.x - step, y: center.y - step,
-                                        width: step * 2, height: step * 2)).fill()
+            NSBezierPath(
+                ovalIn: NSRect(
+                    x: center.x - step, y: center.y - step,
+                    width: step * 2, height: step * 2)
+            ).fill()
         }
     }
 
     /// faceColors: top, left, right.
-    private static func drawCube(faceColors: [NSColor], stickerColor: NSColor,
-                                 outlineColor: NSColor, punchOut: Bool) {
+    private static func drawCube(
+        faceColors: [NSColor], stickerColor: NSColor,
+        outlineColor: NSColor, punchOut: Bool
+    ) {
         func face(_ points: [NSPoint], _ color: NSColor) {
             let path = NSBezierPath()
             path.move(to: points[0])
@@ -131,12 +138,18 @@ enum StatusIcon {
         let cut = NSBezierPath()
         cut.lineWidth = 0.9
         for t: CGFloat in [1.0 / 3.0, 2.0 / 3.0] {
-            cut.move(to: pt(t, 0, 0)); cut.line(to: pt(t, 1, 0))
-            cut.move(to: pt(0, t, 0)); cut.line(to: pt(1, t, 0))
-            cut.move(to: pt(t, 1, 0)); cut.line(to: pt(t, 1, 1))
-            cut.move(to: pt(0, 1, t)); cut.line(to: pt(1, 1, t))
-            cut.move(to: pt(1, t, 0)); cut.line(to: pt(1, t, 1))
-            cut.move(to: pt(1, 0, t)); cut.line(to: pt(1, 1, t))
+            cut.move(to: pt(t, 0, 0))
+            cut.line(to: pt(t, 1, 0))
+            cut.move(to: pt(0, t, 0))
+            cut.line(to: pt(1, t, 0))
+            cut.move(to: pt(t, 1, 0))
+            cut.line(to: pt(t, 1, 1))
+            cut.move(to: pt(0, 1, t))
+            cut.line(to: pt(1, 1, t))
+            cut.move(to: pt(1, t, 0))
+            cut.line(to: pt(1, t, 1))
+            cut.move(to: pt(1, 0, t))
+            cut.line(to: pt(1, 1, t))
         }
         stickerColor.setStroke()
         cut.stroke()
@@ -145,9 +158,12 @@ enum StatusIcon {
         // Crisp silhouette so the glyph reads at menu bar size.
         let outline = NSBezierPath()
         outline.move(to: pt(0, 0, 0))
-        outline.line(to: pt(1, 0, 0)); outline.line(to: pt(1, 0, 1))
-        outline.line(to: pt(1, 1, 1)); outline.line(to: pt(0, 1, 1))
-        outline.line(to: pt(0, 1, 0)); outline.close()
+        outline.line(to: pt(1, 0, 0))
+        outline.line(to: pt(1, 0, 1))
+        outline.line(to: pt(1, 1, 1))
+        outline.line(to: pt(0, 1, 1))
+        outline.line(to: pt(0, 1, 0))
+        outline.close()
         outline.lineWidth = 1.3
         outlineColor.setStroke()
         outline.stroke()

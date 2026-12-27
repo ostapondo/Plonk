@@ -1,5 +1,6 @@
-import Testing
 import AppKit
+import Testing
+
 @testable import plonk
 
 // Which window a name lands on. The capture itself needs a real desktop and a
@@ -7,15 +8,20 @@ import AppKit
 // crowded desk is the part that can be wrong quietly, and it is all here.
 struct WindowCaptureTests {
 
-    private func candidate(_ app: String, _ title: String = "", bundleID: String = "",
-                           size: CGSize = CGSize(width: 800, height: 600),
-                           onScreen: Bool = true, id: CGWindowID = 1) -> WindowCapture.Candidate {
-        WindowCapture.Candidate(id: id, app: app, bundleID: bundleID, title: title,
-                                bounds: CGRect(origin: .zero, size: size), onScreen: onScreen)
+    private func candidate(
+        _ app: String, _ title: String = "", bundleID: String = "",
+        size: CGSize = CGSize(width: 800, height: 600),
+        onScreen: Bool = true, id: CGWindowID = 1
+    ) -> WindowCapture.Candidate {
+        WindowCapture.Candidate(
+            id: id, app: app, bundleID: bundleID, title: title,
+            bounds: CGRect(origin: .zero, size: size), onScreen: onScreen)
     }
 
-    private func found(_ query: WindowCapture.Query,
-                       _ all: [WindowCapture.Candidate]) -> WindowCapture.Candidate? {
+    private func found(
+        _ query: WindowCapture.Query,
+        _ all: [WindowCapture.Candidate]
+    ) -> WindowCapture.Candidate? {
         try? WindowCapture.find(query, among: all).get()
     }
 
@@ -133,8 +139,10 @@ struct WindowCaptureTests {
 
     @Test func aMissedQuerySaysWhatItLookedFor() {
         let all = [candidate("Notes")]
-        guard case .failure(let failure) =
-                WindowCapture.find(WindowCapture.Query(app: "Spotify"), among: all) else {
+        guard
+            case .failure(let failure) =
+                WindowCapture.find(WindowCapture.Query(app: "Spotify"), among: all)
+        else {
             Issue.record("Spotify is not open in this fixture")
             return
         }
@@ -144,8 +152,10 @@ struct WindowCaptureTests {
     }
 
     @Test func anEmptyDesktopSaysSoRatherThanNamingTheQuery() {
-        guard case .failure(let failure) =
-                WindowCapture.find(WindowCapture.Query(app: "Spotify"), among: []) else {
+        guard
+            case .failure(let failure) =
+                WindowCapture.find(WindowCapture.Query(app: "Spotify"), among: [])
+        else {
             Issue.record("nothing can match an empty desktop")
             return
         }

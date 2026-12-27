@@ -8,7 +8,8 @@ extension VoiceCommand {
     /// place verb, a display by some name, and which one.
     static func throwToDisplay(_ words: [String]) -> VoiceCommand? {
         guard placeVerbs.contains(where: words.contains),
-              words.contains(where: { ["display", "screen", "monitor"].contains($0) }) else { return nil }
+            words.contains(where: { ["display", "screen", "monitor"].contains($0) })
+        else { return nil }
         if words.contains("next") || words.contains("other") { return .throwToDisplay(next: true) }
         if words.contains("previous") { return .throwToDisplay(next: false) }
         return nil

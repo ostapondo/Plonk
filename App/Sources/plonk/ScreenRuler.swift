@@ -85,8 +85,10 @@ final class ScreenRuler {
         // front and one of its windows key.
         NSApp.activate(ignoringOtherApps: true)
         monitor = NSEvent.addLocalMonitorForEvents(
-            matching: [.mouseMoved, .leftMouseDown, .leftMouseDragged, .leftMouseUp,
-                       .rightMouseDown, .keyDown]
+            matching: [
+                .mouseMoved, .leftMouseDown, .leftMouseDragged, .leftMouseUp,
+                .rightMouseDown, .keyDown,
+            ]
         ) { [weak self] event in
             self?.handle(event)
             return nil
@@ -147,9 +149,11 @@ final class ScreenRuler {
             guard let self else { return }
             if !sheets.isEmpty { self.sheets = sheets }
             overlay?.setVisible(true)
-            announce?(String(localized: sheets.isEmpty
-                                        ? LocalizedStringResource.rulerRephotographFailed
-                                        : .rulerRephotographed))
+            announce?(
+                String(
+                    localized: sheets.isEmpty
+                        ? LocalizedStringResource.rulerRephotographFailed
+                        : .rulerRephotographed))
             update(at: NSEvent.mouseLocation)
         }
     }
@@ -181,8 +185,10 @@ final class ScreenRuler {
     /// The two runs through one point, with no user involved: the agents' way in.
     /// `tolerance` overrides the user's setting for this one measurement, for a
     /// caller that knows it is looking at something faint or something noisy.
-    func measure(at point: CGPoint, tolerance override: Int? = nil,
-                 completion: @escaping (Result<RulerMeasurement, Failure>) -> Void) {
+    func measure(
+        at point: CGPoint, tolerance override: Int? = nil,
+        completion: @escaping (Result<RulerMeasurement, Failure>) -> Void
+    ) {
         refreshAppearance()
         if let override {
             tolerance = override.clamped(to: EdgeDetector.toleranceRange)
@@ -219,12 +225,16 @@ final class ScreenRuler {
     /// A straight line between two points needs no pixels at all, so this
     /// answers without photographing anything.
     func measureLine(from: CGPoint, to: CGPoint) -> Result<RulerMeasurement, Failure> {
-        guard let screen = RulerSheet.screens().first(where: { $0.frame.contains(from) })
-            ?? RulerSheet.screens().first(where: { $0.frame.contains(to) }) else {
+        guard
+            let screen = RulerSheet.screens().first(where: { $0.frame.contains(from) })
+                ?? RulerSheet.screens().first(where: { $0.frame.contains(to) })
+        else {
             return .failure(.noScreen)
         }
-        return .success(RulerMeasurement(kind: .line, screen: screen.index, rect: CGRect(spanning: from, to),
-                                         scale: screen.scale, from: from, to: to))
+        return .success(
+            RulerMeasurement(
+                kind: .line, screen: screen.index, rect: CGRect(spanning: from, to),
+                scale: screen.scale, from: from, to: to))
     }
 
     /// The visible area of the screen a measurement was taken on, for turning
@@ -241,14 +251,16 @@ final class ScreenRuler {
 
     private func spans(at point: CGPoint) -> RulerMeasurement? {
         guard let sheet = sheets.first(where: { $0.frame.contains(point) }) else { return nil }
-        let pixel = CGPoint(x: (point.x - sheet.frame.minX) * sheet.scale,
-                            y: (point.y - sheet.frame.minY) * sheet.scale)
+        let pixel = CGPoint(
+            x: (point.x - sheet.frame.minX) * sheet.scale,
+            y: (point.y - sheet.frame.minY) * sheet.scale)
         guard let box = EdgeDetector.spans(in: sheet.grid, at: pixel, tolerance: tolerance) else {
             return nil
         }
-        let rect = CGRect(x: sheet.frame.minX + box.minX / sheet.scale,
-                          y: sheet.frame.minY + box.minY / sheet.scale,
-                          width: box.width / sheet.scale, height: box.height / sheet.scale)
+        let rect = CGRect(
+            x: sheet.frame.minX + box.minX / sheet.scale,
+            y: sheet.frame.minY + box.minY / sheet.scale,
+            width: box.width / sheet.scale, height: box.height / sheet.scale)
         return RulerMeasurement(kind: .spans, screen: sheet.index, rect: rect, scale: sheet.scale)
     }
 
@@ -256,8 +268,9 @@ final class ScreenRuler {
         guard let sheet = sheets.first(where: { $0.frame.contains(from) }) ?? sheets.first else {
             return nil
         }
-        return RulerMeasurement(kind: .line, screen: sheet.index, rect: CGRect(spanning: from, to),
-                                scale: sheet.scale, from: from, to: to)
+        return RulerMeasurement(
+            kind: .line, screen: sheet.index, rect: CGRect(spanning: from, to),
+            scale: sheet.scale, from: from, to: to)
     }
 
     // MARK: - Capture
@@ -271,7 +284,8 @@ final class ScreenRuler {
     }
 
     private func capture(only wanted: Int? = nil, completion: @escaping ([RulerSheet]) -> Void) {
-        RulerSheet.capture(RulerSheet.screens().filter { wanted == nil || $0.index == wanted },
-                           completion: completion)
+        RulerSheet.capture(
+            RulerSheet.screens().filter { wanted == nil || $0.index == wanted },
+            completion: completion)
     }
 }

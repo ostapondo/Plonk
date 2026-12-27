@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 struct ShotPlacedBitmapTests {
@@ -33,8 +34,10 @@ struct ShotPlacedBitmapTests {
 
     @Test func gapsBetweenSelectedWindowsExportAsOpaqueWhite() throws {
         let composite = try composite()
-        let crop = try #require(ShotCrop(bitmap: composite.bitmap, rect: CGRect(origin: .zero, size: composite.bitmap.size),
-                                         history: AnnotationHistory()))
+        let crop = try #require(
+            ShotCrop(
+                bitmap: composite.bitmap, rect: CGRect(origin: .zero, size: composite.bitmap.size),
+                history: AnnotationHistory()))
         let data = try #require(ScreenshotManager.pngData(from: crop.image))
         let png = try #require(NSBitmapImageRep(data: data))
         var gap = [Int](repeating: 0, count: png.samplesPerPixel)
@@ -45,8 +48,9 @@ struct ShotPlacedBitmapTests {
     }
 
     @Test func translucentShadowBlendsWithTheWindowBehindBeforeWhiteFlattening() throws {
-        let back = try layer(frame: CGRect(x: 0, y: 0, width: 12, height: 12), scale: 1,
-                             color: CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1))
+        let back = try layer(
+            frame: CGRect(x: 0, y: 0, width: 12, height: 12), scale: 1,
+            color: CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1))
         let context = try bitmapContext(width: 12, height: 12)
         context.setFillColor(CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 0.5))
         context.fill(CGRect(x: 0, y: 0, width: 12, height: 12))
@@ -64,10 +68,12 @@ struct ShotPlacedBitmapTests {
     }
 
     private func composite() throws -> ShotPlacedBitmap {
-        let back = try layer(frame: CGRect(x: -10, y: 0, width: 20, height: 20), scale: 1,
-                             color: CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1))
-        let front = try layer(frame: CGRect(x: 0, y: 10, width: 20, height: 20), scale: 2,
-                              color: CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1))
+        let back = try layer(
+            frame: CGRect(x: -10, y: 0, width: 20, height: 20), scale: 1,
+            color: CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1))
+        let front = try layer(
+            frame: CGRect(x: 0, y: 10, width: 20, height: 20), scale: 2,
+            color: CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1))
         return try #require(ShotPlacedBitmap.composite([back, front]))
     }
 
@@ -81,9 +87,11 @@ struct ShotPlacedBitmapTests {
 
     private func bitmapContext(width: Int, height: Int) throws -> CGContext {
         let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        return try #require(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
-                                      bytesPerRow: 0, space: space,
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        return try #require(
+            CGContext(
+                data: nil, width: width, height: height, bitsPerComponent: 8,
+                bytesPerRow: 0, space: space,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
     }
 
     private func color(in placed: ShotPlacedBitmap, x: Int, y: Int) throws -> NSColor {

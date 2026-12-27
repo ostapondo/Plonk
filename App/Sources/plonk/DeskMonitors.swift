@@ -52,10 +52,14 @@ struct DeskMonitors: View {
         let frame = FracRect(window.x, window.y, window.w, window.h)
         let zone = ZoneGeometry.nearest(to: frame, in: set)
         return RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .fill(zone.map { AnyShapeStyle(Ink.zoneGradient($0)) }
-                  ?? AnyShapeStyle(Color.primary.opacity(0.18)))
-            .frame(width: max(window.w * size.width - 3, 2),
-                   height: max(window.h * size.height - 3, 2))
+            .fill(
+                zone.map { AnyShapeStyle(Ink.zoneGradient($0)) }
+                    ?? AnyShapeStyle(Color.primary.opacity(0.18))
+            )
+            .frame(
+                width: max(window.w * size.width - 3, 2),
+                height: max(window.h * size.height - 3, 2)
+            )
             .offset(x: window.x * size.width + 1.5, y: window.y * size.height + 1.5)
     }
 }

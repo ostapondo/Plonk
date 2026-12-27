@@ -85,11 +85,13 @@ extension AwakeManager {
             self?.reevaluate()
         }
         let context = UnsafeMutableRawPointer(Unmanaged.passUnretained(self).toOpaque())
-        if let source = IOPSNotificationCreateRunLoopSource({ ctx in
-            guard let ctx else { return }
-            let manager = Unmanaged<AwakeManager>.fromOpaque(ctx).takeUnretainedValue()
-            DispatchQueue.main.async { manager.reevaluate() }
-        }, context)?.takeRetainedValue() {
+        if let source = IOPSNotificationCreateRunLoopSource(
+            { ctx in
+                guard let ctx else { return }
+                let manager = Unmanaged<AwakeManager>.fromOpaque(ctx).takeUnretainedValue()
+                DispatchQueue.main.async { manager.reevaluate() }
+            }, context)?.takeRetainedValue()
+        {
             CFRunLoopAddSource(CFRunLoopGetMain(), source, .defaultMode)
             powerSource = source
         }

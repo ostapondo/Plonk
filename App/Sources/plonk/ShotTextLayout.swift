@@ -58,8 +58,10 @@ struct ShotTextLayout {
     }
 
     static func makeContainer() -> NSTextContainer {
-        let container = NSTextContainer(size: CGSize(width: CGFloat.greatestFiniteMagnitude,
-                                                      height: CGFloat.greatestFiniteMagnitude))
+        let container = NSTextContainer(
+            size: CGSize(
+                width: CGFloat.greatestFiniteMagnitude,
+                height: CGFloat.greatestFiniteMagnitude))
         container.lineFragmentPadding = 0
         return container
     }
@@ -67,9 +69,11 @@ struct ShotTextLayout {
     static func attributes(for style: AnnotationStyle) -> [NSAttributedString.Key: Any] {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .left
-        return [.font: NSFont.systemFont(ofSize: CGFloat(style.width)),
-                .foregroundColor: NSColor(style.color.paint),
-                .paragraphStyle: paragraph]
+        return [
+            .font: NSFont.systemFont(ofSize: CGFloat(style.width)),
+            .foregroundColor: NSColor(style.color.paint),
+            .paragraphStyle: paragraph,
+        ]
     }
 
     static func size(of container: NSTextContainer) -> CGSize {

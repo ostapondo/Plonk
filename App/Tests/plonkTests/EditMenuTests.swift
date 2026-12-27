@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 struct EditMenuTests {

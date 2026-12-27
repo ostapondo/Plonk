@@ -57,8 +57,10 @@ extension AppDelegate {
             presenter.closeCommandPalette()
             return
         }
-        presenter.showCommandPalette(commands: paletteCommands(),
-                                     agent: store.config.selectedAgent) { [weak self] prompt in
+        presenter.showCommandPalette(
+            commands: paletteCommands(),
+            agent: store.config.selectedAgent
+        ) { [weak self] prompt in
             self?.askAgent(prompt)
         }
     }
@@ -114,9 +116,10 @@ extension AppDelegate {
         if response.json["error"] != nil {
             // Router answers an API caller, and tells it to pass an "agent"
             // field. There is no field here — there is a menu.
-            HUD.shared.show(store.config.selectedAgent == nil
-                            ? String(localized: .hudNoActiveAgent)
-                            : (response.json["error"] as? String ?? String(localized: .hudWentNowhere)))
+            HUD.shared.show(
+                store.config.selectedAgent == nil
+                    ? String(localized: .hudNoActiveAgent)
+                    : (response.json["error"] as? String ?? String(localized: .hudWentNowhere)))
         } else if response.json["note"] != nil {
             // Queued for a session that has never connected. Saying "→ agent"
             // here would be the silent success this was meant to stop.
@@ -149,65 +152,91 @@ extension AppDelegate {
         // nothing, which is a loop with a side effect.
         for action in HotkeyAction.allCases
         where action != .commandPalette && store.config.activeHotkeys[action] != nil {
-            result.append(PlonkCommand(id: "hotkey.\(action.rawValue)",
-                                       title: String(localized: action.title),
-                                       group: String(localized: action.group.title),
-                                       keys: model.hotkeyParts[action.rawValue] ?? []) { [weak self] in
-                self?.runOnTheFrontWindow { self?.perform(action) }
-            })
+            result.append(
+                PlonkCommand(
+                    id: "hotkey.\(action.rawValue)",
+                    title: String(localized: action.title),
+                    group: String(localized: action.group.title),
+                    keys: model.hotkeyParts[action.rawValue] ?? []
+                ) { [weak self] in
+                    self?.runOnTheFrontWindow { self?.perform(action) }
+                })
         }
 
         for name in model.workspaceNames where store.config.isEnabled(.workspaces) {
-            result.append(PlonkCommand(id: "workspace.\(name)",
-                                       title: String(localized: .paletteLaunchWorkspace(name)),
-                                       group: String(localized: .paletteGroupWorkspaces)) { [weak self] in
-                self?.launchWorkspace(named: name, onScreen: nil)
-            })
+            result.append(
+                PlonkCommand(
+                    id: "workspace.\(name)",
+                    title: String(localized: .paletteLaunchWorkspace(name)),
+                    group: String(localized: .paletteGroupWorkspaces)
+                ) { [weak self] in
+                    self?.launchWorkspace(named: name, onScreen: nil)
+                })
         }
 
         for name in model.zoneSetNames where store.config.isEnabled(.zones) {
             // The main screen, said out loud: the palette has no cursor to read
             // a screen from the way the shortcut does.
             let title = model.displayName(forZoneSet: name)
-            result.append(PlonkCommand(id: "zoneset.\(name)",
-                                       title: String(localized: .paletteUseZoneSet(title)),
-                                       group: String(localized: .paletteGroupZoneSets)) { [weak self] in
-                self?.assignZoneSet(name, toScreen: 0)
-            })
+            result.append(
+                PlonkCommand(
+                    id: "zoneset.\(name)",
+                    title: String(localized: .paletteUseZoneSet(title)),
+                    group: String(localized: .paletteGroupZoneSets)
+                ) { [weak self] in
+                    self?.assignZoneSet(name, toScreen: 0)
+                })
         }
 
         if store.config.isEnabled(.zones) {
-            result.append(PlonkCommand(id: "app.zoneSetPalette",
-                                       title: String(localized: .palettePickZoneSet),
-                                       group: String(localized: .paletteGroupZoneSets)) { [weak self] in
-                self?.openZoneSetPalette()
-            })
-            result.append(PlonkCommand(id: "app.editZones", title: String(localized: .paletteEditZoneSets),
-                                       group: String(localized: .paletteGroupZoneSets)) { [weak self] in
-                self?.openZonePicker()
-            })
+            result.append(
+                PlonkCommand(
+                    id: "app.zoneSetPalette",
+                    title: String(localized: .palettePickZoneSet),
+                    group: String(localized: .paletteGroupZoneSets)
+                ) { [weak self] in
+                    self?.openZoneSetPalette()
+                })
+            result.append(
+                PlonkCommand(
+                    id: "app.editZones", title: String(localized: .paletteEditZoneSets),
+                    group: String(localized: .paletteGroupZoneSets)
+                ) { [weak self] in
+                    self?.openZonePicker()
+                })
         }
         if store.config.isEnabled(.awake) {
-            result.append(PlonkCommand(id: "app.awake",
-                                       title: awake.wants ? String(localized: .paletteStopAwake)
-                                                              : String(localized: .paletteKeepAwake),
-                                       group: String(localized: .paletteGroupGadgets)) { [weak self] in
-                guard let self else { return }
-                setAwake(!awake.wants)
-            })
+            result.append(
+                PlonkCommand(
+                    id: "app.awake",
+                    title: awake.wants
+                        ? String(localized: .paletteStopAwake)
+                        : String(localized: .paletteKeepAwake),
+                    group: String(localized: .paletteGroupGadgets)
+                ) { [weak self] in
+                    guard let self else { return }
+                    setAwake(!awake.wants)
+                })
         }
-        result.append(PlonkCommand(id: "app.update", title: String(localized: .paletteCheckUpdates),
-                                   group: String(localized: .paletteGroupGadgets)) { [weak self] in
-            self?.checkForUpdates()
-        })
+        result.append(
+            PlonkCommand(
+                id: "app.update", title: String(localized: .paletteCheckUpdates),
+                group: String(localized: .paletteGroupGadgets)
+            ) { [weak self] in
+                self?.checkForUpdates()
+            })
 
         for page in model.visiblePages {
-            result.append(PlonkCommand(id: "page.\(page.id)",
-                                       title: String(localized:
-                                           .paletteOpenPage(String(localized: page.title))),
-                                       group: String(localized: .paletteGroupSettings)) { [weak self] in
-                self?.openPage(page.id)
-            })
+            result.append(
+                PlonkCommand(
+                    id: "page.\(page.id)",
+                    title: String(
+                        localized:
+                            .paletteOpenPage(String(localized: page.title))),
+                    group: String(localized: .paletteGroupSettings)
+                ) { [weak self] in
+                    self?.openPage(page.id)
+                })
         }
 
         return result

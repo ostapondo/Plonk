@@ -50,7 +50,8 @@ struct MeasureSlider: NSViewRepresentable {
             // The window may end text editing while dispatching the click to the slider.
             mouseMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
                 if let self, let window, event.window === window, isEnabled, !isHiddenOrHasHiddenAncestor,
-                   visibleRect.contains(convert(event.locationInWindow, from: nil)) {
+                    visibleRect.contains(convert(event.locationInWindow, from: nil))
+                {
                     willClick()
                 }
                 return event

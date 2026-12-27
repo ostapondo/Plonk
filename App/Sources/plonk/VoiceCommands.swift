@@ -62,8 +62,10 @@ extension VoiceCommand {
     /// The words that mean "move the front window somewhere". Without one of
     /// these, a bare direction is far more likely to be part of a sentence
     /// meant for the agent ("what is left on my calendar") than a command.
-    static let placeVerbs = ["snap", "put", "move", "send", "shove", "throw", "stick",
-                                     "drop", "push", "pin"]
+    static let placeVerbs = [
+        "snap", "put", "move", "send", "shove", "throw", "stick",
+        "drop", "push", "pin",
+    ]
     private static let launchVerbs = ["launch", "open", "load", "restore", "bring up", "start"]
 
     // Spelled-out numbers only. Homophones ("to" for two, "for" for four) were
@@ -82,8 +84,10 @@ extension VoiceCommand {
     /// has none, so "put this in chat" can land in whichever number chat is.
     /// Asked for only once the sentence could mean a zone, since finding the
     /// front window costs a round trip into its app.
-    static func parse(_ transcript: String, workspaces: [String] = [],
-                      zoneNames: @autoclosure () -> [String] = []) -> VoiceCommand? {
+    static func parse(
+        _ transcript: String, workspaces: [String] = [],
+        zoneNames: @autoclosure () -> [String] = []
+    ) -> VoiceCommand? {
         let text = normalise(transcript)
         guard !text.isEmpty else { return nil }
         let words = Self.words(of: text)
@@ -207,8 +211,10 @@ extension VoiceCommand {
     }
 
     private static func capture(_ text: String) -> VoiceCommand? {
-        guard text.contains("screenshot") || text.contains("capture the screen")
-            || text.contains("grab the screen") else { return nil }
+        guard
+            text.contains("screenshot") || text.contains("capture the screen")
+                || text.contains("grab the screen")
+        else { return nil }
         if text.contains("window") { return .capture(.window) }
         if text.contains("screen") || text == "screenshot" || text.contains("take a screenshot") {
             return .capture(.screen)
@@ -217,7 +223,8 @@ extension VoiceCommand {
     }
 
     private static func awake(_ text: String, _ words: [String]) -> VoiceCommand? {
-        let mentionsAwake = text.contains("awake") || text.contains("stay up")
+        let mentionsAwake =
+            text.contains("awake") || text.contains("stay up")
             || text.contains("keep the screen on") || text.contains("don't sleep")
             || text.contains("dont sleep") || text.contains("stop sleeping")
         guard mentionsAwake || text.contains("let it sleep") || text.contains("go to sleep") else {
@@ -226,7 +233,8 @@ extension VoiceCommand {
         // "until this build finishes", "when the tests pass" — a condition, and
         // the agent is the only one that can watch for it.
         guard !text.contains("until"), !text.contains("when ") else { return nil }
-        let off = text.contains("stop") || text.contains("turn off") || text.contains("let it sleep")
+        let off =
+            text.contains("stop") || text.contains("turn off") || text.contains("let it sleep")
             || text.contains("go to sleep") || text.contains("no longer")
         if off { return .awakeOff }
 
@@ -252,7 +260,8 @@ extension VoiceCommand {
     private static func workspace(in text: String, named workspaces: [String]) -> String? {
         guard launchVerbs.contains(where: { text.contains($0) }) else { return nil }
         let words = Self.words(of: text)
-        return workspaces
+        return
+            workspaces
             .filter { name in
                 let wanted = Self.words(of: normalise(name))
                 guard !wanted.isEmpty, wanted.count <= words.count else { return false }
@@ -264,7 +273,8 @@ extension VoiceCommand {
     }
 
     private static func preset(_ text: String, _ words: [String]) -> Preset? {
-        let vertical = words.contains("top") || words.contains("upper")
+        let vertical =
+            words.contains("top") || words.contains("upper")
             ? "top" : (words.contains("bottom") || words.contains("lower") ? "bottom" : nil)
         let horizontal = words.contains("left") ? "left" : (words.contains("right") ? "right" : nil)
 
@@ -274,7 +284,8 @@ extension VoiceCommand {
         let shaped = words.contains("half") || words.contains("quarter") || words.contains("corner")
 
         if text.contains("maximize") || text.contains("maximise") || text.contains("full screen")
-            || text.contains("fill the screen") {
+            || text.contains("fill the screen")
+        {
             return .maximize
         }
         if (words.contains("centre") || words.contains("center")) && (commanded || words.count <= 3) {

@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -9,8 +10,9 @@ struct ShotTextPlacementTests {
         _ = NSApplication.shared
         let image = CGRect(x: 30, y: 40, width: 800 * scale, height: 600 * scale)
         let clip = image.insetBy(dx: 15, dy: 20)
-        let mark = Annotation.text(at: CGPoint(x: 0.6, y: 0.4), content: "第一行\nlong second line\n",
-                                   style: .init(width: 36, color: .blue), captureWidth: 800)
+        let mark = Annotation.text(
+            at: CGPoint(x: 0.6, y: 0.4), content: "第一行\nlong second line\n",
+            style: .init(width: 36, color: .blue), captureWidth: 800)
         let input = ShotTextInput()
         input.setViewport(image: image, clip: clip)
         input.begin(mark, caretAt: nil)

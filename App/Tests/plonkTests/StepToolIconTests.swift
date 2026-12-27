@@ -1,11 +1,13 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
 struct StepToolIconTests {
     @Test func firstNumberUsesTheBundledFigmaTemplate() throws {
-        let source = try #require(Localization.bundle.url(forResource: "Number", withExtension: "svg", subdirectory: "icon"))
+        let source = try #require(
+            Localization.bundle.url(forResource: "Number", withExtension: "svg", subdirectory: "icon"))
         let original = try #require(NSImage(contentsOf: source))
         let icon = try #require(StepToolIcon(number: 1).templateImage())
         #expect(icon.isTemplate)

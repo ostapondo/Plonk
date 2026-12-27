@@ -73,8 +73,10 @@ extension Router {
         }
         let results = items.map { item -> [String: Any] in
             guard let spec = LayoutItemSpec(dict: item) else {
-                return ["ok": false,
-                        "error": "item needs app and frame {x,y,w,h} within 0..1, with w and h above 0"]
+                return [
+                    "ok": false,
+                    "error": "item needs app and frame {x,y,w,h} within 0..1, with w and h above 0",
+                ]
             }
             return place(spec)
         }

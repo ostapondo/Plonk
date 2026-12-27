@@ -109,8 +109,10 @@ struct MainSidebar: View {
         case "zones":
             let name = model.screenAssignments[0]
             return name.map { $0.isEmpty ? $0 : model.displayName(forZoneSet: $0) }
-        case "workspaces": return model.workspaceNames.isEmpty ? nil
-                                                               : String(model.workspaceNames.count)
+        case "workspaces":
+            return model.workspaceNames.isEmpty
+                ? nil
+                : String(model.workspaceNames.count)
         case "ai": return "MCP"
         default: return nil
         }
@@ -205,8 +207,9 @@ struct MainSidebar: View {
                     StatusPill(title: .appAccessibility, ok: false, fix: PrivacySettings.openAccessibility)
                 }
                 if !model.screenRecordingGranted {
-                    StatusPill(title: .appScreenRecording, ok: false,
-                               fix: PrivacySettings.openScreenRecording)
+                    StatusPill(
+                        title: .appScreenRecording, ok: false,
+                        fix: PrivacySettings.openScreenRecording)
                 }
                 if let warning = model.apiWarning {
                     StatusPill(title: .aiLocalApi, ok: false).help(warning)
@@ -225,7 +228,9 @@ struct MainSidebar: View {
     private var footer: some View {
         HStack(spacing: 7) {
             if rail {
-                Button { model.actions?.reportBug() } label: {
+                Button {
+                    model.actions?.reportBug()
+                } label: {
                     Image(systemName: "ladybug").font(.system(size: 13)).foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
@@ -237,12 +242,14 @@ struct MainSidebar: View {
                 // beside a line of text puts a picture of an app icon in the
                 // sidebar rather than the cube.
                 PlonkCube().frame(height: 16)
-                Text(model.appVersion.isEmpty
-                     ? String(localized: .appName)
-                     : String(localized: .appNameVersion(model.appVersion)))
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                Text(
+                    model.appVersion.isEmpty
+                        ? String(localized: .appName)
+                        : String(localized: .appNameVersion(model.appVersion))
+                )
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
                 Spacer(minLength: 0)
                 // Who is driving, in the same quiet type as the version: a
                 // green dot and a count, not a chip that outshouts the menu.
@@ -257,7 +264,9 @@ struct MainSidebar: View {
                     .help(model.connectedAgents.joined(separator: ", "))
                     .padding(.trailing, 4)
                 }
-                Button { model.actions?.reportBug() } label: {
+                Button {
+                    model.actions?.reportBug()
+                } label: {
                     Image(systemName: "ladybug").font(.system(size: 12)).foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
@@ -286,8 +295,9 @@ private struct SearchField: ViewModifier {
         if glassOn {
             content.glassCapsule(.control)
         } else {
-            content.background(RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(Color.primary.opacity(0.08)))
+            content.background(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(Color.primary.opacity(0.08)))
         }
     }
 }

@@ -35,8 +35,11 @@ extension AnnotationStyles {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.init()
         func style(_ key: CodingKeys, _ fallback: AnnotationStyle) -> AnnotationStyle {
-            guard let fields = try? container.nestedContainer(keyedBy: AnnotationStyle.CodingKeys.self,
-                                                              forKey: key) else { return fallback }
+            guard
+                let fields = try? container.nestedContainer(
+                    keyedBy: AnnotationStyle.CodingKeys.self,
+                    forKey: key)
+            else { return fallback }
             return AnnotationStyle.lenient(fields, over: fallback)
         }
         rectangle = style(.rectangle, rectangle)

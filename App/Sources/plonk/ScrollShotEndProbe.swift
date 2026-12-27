@@ -17,13 +17,16 @@ final class ScrollShotEndProbe {
     func manualScroll(_ event: CGEvent) {
         let point = event.location
         if self.point != point || event.getDoubleValueField(.scrollWheelEventPointDeltaAxis1) > 0
-            || event.getIntegerValueField(.scrollWheelEventDeltaAxis1) > 0 {
+            || event.getIntegerValueField(.scrollWheelEventDeltaAxis1) > 0
+        {
             track(point)
         }
     }
 
-    func evaluate(_ update: ScrollShotStitcher.Update, observation: ScrollShotAutoCycle.Observation?,
-                  displayTime: UInt64) -> ScrollShotEndState.Decision {
+    func evaluate(
+        _ update: ScrollShotStitcher.Update, observation: ScrollShotAutoCycle.Observation?,
+        displayTime: UInt64
+    ) -> ScrollShotEndState.Decision {
         guard let point else { return .pending }
         guard update == .unchanged else {
             invalidate()
@@ -33,7 +36,8 @@ final class ScrollShotEndProbe {
         let decision = state.observe(observation, at: displayTime)
         switch decision {
         case .bottom:
-            guard WindowServer.screenshotWindows().first(where: { $0.bounds.contains(point) })?.id == state.bottomWindow else {
+            guard WindowServer.screenshotWindows().first(where: { $0.bounds.contains(point) })?.id == state.bottomWindow
+            else {
                 invalidate()
                 return .pending
             }

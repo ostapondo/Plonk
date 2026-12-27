@@ -30,8 +30,8 @@ enum RectangleURLs {
         // identifier on this side, and a handler whose bundle will not load has
         // none on the other; nil == nil would read as "us".
         guard let mine = Bundle.main.bundleIdentifier,
-              let probe = URL(string: "\(scheme)://\(URLCommand.host)?name=left-half"),
-              let handler = NSWorkspace.shared.urlForApplication(toOpen: probe)
+            let probe = URL(string: "\(scheme)://\(URLCommand.host)?name=left-half"),
+            let handler = NSWorkspace.shared.urlForApplication(toOpen: probe)
         else { return false }
         return Bundle(url: handler)?.bundleIdentifier == mine
     }

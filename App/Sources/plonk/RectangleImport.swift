@@ -87,13 +87,16 @@ enum RectangleImport {
     /// `shortcuts` object, so its absence is the cheapest thing to check.
     static func read(exportedJSON data: Data) -> Found? {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let shortcuts = root["shortcuts"] as? [String: Any] else { return nil }
+            let shortcuts = root["shortcuts"] as? [String: Any]
+        else { return nil }
         var found = read(shortcuts: shortcuts)
         // Exported defaults are wrapped in the type they were stored as, so
         // the gap arrives as {"float": 8} rather than as a bare number.
         if let defaults = root["defaults"] as? [String: Any],
-           let gap = defaults["gapSize"] as? [String: Any] {
-            found.gapPoints = ["float", "double", "int"]
+            let gap = defaults["gapSize"] as? [String: Any]
+        {
+            found.gapPoints =
+                ["float", "double", "int"]
                 .compactMap { (gap[$0] as? NSNumber)?.doubleValue }
                 .first
         }
@@ -115,14 +118,14 @@ enum RectangleImport {
         // every run rather than by dictionary order.
         for (name, value) in shortcuts.sorted(by: { $0.key < $1.key }) {
             guard let entry = value as? [String: Any],
-                  let keyCode = (entry["keyCode"] as? NSNumber)?.intValue,
-                  let flags = (entry["modifierFlags"] as? NSNumber)?.uintValue
+                let keyCode = (entry["keyCode"] as? NSNumber)?.intValue,
+                let flags = (entry["modifierFlags"] as? NSNumber)?.uintValue
             else { continue }
             // Rectangle writes a negative key code for an action it has
             // unbound. Nothing was there, so nothing is missing.
             if keyCode < 0 { continue }
             guard let action = equivalents[name],
-                  let hotkey = hotkey(keyCode: keyCode, modifierFlags: flags)
+                let hotkey = hotkey(keyCode: keyCode, modifierFlags: flags)
             else {
                 found.unmapped.append(name)
                 continue

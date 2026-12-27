@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import plonk
 
 struct ScreenInputTests {
@@ -37,8 +38,14 @@ struct ScreenInputTests {
         let h = RouterHarness()
         let zones: [[String: Any]] = [["x": 0, "y": 0, "w": 1, "h": 1]]
         let missing = Int.max
-        #expect(h.post("/zones/save", ["name": "lost", "zones": zones,
-                                        "screen": missing]).status == 404)
+        #expect(
+            h.post(
+                "/zones/save",
+                [
+                    "name": "lost", "zones": zones,
+                    "screen": missing,
+                ]
+            ).status == 404)
         #expect(h.store.config.zoneSets["lost"] == nil)
         #expect(h.post("/zones/assign", ["screen": missing]).status == 404)
         #expect(h.store.config.screenZoneSets[String(missing)] == nil)

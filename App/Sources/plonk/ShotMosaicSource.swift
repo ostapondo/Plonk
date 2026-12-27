@@ -37,15 +37,20 @@ struct ShotMosaicSource {
         filter.center = CGPoint(x: 0, y: imageBounds.height)
         let block = CGFloat(blockSize)
         // Render whole blocks so each sample falls inside the requested extent.
-        let tiles = CGRect(spanning: CGPoint(x: floor(pixels.minX / block) * block,
-                                             y: floor(pixels.minY / block) * block),
-                           CGPoint(x: ceil(pixels.maxX / block) * block,
-                                   y: ceil(pixels.maxY / block) * block))
-        let extent = CGRect(x: tiles.minX, y: imageBounds.height - tiles.maxY,
-                            width: tiles.width, height: tiles.height)
+        let tiles = CGRect(
+            spanning: CGPoint(
+                x: floor(pixels.minX / block) * block,
+                y: floor(pixels.minY / block) * block),
+            CGPoint(
+                x: ceil(pixels.maxX / block) * block,
+                y: ceil(pixels.maxY / block) * block))
+        let extent = CGRect(
+            x: tiles.minX, y: imageBounds.height - tiles.maxY,
+            width: tiles.width, height: tiles.height)
         guard let output = filter.outputImage,
-              let grid = Self.context.createCGImage(output, from: extent, format: .RGBA8, colorSpace: colorSpace),
-              let patch = grid.cropping(to: pixels.offsetBy(dx: -tiles.minX, dy: -tiles.minY)) else { return nil }
+            let grid = Self.context.createCGImage(output, from: extent, format: .RGBA8, colorSpace: colorSpace),
+            let patch = grid.cropping(to: pixels.offsetBy(dx: -tiles.minX, dy: -tiles.minY))
+        else { return nil }
         return ShotMosaic(rect: rect, image: patch, sampledRect: pixels)
     }
 }

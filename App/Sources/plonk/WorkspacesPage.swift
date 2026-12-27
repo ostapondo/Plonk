@@ -26,11 +26,13 @@ struct WorkspacesPage: View {
         PageShell(title: .pageWorkspaces, subtitle: .workspacesSaveHelp) {
             saveForm
             if !model.accessibilityGranted {
-                Label(String(localized: .workspacesGrantAccessibility),
-                      systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
+                Label(
+                    String(localized: .workspacesGrantAccessibility),
+                    systemImage: "exclamationmark.triangle.fill"
+                )
+                .font(.system(size: 12))
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
             }
             if model.workspaceNames.isEmpty {
                 Text(.workspacesNone)
@@ -113,8 +115,10 @@ struct WorkspacesPage: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(String(localized: expanded.contains(name)
-                         ? .workspacesHideWindows : .workspacesShowWindows))
+            .help(
+                String(
+                    localized: expanded.contains(name)
+                        ? .workspacesHideWindows : .workspacesShowWindows))
             Button(String(localized: .workspacesLaunch)) {
                 model.actions?.launchWorkspace(named: name, onScreen: nil)
             }
@@ -142,11 +146,12 @@ struct WorkspacesPage: View {
             Button(String(localized: .workspacesRecapture)) {
                 model.actions?.saveCurrentWorkspace(named: name)
             }
-            Toggle(String(localized: .workspacesMoveExisting),
-                   isOn: Binding(
+            Toggle(
+                String(localized: .workspacesMoveExisting),
+                isOn: Binding(
                     get: { model.config.workspaces[name]?.moveExisting ?? true },
                     set: { model.actions?.setWorkspaceMoveExisting($0, for: name) }
-                   ))
+                ))
             Divider()
             Button(String(localized: .commonDelete), role: .destructive) {
                 model.actions?.deleteWorkspace(named: name)
@@ -197,16 +202,20 @@ struct WorkspacesPage: View {
     /// them: joining with a hardcoded middot is a decision about the language.
     private func summary(_ items: [WorkspaceItem]) -> String {
         let screens = Set(items.compactMap(\.screen)).count
-        var parts = [String(localized: .workspacesAppCount(Workspace(items: items).apps.count)),
-                     String(localized: .workspacesWindowCount(items.count))]
+        var parts = [
+            String(localized: .workspacesAppCount(Workspace(items: items).apps.count)),
+            String(localized: .workspacesWindowCount(items.count)),
+        ]
         if screens > 1 { parts.append(String(localized: .workspacesMonitorCount(screens))) }
         return parts.joined(separator: String(localized: .commonSeparator))
     }
 
     private func monitorTitle(_ index: Int) -> String {
         let size = model.screenDescription(index)
-        return String(localized: index == 0 ? .workspacesMainDisplay(size)
-                                            : .workspacesDisplay(index + 1, size))
+        return String(
+            localized: index == 0
+                ? .workspacesMainDisplay(size)
+                : .workspacesDisplay(index + 1, size))
     }
 
     private func commitRename(of old: String) {

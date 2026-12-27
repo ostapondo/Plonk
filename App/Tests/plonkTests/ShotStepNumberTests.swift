@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -134,8 +135,10 @@ struct ShotStepNumberTests {
         #expect(frontMark(at: center, clippedTo: partial) == nil)
         #expect(frontMark(at: CGPoint(x: 112, y: 70), clippedTo: partial)?.id == front.id)
         #expect(frontMark(at: CGPoint(x: 100, y: 60), clippedTo: image) == nil)
-        history.append(Annotation(kind: .line, points: [CGPoint(x: 0.25, y: 0.5), CGPoint(x: 0.75, y: 0.5)],
-                                  colorIndex: 0, width: 0.02))
+        history.append(
+            Annotation(
+                kind: .line, points: [CGPoint(x: 0.25, y: 0.5), CGPoint(x: 0.75, y: 0.5)],
+                colorIndex: 0, width: 0.02))
         #expect(frontMark(at: center, clippedTo: image)?.kind == .line)
         history.undo()
         history.remove(id: front.id)
@@ -208,8 +211,10 @@ struct ShotStepNumberTests {
         let original = marks.interaction.placeStep(at: CGPoint(x: 0.5, y: 0.5), color: .red, captureWidth: image.width)
         #expect(pressStep(in: marks, at: center, count: 1, session: state))
         marks.endGesture(at: center, shift: false, clicks: 1)
-        let dial = QuickShotStyleControls(kind: .stepNumber, annotation: state, marks: marks,
-                                         viewWidth: image.width, sizeHovered: .constant(false)).sizeDial
+        let dial = QuickShotStyleControls(
+            kind: .stepNumber, annotation: state, marks: marks,
+            viewWidth: image.width, sizeHovered: .constant(false)
+        ).sizeDial
         #expect(dial.value == 23)
 
         dial.onEditingChanged(true)
@@ -243,7 +248,8 @@ struct ShotStepNumberTests {
         let center = CGPoint(x: 110, y: 70)
         marks.interaction.placeStep(at: CGPoint(x: 0.5, y: 0.5), color: .red, captureWidth: 200)
         #expect(pressStep(in: marks, at: center, count: 2, session: state))
-        let editor = try #require((marks.input.subviews.first as? ShotStepNoteBubble)?.scroll.documentView as? NSTextView)
+        let editor = try #require(
+            (marks.input.subviews.first as? ShotStepNoteBubble)?.scroll.documentView as? NSTextView)
         editor.string = "Draft"
         let selection = NSRange(location: 1, length: 3)
         editor.setSelectedRange(selection)
@@ -265,12 +271,15 @@ struct ShotStepNumberTests {
         #expect(handoff.history.annotations.count == 1)
     }
 
-    private func pressStep(in marks: ShotMarkup, at point: CGPoint, count: Int, clip: CGRect? = nil,
-                           session: ShotAnnotationState) -> Bool {
+    private func pressStep(
+        in marks: ShotMarkup, at point: CGPoint, count: Int, clip: CGRect? = nil,
+        session: ShotAnnotationState
+    ) -> Bool {
         marks.finishText()
         let viewport = AnnotationViewport(image: image, clip: clip, pixels: CGRect(origin: .zero, size: image.size))
-        let handled = marks.beginGesture(at: point, clicks: count, in: viewport, session: session,
-                                         captureWidth: image.width)
+        let handled = marks.beginGesture(
+            at: point, clicks: count, in: viewport, session: session,
+            captureWidth: image.width)
         return handled && (marks.isTrackingGesture || marks.draft?.step != nil)
     }
 

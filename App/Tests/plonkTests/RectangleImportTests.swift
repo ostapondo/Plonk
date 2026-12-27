@@ -1,6 +1,7 @@
-import Testing
-import Foundation
 import Carbon.HIToolbox
+import Foundation
+import Testing
+
 @testable import plonk
 
 /// Reading someone else's config file. The numbers here are Rectangle's own:
@@ -10,19 +11,21 @@ struct RectangleImportTests {
     private let controlOption: UInt = (1 << 18) | (1 << 19)
 
     private func export(shortcuts: String, defaults: String = "{}") -> Data {
-        Data("""
-        {"bundleId":"com.knollsoft.Rectangle","version":"84",
-         "shortcuts":\(shortcuts),"defaults":\(defaults)}
-        """.utf8)
+        Data(
+            """
+            {"bundleId":"com.knollsoft.Rectangle","version":"84",
+             "shortcuts":\(shortcuts),"defaults":\(defaults)}
+            """.utf8)
     }
 
     // MARK: - The shape of the file
 
     @Test func theExportedFileBecomesBindings() throws {
-        let data = export(shortcuts: """
-        {"leftHalf":{"keyCode":123,"modifierFlags":786432},
-         "maximize":{"keyCode":36,"modifierFlags":786432}}
-        """)
+        let data = export(
+            shortcuts: """
+                {"leftHalf":{"keyCode":123,"modifierFlags":786432},
+                 "maximize":{"keyCode":36,"modifierFlags":786432}}
+                """)
         let found = try #require(RectangleImport.read(exportedJSON: data))
         #expect(found.bindings[.leftHalf] == Hotkey(keyCode: UInt32(kVK_LeftArrow), control: true, option: true))
         #expect(found.bindings[.maximize] == Hotkey(keyCode: UInt32(kVK_Return), control: true, option: true))
@@ -61,10 +64,11 @@ struct RectangleImportTests {
     /// still a setup: reporting it as absent is what sent the caller looking
     /// for a Rectangle they still have.
     @Test func theFixedGridActionsAreNamedNotGuessed() throws {
-        let data = export(shortcuts: """
-        {"firstThird":{"keyCode":2,"modifierFlags":786432},
-         "topLeftNinth":{"keyCode":13,"modifierFlags":786432}}
-        """)
+        let data = export(
+            shortcuts: """
+                {"firstThird":{"keyCode":2,"modifierFlags":786432},
+                 "topLeftNinth":{"keyCode":13,"modifierFlags":786432}}
+                """)
         let found = try #require(RectangleImport.read(exportedJSON: data))
         #expect(found.bindings.isEmpty)
         #expect(found.unmapped == ["firstThird", "topLeftNinth"])
@@ -105,9 +109,11 @@ struct RectangleImportTests {
 
     @Test func applyingWritesSpecsTheConfigCanReadBack() {
         var config = Config()
-        let found = RectangleImport.Found(bindings: [.leftHalf: Hotkey(
-            keyCode: UInt32(kVK_ANSI_H), control: true, command: true
-        )])
+        let found = RectangleImport.Found(bindings: [
+            .leftHalf: Hotkey(
+                keyCode: UInt32(kVK_ANSI_H), control: true, command: true
+            )
+        ])
         RectangleImport.apply(found, to: &config)
         #expect(config.hotkeys["leftHalf"] == "control+command+h")
         #expect(config.resolvedHotkeys[.leftHalf]?.keyCode == UInt32(kVK_ANSI_H))
@@ -185,10 +191,11 @@ struct RectangleImportTests {
     /// An action Rectangle itself has unbound is not something this app failed
     /// to map, so it does not belong in the list of what was left behind.
     @Test func anUnboundFixedGridActionIsNotReportedEither() throws {
-        let data = export(shortcuts: #"""
-        {"firstThird":{"keyCode":-1,"modifierFlags":0},
-         "lastThird":{"keyCode":5,"modifierFlags":786432}}
-        """#)
+        let data = export(
+            shortcuts: #"""
+                {"firstThird":{"keyCode":-1,"modifierFlags":0},
+                 "lastThird":{"keyCode":5,"modifierFlags":786432}}
+                """#)
         let found = try #require(RectangleImport.read(exportedJSON: data))
         #expect(found.unmapped == ["lastThird"])
     }
@@ -199,9 +206,11 @@ struct RectangleImportTests {
     @Test func rectanglesDefaultRestoreImports() throws {
         let data = export(shortcuts: #"{"restore":{"keyCode":51,"modifierFlags":786432}}"#)
         let found = try #require(RectangleImport.read(exportedJSON: data))
-        #expect(found.bindings[.unsnap] == Hotkey(
-            keyCode: UInt32(kVK_Delete), control: true, option: true
-        ))
+        #expect(
+            found.bindings[.unsnap]
+                == Hotkey(
+                    keyCode: UInt32(kVK_Delete), control: true, option: true
+                ))
         #expect(found.unmapped.isEmpty)
     }
 
@@ -235,10 +244,11 @@ struct RectangleImportTests {
     /// stopped working, and from-rectangle.md promises none go quietly.
     @Test func everyDisplacedActionIsReported() {
         var config = Config()
-        let displaced = RectangleImport.apply(RectangleImport.Found(bindings: [
-            .leftHalf: Hotkey(keyCode: UInt32(kVK_ANSI_T), control: true, option: true),
-            .rightHalf: Hotkey(keyCode: UInt32(kVK_ANSI_R), control: true, option: true),
-        ]), to: &config)
+        let displaced = RectangleImport.apply(
+            RectangleImport.Found(bindings: [
+                .leftHalf: Hotkey(keyCode: UInt32(kVK_ANSI_T), control: true, option: true),
+                .rightHalf: Hotkey(keyCode: UInt32(kVK_ANSI_R), control: true, option: true),
+            ]), to: &config)
         #expect(Set(displaced) == [.captureText, .ruler])
     }
 
@@ -247,9 +257,11 @@ struct RectangleImportTests {
     /// Matched on the end of the name, so fractions Rectangle adds later are
     /// recognised without this list being chased.
     @Test func everyShapeOfFractionIsRecognised() {
-        for name in ["firstThird", "first-third", "lastTwoThirds", "secondFourth",
-                     "topLeftNinth", "bottomRightEighth", "topLeftTwelfth",
-                     "bottomCenterSixteenth", "topVerticalThird", "centerHalf"] {
+        for name in [
+            "firstThird", "first-third", "lastTwoThirds", "secondFourth",
+            "topLeftNinth", "bottomRightEighth", "topLeftTwelfth",
+            "bottomCenterSixteenth", "topVerticalThird", "centerHalf",
+        ] {
             #expect(RectangleImport.isFixedGrid(name), "\(name) should read as a fraction")
         }
     }
@@ -257,8 +269,10 @@ struct RectangleImportTests {
     /// Four of the five halves end in "Half" and all four are imported, so the
     /// suffix rule must not swallow them.
     @Test func theHalvesAreNotMistakenForFractions() {
-        for name in ["leftHalf", "rightHalf", "topHalf", "bottomHalf",
-                     "maximize", "center", "restore", "nextDisplay"] {
+        for name in [
+            "leftHalf", "rightHalf", "topHalf", "bottomHalf",
+            "maximize", "center", "restore", "nextDisplay",
+        ] {
             #expect(!RectangleImport.isFixedGrid(name), "\(name) should not read as a fraction")
         }
     }

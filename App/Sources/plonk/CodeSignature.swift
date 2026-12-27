@@ -33,7 +33,8 @@ enum CodeSignature {
         var info: CFDictionary?
         let status = SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info)
         guard status == errSecSuccess,
-              let dictionary = info as? [String: Any] else { return true }
+            let dictionary = info as? [String: Any]
+        else { return true }
         let certificates = dictionary[kSecCodeInfoCertificates as String] as? [Any]
         return (certificates?.isEmpty ?? true)
     }
@@ -51,7 +52,8 @@ enum CodeSignature {
         var failure: Unmanaged<CFError>?
         let status = SecStaticCodeCheckValidityWithErrors(candidate, flags, requirement, &failure)
         guard status == errSecSuccess else {
-            let detail = (failure?.takeRetainedValue() as Error?)?.localizedDescription
+            let detail =
+                (failure?.takeRetainedValue() as Error?)?.localizedDescription
                 ?? "it is not signed by the certificate this copy was signed with (OSStatus \(status))"
             return .rejected(detail)
         }

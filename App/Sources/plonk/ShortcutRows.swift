@@ -16,8 +16,11 @@ struct ShortcutRows: View {
     /// A single column of them in a full-width card was a page of left-hand
     /// names staring at right-hand keys across a gulf of nothing.
     /// Shared with the Keyboard page, whose read-only rows are the same shape.
-    static let columns = [GridItem(.adaptive(minimum: 300, maximum: 430),
-                                   spacing: 14, alignment: .leading)]
+    static let columns = [
+        GridItem(
+            .adaptive(minimum: 300, maximum: 430),
+            spacing: 14, alignment: .leading)
+    ]
 
     var body: some View {
         LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 7) {
@@ -98,8 +101,9 @@ struct ShortcutRows: View {
                 // Tighter inset than a preset gets: a six-zone set drawn with
                 // the three-point one loses its narrow zones altogether.
                 ForEach(Array(model.zones(onScreen: 0).enumerated()), id: \.offset) { index, zone in
-                    area(zone.x, zone.y, zone.w, zone.h, in: size, inset: 1.5,
-                         fill: index + 1 == number ? 0.75 : 0)
+                    area(
+                        zone.x, zone.y, zone.w, zone.h, in: size, inset: 1.5,
+                        fill: index + 1 == number ? 0.75 : 0)
                 }
             } else if let set = zoneSet(action) {
                 // The whole arrangement rather than one zone of it, so it is
@@ -142,8 +146,10 @@ struct ShortcutRows: View {
 
     /// One rectangle of that picture. Filled where the window lands, outlined
     /// where it is only one of the zones around it.
-    private func area(_ x: Double, _ y: Double, _ w: Double, _ h: Double,
-                      in size: CGSize, inset: CGFloat, fill: Double) -> some View {
+    private func area(
+        _ x: Double, _ y: Double, _ w: Double, _ h: Double,
+        in size: CGSize, inset: CGFloat, fill: Double
+    ) -> some View {
         let shape = RoundedRectangle(cornerRadius: 1.5)
         return Group {
             if fill > 0 {
@@ -152,8 +158,10 @@ struct ShortcutRows: View {
                 shape.strokeBorder(Color.gray.opacity(0.4), lineWidth: 0.75)
             }
         }
-        .frame(width: max(w * size.width - inset, 2),
-               height: max(h * size.height - inset, 2))
+        .frame(
+            width: max(w * size.width - inset, 2),
+            height: max(h * size.height - inset, 2)
+        )
         .position(x: (x + w / 2) * size.width, y: (y + h / 2) * size.height)
     }
 }
@@ -240,13 +248,17 @@ final class RecorderView: NSView {
             layer?.borderWidth = 0
             return
         }
-        layer?.backgroundColor = (recording ? NSColor.controlAccentColor.withAlphaComponent(0.18)
-                                            : NSColor.quaternaryLabelColor).cgColor
+        layer?.backgroundColor =
+            (recording
+            ? NSColor.controlAccentColor.withAlphaComponent(0.18)
+            : NSColor.quaternaryLabelColor).cgColor
         // Bordered whether it is recording or not: a flat pill in a column of
         // eleven reads as a label, and nothing said it could be clicked.
         layer?.borderWidth = 1
-        layer?.borderColor = (recording ? NSColor.controlAccentColor
-                                        : NSColor.separatorColor).cgColor
+        layer?.borderColor =
+            (recording
+            ? NSColor.controlAccentColor
+            : NSColor.separatorColor).cgColor
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -260,7 +272,10 @@ final class RecorderView: NSView {
     }
 
     override func keyDown(with event: NSEvent) {
-        guard recording else { super.keyDown(with: event); return }
+        guard recording else {
+            super.keyDown(with: event)
+            return
+        }
         let key = Int(event.keyCode)
         let held = event.modifierFlags.intersection([.command, .control, .option, .shift])
         if key == kVK_Escape {

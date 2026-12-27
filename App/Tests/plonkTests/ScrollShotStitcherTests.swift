@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
+
 @testable import plonk
 
 struct ScrollShotStitcherTests {
@@ -105,11 +106,12 @@ struct ScrollShotStitcherTests {
         let page = try pageImage()
         let first = try #require(page.cropping(to: CGRect(x: 0, y: 0, width: 128, height: 128)))
         let next = try #require(page.cropping(to: CGRect(x: 0, y: 36, width: 128, height: 128)))
-        var stitcher = if heightLimit {
-            ScrollShotStitcher(maximumHeight: 163)
-        } else {
-            ScrollShotStitcher(maximumPixels: 128 * 164 - 1)
-        }
+        var stitcher =
+            if heightLimit {
+                ScrollShotStitcher(maximumHeight: 163)
+            } else {
+                ScrollShotStitcher(maximumPixels: 128 * 164 - 1)
+            }
         let firstUpdate = stitcher.append(first)
         let nextUpdate = stitcher.append(next)
         #expect(firstUpdate == .accepted)
@@ -155,9 +157,11 @@ struct ScrollShotStitcherTests {
             return UInt8(truncatingIfNeeded: (x * 739 ^ y * 11311 ^ x * y * 107) >> 3)
         }
         let provider = try #require(CGDataProvider(data: Data(bytes) as CFData))
-        return try #require(CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8,
-                                    bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
-                                    bitmapInfo: [], provider: provider, decode: nil,
-                                    shouldInterpolate: false, intent: .defaultIntent))
+        return try #require(
+            CGImage(
+                width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8,
+                bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: [], provider: provider, decode: nil,
+                shouldInterpolate: false, intent: .defaultIntent))
     }
 }

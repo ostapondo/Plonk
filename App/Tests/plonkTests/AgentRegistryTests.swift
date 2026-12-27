@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 struct AgentRegistryTests {
@@ -126,8 +127,9 @@ struct AgentRegistryTests {
         registry.register(name: "zed", pid: 3, now: start)
         registry.register(name: "zed", pid: 3, now: start.addingTimeInterval(30))
         #expect(changes == 1)
-        registry.register(name: "zed", pid: 3,
-                          now: start.addingTimeInterval(AgentRegistry.presenceTimeout + 60))
+        registry.register(
+            name: "zed", pid: 3,
+            now: start.addingTimeInterval(AgentRegistry.presenceTimeout + 60))
         #expect(changes == 2)
     }
 

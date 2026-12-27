@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -7,8 +8,9 @@ struct PinnedShotPanelTests {
     @Test func pinStaysVisibleOnEverySpace() {
         _ = NSApplication.shared
         let frame = CGRect(x: 100, y: 100, width: 200, height: 150)
-        let panel = PinnedShotPanel(placement: .init(frame: frame, percent: 100),
-                                    originalSize: frame.size, mode: .still)
+        let panel = PinnedShotPanel(
+            placement: .init(frame: frame, percent: 100),
+            originalSize: frame.size, mode: .still)
         defer { panel.close() }
         #expect(panel.collectionBehavior.contains(.canJoinAllSpaces))
         #expect(panel.collectionBehavior.contains(.fullScreenAuxiliary))
@@ -18,8 +20,9 @@ struct PinnedShotPanelTests {
         _ = NSApplication.shared
         let area = try #require(NSScreen.main?.visibleFrame)
         let frame = CGRect(x: area.midX - 100, y: area.midY - 75, width: 200, height: 150)
-        let panel = PinnedShotPanel(placement: .init(frame: frame, percent: 100),
-                                    originalSize: frame.size, mode: .still)
+        let panel = PinnedShotPanel(
+            placement: .init(frame: frame, percent: 100),
+            originalSize: frame.size, mode: .still)
         defer { panel.close() }
         let initialFrame = panel.frame
         let pointer = CGPoint(x: initialFrame.minX + 50, y: initialFrame.minY + 90)

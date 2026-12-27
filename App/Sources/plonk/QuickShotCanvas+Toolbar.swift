@@ -2,7 +2,10 @@ import AppKit
 
 extension QuickShotCanvas {
     func handle(_ command: ShotKeyCommand) {
-        if command == .selectDisplay { onSelectDisplay?(false); return }
+        if command == .selectDisplay {
+            onSelectDisplay?(false)
+            return
+        }
         if command == .cancel, marks.draft != nil {
             if !marks.input.hasMarkedText { marks.finishText() }
             return
@@ -25,7 +28,10 @@ extension QuickShotCanvas {
             if scrollSelection != nil { onScroll?() }
             return
         case .cancel:
-            guard marks.cancelGesture() else { onCancel?(); return }
+            guard marks.cancelGesture() else {
+                onCancel?()
+                return
+            }
         case .output(let action):
             guard hasSelection, !isTrackingPointer, action != .pin || pinMode != nil else { return }
             marks.interaction.finishSizeEditing()

@@ -68,8 +68,9 @@ struct MainWindowView: View {
     private var page: some View {
         let glass = GlassSupport.systemSupports && model.config.appearance.liquidGlass
         return ZStack {
-            VisualEffect(material: glass ? .hudWindow : .underWindowBackground,
-                         state: .followsWindowActiveState)
+            VisualEffect(
+                material: glass ? .hudWindow : .underWindowBackground,
+                state: .followsWindowActiveState)
             Ink.page(scheme).opacity(Ink.groundWash(scheme, glass: glass))
         }
         .ignoresSafeArea()

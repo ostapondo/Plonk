@@ -37,8 +37,9 @@ struct Input<Trailing: View>: View {
             field.normalize = input.normalize
             field.onEvent = input.onEvent
             field.handlesVerticalArrows = input.handlesVerticalArrows
-            field.configure(text: input.text, title: String(localized: input.title),
-                            unit: input.unit.map { String(localized: $0) }, revision: input.revision)
+            field.configure(
+                text: input.text, title: String(localized: input.title),
+                unit: input.unit.map { String(localized: $0) }, revision: input.revision)
         }
     }
 }

@@ -2,8 +2,9 @@ import AppKit
 
 final class ScrollShotControls: NSPanel {
     init(toolbar: QuickShotToolbar, frame: CGRect, over window: QuickShotWindow) {
-        super.init(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
-                   backing: .buffered, defer: false)
+        super.init(
+            contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered, defer: false)
         setFrame(frame, display: false)
         isReleasedWhenClosed = false
         isOpaque = false

@@ -1,6 +1,7 @@
 import AppKit
 import ScreenCaptureKit
 import Testing
+
 @testable import plonk
 
 struct ShotDisplayCaptureTests {

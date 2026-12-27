@@ -20,8 +20,11 @@ import AppKit
 
 final class MouseTools {
     private let overlay = MouseOverlay()
-    private let tapFactory: (CGEventMask, CGEventTapOptions, String,
-                             @escaping EventTapHandler) -> EventTapToken?
+    private let tapFactory:
+        (
+            CGEventMask, CGEventTapOptions, String,
+            @escaping EventTapHandler
+        ) -> EventTapToken?
     private let isTrusted: () -> Bool
     private var tap: EventTapToken?
     private var spotlightToken = 0
@@ -38,10 +41,13 @@ final class MouseTools {
     var look = PointerAppearance()
 
     init(
-        tapFactory: @escaping (CGEventMask, CGEventTapOptions, String,
-                               @escaping EventTapHandler) -> EventTapToken? = {
-            EventTap(mask: $0, options: $1, name: $2, handler: $3)
-        },
+        tapFactory:
+            @escaping (
+                CGEventMask, CGEventTapOptions, String,
+                @escaping EventTapHandler
+            ) -> EventTapToken? = {
+                EventTap(mask: $0, options: $1, name: $2, handler: $3)
+            },
         isTrusted: @escaping () -> Bool = { WindowAccess.isTrusted }
     ) {
         self.tapFactory = tapFactory
@@ -61,7 +67,8 @@ final class MouseTools {
         highlightEnabled = config.highlightClicksEnabled && config.isEnabled(.mouse)
         crosshairsEnabled = config.crosshairsEnabled && config.isEnabled(.mouse)
         if tap != nil,
-           highlightEnabled != wasHighlighting || crosshairsEnabled != wasCrosshairs {
+            highlightEnabled != wasHighlighting || crosshairsEnabled != wasCrosshairs
+        {
             stop()
         }
         if highlightEnabled || crosshairsEnabled {
@@ -81,11 +88,13 @@ final class MouseTools {
         guard tap == nil, isTrusted() else { return }
         var mask: CGEventMask = 0
         if highlightEnabled {
-            mask |= (1 << CGEventType.leftMouseDown.rawValue)
+            mask |=
+                (1 << CGEventType.leftMouseDown.rawValue)
                 | (1 << CGEventType.rightMouseDown.rawValue)
         }
         if crosshairsEnabled {
-            mask |= (1 << CGEventType.mouseMoved.rawValue)
+            mask |=
+                (1 << CGEventType.mouseMoved.rawValue)
                 | (1 << CGEventType.leftMouseDragged.rawValue)
         }
 
@@ -169,7 +178,8 @@ final class MouseTools {
             let generation = tapGeneration
             DispatchQueue.main.async { [weak self] in
                 guard let self, tap != nil, highlightEnabled,
-                      tapGeneration == generation else { return }
+                    tapGeneration == generation
+                else { return }
                 overlay.pulse(at: point, right: right, look: look)
             }
         case .mouseMoved, .leftMouseDragged:
@@ -184,7 +194,8 @@ final class MouseTools {
                 guard let self else { return }
                 crosshairUpdateScheduled = false
                 guard tap != nil, crosshairsEnabled,
-                      tapGeneration == generation else { return }
+                    tapGeneration == generation
+                else { return }
                 guard let point = pendingCrosshair else { return }
                 pendingCrosshair = nil
                 lastCrosshair = point
@@ -215,7 +226,7 @@ final class MouseTools {
     }
 }
 
-private extension CGEvent {
+extension CGEvent {
     /// CG events are in top-left space; AppKit windows are in bottom-left.
-    var unflippedLocation: NSPoint { CGSpace.flip(location) }
+    fileprivate var unflippedLocation: NSPoint { CGSpace.flip(location) }
 }

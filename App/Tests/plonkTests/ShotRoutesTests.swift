@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 // The /shot routes, driven through Router the way a client reaches them. Taking
@@ -58,9 +59,12 @@ struct ShotRoutesTests {
     @Test func appCaptureReportsAWindowItCouldNotPhotograph() {
         let h = RouterHarness()
         h.router.shots.captureWindow = { _, _, done in
-            done(.failure(.captureFailed(WindowCapture.Candidate(
-                id: 7, app: "Spotify", bundleID: "com.spotify.client", title: "Premium",
-                bounds: CGRect(x: 0, y: 0, width: 800, height: 600), onScreen: false))))
+            done(
+                .failure(
+                    .captureFailed(
+                        WindowCapture.Candidate(
+                            id: 7, app: "Spotify", bundleID: "com.spotify.client", title: "Premium",
+                            bounds: CGRect(x: 0, y: 0, width: 800, height: 600), onScreen: false))))
         }
         let response = h.post("/shot/capture", ["mode": "app", "app": "Spotify"])
         #expect(response.status == 409)

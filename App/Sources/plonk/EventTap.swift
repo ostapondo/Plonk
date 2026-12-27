@@ -23,15 +23,17 @@ final class EventTap: EventTapToken {
     ) {
         self.handler = handler
         let context = Unmanaged.passUnretained(self).toOpaque()
-        guard let tap = CGEvent.tapCreate(
-            tap: .cgSessionEventTap, place: .headInsertEventTap, options: options,
-            eventsOfInterest: mask,
-            callback: { _, type, event, context in
-                guard let context else { return Unmanaged.passUnretained(event) }
-                return Unmanaged<EventTap>.fromOpaque(context).takeUnretainedValue().handle(type, event)
-            },
-            userInfo: context
-        ) else {
+        guard
+            let tap = CGEvent.tapCreate(
+                tap: .cgSessionEventTap, place: .headInsertEventTap, options: options,
+                eventsOfInterest: mask,
+                callback: { _, type, event, context in
+                    guard let context else { return Unmanaged.passUnretained(event) }
+                    return Unmanaged<EventTap>.fromOpaque(context).takeUnretainedValue().handle(type, event)
+                },
+                userInfo: context
+            )
+        else {
             NSLog("Plonk: could not create the \(name) event tap")
             return nil
         }

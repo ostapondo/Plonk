@@ -32,8 +32,10 @@ struct ScrollShotInput {
         ].first { region.contains($0) }
     }
 
-    mutating func route(_ type: CGEventType, _ event: CGEvent, progress: ScrollShotProgress,
-                        menuIsOpen: Bool) -> Route {
+    mutating func route(
+        _ type: CGEventType, _ event: CGEvent, progress: ScrollShotProgress,
+        menuIsOpen: Bool
+    ) -> Route {
         let point = event.location
         if menuIsOpen { return type == .scrollWheel ? .block : .pass }
         switch type {
@@ -41,12 +43,15 @@ struct ScrollShotInput {
             return region.contains(point) && !controls.contains(point) ? .block : .pass
         case .scrollWheel:
             let tag = event.getIntegerValueField(.eventSourceUserData)
-            if tag == Self.automaticTag || (tag == 0 && event.getIntegerValueField(.eventSourceUnixProcessID) == Self.processID) {
+            if tag == Self.automaticTag
+                || (tag == 0 && event.getIntegerValueField(.eventSourceUnixProcessID) == Self.processID)
+            {
                 return progress.canPostAutomatically ? .pass : .block
             }
             guard progress.canPassManualScroll, region.contains(point), !controls.contains(point),
-                  let wheel = NSEvent(cgEvent: event),
-                  wheel.scrollingDeltaY != 0 || wheel.scrollingDeltaX == 0 else { return .block }
+                let wheel = NSEvent(cgEvent: event),
+                wheel.scrollingDeltaY != 0 || wheel.scrollingDeltaX == 0
+            else { return .block }
             return .pass
         case .leftMouseDown:
             pressingControls = controls.contains(point)
@@ -71,8 +76,9 @@ struct ScrollShotInput {
 
     static func automaticWheel(delta: Int, at point: CGPoint, source: CGEventSource) -> CGEvent? {
         guard delta > 0,
-              let event = CGEvent(scrollWheelEvent2Source: source, units: .pixel,
-                                  wheelCount: 1, wheel1: -Int32(clamping: delta), wheel2: 0, wheel3: 0)
+            let event = CGEvent(
+                scrollWheelEvent2Source: source, units: .pixel,
+                wheelCount: 1, wheel1: -Int32(clamping: delta), wheel2: 0, wheel3: 0)
         else { return nil }
         event.location = point
         event.flags = []

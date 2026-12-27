@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 // Routes that do not touch Accessibility or the screen. Window placement and
@@ -261,15 +262,17 @@ struct RouterTests {
         _ = h.post("/agents/select", ["name": "claude-code"])
         _ = h.post("/agents/exclusive", ["on": true])
 
-        let fromOther = HTTPRequest(method: "POST", path: "/workspaces/save",
-                                    headers: ["x-plonk-agent": "cursor/1.0"],
-                                    body: ["name": "work", "items": [sampleItem]])
+        let fromOther = HTTPRequest(
+            method: "POST", path: "/workspaces/save",
+            headers: ["x-plonk-agent": "cursor/1.0"],
+            body: ["name": "work", "items": [sampleItem]])
         #expect(h.send(fromOther).status == 409)
         #expect(h.store.config.workspaces["work"] == nil)
 
-        let fromSelected = HTTPRequest(method: "POST", path: "/workspaces/save",
-                                       headers: ["x-plonk-agent": "claude-code/2.0"],
-                                       body: ["name": "work", "items": [sampleItem]])
+        let fromSelected = HTTPRequest(
+            method: "POST", path: "/workspaces/save",
+            headers: ["x-plonk-agent": "claude-code/2.0"],
+            body: ["name": "work", "items": [sampleItem]])
         #expect(h.send(fromSelected).status == 200)
         #expect(h.store.config.workspaces["work"]?.items.count == 1)
     }
@@ -280,8 +283,12 @@ struct RouterTests {
         _ = h.post("/agents/exclusive", ["on": true])
         let headers = ["x-plonk-agent": "cursor/1.0"]
         #expect(h.get("/ping", headers: headers).status == 200)
-        #expect(h.send(HTTPRequest(method: "POST", path: "/agents/hello", headers: headers,
-                                   body: ["name": "cursor"])).status == 200)
+        #expect(
+            h.send(
+                HTTPRequest(
+                    method: "POST", path: "/agents/hello", headers: headers,
+                    body: ["name": "cursor"])
+            ).status == 200)
     }
 
     /// Handing the wheel to someone else is itself guarded, or any agent could
@@ -290,13 +297,15 @@ struct RouterTests {
         let h = RouterHarness()
         _ = h.post("/agents/select", ["name": "claude-code"])
         _ = h.post("/agents/exclusive", ["on": true])
-        let steal = HTTPRequest(method: "POST", path: "/agents/select",
-                                headers: ["x-plonk-agent": "cursor/1.0"], body: ["name": "cursor"])
+        let steal = HTTPRequest(
+            method: "POST", path: "/agents/select",
+            headers: ["x-plonk-agent": "cursor/1.0"], body: ["name": "cursor"])
         #expect(h.send(steal).status == 409)
         #expect(h.store.config.selectedAgent == "claude-code")
 
-        let handOff = HTTPRequest(method: "POST", path: "/agents/select",
-                                  headers: ["x-plonk-agent": "claude-code/2.0"], body: ["name": "cursor"])
+        let handOff = HTTPRequest(
+            method: "POST", path: "/agents/select",
+            headers: ["x-plonk-agent": "claude-code/2.0"], body: ["name": "cursor"])
         #expect(h.send(handOff).status == 200)
         #expect(h.store.config.selectedAgent == "cursor")
     }
@@ -304,9 +313,10 @@ struct RouterTests {
     @Test func exclusiveModeWithoutASelectionBlocksNothing() {
         let h = RouterHarness()
         _ = h.post("/agents/exclusive", ["on": true])
-        let request = HTTPRequest(method: "POST", path: "/workspaces/save",
-                                  headers: ["x-plonk-agent": "cursor/1.0"],
-                                  body: ["name": "work", "items": [sampleItem]])
+        let request = HTTPRequest(
+            method: "POST", path: "/workspaces/save",
+            headers: ["x-plonk-agent": "cursor/1.0"],
+            body: ["name": "work", "items": [sampleItem]])
         #expect(h.send(request).status == 200)
     }
 
@@ -368,9 +378,10 @@ struct RouterTests {
         let h = RouterHarness()
         _ = h.post("/agents/select", ["name": "claude-code"])
         _ = h.post("/agents/exclusive", ["on": true])
-        let ask = HTTPRequest(method: "POST", path: "/agents/ask",
-                              headers: ["x-plonk-agent": "cursor/1.0"],
-                              body: ["prompt": "move everything to screen 2"])
+        let ask = HTTPRequest(
+            method: "POST", path: "/agents/ask",
+            headers: ["x-plonk-agent": "cursor/1.0"],
+            body: ["prompt": "move everything to screen 2"])
         #expect(h.send(ask).status == 409)
     }
 

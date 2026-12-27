@@ -1,5 +1,6 @@
 import CoreGraphics
 import Testing
+
 @testable import plonk
 
 struct LineAngleSnapTests {
@@ -23,8 +24,10 @@ struct LineAngleSnapTests {
     func tiesRoundAwayFromZeroWithoutMovingNearbyAngles(step: Int, sign: CGFloat) throws {
         let boundary = CGFloat(step) * 15 + 7.5
         let lower = CGFloat(step) * 15
-        for (angle, expectedAngle) in [(boundary - 1e-8, lower), (boundary, lower + 15),
-                                       (boundary + 1e-8, lower + 15)] {
+        for (angle, expectedAngle) in [
+            (boundary - 1e-8, lower), (boundary, lower + 15),
+            (boundary + 1e-8, lower + 15),
+        ] {
             var interaction = beginLine()
             interaction.end(at: point(at: sign * angle), constrainedIn: imageSize)
             let end = try #require(interaction.annotations.first?.points.last)
@@ -110,7 +113,8 @@ struct LineAngleSnapTests {
     private func point(at degrees: CGFloat) -> CGPoint {
         let angle = degrees * .pi / 180
         let length: CGFloat = 125
-        return CGPoint(x: start.x + length * cos(angle) / imageSize.width,
-                       y: start.y + length * sin(angle) / imageSize.height)
+        return CGPoint(
+            x: start.x + length * cos(angle) / imageSize.width,
+            y: start.y + length * sin(angle) / imageSize.height)
     }
 }

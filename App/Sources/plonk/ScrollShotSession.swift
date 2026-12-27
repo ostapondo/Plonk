@@ -25,15 +25,18 @@ final class ScrollShotSession {
     var onRestoreSelection: (() -> Void)?
     var onFinish: ((CGImage, QuickShotOutput) -> Void)?
 
-    init(frame: CGRect, source: CGRect, sourceOnDesktop: CGRect, safeArea: CGRect, region: CGRect,
-         defaultMode: ShotScrollMode) {
+    init(
+        frame: CGRect, source: CGRect, sourceOnDesktop: CGRect, safeArea: CGRect, region: CGRect,
+        defaultMode: ShotScrollMode
+    ) {
         self.region = region
         self.source = source
         progress = ScrollShotProgress(defaultMode: defaultMode)
         let view = ScrollShotView(frame: frame, selection: source, safeArea: safeArea)
         self.view = view
-        let controlsFrame = view.toolbarFrame.offsetBy(dx: sourceOnDesktop.minX - source.minX,
-                                                       dy: sourceOnDesktop.minY - source.minY)
+        let controlsFrame = view.toolbarFrame.offsetBy(
+            dx: sourceOnDesktop.minX - source.minX,
+            dy: sourceOnDesktop.minY - source.minY)
         input = ScrollShotInput(region: sourceOnDesktop, controls: controlsFrame)
         view.onAction = { [weak self] in self?.perform($0) }
         view.onSelectMode = { [weak self] in self?.selectMode($0) }
@@ -62,7 +65,8 @@ final class ScrollShotSession {
         let source = self.source
         capture = Task { [weak self] in
             _ = try? await ScrollShotCapture.run(displayID: displayID, source: source, pixels: pixels) {
-                [weak self] frameTime in self?.checkFrame(at: frameTime)
+                [weak self] frameTime in
+                self?.checkFrame(at: frameTime)
             } onFrame: { [weak self] update, snapshot, preview, frameTime, check in
                 self?.receive(update, snapshot: snapshot, preview: preview, frameTime: frameTime, check: check) ?? .stop
             }
@@ -77,8 +81,9 @@ final class ScrollShotSession {
 
     func handleKey(_ event: NSEvent) -> Bool {
         guard !closed, !view.isModeMenuOpen else { return false }
-        let command = ShotKeyCommand(keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
-                                     flags: event.modifierFlags, repeating: event.isARepeat)
+        let command = ShotKeyCommand(
+            keyCode: Int(event.keyCode), characters: event.charactersIgnoringModifiers,
+            flags: event.modifierFlags, repeating: event.isARepeat)
         switch command {
         case .cancel: perform(.cancel)
         case .copy: perform(.output(.copy))
@@ -114,14 +119,17 @@ final class ScrollShotSession {
         var observation: ScrollShotAutoCycle.Observation?
         if progress.mode == .automatic {
             guard automaticCycle?.hasTimedOut(at: mach_absolute_time()) == false,
-                  let check = automaticCycle?.observe(displayTime: frameTime) else { return nil }
+                let check = automaticCycle?.observe(displayTime: frameTime)
+            else { return nil }
             observation = check
         }
         return .init(revision: frameValidAfter, requiresReference: progress.requiresReference, automatic: observation)
     }
 
-    private func receive(_ update: ScrollShotStitcher.Update, snapshot: ScrollShotImage?, preview: CGImage?,
-                         frameTime: UInt64, check: ScrollShotCapture.Check) -> ScrollShotCapture.Disposition {
+    private func receive(
+        _ update: ScrollShotStitcher.Update, snapshot: ScrollShotImage?, preview: CGImage?,
+        frameTime: UInt64, check: ScrollShotCapture.Check
+    ) -> ScrollShotCapture.Disposition {
         guard !closed, progress.isCapturing else { return .stop }
         guard check.revision == frameValidAfter, check.requiresReference == progress.requiresReference else {
             return .discard
@@ -134,14 +142,17 @@ final class ScrollShotSession {
         let stop = progress.receive(update, observation: check.automatic, end: end)
         if let stop { HUD.shared.show(stop == .stalled ? .shotScrollStalled : .shotScrollRecoveryNeeded) }
         if let observation = check.automatic {
-            Self.log.debug("frame=\(frameTime) points=\(observation.points) result=\(String(describing: update), privacy: .public)")
+            Self.log.debug(
+                "frame=\(frameTime) points=\(observation.points) result=\(String(describing: update), privacy: .public)"
+            )
             if let stop {
                 Self.log.debug("stop=\(stop.rawValue, privacy: .public)")
             } else if progress.phase == .limit {
                 Self.log.debug("stop=imageLimit")
             } else {
-                automaticCycle?.resolve(retry: progress.phase == .retrying, displayTime: frameTime,
-                                        now: mach_absolute_time())
+                automaticCycle?.resolve(
+                    retry: progress.phase == .retrying, displayTime: frameTime,
+                    now: mach_absolute_time())
             }
         }
         if let snapshot {
@@ -249,8 +260,9 @@ final class ScrollShotSession {
 
     private func startAutomatic() {
         guard let wheelSource = ScrollShotInput.makeAutomaticWheelSource(), let point = input.automaticPoint,
-              let target = CGWindowID(exactly: windowNumber(at: point)),
-              WindowServer.screenshotWindows().contains(where: { $0.id == target }) else {
+            let target = CGWindowID(exactly: windowNumber(at: point)),
+            WindowServer.screenshotWindows().contains(where: { $0.id == target })
+        else {
             automaticTargetLeft()
             return
         }
@@ -276,7 +288,7 @@ final class ScrollShotSession {
             return
         }
         guard progress.canPostAutomatically, let points = automaticCycle?.nextDelta(),
-              let event = ScrollShotInput.automaticWheel(delta: points, at: target.point, source: target.wheelSource)
+            let event = ScrollShotInput.automaticWheel(delta: points, at: target.point, source: target.wheelSource)
         else { return }
         event.post(tap: .cgSessionEventTap)
         automaticCycle?.didPost(points, at: mach_absolute_time())

@@ -24,7 +24,8 @@ extension Router {
         }
         // Editing an existing workspace keeps its launch behavior unless the
         // request says otherwise.
-        let moveExisting = (body["move_existing"] as? Bool)
+        let moveExisting =
+            (body["move_existing"] as? Bool)
             ?? store.config.workspaces[name]?.moveExisting ?? true
         store.update { $0.workspaces[name] = Workspace(items: items, moveExisting: moveExisting) }
         return .ok(["ok": true, "saved": name, "items": items.count, "apps": Workspace(items: items).apps])
@@ -57,11 +58,12 @@ extension Router {
             return
         }
         launchWorkspace(name, workspace, screen) { results in
-            respond(.ok([
-                "ok": results.allSatisfy { $0["ok"] as? Bool == true },
-                "workspace": name,
-                "results": results,
-            ]))
+            respond(
+                .ok([
+                    "ok": results.allSatisfy { $0["ok"] as? Bool == true },
+                    "workspace": name,
+                    "results": results,
+                ]))
         }
     }
 
@@ -100,8 +102,9 @@ extension Router {
     /// Everything on screen, as a workspace.
     func snapshotWorkspace() -> [WorkspaceItem] {
         windows.windowSnapshots().compactMap { snapshot in
-            WorkspaceItem(window: snapshot,
-                          screenUUID: ScreenIdentity.uuid(forIndex: snapshot.screen))
+            WorkspaceItem(
+                window: snapshot,
+                screenUUID: ScreenIdentity.uuid(forIndex: snapshot.screen))
         }
     }
 }

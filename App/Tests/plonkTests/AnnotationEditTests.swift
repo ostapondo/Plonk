@@ -1,5 +1,6 @@
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 struct AnnotationEditTests {
@@ -74,7 +75,8 @@ struct AnnotationEditTests {
         interaction.begin(.rectangle, at: start, color: 0, width: 0.01)
         interaction.end(at: CGPoint(x: 0.625, y: 0.625))
         let original = try #require(interaction.selectedMark)
-        #expect(interaction.beginEdit(at: point(movesMaxEdge ? 250 : 100), size: viewport.size, viewport: viewport) == true)
+        #expect(
+            interaction.beginEdit(at: point(movesMaxEdge ? 250 : 100), size: viewport.size, viewport: viewport) == true)
 
         interaction.drag(to: dragPoint(movesMaxEdge ? 100 : 250))
         let atAnchor = try #require(interaction.live?.boundingRect(in: viewport.size))
@@ -82,13 +84,17 @@ struct AnnotationEditTests {
 
         let cross = dragPoint(movesMaxEdge ? 50 : 300)
         let lowerEdge = movesMaxEdge ? 50.0 : 250.0
-        let crossedRect = vertical ? CGRect(x: 100, y: lowerEdge, width: 150, height: 50)
+        let crossedRect =
+            vertical
+            ? CGRect(x: 100, y: lowerEdge, width: 150, height: 50)
             : CGRect(x: lowerEdge, y: 100, width: 50, height: 150)
         interaction.drag(to: cross)
         #expect(interaction.live?.boundingRect(in: viewport.size) == crossedRect)
         interaction.drag(to: dragPoint(175))
         let returnedEdge = movesMaxEdge ? 100.0 : 175.0
-        let returnedRect = vertical ? CGRect(x: 100, y: returnedEdge, width: 150, height: 75)
+        let returnedRect =
+            vertical
+            ? CGRect(x: 100, y: returnedEdge, width: 150, height: 75)
             : CGRect(x: returnedEdge, y: 100, width: 75, height: 150)
         #expect(interaction.live?.boundingRect(in: viewport.size) == returnedRect)
         interaction.end(at: cross)
@@ -222,7 +228,8 @@ struct AnnotationEditTests {
         let ellipse = try #require(interaction.selectedMark)
         let controls = ShapeControls(ellipse, size: view, viewport: pixels)
         let overlap = try #require((80...92).map { CGPoint(x: $0, y: 32) }.first(where: controls.containsOutline))
-        #expect(interaction.hitTest.hit(at: overlap, size: view, viewport: pixels)?.mark == interaction.annotations.first)
+        #expect(
+            interaction.hitTest.hit(at: overlap, size: view, viewport: pixels)?.mark == interaction.annotations.first)
         #expect(interaction.beginEdit(at: overlap, size: view, viewport: pixels) == true)
         interaction.end(at: CGPoint(x: overlap.x / view.width, y: 0.375))
         #expect(interaction.annotations.first?.points == [CGPoint(x: 0.25, y: 0.375), CGPoint(x: 0.5, y: 0.375)])

@@ -8,8 +8,9 @@ extension AppDelegate {
     /// One place decides what Plonk will not touch, and everything that moves
     /// a window on its own asks it.
     func isExcluded(_ app: NSRunningApplication) -> Bool {
-        AppExclusions.matches(name: app.localizedName ?? "", bundleID: app.bundleIdentifier,
-                              patterns: store.config.excludedApps)
+        AppExclusions.matches(
+            name: app.localizedName ?? "", bundleID: app.bundleIdentifier,
+            patterns: store.config.excludedApps)
     }
 
     /// The same check as a closure, for the managers that hold one.
@@ -79,8 +80,10 @@ extension AppDelegate {
             // The dozen things people say most run here, with no agent, no
             // round trip and no network. Everything else takes the long road.
             if store.config.voiceLocalCommands,
-               let command = VoiceCommand.parse(text, workspaces: model.workspaceNames,
-                                                zoneNames: frontZoneNames) {
+                let command = VoiceCommand.parse(
+                    text, workspaces: model.workspaceNames,
+                    zoneNames: frontZoneNames)
+            {
                 run(command)
                 HUD.shared.show(.hudRan(String(localized: command.announcement)))
                 return

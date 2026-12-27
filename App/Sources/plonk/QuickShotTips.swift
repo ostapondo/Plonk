@@ -42,8 +42,9 @@ final class QuickShotTips: NSView {
         let titles = tips.map { String(localized: $0) }
         lines = titles.map { NSAttributedString(string: $0, attributes: Self.textStyle) }
         let width = lines.map { ceil($0.size().width) }.max() ?? 0
-        let size = CGSize(width: width + 2 * Self.padding,
-                          height: CGFloat(lines.count) * Self.lineHeight + 2 * Self.padding)
+        let size = CGSize(
+            width: width + 2 * Self.padding,
+            height: CGFloat(lines.count) * Self.lineHeight + 2 * Self.padding)
         frame = CGRect(origin: CGPoint(x: frame.minX, y: bottom - size.height), size: size)
         setAccessibilityLabel(titles.joined(separator: "\n"))
         needsDisplay = true

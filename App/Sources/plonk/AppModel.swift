@@ -219,10 +219,11 @@ extension AppModel {
     }
 
     var gettingStarted: GettingStarted {
-        GettingStarted(accessibilityGranted: accessibilityGranted,
-                       screenRecordingGranted: screenRecordingGranted,
-                       snapped: config.sawFirstSnap,
-                       agentConnected: config.sawFirstAgent)
+        GettingStarted(
+            accessibilityGranted: accessibilityGranted,
+            screenRecordingGranted: screenRecordingGranted,
+            snapped: config.sawFirstSnap,
+            agentConnected: config.sawFirstAgent)
     }
 
     /// The set a screen is on: the default set when nothing was assigned, and
@@ -280,8 +281,10 @@ extension AppModel {
 
     /// State a manager or macOS owns rather than the config, written through
     /// the command that owns it: the keep-awake session, the login item.
-    func binding<Value>(_ keyPath: KeyPath<AppModel, Value>,
-                        set: @escaping (AppActions, Value) -> Void) -> Binding<Value> {
+    func binding<Value>(
+        _ keyPath: KeyPath<AppModel, Value>,
+        set: @escaping (AppActions, Value) -> Void
+    ) -> Binding<Value> {
         Binding(
             get: { self[keyPath: keyPath] },
             set: { [weak self] value in

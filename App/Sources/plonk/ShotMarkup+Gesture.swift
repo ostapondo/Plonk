@@ -1,22 +1,29 @@
 import AppKit
 
 extension ShotMarkup {
-    private func hit(at point: CGPoint, in viewport: AnnotationViewport, tool: Annotation.Kind?,
-                     allowsDrawing: Bool) -> AnnotationHitTest.Hit? {
+    private func hit(
+        at point: CGPoint, in viewport: AnnotationViewport, tool: Annotation.Kind?,
+        allowsDrawing: Bool
+    ) -> AnnotationHitTest.Hit? {
         guard let local = viewport.localPoint(point) else { return nil }
-        return interaction.hitTest.hit(at: local, size: viewport.imageFrame.size, viewport: viewport.pixelViewport,
-                                       allowsText: tool == .text || (tool == .stepNumber && allowsDrawing),
-                                       drawing: tool != nil)
+        return interaction.hitTest.hit(
+            at: local, size: viewport.imageFrame.size, viewport: viewport.pixelViewport,
+            allowsText: tool == .text || (tool == .stepNumber && allowsDrawing),
+            drawing: tool != nil)
     }
 
-    func editCursor(at point: CGPoint, in viewport: AnnotationViewport, tool: Annotation.Kind? = nil,
-                    allowsDrawing: Bool = true) -> NSCursor? {
+    func editCursor(
+        at point: CGPoint, in viewport: AnnotationViewport, tool: Annotation.Kind? = nil,
+        allowsDrawing: Bool = true
+    ) -> NSCursor? {
         hit(at: point, in: viewport, tool: tool, allowsDrawing: allowsDrawing)?.target.cursor()
     }
 
     @discardableResult
-    func beginGesture(at point: CGPoint, clicks: Int, in viewport: AnnotationViewport, session: ShotAnnotationState,
-                      captureWidth: CGFloat, allowsDrawing: Bool = true) -> Bool {
+    func beginGesture(
+        at point: CGPoint, clicks: Int, in viewport: AnnotationViewport, session: ShotAnnotationState,
+        captureWidth: CGFloat, allowsDrawing: Bool = true
+    ) -> Bool {
         guard !isTrackingGesture else { return true }
         guard viewport.clip.contains(point) else {
             deselect()
@@ -44,19 +51,27 @@ extension ShotMarkup {
             interaction.select(nil)
             mode = placement(onlyOnClick: false)
         case .text:
-            return clickText(at: point, count: clicks, image: image, clip: viewport.clip,
-                             captureWidth: captureWidth, session: session)
+            return clickText(
+                at: point, count: clicks, image: image, clip: viewport.clip,
+                captureWidth: captureWidth, session: session)
         case .draw, .unhandled:
             interaction.select(nil)
             if clicks >= 2, session.tool != .text,
-               clickText(at: point, count: clicks, image: image, clip: viewport.clip,
-                         captureWidth: captureWidth, session: session) { return true }
+                clickText(
+                    at: point, count: clicks, image: image, clip: viewport.clip,
+                    captureWidth: captureWidth, session: session)
+            {
+                return true
+            }
             guard case .draw = action,
-                  session.beginMark(in: &interaction, at: viewport.unitPoint(point), viewWidth: image.width,
-                                    pixelWidth: viewport.pixelViewport.width) else { return false }
+                session.beginMark(
+                    in: &interaction, at: viewport.unitPoint(point), viewWidth: image.width,
+                    pixelWidth: viewport.pixelViewport.width)
+            else { return false }
             mode = .mark
         }
-        gesture = AnnotationGesture(start: point, viewport: viewport, session: session, captureWidth: captureWidth, mode: mode)
+        gesture = AnnotationGesture(
+            start: point, viewport: viewport, session: session, captureWidth: captureWidth, mode: mode)
         return true
     }
 
@@ -88,8 +103,9 @@ extension ShotMarkup {
         let click = !gesture.moved && nearStart
         if case .placeStep(let color, let diameter, let onlyOnClick) = gesture.mode, !onlyOnClick || click {
             interaction.cancel()
-            let step = interaction.placeStep(at: viewport.unitPoint(gesture.start), color: color,
-                                             captureWidth: gesture.captureWidth, diameter: diameter)
+            let step = interaction.placeStep(
+                at: viewport.unitPoint(gesture.start), color: color,
+                captureWidth: gesture.captureWidth, diameter: diameter)
             beginText(step, caretAt: nil)
             markupChanged()
             return
@@ -97,14 +113,17 @@ extension ShotMarkup {
         guard let mark = interaction.live else { return }
         let editing = interaction.dragTarget != nil
         if click, !editing || (clicks >= 2 && selectedText != nil),
-           clickText(at: gesture.start, count: clicks, image: viewport.imageFrame, clip: viewport.clip,
-                     captureWidth: gesture.captureWidth, session: gesture.session) {
+            clickText(
+                at: gesture.start, count: clicks, image: viewport.imageFrame, clip: viewport.clip,
+                captureWidth: gesture.captureWidth, session: gesture.session)
+        {
             interaction.cancel()
             return
         }
         let freehand = !editing && gesture.moved && mark.kind.tracksEveryPoint
         let release = nearStart && !freehand ? gesture.start : point
-        interaction.end(at: viewport.unitPoint(release), constrainedIn: shift ? viewport.pixelViewport.size : nil,
-                        mosaicSource: mosaicSource, mosaicClip: mosaicClip)
+        interaction.end(
+            at: viewport.unitPoint(release), constrainedIn: shift ? viewport.pixelViewport.size : nil,
+            mosaicSource: mosaicSource, mosaicClip: mosaicClip)
     }
 }

@@ -58,8 +58,10 @@ enum TextExtractor {
     /// Recognizes text off the main queue and calls back on it. Accurate
     /// recognition of a retina screen takes long enough to be felt, and route
     /// handlers run on the main queue.
-    static func recognize(in image: NSImage, languages: [String] = [],
-                          completion: @escaping (Result<[Line], Error>) -> Void) {
+    static func recognize(
+        in image: NSImage, languages: [String] = [],
+        completion: @escaping (Result<[Line], Error>) -> Void
+    ) {
         guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
             completion(.failure(Failure.notAnImage))
             return
@@ -89,9 +91,10 @@ enum TextExtractor {
             guard let candidate = observation.topCandidates(1).first else { return nil }
             let text = candidate.string.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { return nil }
-            return Line(text: text,
-                        box: topLeft(observation.boundingBox),
-                        confidence: Double(candidate.confidence))
+            return Line(
+                text: text,
+                box: topLeft(observation.boundingBox),
+                confidence: Double(candidate.confidence))
         }
     }
 
@@ -125,7 +128,8 @@ enum TextExtractor {
             }
             rows[rows.count - 1].append(line)
         }
-        return rows
+        return
+            rows
             .flatMap { $0.sorted { $0.box.x < $1.box.x } }
             .map(\.text)
             .joined(separator: "\n")

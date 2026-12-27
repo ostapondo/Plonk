@@ -27,10 +27,12 @@ struct FullscreenZoneEditorView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             Color.black.opacity(0.35).ignoresSafeArea()
-            ZoneCanvas(zones: draft, editable: true, fullscreen: true, selected: selected,
-                       gap: ownGap ? gapEdit.preview : model.config.zoneGap) { draft = $0 }
-                .ignoresSafeArea()
-                .onChange(of: draft.count) { _ in editingName = nil }
+            ZoneCanvas(
+                zones: draft, editable: true, fullscreen: true, selected: selected,
+                gap: ownGap ? gapEdit.preview : model.config.zoneGap
+            ) { draft = $0 }
+            .ignoresSafeArea()
+            .onChange(of: draft.count) { _ in editingName = nil }
             // Sits behind the panel and takes nothing but keys, so the mouse
             // still reaches the canvas.
             ZoneKeyCatcher { handle($0) }
@@ -162,8 +164,10 @@ struct FullscreenZoneEditorView: View {
                 return
             }
             let step = ZoneGeometry.grid
-            if let next = ZoneGeometry.adjust(draft, at: index, dx: dx * step, dy: dy * step,
-                                              resizing: resizing) {
+            if let next = ZoneGeometry.adjust(
+                draft, at: index, dx: dx * step, dy: dy * step,
+                resizing: resizing)
+            {
                 draft = next
             }
         case .split(let vertical):

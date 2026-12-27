@@ -1,8 +1,10 @@
 import SwiftUI
 
 enum ShotHighlightMask {
-    static func drawRegions(from annotations: [Annotation], in context: GraphicsContext,
-                            canvasSize: CGSize, clippedTo bounds: CGRect) {
+    static func drawRegions(
+        from annotations: [Annotation], in context: GraphicsContext,
+        canvasSize: CGSize, clippedTo bounds: CGRect
+    ) {
         let regions = annotations.filter { $0.kind == .regionHighlight }
             .map { $0.boundingRect(in: canvasSize).intersection(bounds) }
             .filter { !$0.isEmpty }

@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
+
 @testable import plonk
 
 // The ruler's one piece of real logic: given pixels, where does the thing under
@@ -9,14 +10,18 @@ import Testing
 
 /// A grid of `width` × `height` filled with `background`, with `boxes` painted
 /// on top. Colours are grey levels, which is all these tests need.
-private func grid(_ width: Int, _ height: Int, background: UInt8,
-                  boxes: [(rect: (x: Int, y: Int, w: Int, h: Int), grey: UInt8)] = []) -> PixelGrid {
+private func grid(
+    _ width: Int, _ height: Int, background: UInt8,
+    boxes: [(rect: (x: Int, y: Int, w: Int, h: Int), grey: UInt8)] = []
+) -> PixelGrid {
     var bytes = [UInt8](repeating: 255, count: width * height * 4)
     for y in 0..<height {
         for x in 0..<width {
             var grey = background
-            for box in boxes where x >= box.rect.x && x < box.rect.x + box.rect.w
-                && y >= box.rect.y && y < box.rect.y + box.rect.h {
+            for box in boxes
+            where x >= box.rect.x && x < box.rect.x + box.rect.w
+                && y >= box.rect.y && y < box.rect.y + box.rect.h
+            {
                 grey = box.grey
             }
             let offset = (y * width + x) * 4
@@ -25,8 +30,9 @@ private func grid(_ width: Int, _ height: Int, background: UInt8,
             bytes[offset + 2] = grey
         }
     }
-    return PixelGrid(width: width, height: height, bytesPerRow: width * 4,
-                     bytesPerPixel: 4, data: Data(bytes))
+    return PixelGrid(
+        width: width, height: height, bytesPerRow: width * 4,
+        bytesPerPixel: 4, data: Data(bytes))
 }
 
 struct EdgeDetectorTests {
@@ -88,8 +94,9 @@ struct EdgeDetectorTests {
                 bytes[offset + 2] = grey
             }
         }
-        let picture = PixelGrid(width: 60, height: 4, bytesPerRow: 60 * 4,
-                                bytesPerPixel: 4, data: Data(bytes))
+        let picture = PixelGrid(
+            width: 60, height: 4, bytesPerRow: 60 * 4,
+            bytesPerPixel: 4, data: Data(bytes))
         let found = EdgeDetector.spans(in: picture, at: CGPoint(x: 5, y: 2), tolerance: 30)
         #expect(found?.minX == 0)
         #expect(found?.maxX == 31)
@@ -112,8 +119,9 @@ struct EdgeDetectorTests {
                 bytes[offset + 2] = grey
             }
         }
-        let picture = PixelGrid(width: 40, height: 3, bytesPerRow: 40 * 4,
-                                bytesPerPixel: 4, data: Data(bytes))
+        let picture = PixelGrid(
+            width: 40, height: 3, bytesPerRow: 40 * 4,
+            bytesPerPixel: 4, data: Data(bytes))
         let found = EdgeDetector.spans(in: picture, at: CGPoint(x: 20, y: 1), tolerance: 10)
         #expect(found?.width == 40)
     }

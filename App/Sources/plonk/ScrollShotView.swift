@@ -17,10 +17,11 @@ final class ScrollShotView: NSView {
         self.selection = selection
         self.safeArea = safeArea
         super.init(frame: frame)
-        let shade = NSHostingView(rootView: Canvas { context, size in
-            QuickShotBackdrop(selection: selection, handles: false)
-                .draw(in: context, bounds: CGRect(origin: .zero, size: size))
-        })
+        let shade = NSHostingView(
+            rootView: Canvas { context, size in
+                QuickShotBackdrop(selection: selection, handles: false)
+                    .draw(in: context, bounds: CGRect(origin: .zero, size: size))
+            })
         shade.frame = bounds
         addSubview(shade)
         preview.imageScaling = .scaleProportionallyUpOrDown
@@ -29,8 +30,9 @@ final class ScrollShotView: NSView {
 
         let dimensions = QuickShotDimensions(fixedSize: selection.size)
         let barSize = toolbar.fittedSize(availableWidth: safeArea.width - 2 * QuickShotLayout.controlInset)
-        let placement = QuickShotLayout.place(dimensions: dimensions.frame.size, toolbar: barSize, selection: selection,
-                                              area: safeArea, trailingToolbar: true)
+        let placement = QuickShotLayout.place(
+            dimensions: dimensions.frame.size, toolbar: barSize, selection: selection,
+            area: safeArea, trailingToolbar: true)
         dimensions.frame = placement.dimensions
         addSubview(dimensions)
         toolbarFrame = placement.toolbar
@@ -57,7 +59,8 @@ final class ScrollShotView: NSView {
         let menu = NSMenu()
         menu.autoenablesItems = false
         for mode in ShotScrollMode.allCases {
-            let item = NSMenuItem(title: String(localized: mode.title), action: #selector(selectMode(_:)), keyEquivalent: "")
+            let item = NSMenuItem(
+                title: String(localized: mode.title), action: #selector(selectMode(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = mode.rawValue
             item.state = mode == progress.mode ? .on : .off
@@ -73,8 +76,9 @@ final class ScrollShotView: NSView {
     }
 
     func updatePreview(_ image: CGImage, size: CGSize) {
-        preview.frame = ScrollShotLayout.preview(image: size, selection: selection, area: safeArea,
-                                               avoiding: toolbarFrame)
+        preview.frame = ScrollShotLayout.preview(
+            image: size, selection: selection, area: safeArea,
+            avoiding: toolbarFrame)
         preview.image = NSImage(cgImage: image, size: size)
     }
 

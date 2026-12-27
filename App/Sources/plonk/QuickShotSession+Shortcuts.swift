@@ -6,10 +6,13 @@ extension QuickShotSession {
             return scrolling.handleKey(event)
         }
         // Typing in another Plonk window, such as a Settings field or the Save As sheet, stays there.
-        if let typed = event.window, !windows.contains(where: { $0 === typed }), typed.firstResponder is NSTextView { return false }
-        let recipient = event.window.flatMap { target in
-            windows.first { $0 === target || $0.attachedSheet === target }
-        } ?? windows.first(where: { $0.isKeyWindow || $0.attachedSheet?.isKeyWindow == true })
+        if let typed = event.window, !windows.contains(where: { $0 === typed }), typed.firstResponder is NSTextView {
+            return false
+        }
+        let recipient =
+            event.window.flatMap { target in
+                windows.first { $0 === target || $0.attachedSheet === target }
+            } ?? windows.first(where: { $0.isKeyWindow || $0.attachedSheet?.isKeyWindow == true })
             ?? windows.first(where: \.canvas.hasSelection) ?? windowUnderPointer ?? windows.first
         guard let window = recipient, let command = window.shortcut(for: event) else { return false }
         if (delivery.isPinPending || windowCapture != nil || extending) && command != .cancel { return true }
@@ -24,7 +27,8 @@ extension QuickShotSession {
         case .restoreRegion:
             // Only from an empty start, as the hint offers it: never over a selection.
             guard selectionMode.keepsRegion, isWaitingForSelection, NSEvent.pressedMouseButtons & 1 == 0,
-                  let target = windows.first(where: { $0.restorableRegion != nil }) else { break }
+                let target = windows.first(where: { $0.restorableRegion != nil })
+            else { break }
             target.canvas.select(target.restorableRegion)
             guard onClose != nil else { break }
             target.focusCanvas()

@@ -14,8 +14,9 @@ struct PinnedShotGeometry {
         }
 
         init(pointer: CGPoint, in frame: CGRect) {
-            self.init(x: ((pointer.x - frame.minX) / frame.width).clamped(to: 0...1),
-                      y: ((pointer.y - frame.minY) / frame.height).clamped(to: 0...1))
+            self.init(
+                x: ((pointer.x - frame.minX) / frame.width).clamped(to: 0...1),
+                y: ((pointer.y - frame.minY) / frame.height).clamped(to: 0...1))
         }
     }
 
@@ -47,8 +48,9 @@ struct PinnedShotGeometry {
         let size = CGSize(width: originalSize.width * scale, height: originalSize.height * scale)
         let maxX = max(workArea.minX, workArea.maxX - size.width)
         let maxY = max(workArea.minY, workArea.maxY - size.height)
-        let origin = CGPoint(x: (point.x - size.width * anchor.x).clamped(to: workArea.minX...maxX),
-                             y: (point.y - size.height * anchor.y).clamped(to: workArea.minY...maxY))
+        let origin = CGPoint(
+            x: (point.x - size.width * anchor.x).clamped(to: workArea.minX...maxX),
+            y: (point.y - size.height * anchor.y).clamped(to: workArea.minY...maxY))
         return Placement(frame: CGRect(origin: origin, size: size), percent: percent)
     }
 

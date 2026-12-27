@@ -34,10 +34,11 @@ final class WindowCommands {
     /// The frontmost window, unless its app is excluded or there is none.
     private func focused() -> (app: NSRunningApplication, window: AXUIElement, frame: CGRect)? {
         guard windows.isTrusted,
-              let app = NSWorkspace.shared.frontmostApplication,
-              isExcluded?(app) != true,
-              let window = windows.focusedWindow(of: app),
-              let frame = windows.frame(ofWindow: window) else { return nil }
+            let app = NSWorkspace.shared.frontmostApplication,
+            isExcluded?(app) != true,
+            let window = windows.focusedWindow(of: app),
+            let frame = windows.frame(ofWindow: window)
+        else { return nil }
         return (app, window, frame)
     }
 
@@ -77,11 +78,13 @@ final class WindowCommands {
         let destination = order[(position + (next ? 1 : order.count - 1)) % order.count]
         let zones = zonesForScreen?(destination) ?? []
         if let placed = memory.placement(of: target.window),
-           placed.screenUUID == ScreenIdentity.uuid(forIndex: current),
-           let zone = placed.zoneIndex, zones.indices.contains(zone) {
+            placed.screenUUID == ScreenIdentity.uuid(forIndex: current),
+            let zone = placed.zoneIndex, zones.indices.contains(zone)
+        {
             remember(target, frac: zones[zone].frac, screen: destination, zoneIndex: zone)
-            windows.apply(frac: zones[zone].frac, toWindow: target.window, screenIndex: destination,
-                          gap: zoneGap?(destination) ?? 0)
+            windows.apply(
+                frac: zones[zone].frac, toWindow: target.window, screenIndex: destination,
+                gap: zoneGap?(destination) ?? 0)
             return
         }
         guard let share = windows.fraction(ofWindow: target.window) else { return }
@@ -98,12 +101,14 @@ final class WindowCommands {
         guard screens.indices.contains(screen) else { return }
         let visible = screens[screen].visible
         guard visible.width > 0, visible.height > 0 else { return }
-        let rect = WindowSizing.resized(target.frame, by: larger ? WindowSizing.step : -WindowSizing.step,
-                                        within: visible)
+        let rect = WindowSizing.resized(
+            target.frame, by: larger ? WindowSizing.step : -WindowSizing.step,
+            within: visible)
         guard rect != target.frame else { return }
-        let frac = FracRect(Double((rect.minX - visible.minX) / visible.width),
-                            Double((rect.minY - visible.minY) / visible.height),
-                            Double(rect.width / visible.width), Double(rect.height / visible.height))
+        let frac = FracRect(
+            Double((rect.minX - visible.minX) / visible.width),
+            Double((rect.minY - visible.minY) / visible.height),
+            Double(rect.width / visible.width), Double(rect.height / visible.height))
         remember(target, frac: frac, screen: screen)
         windows.restore(frame: rect, toWindow: target.window)
     }
@@ -156,13 +161,17 @@ final class WindowCommands {
         // Overlapping zones resolve the same way a drop does — smallest wins —
         // and a screen with no zones counts as one, which turns this into
         // "next window over here". Still the useful move.
-        let zone = zones
+        let zone =
+            zones
             .filter { ZoneGeometry.frame(for: $0.frac, in: visible).contains(target.frame.center) }
             .min { $0.w * $0.h < $1.w * $1.h }
             .map { ZoneGeometry.frame(for: $0.frac, in: visible) } ?? visible
 
-        guard let next = WindowNavigator.nextInZone(after: current, candidates: all.map(\.frame),
-                                                    zone: zone, backwards: backwards) else {
+        guard
+            let next = WindowNavigator.nextInZone(
+                after: current, candidates: all.map(\.frame),
+                zone: zone, backwards: backwards)
+        else {
             announce?(String(localized: .hudNothingElseInZone))
             return
         }
@@ -173,8 +182,11 @@ final class WindowCommands {
     func moveFocus(_ direction: WindowNavigator.Direction) {
         guard let target = focused() else { return }
         let all = windows.allWindows().filter { !CFEqual($0.window, target.window) }
-        guard let index = WindowNavigator.target(from: target.frame, candidates: all.map(\.frame),
-                                                 direction: direction) else { return }
+        guard
+            let index = WindowNavigator.target(
+                from: target.frame, candidates: all.map(\.frame),
+                direction: direction)
+        else { return }
         windows.focus(all[index].window, of: all[index].app)
     }
 
@@ -187,10 +199,12 @@ final class WindowCommands {
     func restorePlacements(except handled: Set<WindowKey> = []) {
         for placement in memory.placements {
             guard !handled.contains(WindowKey(element: placement.window)),
-                  let uuid = placement.screenUUID, let index = ScreenIdentity.index(forUUID: uuid),
-                  mayTouch(placement.window) else { continue }
-            windows.apply(frac: placement.frac, toWindow: placement.window, screenIndex: index,
-                          gap: zoneGap?(index) ?? 0)
+                let uuid = placement.screenUUID, let index = ScreenIdentity.index(forUUID: uuid),
+                mayTouch(placement.window)
+            else { continue }
+            windows.apply(
+                frac: placement.frac, toWindow: placement.window, screenIndex: index,
+                gap: zoneGap?(index) ?? 0)
         }
     }
 
@@ -204,12 +218,15 @@ final class WindowCommands {
         let gap = zoneGap?(screenIndex) ?? 0
         for placement in memory.placements {
             guard placement.screenUUID == uuid, let zone = placement.zoneIndex,
-                  zones.indices.contains(zone), mayTouch(placement.window) else { continue }
-            windows.apply(frac: zones[zone].frac, toWindow: placement.window,
-                          screenIndex: screenIndex, gap: gap)
-            memory.record(placement.window,
-                          wasAt: windows.frame(ofWindow: placement.window) ?? .zero,
-                          placedAt: zones[zone].frac, screenUUID: uuid, zoneIndex: zone)
+                zones.indices.contains(zone), mayTouch(placement.window)
+            else { continue }
+            windows.apply(
+                frac: zones[zone].frac, toWindow: placement.window,
+                screenIndex: screenIndex, gap: gap)
+            memory.record(
+                placement.window,
+                wasAt: windows.frame(ofWindow: placement.window) ?? .zero,
+                placedAt: zones[zone].frac, screenUUID: uuid, zoneIndex: zone)
         }
     }
 
@@ -217,11 +234,16 @@ final class WindowCommands {
     /// in the list the settings show. PowerToys binds a hotkey per layout in
     /// its editor; here the list is the binding, so a set can be swapped
     /// without opening anything.
-    func applyZoneSet(number: Int, named names: [String], displayName: (String) -> String,
-                      assign: (String, Int) -> Void) {
+    func applyZoneSet(
+        number: Int, named names: [String], displayName: (String) -> String,
+        assign: (String, Int) -> Void
+    ) {
         guard names.indices.contains(number - 1) else {
-            announce?(String(localized: names.isEmpty ? LocalizedStringResource.hudNoZoneSets
-                                                  : .hudZoneSetCount(names.count)))
+            announce?(
+                String(
+                    localized: names.isEmpty
+                        ? LocalizedStringResource.hudNoZoneSets
+                        : .hudZoneSetCount(names.count)))
             return
         }
         let name = names[number - 1]
@@ -236,18 +258,23 @@ final class WindowCommands {
         return isExcluded?(app) != true
     }
 
-    private func remember(_ target: (app: NSRunningApplication, window: AXUIElement, frame: CGRect),
-                          frac: FracRect, screen: Int, zoneIndex: Int? = nil) {
-        memory.record(target.window, wasAt: target.frame, placedAt: frac,
-                      screenUUID: ScreenIdentity.uuid(forIndex: screen), zoneIndex: zoneIndex,
-                      appKey: target.app.bundleIdentifier)
+    private func remember(
+        _ target: (app: NSRunningApplication, window: AXUIElement, frame: CGRect),
+        frac: FracRect, screen: Int, zoneIndex: Int? = nil
+    ) {
+        memory.record(
+            target.window, wasAt: target.frame, placedAt: frac,
+            screenUUID: ScreenIdentity.uuid(forIndex: screen), zoneIndex: zoneIndex,
+            appKey: target.app.bundleIdentifier)
     }
 
     /// An order nothing Plonk does can change: the app, then the title, then
     /// where the window sits. Raising a window touches none of those, which is
     /// what keeps a cycle a ring rather than a coin flip.
-    private static func stableOrder(_ a: (app: NSRunningApplication, window: AXUIElement, frame: CGRect, title: String),
-                                    _ b: (app: NSRunningApplication, window: AXUIElement, frame: CGRect, title: String)) -> Bool {
+    private static func stableOrder(
+        _ a: (app: NSRunningApplication, window: AXUIElement, frame: CGRect, title: String),
+        _ b: (app: NSRunningApplication, window: AXUIElement, frame: CGRect, title: String)
+    ) -> Bool {
         if a.app.processIdentifier != b.app.processIdentifier {
             return a.app.processIdentifier < b.app.processIdentifier
         }
@@ -257,6 +284,6 @@ final class WindowCommands {
     }
 }
 
-private extension CGRect {
-    var center: CGPoint { CGPoint(x: midX, y: midY) }
+extension CGRect {
+    fileprivate var center: CGPoint { CGPoint(x: midX, y: midY) }
 }

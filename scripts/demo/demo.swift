@@ -13,8 +13,9 @@
 themeBlend = 0
 
 let margin: CGFloat = 24
-desk = CGRect(x: margin, y: 132, width: size.width - margin * 2,
-              height: (size.height - 34 - margin) - 132)
+desk = CGRect(
+    x: margin, y: 132, width: size.width - margin * 2,
+    height: (size.height - 34 - margin) - 132)
 
 let gap: CGFloat = 5
 
@@ -47,16 +48,21 @@ let teal = rgb(0.30, 0.80, 0.82)
 let pink = rgb(1.0, 0.45, 0.62)
 
 let items = [
-    Item(title: "Safari", tint: Ink.accent, body: .browser,
-         messy: CGRect(x: 150, y: 246, width: 620, height: 404), zone: 0, from: 1.15, to: 2.6),
-    Item(title: "Xcode", tint: violet, body: .code,
-         messy: CGRect(x: 372, y: 186, width: 660, height: 424), zone: 1, from: 3.75, to: 4.45),
-    Item(title: "Terminal", tint: green, body: .terminal,
-         messy: CGRect(x: 604, y: 140, width: 540, height: 322), zone: 2, from: 6.25, to: 6.95),
-    Item(title: "Messages", tint: teal, body: .chat,
-         messy: CGRect(x: 44, y: 152, width: 452, height: 306), zone: 3, from: 9.0, to: 9.8),
-    Item(title: "Mail", tint: pink, body: .mail,
-         messy: CGRect(x: 742, y: 296, width: 486, height: 344), zone: 4, from: 9.15, to: 9.95),
+    Item(
+        title: "Safari", tint: Ink.accent, body: .browser,
+        messy: CGRect(x: 150, y: 246, width: 620, height: 404), zone: 0, from: 1.15, to: 2.6),
+    Item(
+        title: "Xcode", tint: violet, body: .code,
+        messy: CGRect(x: 372, y: 186, width: 660, height: 424), zone: 1, from: 3.75, to: 4.45),
+    Item(
+        title: "Terminal", tint: green, body: .terminal,
+        messy: CGRect(x: 604, y: 140, width: 540, height: 322), zone: 2, from: 6.25, to: 6.95),
+    Item(
+        title: "Messages", tint: teal, body: .chat,
+        messy: CGRect(x: 44, y: 152, width: 452, height: 306), zone: 3, from: 9.0, to: 9.8),
+    Item(
+        title: "Mail", tint: pink, body: .mail,
+        messy: CGRect(x: 742, y: 296, width: 486, height: 344), zone: 4, from: 9.15, to: 9.95),
 ]
 
 // MARK: - The two devices that live in the bottom-right of the stage
@@ -78,12 +84,15 @@ func drawVoice(_ heard: String, progress: Double, at t: Double, alpha: CGFloat, 
         for index in 0..<9 {
             let level = 0.35 + 0.65 * abs(sin(t * 7.5 + Double(index) * 0.85))
             let height = CGFloat(7 + 21 * level) * (progress < 1 ? 1 : 0.35)
-            fill(CGRect(x: box.minX + 62 + CGFloat(index) * 8, y: box.midY - height / 2,
-                        width: 3.5, height: height),
-                 Ink.accent.withAlphaComponent(0.75), radius: 1.75, in: ctx)
+            fill(
+                CGRect(
+                    x: box.minX + 62 + CGFloat(index) * 8, y: box.midY - height / 2,
+                    width: 3.5, height: height),
+                Ink.accent.withAlphaComponent(0.75), radius: 1.75, in: ctx)
         }
-        text("“\(typed(heard, progress))”", at: CGPoint(x: box.minX + 148, y: box.midY - 7),
-             size: 18, color: Ink.text, weight: .medium, in: ctx)
+        text(
+            "“\(typed(heard, progress))”", at: CGPoint(x: box.minX + 148, y: box.midY - 7),
+            size: 18, color: Ink.text, weight: .medium, in: ctx)
     }
 }
 
@@ -99,9 +108,10 @@ func frame(at t: Double) -> CGImage {
     // travels and only takes the zone's shape on the drop, which is what a real
     // drag looks like — snapping early would be a lie about the interaction.
     let carry = phase(t, from: 1.15, to: 2.2)
-    let hover = CGRect(x: zoneRects[0].midX - items[0].messy.width / 2,
-                       y: zoneRects[0].midY - items[0].messy.height / 2,
-                       width: items[0].messy.width, height: items[0].messy.height)
+    let hover = CGRect(
+        x: zoneRects[0].midX - items[0].messy.width / 2,
+        y: zoneRects[0].midY - items[0].messy.height / 2,
+        width: items[0].messy.width, height: items[0].messy.height)
     let drop = settle(t, from: 2.2, to: 2.6)
 
     let placed = items.map { phase(t, from: $0.from, to: $0.to) }
@@ -109,8 +119,9 @@ func frame(at t: Double) -> CGImage {
         if index == 0 {
             return lerp(lerp(item.messy, hover, carry), zoneRects[0].insetBy(dx: gap, dy: gap), drop)
         }
-        return lerp(item.messy, zoneRects[item.zone].insetBy(dx: gap, dy: gap),
-                    settle(t, from: item.from, to: item.to))
+        return lerp(
+            item.messy, zoneRects[item.zone].insetBy(dx: gap, dy: gap),
+            settle(t, from: item.from, to: item.to))
     }
     // Nothing left on the pile after the last beat, so the closing frames are
     // the finished desk and not a caption over a mess.
@@ -126,12 +137,14 @@ func frame(at t: Double) -> CGImage {
         return layer(a) == layer(b) ? a > b : layer(a) < layer(b)
     }
     for index in order {
-        draw(Pane(title: items[index].title, rect: rects[index], tint: items[index].tint,
-                  body: items[index].body,
-                  // On the pile the ones further down are a shade darker, so
-                  // five overlapping windows read as a stack with a depth.
-                  recede: placed[index] > 0 ? 0 : 0.1 * Double(index)),
-             in: ctx)
+        draw(
+            Pane(
+                title: items[index].title, rect: rects[index], tint: items[index].tint,
+                body: items[index].body,
+                // On the pile the ones further down are a shade darker, so
+                // five overlapping windows read as a stack with a depth.
+                recede: placed[index] > 0 ? 0 : 0.1 * Double(index)),
+            in: ctx)
     }
 
     // The overlay, shown exactly when the app shows it: while a window is being
@@ -143,36 +156,43 @@ func frame(at t: Double) -> CGImage {
         (8.7, 8.85, 9.95, 10.25, [3, 4]),
     ]
     for (inFrom, inTo, outFrom, outTo, lit) in overlays {
-        drawZones(zoneRects, highlighted: t > inFrom + 0.35 ? lit : [],
-                  alpha: CGFloat(pulse(t, inFrom, inTo, outFrom, outTo)), in: ctx)
+        drawZones(
+            zoneRects, highlighted: t > inFrom + 0.35 ? lit : [],
+            alpha: CGFloat(pulse(t, inFrom, inTo, outFrom, outTo)), in: ctx)
     }
 
     // The pointer: over to the window, then riding its title bar to the zone.
     let cursorAlpha = pulse(t, 0.35, 0.6, 2.7, 2.95)
     let approach = phase(t, from: 0.5, to: 1.15)
     let gripStart = CGPoint(x: items[0].messy.midX - 70, y: items[0].messy.maxY - 15)
-    let grip = CGPoint(x: rects[0].midX - 70 * (rects[0].width / items[0].messy.width),
-                       y: rects[0].maxY - 15)
-    drawCursor(at: CGPoint(x: lerp(size.width - 210, gripStart.x, approach),
-                           y: lerp(size.height - 190, gripStart.y, approach)),
-               alpha: CGFloat(cursorAlpha) * CGFloat(1 - carry), in: ctx)
+    let grip = CGPoint(
+        x: rects[0].midX - 70 * (rects[0].width / items[0].messy.width),
+        y: rects[0].maxY - 15)
+    drawCursor(
+        at: CGPoint(
+            x: lerp(size.width - 210, gripStart.x, approach),
+            y: lerp(size.height - 190, gripStart.y, approach)),
+        alpha: CGFloat(cursorAlpha) * CGFloat(1 - carry), in: ctx)
     drawCursor(at: grip, alpha: CGFloat(cursorAlpha) * CGFloat(carry), in: ctx)
 
     // Beat 2: the shortcut that placed the second window.
-    drawKeys(["⌃", "⌥", "2"], centeredAt: CGPoint(x: size.width - 280, y: 46),
-             alpha: CGFloat(pulse(t, 3.45, 3.65, 4.9, 5.15)), in: ctx)
+    drawKeys(
+        ["⌃", "⌥", "2"], centeredAt: CGPoint(x: size.width - 280, y: 46),
+        alpha: CGFloat(pulse(t, 3.45, 3.65, 4.9, 5.15)), in: ctx)
 
     // Beat 3: hold-to-talk.
-    drawVoice("zone three", progress: phase(t, from: 5.95, to: 6.55), at: t,
-              alpha: CGFloat(pulse(t, 5.6, 5.85, 7.4, 7.65)), in: ctx)
+    drawVoice(
+        "zone three", progress: phase(t, from: 5.95, to: 6.55), at: t,
+        alpha: CGFloat(pulse(t, 5.6, 5.85, 7.4, 7.65)), in: ctx)
 
     // Beat 4: the agent, which is the one no other Mac window manager has.
     // Right-aligned in the stage so it shares the band with the chapter label
     // rather than covering it.
-    drawPrompt("messages top right, mail under it",
-               progress: phase(t, from: 8.0, to: 8.85),
-               alpha: CGFloat(pulse(t, 7.75, 8.0, 10.2, 10.45)),
-               frame: CGRect(x: size.width - 46 - 616, y: 40, width: 616, height: 64), in: ctx)
+    drawPrompt(
+        "messages top right, mail under it",
+        progress: phase(t, from: 8.0, to: 8.85),
+        alpha: CGFloat(pulse(t, 7.75, 8.0, 10.2, 10.45)),
+        frame: CGRect(x: size.width - 46 - 616, y: 40, width: 616, height: 64), in: ctx)
 
     // The chapter label rides the bottom-left of the stage the whole way, so
     // there is never a moment where the picture is unlabelled.
@@ -183,14 +203,16 @@ func frame(at t: Double) -> CGImage {
         (7.7, 10.5, "Or ask your agent", "Plonk speaks MCP: a whole desk in one sentence", "And"),
     ]
     for (start, end, title, sub, step) in chapters {
-        drawChapter(step, title, sub,
-                    alpha: CGFloat(pulse(t, start, start + 0.25, end, end + 0.22)),
-                    rise: phase(t, from: start, to: start + 0.35), in: ctx)
+        drawChapter(
+            step, title, sub,
+            alpha: CGFloat(pulse(t, start, start + 0.25, end, end + 0.22)),
+            rise: phase(t, from: start, to: start + 0.35), in: ctx)
     }
 
-    drawCaption("Three ways to put a window anywhere.",
-                "Plonk — zones you draw yourself, and your agent can drive.",
-                alpha: CGFloat(pulse(t, 10.7, 11.0, 12.2, 12.4)), at: 84, in: ctx)
+    drawCaption(
+        "Three ways to put a window anywhere.",
+        "Plonk — zones you draw yourself, and your agent can drive.",
+        alpha: CGFloat(pulse(t, 10.7, 11.0, 12.2, 12.4)), at: 84, in: ctx)
 
     return ctx.makeImage()!
 }

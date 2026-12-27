@@ -22,7 +22,7 @@ struct GlassStyle {
 enum GlassSupport {
     static let systemSupports: Bool = {
         #if compiler(>=6.2)
-        if #available(macOS 26, *) { return true }
+            if #available(macOS 26, *) { return true }
         #endif
         return false
     }()
@@ -51,23 +51,23 @@ struct GlassSurface<S: InsettableShape>: ViewModifier {
 
     @ViewBuilder func body(content: Content) -> some View {
         #if compiler(>=6.2)
-        if glassOn, #available(macOS 26, *) {
-            content.glassEffect(glass, in: shape)
-        } else {
-            materialSurface(content)
-        }
+            if glassOn, #available(macOS 26, *) {
+                content.glassEffect(glass, in: shape)
+            } else {
+                materialSurface(content)
+            }
         #else
-        materialSurface(content)
+            materialSurface(content)
         #endif
     }
 
     #if compiler(>=6.2)
-    @available(macOS 26, *)
-    private var glass: Glass26 {
-        var glass = Glass26.regular
-        if let tint = style.tint { glass = glass.tint(tint) }
-        return glass.interactive(style.interactive)
-    }
+        @available(macOS 26, *)
+        private var glass: Glass26 {
+            var glass = Glass26.regular
+            if let tint = style.tint { glass = glass.tint(tint) }
+            return glass.interactive(style.interactive)
+        }
     #endif
 
     private func materialSurface(_ content: Content) -> some View {
@@ -84,14 +84,16 @@ struct GlassSurface<S: InsettableShape>: ViewModifier {
 }
 
 #if compiler(>=6.2)
-@available(macOS 26, *)
-typealias Glass26 = SwiftUI.Glass
+    @available(macOS 26, *)
+    typealias Glass26 = SwiftUI.Glass
 #endif
 
 extension View {
     func glassSurface(radius: CGFloat, style: GlassStyle = .plain) -> some View {
-        modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: radius, style: .continuous),
-                              style: style))
+        modifier(
+            GlassSurface(
+                shape: RoundedRectangle(cornerRadius: radius, style: .continuous),
+                style: style))
     }
 
     func glassCapsule(_ style: GlassStyle = .plain) -> some View {

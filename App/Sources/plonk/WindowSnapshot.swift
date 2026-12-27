@@ -22,12 +22,16 @@ struct WindowSnapshot {
             "minimized": minimized,
             "screen": screen,
             "window_index": windowIndex,
-            "frame": ["x": Double(frame.minX), "y": Double(frame.minY),
-                      "w": Double(frame.width), "h": Double(frame.height)],
+            "frame": [
+                "x": Double(frame.minX), "y": Double(frame.minY),
+                "w": Double(frame.width), "h": Double(frame.height),
+            ],
         ]
         if let fraction {
-            result["fraction"] = ["x": fraction.x, "y": fraction.y,
-                                  "w": fraction.w, "h": fraction.h]
+            result["fraction"] = [
+                "x": fraction.x, "y": fraction.y,
+                "w": fraction.w, "h": fraction.h,
+            ]
         }
         if let bundleID { result["bundle_id"] = bundleID }
         if let bundlePath { result["bundle_path"] = bundlePath }

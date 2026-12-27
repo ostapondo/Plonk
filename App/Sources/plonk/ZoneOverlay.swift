@@ -25,7 +25,8 @@ struct ZoneAppearance: Equatable {
         opacity = CGFloat(config.zoneOpacity)
         // Falls back to the app's accent, which itself falls back to the
         // system one, so the overlay is part of the theme.
-        color = Self.color(fromHex: config.zoneColorHex)
+        color =
+            Self.color(fromHex: config.zoneColorHex)
             ?? Self.color(fromHex: config.appearance.accentHex)
         showNumbers = config.zoneNumbersVisible
     }
@@ -47,18 +48,20 @@ struct ZoneAppearance: Equatable {
         guard var text = hex?.trimmingCharacters(in: .whitespaces), !text.isEmpty else { return nil }
         if text.hasPrefix("#") { text.removeFirst() }
         guard text.count == 6, let value = UInt32(text, radix: 16) else { return nil }
-        return NSColor(srgbRed: CGFloat((value >> 16) & 0xFF) / 255,
-                       green: CGFloat((value >> 8) & 0xFF) / 255,
-                       blue: CGFloat(value & 0xFF) / 255,
-                       alpha: 1)
+        return NSColor(
+            srgbRed: CGFloat((value >> 16) & 0xFF) / 255,
+            green: CGFloat((value >> 8) & 0xFF) / 255,
+            blue: CGFloat(value & 0xFF) / 255,
+            alpha: 1)
     }
 
     static func hex(from color: NSColor) -> String {
         let rgb = color.usingColorSpace(.sRGB) ?? color
-        return String(format: "#%02X%02X%02X",
-                      Int((rgb.redComponent * 255).rounded()),
-                      Int((rgb.greenComponent * 255).rounded()),
-                      Int((rgb.blueComponent * 255).rounded()))
+        return String(
+            format: "#%02X%02X%02X",
+            Int((rgb.redComponent * 255).rounded()),
+            Int((rgb.greenComponent * 255).rounded()),
+            Int((rgb.blueComponent * 255).rounded()))
     }
 }
 
@@ -86,8 +89,9 @@ final class ZoneOverlay {
     init() {
         // A panel that never activates: a click on a zone must not bring
         // Plonk forward, or the window it is for would lose focus to it.
-        window = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
-                         backing: .buffered, defer: false)
+        window = NSPanel(
+            contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered, defer: false)
         window.isOpaque = false
         window.backgroundColor = .clear
         window.level = .screenSaver
@@ -113,8 +117,10 @@ final class ZoneOverlay {
 
     /// `highlighted` is a set rather than one index because a span covers
     /// several zones at once and all of them have to read as the drop target.
-    func show(zones: [ZoneRect], highlighted: Set<Int>, visible: NSRect,
-              appearance: ZoneAppearance = ZoneAppearance()) {
+    func show(
+        zones: [ZoneRect], highlighted: Set<Int>, visible: NSRect,
+        appearance: ZoneAppearance = ZoneAppearance()
+    ) {
         // Rebuilding subviews on every mouse move would drop frames, so the
         // geometry is only rebuilt when it actually changed.
         if zones != lastZones || visible != lastVisible || appearance != self.appearance {
@@ -189,8 +195,9 @@ final class ZoneOverlay {
             }
             let block = (label?.frame.height ?? 0) + (name?.frame.height ?? 0)
             let top = (gapped.height + block) / 2
-            label?.frame = NSRect(x: 0, y: top - (label?.frame.height ?? 0),
-                                  width: gapped.width, height: label?.frame.height ?? 0)
+            label?.frame = NSRect(
+                x: 0, y: top - (label?.frame.height ?? 0),
+                width: gapped.width, height: label?.frame.height ?? 0)
             name?.frame = NSRect(x: 0, y: top - block, width: gapped.width, height: name?.frame.height ?? 0)
             if let label { numbers.append(label) }
             if let name { names[index] = name }
@@ -214,7 +221,8 @@ final class ZoneOverlayView: NSView {
 
     override func mouseDown(with event: NSEvent) {
         guard let overlay, overlay.interactive,
-              let zone = overlay.zoneIndex(at: convert(event.locationInWindow, from: nil)) else { return }
+            let zone = overlay.zoneIndex(at: convert(event.locationInWindow, from: nil))
+        else { return }
         overlay.onPick?(zone)
     }
 

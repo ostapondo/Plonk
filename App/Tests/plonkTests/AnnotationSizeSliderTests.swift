@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -32,12 +33,15 @@ struct AnnotationSizeSliderTests {
         let session = ShotAnnotationState(defaults: .init())
         let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
         let anchor = CGPoint(x: 0.25, y: 0.25)
-        let original = Annotation.text(at: anchor, content: "Text", style: session.styles.text, captureWidth: frame.width)
+        let original = Annotation.text(
+            at: anchor, content: "Text", style: session.styles.text, captureWidth: frame.width)
         var interaction = AnnotationInteraction()
         interaction.commitText(original)
         let marks = ShotMarkup(history: interaction.history)
-        #expect(marks.clickText(at: CGPoint(x: 102, y: 77), count: 1, image: frame, clip: frame,
-                                captureWidth: frame.width, session: session))
+        #expect(
+            marks.clickText(
+                at: CGPoint(x: 102, y: 77), count: 1, image: frame, clip: frame,
+                captureWidth: frame.width, session: session))
         let style = marks.textStyle(session)
 
         marks.sizeEditingChanged(true, kind: .text)
@@ -59,17 +63,24 @@ struct AnnotationSizeSliderTests {
     func quickActionsDialCommitsOnlyTheFinalSize(finalSize: Int) {
         let session = ShotAnnotationState(defaults: .init())
         let frame = CGRect(x: 0, y: 0, width: 400, height: 300)
-        let original = Annotation.text(at: .zero, content: "Text", style: session.styles.text, captureWidth: frame.width)
+        let original = Annotation.text(
+            at: .zero, content: "Text", style: session.styles.text, captureWidth: frame.width)
         var interaction = AnnotationInteraction()
         interaction.commitText(original)
-        interaction.commitText(.text(at: CGPoint(x: 0.5, y: 0.5), content: "Later",
-                                 style: session.styles.text, captureWidth: frame.width))
+        interaction.commitText(
+            .text(
+                at: CGPoint(x: 0.5, y: 0.5), content: "Later",
+                style: session.styles.text, captureWidth: frame.width))
         interaction.undo()
         let marks = ShotMarkup(history: interaction.history)
-        #expect(marks.clickText(at: CGPoint(x: 2, y: 2), count: 1, image: frame, clip: frame,
-                                captureWidth: frame.width, session: session))
-        let dial = QuickShotStyleControls(kind: .text, annotation: session, marks: marks, viewWidth: frame.width,
-                                         sizeHovered: .constant(false)).sizeDial
+        #expect(
+            marks.clickText(
+                at: CGPoint(x: 2, y: 2), count: 1, image: frame, clip: frame,
+                captureWidth: frame.width, session: session))
+        let dial = QuickShotStyleControls(
+            kind: .text, annotation: session, marks: marks, viewWidth: frame.width,
+            sizeHovered: .constant(false)
+        ).sizeDial
 
         dial.onEditingChanged(true)
         dial.value = 30

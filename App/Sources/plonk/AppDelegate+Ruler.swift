@@ -11,8 +11,10 @@ extension AppDelegate {
         // Read when the ruler opens rather than pushed at it, so the accent and
         // the tolerance are whatever settings say at that moment.
         ruler.appearance = { [weak self] in
-            (self?.zoneAppearance.tint ?? .controlAccentColor,
-             self?.store.config.rulerEdgeTolerance ?? EdgeDetector.defaultTolerance)
+            (
+                self?.zoneAppearance.tint ?? .controlAccentColor,
+                self?.store.config.rulerEdgeTolerance ?? EdgeDetector.defaultTolerance
+            )
         }
         // The ruler measures a photograph of the screen, so Plonk's own windows
         // have to be out of it — a pinned crop or the crosshairs sitting over

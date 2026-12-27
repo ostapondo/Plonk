@@ -29,7 +29,8 @@ struct ShotRegionGesture {
     mutating func update(to point: CGPoint) {
         end = point
         guard !moved else { return }
-        moved = startTarget == .desktop && !extending
+        moved =
+            startTarget == .desktop && !extending
             ? end != start
             : hypot(end.x - start.x, end.y - start.y) >= Self.windowDragThreshold
     }

@@ -32,8 +32,10 @@ final class ShotMarkup: ObservableObject {
         return input
     }()
 
-    init(history: AnnotationHistory = .init(), selectedID: UUID? = nil,
-         textDraft: ShotTextDraft? = nil, mosaicSource: ShotMosaicSource? = nil) {
+    init(
+        history: AnnotationHistory = .init(), selectedID: UUID? = nil,
+        textDraft: ShotTextDraft? = nil, mosaicSource: ShotMosaicSource? = nil
+    ) {
         interaction = AnnotationInteraction(history: history)
         self.mosaicSource = mosaicSource
         if let textDraft {
@@ -105,19 +107,21 @@ final class ShotMarkup: ObservableObject {
     }
 
     @discardableResult
-    func clickText(at point: CGPoint, count: Int, image: CGRect, clip: CGRect,
-                   captureWidth: CGFloat, session: ShotAnnotationState) -> Bool {
+    func clickText(
+        at point: CGPoint, count: Int, image: CGRect, clip: CGRect,
+        captureWidth: CGFloat, session: ShotAnnotationState
+    ) -> Bool {
         guard clip.contains(point) else { return false }
         finishText()
         let hit = interaction.hitTest.text(at: point, in: image, clippedTo: clip)
         guard session.tool == .text || hit != nil else { return false }
         if session.tool != .text { session.tool = .text }
         if let hit {
-            if count >= 2 { beginText(hit, caretAt: point) }
-            else { interaction.select(hit.id) }
+            if count >= 2 { beginText(hit, caretAt: point) } else { interaction.select(hit.id) }
         } else {
-            let mark = Annotation.text(at: ImageFit.unitPoint(point, in: image), style: session.styles.text,
-                                       captureWidth: captureWidth)
+            let mark = Annotation.text(
+                at: ImageFit.unitPoint(point, in: image), style: session.styles.text,
+                captureWidth: captureWidth)
             beginText(mark, caretAt: nil)
         }
         markupChanged()
@@ -171,7 +175,8 @@ final class ShotMarkup: ObservableObject {
     func deleteSelection(with event: NSEvent) -> Bool {
         let modifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
         guard modifiers.isEmpty, [kVK_Delete, kVK_ForwardDelete].contains(Int(event.keyCode)),
-              draft == nil, let selectedMark else { return false }
+            draft == nil, let selectedMark
+        else { return false }
         interaction.finishSizeEditing()
         cancelGesture()
         interaction.remove(id: selectedMark)

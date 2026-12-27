@@ -11,11 +11,14 @@ struct AnnotationSizeSlider: View {
         let range = size.range
         let lower = Self.position(for: range.lowerBound, kind: kind)
         let upper = Self.position(for: range.upperBound, kind: kind)
-        let position = Binding(get: { Self.position(for: value, kind: kind) },
-                               set: { value = Self.value(at: $0, kind: kind) })
+        let position = Binding(
+            get: { Self.position(for: value, kind: kind) },
+            set: { value = Self.value(at: $0, kind: kind) })
         // A stepped Slider adds tick marks on macOS. Quantize in the binding to keep the shared track.
-        let slider = Slider(value: position, in: lower...upper, label: { Text(size.sliderTitle) },
-                            onEditingChanged: onEditingChanged)
+        let slider = Slider(
+            value: position, in: lower...upper, label: { Text(size.sliderTitle) },
+            onEditingChanged: onEditingChanged
+        )
         .labelsHidden()
         .controlSize(.small)
         .frame(width: 100)
@@ -50,7 +53,8 @@ struct AnnotationSizeSlider: View {
     @ViewBuilder
     private func linearKeyboardSteps(_ slider: some View) -> some View {
         if #available(macOS 14, *) {
-            slider.onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow], phases: [.down, .repeat]) { press in
+            slider.onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow], phases: [.down, .repeat]) {
+                press in
                 guard press.modifiers.isEmpty else { return .ignored }
                 adjust(by: press.key == .leftArrow || press.key == .downArrow ? -1 : 1)
                 return .handled

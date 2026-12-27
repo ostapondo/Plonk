@@ -35,12 +35,15 @@ final class ShotStepNoteBubble: NSView {
         let pointerWidth: CGFloat
 
         var textWidth: CGFloat {
-            min(ShotStepNoteBubble.maximumTextWidth, max(1, body.width - ShotStepNoteBubble.leading - ShotStepNoteBubble.trailing))
+            min(
+                ShotStepNoteBubble.maximumTextWidth,
+                max(1, body.width - ShotStepNoteBubble.leading - ShotStepNoteBubble.trailing))
         }
 
         var frame: CGRect {
-            CGRect(x: body.minX - (pointerOnLeft ? pointerWidth : 0), y: body.minY,
-                   width: body.width + pointerWidth, height: body.height)
+            CGRect(
+                x: body.minX - (pointerOnLeft ? pointerWidth : 0), y: body.minY,
+                width: body.width + pointerWidth, height: body.height)
         }
     }
 
@@ -58,16 +61,19 @@ final class ShotStepNoteBubble: NSView {
         let y = (badge.midY - minimumHeight / 2).clamped(to: clip.minY...lastTop)
         let height = min(clip.maxY - y, max(minimumHeight, height + verticalPadding))
         let center = (badge.midY - y).clamped(to: min(7, height / 2)...max(height / 2, height - 7))
-        return Placement(body: CGRect(x: x + (onRight ? pointerWidth : 0), y: y,
-                                      width: width - pointerWidth, height: height),
-                         pointerOnLeft: onRight, pointerCenter: center, pointerWidth: pointerWidth)
+        return Placement(
+            body: CGRect(
+                x: x + (onRight ? pointerWidth : 0), y: y,
+                width: width - pointerWidth, height: height),
+            pointerOnLeft: onRight, pointerCenter: center, pointerWidth: pointerWidth)
     }
 
     func place(_ position: Placement, clip: CGRect, documentHeight: CGFloat) {
         placement = position
         frame = position.frame.offsetBy(dx: -clip.minX, dy: -clip.minY)
-        let scrollFrame = CGRect(x: position.body.minX - position.frame.minX + Self.leading, y: Self.textTop,
-                                 width: position.textWidth, height: max(1, position.body.height - Self.verticalPadding))
+        let scrollFrame = CGRect(
+            x: position.body.minX - position.frame.minX + Self.leading, y: Self.textTop,
+            width: position.textWidth, height: max(1, position.body.height - Self.verticalPadding))
         if scroll.frame != scrollFrame { scroll.frame = scrollFrame }
         let height = max(scrollFrame.height, documentHeight)
         let size = CGSize(width: scrollFrame.width, height: height)

@@ -23,13 +23,15 @@ final class QuickShotDelivery {
     var allowsColorCopy: Bool { onImage == nil }
     var completesOnSelect: Bool { onImage != nil || afterCapture == .editor }
 
-    init(folder: @escaping () -> String, annotation: ShotAnnotationState,
-         rememberRegion: @escaping (ShotRegionRecord) -> Void,
-         onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
-         onRecognize: @escaping (NSImage) -> Void,
-         onFinish: @escaping (Bool, String?) -> Void,
-         afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?,
-         pinMode: ShotPinMode?, onPin: Pin?) {
+    init(
+        folder: @escaping () -> String, annotation: ShotAnnotationState,
+        rememberRegion: @escaping (ShotRegionRecord) -> Void,
+        onEditor: @escaping (ShotCrop, ShotAnnotationState) -> Void,
+        onRecognize: @escaping (NSImage) -> Void,
+        onFinish: @escaping (Bool, String?) -> Void,
+        afterCapture: ShotAfterCapture, onImage: ((NSImage?) -> Void)?,
+        pinMode: ShotPinMode?, onPin: Pin?
+    ) {
         self.folder = folder
         self.annotation = annotation
         self.rememberRegion = rememberRegion
@@ -96,7 +98,8 @@ final class QuickShotDelivery {
             panel.beginSheetModal(for: window) { [weak self, weak window] response in
                 // Another display may have taken the selection while the sheet was up.
                 guard let self, let window, isOpen(), window.canvas.hasSelection, response == .OK,
-                      let url = panel.url else { return }
+                    let url = panel.url
+                else { return }
                 save(crop, in: window, to: .path(url.path))
             }
         }

@@ -17,17 +17,21 @@ final class QuickShotWindow: NSPanel {
     var isPinPending: () -> Bool = { false }
 
     /// `regionDisplay` is nil for a window capture, which never offers or keeps a region.
-    init(frame: CGRect, visibleFrame visible: CGRect, bitmap: ShotBitmap, previewFrame: CGRect? = nil,
-         model: AppModel, annotation: ShotAnnotationState, regionDisplay: ShotRegionRecord.Display? = nil,
-         lastRegion: ShotRegionRecord? = nil, selectionMode: QuickShotSelectionMode = .region,
-         allowsColorCopy: Bool = true, pinMode: ShotPinMode? = nil,
-         pinDisplayID: CGDirectDisplayID? = nil, allowsScrolling: Bool = false) {
-        safeArea = CGRect(x: visible.minX - frame.minX, y: frame.maxY - visible.maxY,
-                              width: visible.width, height: visible.height)
+    init(
+        frame: CGRect, visibleFrame visible: CGRect, bitmap: ShotBitmap, previewFrame: CGRect? = nil,
+        model: AppModel, annotation: ShotAnnotationState, regionDisplay: ShotRegionRecord.Display? = nil,
+        lastRegion: ShotRegionRecord? = nil, selectionMode: QuickShotSelectionMode = .region,
+        allowsColorCopy: Bool = true, pinMode: ShotPinMode? = nil,
+        pinDisplayID: CGDirectDisplayID? = nil, allowsScrolling: Bool = false
+    ) {
+        safeArea = CGRect(
+            x: visible.minX - frame.minX, y: frame.maxY - visible.maxY,
+            width: visible.width, height: visible.height)
         let fixed = previewFrame != nil
-        canvas = QuickShotCanvas(bitmap: bitmap, size: frame.size, safeArea: safeArea, previewFrame: previewFrame,
-                                 allowsRegion: selectionMode.allowsRegion, model: model,
-                                 annotation: annotation, pinMode: pinMode, allowsScrolling: allowsScrolling)
+        canvas = QuickShotCanvas(
+            bitmap: bitmap, size: frame.size, safeArea: safeArea, previewFrame: previewFrame,
+            allowsRegion: selectionMode.allowsRegion, model: model,
+            annotation: annotation, pinMode: pinMode, allowsScrolling: allowsScrolling)
         self.pinDisplayID = pinDisplayID
         magnifier = fixed ? nil : QuickShotMagnifier(image: bitmap.image)
         self.regionDisplay = fixed || !selectionMode.keepsRegion ? nil : regionDisplay
@@ -82,8 +86,9 @@ final class QuickShotWindow: NSPanel {
 
     func showScrollResult(_ bitmap: ShotBitmap, region: CGRect, model: AppModel, annotation: ShotAnnotationState) {
         scrollRegion = region
-        let result = QuickShotCanvas(bitmap: bitmap, size: canvas.bounds.size, safeArea: safeArea,
-                                     model: model, annotation: annotation, scrollableResult: true)
+        let result = QuickShotCanvas(
+            bitmap: bitmap, size: canvas.bounds.size, safeArea: safeArea,
+            model: model, annotation: annotation, scrollableResult: true)
         result.onCancel = canvas.onCancel
         result.onOutput = canvas.onOutput
         canvas = result
@@ -107,8 +112,9 @@ final class QuickShotWindow: NSPanel {
 
     func pinSource(for crop: ShotCrop) -> PinnedShotSource? {
         guard let pinDisplayID, let regionDisplay else { return nil }
-        return PinnedShotSource(displayID: pinDisplayID, displayFrame: frame,
-                                bitmapSize: regionDisplay.pixels, pixelSelection: crop.rect)
+        return PinnedShotSource(
+            displayID: pinDisplayID, displayFrame: frame,
+            bitmapSize: regionDisplay.pixels, pixelSelection: crop.rect)
     }
 
     override func sendEvent(_ event: NSEvent) {

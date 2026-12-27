@@ -1,6 +1,7 @@
-import Testing
 import AppKit
 import SwiftUI
+import Testing
+
 @testable import plonk
 
 struct ImageFitTests {
@@ -49,9 +50,10 @@ struct ImageFitTests {
 struct AnnotationTests {
 
     @Test func boundingRectScalesWithTheCanvas() {
-        let annotation = Annotation(kind: .rectangle,
-                                    points: [CGPoint(x: 0.25, y: 0.5), CGPoint(x: 0.75, y: 0.25)],
-                                    colorIndex: 0, width: 0.01)
+        let annotation = Annotation(
+            kind: .rectangle,
+            points: [CGPoint(x: 0.25, y: 0.5), CGPoint(x: 0.75, y: 0.25)],
+            colorIndex: 0, width: 0.01)
         let rect = annotation.boundingRect(in: CGSize(width: 400, height: 200))
         #expect(rect.minX == 100)
         #expect(rect.minY == 50)
@@ -138,10 +140,11 @@ struct ScreenshotManagerTests {
     /// An image whose one bitmap holds `pixels` for `points` on screen.
     private func image(points: NSSize, pixels: NSSize) -> NSImage {
         let image = NSImage(size: points)
-        let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(pixels.width),
-                                   pixelsHigh: Int(pixels.height), bitsPerSample: 8, samplesPerPixel: 4,
-                                   hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-                                   bytesPerRow: 0, bitsPerPixel: 0)!
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(pixels.width),
+            pixelsHigh: Int(pixels.height), bitsPerSample: 8, samplesPerPixel: 4,
+            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+            bytesPerRow: 0, bitsPerPixel: 0)!
         rep.size = points
         image.addRepresentation(rep)
         return image
@@ -164,4 +167,3 @@ struct ScreenshotManagerTests {
         #expect(abs(small.size.height - 250) < 1)
     }
 }
-

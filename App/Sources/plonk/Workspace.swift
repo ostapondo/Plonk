@@ -27,11 +27,13 @@ struct WorkspaceItem: Codable {
     var urls: [String]?
     var args: [String]?
 
-    init(app: String, bundleID: String? = nil, bundlePath: String? = nil,
-         title: String? = nil, windowIndex: Int? = nil,
-         screen: Int? = nil, screenUUID: String? = nil,
-         x: Double, y: Double, w: Double, h: Double,
-         minimized: Bool? = nil, urls: [String]? = nil, args: [String]? = nil) {
+    init(
+        app: String, bundleID: String? = nil, bundlePath: String? = nil,
+        title: String? = nil, windowIndex: Int? = nil,
+        screen: Int? = nil, screenUUID: String? = nil,
+        x: Double, y: Double, w: Double, h: Double,
+        minimized: Bool? = nil, urls: [String]? = nil, args: [String]? = nil
+    ) {
         self.app = app
         self.bundleID = bundleID
         self.bundlePath = bundlePath
@@ -39,7 +41,10 @@ struct WorkspaceItem: Codable {
         self.windowIndex = windowIndex
         self.screen = screen
         self.screenUUID = screenUUID
-        self.x = x; self.y = y; self.w = w; self.h = h
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
         self.minimized = minimized
         self.urls = urls
         self.args = args
@@ -47,7 +52,8 @@ struct WorkspaceItem: Codable {
 
     init?(dict: [String: Any]) {
         guard let app = dict["app"] as? String,
-              let frac = FracRect.parse(dict["frame"]) else { return nil }
+            let frac = FracRect.parse(dict["frame"])
+        else { return nil }
         let (x, y, w, h) = (frac.x, frac.y, frac.w, frac.h)
         self.app = app
         bundleID = dict["bundle_id"] as? String
@@ -56,7 +62,10 @@ struct WorkspaceItem: Codable {
         windowIndex = (dict["window_index"] as? NSNumber)?.intValue
         screen = (dict["screen"] as? NSNumber)?.intValue
         screenUUID = dict["screen_uuid"] as? String
-        self.x = x; self.y = y; self.w = w; self.h = h
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
         minimized = dict["minimized"] as? Bool
         urls = (dict["urls"] as? [String])?.filter { !$0.isEmpty }
         args = (dict["args"] as? [String])?.filter { !$0.isEmpty }
@@ -67,11 +76,12 @@ struct WorkspaceItem: Codable {
     /// is no position worth saving.
     init?(window entry: [String: Any], screenUUID: String? = nil) {
         guard entry["minimized"] as? Bool != true,
-              let app = entry["app"] as? String,
-              let screen = entry["screen"] as? Int,
-              let fraction = entry["fraction"] as? [String: Double],
-              let x = fraction["x"], let y = fraction["y"],
-              let w = fraction["w"], let h = fraction["h"] else { return nil }
+            let app = entry["app"] as? String,
+            let screen = entry["screen"] as? Int,
+            let fraction = entry["fraction"] as? [String: Double],
+            let x = fraction["x"], let y = fraction["y"],
+            let w = fraction["w"], let h = fraction["h"]
+        else { return nil }
         self.init(
             app: app,
             bundleID: entry["bundle_id"] as? String,

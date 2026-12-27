@@ -23,8 +23,10 @@ extension Router {
 
     /// The name half of an `X-Plonk-Agent: name/version` header.
     static func agentName(fromHeader header: String?) -> String? {
-        guard let name = header?.split(separator: "/", maxSplits: 1).first
-            .map({ $0.trimmingCharacters(in: .whitespaces) }), !name.isEmpty else { return nil }
+        guard
+            let name = header?.split(separator: "/", maxSplits: 1).first
+                .map({ $0.trimmingCharacters(in: .whitespaces) }), !name.isEmpty
+        else { return nil }
         return name
     }
 
@@ -39,10 +41,13 @@ extension Router {
     /// The 409 reason when "only the selected agent controls" blocks this
     /// request, nil when it may proceed. The inbox is not here: who may read a
     /// queue depends on whose queue it is, which the route itself checks.
-    static func exclusiveRejection(method: String, path: String, agent: String?,
-                                   selected: String?, exclusive: Bool) -> String? {
+    static func exclusiveRejection(
+        method: String, path: String, agent: String?,
+        selected: String?, exclusive: Bool
+    ) -> String? {
         guard exclusive, let selected, !selected.isEmpty, method == "POST" else { return nil }
-        let guarded = Self.guardedPaths.contains(path)
+        let guarded =
+            Self.guardedPaths.contains(path)
             || Self.guardedPrefixes.contains { path == $0 || path.hasPrefix($0 + "/") }
         guard guarded, agent != selected else { return nil }
         let who = agent.map { "\"\($0)\"" } ?? "an unidentified client"
@@ -52,7 +57,9 @@ extension Router {
     }
 
     static func trimmedName(_ value: Any?) -> String? {
-        guard let name = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else { return nil }
+        guard let name = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else {
+            return nil
+        }
         return name
     }
 }

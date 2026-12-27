@@ -6,8 +6,9 @@ struct ShotPlacedBitmap {
 
     // Global CG coordinates. The shadow bitmap can extend beyond the window frame.
     static func layer(_ bitmap: ShotBitmap, windowBounds: CGRect) -> Self {
-        let frame = alignedFrame(pixels: bitmap.size, content: opaqueBounds(of: bitmap.image),
-                                 nominalSize: bitmap.displaySize, window: windowBounds)
+        let frame = alignedFrame(
+            pixels: bitmap.size, content: opaqueBounds(of: bitmap.image),
+            nominalSize: bitmap.displaySize, window: windowBounds)
         return Self(bitmap: bitmap, frame: frame)
     }
 
@@ -20,13 +21,15 @@ struct ShotPlacedBitmap {
             let scale = ((xScale + yScale) / 2).rounded()
             // Translucent windows may have opaque areas that do not describe the frame.
             if scale >= 0.95, scale <= maximumScale, abs(xScale - scale) < 0.03, abs(yScale - scale) < 0.03 {
-                return CGRect(x: window.minX - content.minX / scale, y: window.minY - content.minY / scale,
-                              width: pixels.width / scale, height: pixels.height / scale)
+                return CGRect(
+                    x: window.minX - content.minX / scale, y: window.minY - content.minY / scale,
+                    width: pixels.width / scale, height: pixels.height / scale)
             }
         }
         let size = CGSize(width: pixels.width / nominalScale, height: pixels.height / nominalScale)
-        return CGRect(x: window.midX - size.width / 2, y: window.midY - size.height / 2,
-                      width: size.width, height: size.height)
+        return CGRect(
+            x: window.midX - size.width / 2, y: window.midY - size.height / 2,
+            width: size.width, height: size.height)
     }
 
     static func composite(_ backToFront: [Self]) -> Self? {
@@ -38,12 +41,15 @@ struct ShotPlacedBitmap {
         }
         let frame = backToFront.dropFirst().reduce(first.frame) { $0.union($1.frame) }
         let scale = backToFront.map { $0.bitmap.size.width / $0.frame.width }.max() ?? 1
-        guard let context = ShotBitmap.whiteBackgroundContext(width: Int(ceil(frame.width * scale)),
-                                                              height: Int(ceil(frame.height * scale)))
+        guard
+            let context = ShotBitmap.whiteBackgroundContext(
+                width: Int(ceil(frame.width * scale)),
+                height: Int(ceil(frame.height * scale)))
         else { return nil }
         for layer in backToFront {
-            let rect = CGRect(x: (layer.frame.minX - frame.minX) * scale, y: (frame.maxY - layer.frame.maxY) * scale,
-                              width: layer.frame.width * scale, height: layer.frame.height * scale)
+            let rect = CGRect(
+                x: (layer.frame.minX - frame.minX) * scale, y: (frame.maxY - layer.frame.maxY) * scale,
+                width: layer.frame.width * scale, height: layer.frame.height * scale)
             context.draw(layer.bitmap.image, in: rect)
         }
         guard let image = context.makeImage() else { return nil }
@@ -54,9 +60,12 @@ struct ShotPlacedBitmap {
         let width = image.width
         let height = image.height
         let layout = CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
-        guard let alpha = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
-                                    bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: layout),
-              let data = alpha.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
+        guard
+            let alpha = CGContext(
+                data: nil, width: width, height: height, bitsPerComponent: 8,
+                bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: layout),
+            let data = alpha.data?.assumingMemoryBound(to: UInt8.self)
+        else { return nil }
         let stride = alpha.bytesPerRow
         let frame = CGRect(x: 0, y: 0, width: width, height: height)
         alpha.clear(frame)

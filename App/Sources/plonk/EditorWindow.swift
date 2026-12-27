@@ -7,8 +7,9 @@ final class EditorWindow: NSWindow {
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if let editor = firstResponder as? InputFieldEditor,
-           event.keyCode == kVK_Return || event.keyCode == kVK_ANSI_KeypadEnter,
-           event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
+            event.keyCode == kVK_Return || event.keyCode == kVK_ANSI_KeypadEnter,
+            event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty
+        {
             // Give the input method and field Return before the form's default button.
             editor.keyDown(with: event)
             return true

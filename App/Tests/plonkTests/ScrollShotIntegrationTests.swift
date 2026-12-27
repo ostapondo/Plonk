@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -20,10 +21,12 @@ struct ScrollShotIntegrationTests {
         #expect(canvas.regionFrame == CGRect(x: 70, y: 80, width: 180, height: 100))
         let dimensions = try #require(canvas.subviews.compactMap { $0 as? QuickShotDimensions }.first)
         #expect(starts == 1)
-        let scrollKey = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
-                                                      windowNumber: window.windowNumber, context: nil, characters: "s",
-                                                      charactersIgnoringModifiers: "s", isARepeat: false,
-                                                      keyCode: UInt16(kVK_ANSI_S)))
+        let scrollKey = try #require(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: "s",
+                charactersIgnoringModifiers: "s", isARepeat: false,
+                keyCode: UInt16(kVK_ANSI_S)))
         #expect(window.makeFirstResponder(canvas))
         #expect(window.shortcut(for: scrollKey) == .scroll)
         #expect(canvas.selectDimension(at: dimensions.convert(CGPoint(x: 27, y: 14), to: nil)))
@@ -52,7 +55,8 @@ struct ScrollShotIntegrationTests {
         toolbar.setScrollToggle(enabled: true, mode: .manual)
         let enabled = buttons.allSatisfy { $0.isEnabled }
         #expect(enabled)
-        let recognize = try #require(buttons.first { $0.accessibilityLabel() == String(localized: .shortcutCaptureText) })
+        let recognize = try #require(
+            buttons.first { $0.accessibilityLabel() == String(localized: .shortcutCaptureText) })
         recognize.performClick(nil)
         #expect(action == .output(.recognize))
         buttons.first(where: { $0.accessibilityLabel() == String(localized: .shotEditorCopy) })?.performClick(nil)
@@ -68,15 +72,18 @@ struct ScrollShotIntegrationTests {
         let source = try #require(window.canvas.regionFrame)
         var closed = false
         var recognized: CGImage?
-        let session = QuickShotSession(previousApp: nil, model: AppModel(), lastRegion: nil,
-                                       rememberRegion: { _ in }, folder: { "" }, onClose: { closed = true },
-                                       onEditor: { _, _ in }, onRecognize: { image in
-            #expect(closed)
-            recognized = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        }, onFinish: { _, _ in })
+        let session = QuickShotSession(
+            previousApp: nil, model: AppModel(), lastRegion: nil,
+            rememberRegion: { _ in }, folder: { "" }, onClose: { closed = true },
+            onEditor: { _, _ in },
+            onRecognize: { image in
+                #expect(closed)
+                recognized = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+            }, onFinish: { _, _ in })
         session.windows = [window]
-        let scroll = ScrollShotSession(frame: window.canvas.bounds, source: source, sourceOnDesktop: source,
-                                       safeArea: window.safeArea, region: region, defaultMode: .manual)
+        let scroll = ScrollShotSession(
+            frame: window.canvas.bounds, source: source, sourceOnDesktop: source,
+            safeArea: window.safeArea, region: region, defaultMode: .manual)
         session.showScrolling(scroll, in: window)
         let image = try makeBitmap(width: 360, height: 2_400).image
         scroll.onFinish?(image, .recognize)
@@ -86,9 +93,10 @@ struct ScrollShotIntegrationTests {
 
     @Test func modeMenuTracksSelectionAndDisablesAutomaticDuringManualRecovery() throws {
         _ = NSApplication.shared
-        let overlay = ScrollShotView(frame: CGRect(x: 0, y: 0, width: 700, height: 500),
-                                     selection: CGRect(x: 60, y: 80, width: 400, height: 300),
-                                     safeArea: CGRect(x: 0, y: 0, width: 700, height: 500))
+        let overlay = ScrollShotView(
+            frame: CGRect(x: 0, y: 0, width: 700, height: 500),
+            selection: CGRect(x: 60, y: 80, width: 400, height: 300),
+            safeArea: CGRect(x: 0, y: 0, width: 700, height: 500))
         var progress = ScrollShotProgress()
         #expect(overlay.modeMenu() == nil)
         progress.receive(.accepted)
@@ -117,15 +125,17 @@ struct ScrollShotIntegrationTests {
     @Test(arguments: [true, false]) func cancelClosesTheWholeCapture(viaKeyboard: Bool) throws {
         let window = try makeWindow()
         var closes = 0
-        let session = QuickShotSession(previousApp: nil, model: AppModel(), lastRegion: nil,
-                                       rememberRegion: { _ in }, folder: { "" }, onClose: { closes += 1 },
-                                       onEditor: { _, _ in }, onFinish: { _, _ in })
+        let session = QuickShotSession(
+            previousApp: nil, model: AppModel(), lastRegion: nil,
+            rememberRegion: { _ in }, folder: { "" }, onClose: { closes += 1 },
+            onEditor: { _, _ in }, onFinish: { _, _ in })
         session.windows = [window]
         let region = CGRect(x: 140, y: 160, width: 360, height: 200)
         window.canvas.select(region)
         let source = try #require(window.canvas.regionFrame)
-        let scroll = ScrollShotSession(frame: window.canvas.bounds, source: source, sourceOnDesktop: source,
-                                       safeArea: window.safeArea, region: region, defaultMode: .manual)
+        let scroll = ScrollShotSession(
+            frame: window.canvas.bounds, source: source, sourceOnDesktop: source,
+            safeArea: window.safeArea, region: region, defaultMode: .manual)
         session.showScrolling(scroll, in: window)
         let controls = try #require(scroll.view.toolbar.window as? ScrollShotControls)
         #expect(window.ignoresMouseEvents)
@@ -134,15 +144,18 @@ struct ScrollShotIntegrationTests {
         #expect(controls.level.rawValue > window.level.rawValue)
 
         if viaKeyboard {
-            let escape = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
-                                                     timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                                     characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}",
-                                                     isARepeat: false, keyCode: UInt16(kVK_Escape)))
+            let escape = try #require(
+                NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: [],
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}",
+                    isARepeat: false, keyCode: UInt16(kVK_Escape)))
             #expect(session.handleShortcut(escape))
         } else {
-            let cancel = try #require(scroll.view.toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
-                $0.accessibilityLabel() == String(localized: .commonCancel)
-            })
+            let cancel = try #require(
+                scroll.view.toolbar.subviews.compactMap { $0 as? QuickShotButton }.first {
+                    $0.accessibilityLabel() == String(localized: .commonCancel)
+                })
             cancel.performClick(nil)
         }
 
@@ -186,8 +199,9 @@ struct ScrollShotIntegrationTests {
         let multiply = try #require(dimensions.subviews.compactMap { $0 as? NSImageView }.first)
         #expect(multiply.image?.size == CGSize(width: 12, height: 12))
         #expect(multiply.image?.isTemplate == true)
-        overlay.updatePreview(try makeBitmap(width: 360, height: 2_400).image,
-                              size: CGSize(width: 360, height: 2_400))
+        overlay.updatePreview(
+            try makeBitmap(width: 360, height: 2_400).image,
+            size: CGSize(width: 360, height: 2_400))
         #expect(fields.map(\.stringValue) == ["180", "100"])
         window.restoreCanvas()
         #expect(window.contentView === canvas)
@@ -233,15 +247,17 @@ struct ScrollShotIntegrationTests {
         _ = NSApplication.shared
         let bitmap = try makeBitmap(width: 1_200, height: 800)
         let frame = CGRect(origin: .zero, size: bitmap.displaySize)
-        return QuickShotWindow(frame: frame, visibleFrame: frame, bitmap: bitmap, model: AppModel(),
-                               annotation: ShotAnnotationState(defaults: .init()), allowsScrolling: true)
+        return QuickShotWindow(
+            frame: frame, visibleFrame: frame, bitmap: bitmap, model: AppModel(),
+            annotation: ShotAnnotationState(defaults: .init()), allowsScrolling: true)
     }
 
     private func makeBitmap(width: Int, height: Int) throws -> ShotBitmap {
         let context = try #require(ScrollShotImage.canvas(width: width, height: height))
         context.setFillColor(NSColor.white.cgColor)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        return ShotBitmap(image: try #require(context.makeImage()),
-                          displaySize: CGSize(width: CGFloat(width) / 2, height: CGFloat(height) / 2))
+        return ShotBitmap(
+            image: try #require(context.makeImage()),
+            displaySize: CGSize(width: CGFloat(width) / 2, height: CGFloat(height) / 2))
     }
 }

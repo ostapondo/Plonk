@@ -1,5 +1,6 @@
 import CoreGraphics
 import Testing
+
 @testable import plonk
 
 // AX space: origin top-left, y grows downward, so "top" is the smaller y.
@@ -41,32 +42,37 @@ struct GrabMoveHandleTests {
     // MARK: - resizing
 
     @Test func pullingTheRightEdgeOnlyChangesTheWidth() {
-        let result = GrabMove.resized(frame, by: CGVector(dx: 50, dy: 0),
-                                      pulling: GrabMove.Handle(right: true))
+        let result = GrabMove.resized(
+            frame, by: CGVector(dx: 50, dy: 0),
+            pulling: GrabMove.Handle(right: true))
         #expect(result == CGRect(x: 100, y: 100, width: 450, height: 300))
     }
 
     @Test func pullingTheLeftEdgeMovesTheOriginToo() {
-        let result = GrabMove.resized(frame, by: CGVector(dx: -50, dy: 0),
-                                      pulling: GrabMove.Handle(left: true))
+        let result = GrabMove.resized(
+            frame, by: CGVector(dx: -50, dy: 0),
+            pulling: GrabMove.Handle(left: true))
         #expect(result == CGRect(x: 50, y: 100, width: 450, height: 300))
     }
 
     @Test func pullingACornerChangesBothAxes() {
-        let result = GrabMove.resized(frame, by: CGVector(dx: -20, dy: -30),
-                                      pulling: GrabMove.Handle(left: true, top: true))
+        let result = GrabMove.resized(
+            frame, by: CGVector(dx: -20, dy: -30),
+            pulling: GrabMove.Handle(left: true, top: true))
         #expect(result == CGRect(x: 80, y: 70, width: 420, height: 330))
     }
 
     /// Dragging the right edge past the left one must not turn the window
     /// inside out, and dragging the left edge past the right must not either.
     @Test func aWindowNeverCollapsesBelowTheMinimum() {
-        let shrunkRight = GrabMove.resized(frame, by: CGVector(dx: -1000, dy: -1000),
-                                           pulling: GrabMove.Handle(right: true, bottom: true))
+        let shrunkRight = GrabMove.resized(
+            frame, by: CGVector(dx: -1000, dy: -1000),
+            pulling: GrabMove.Handle(right: true, bottom: true))
         #expect(shrunkRight.width >= 80 && shrunkRight.height >= 80)
 
-        let shrunkLeft = GrabMove.resized(frame, by: CGVector(dx: 1000, dy: 1000),
-                                          pulling: GrabMove.Handle(left: true, top: true))
+        let shrunkLeft = GrabMove.resized(
+            frame, by: CGVector(dx: 1000, dy: 1000),
+            pulling: GrabMove.Handle(left: true, top: true))
         #expect(shrunkLeft.width >= 80 && shrunkLeft.height >= 80)
         // Pulled from the left, the right edge stays put.
         #expect(abs(shrunkLeft.maxX - frame.maxX) < 0.001)
@@ -128,7 +134,8 @@ struct ZoneGapTests {
     /// number below is the one either of them lands on.
     @Test func theGapComesOffTheZoneWhoeverAsksForIt() {
         let leftThird = FracRect(0, 0, 1.0 / 3.0, 1)
-        #expect(ZoneGeometry.frame(for: leftThird, in: visible, gap: 8)
+        #expect(
+            ZoneGeometry.frame(for: leftThird, in: visible, gap: 8)
                 == CGRect(x: 8, y: 41, width: 560, height: 1068))
     }
 

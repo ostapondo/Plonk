@@ -23,19 +23,21 @@ final class PinnedShotStream: NSObject, SCStreamOutput, SCStreamDelegate {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         try Task.checkCancellation()
         guard let screen = source.screen,
-              let display = content.displays.first(where: { $0.displayID == source.displayID }),
-              CGRect(origin: .zero, size: display.frame.size).contains(source.rect)
+            let display = content.displays.first(where: { $0.displayID == source.displayID }),
+            CGRect(origin: .zero, size: display.frame.size).contains(source.rect)
         else { throw Failure.displayUnavailable }
 
         let output = PinnedShotStream()
-        let configuration = ShotDisplayCapture.configuration(displaySize: source.rect.size,
-                                                               scale: screen.backingScaleFactor)
+        let configuration = ShotDisplayCapture.configuration(
+            displaySize: source.rect.size,
+            scale: screen.backingScaleFactor)
         configuration.width = max(configuration.width, 1)
         configuration.height = max(configuration.height, 1)
         configuration.sourceRect = source.rect
         configuration.minimumFrameInterval = CMTime(value: 1, timescale: 30)
-        let stream = SCStream(filter: content.filterExcludingPlonk(on: display),
-                              configuration: configuration, delegate: output)
+        let stream = SCStream(
+            filter: content.filterExcludingPlonk(on: display),
+            configuration: configuration, delegate: output)
         try stream.addStreamOutput(output, type: .screen, sampleHandlerQueue: DispatchQueue(label: "dev.plonk.pin"))
         try await stream.startCapture()
         output.stream = stream

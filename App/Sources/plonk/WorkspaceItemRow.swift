@@ -25,9 +25,11 @@ struct WorkspaceItemRow: View {
                 args = (item.args ?? []).joined(separator: "\n")
                 editing = true
             } label: {
-                Image(systemName: (item.urls?.isEmpty == false || item.args?.isEmpty == false)
-                      ? "doc.text.fill" : "doc.text")
-                    .foregroundStyle(.secondary)
+                Image(
+                    systemName: (item.urls?.isEmpty == false || item.args?.isEmpty == false)
+                        ? "doc.text.fill" : "doc.text"
+                )
+                .foregroundStyle(.secondary)
             }
             .buttonStyle(.borderless)
             .help(String(localized: .workspacesOpenWith))
@@ -54,8 +56,9 @@ struct WorkspaceItemRow: View {
                 Spacer()
                 Button(String(localized: .commonCancel)) { editing = false }
                 Button(String(localized: .commonSave)) {
-                    model.actions?.updateWorkspaceItem(index, in: workspace,
-                                                       urls: lines(urls), args: lines(args))
+                    model.actions?.updateWorkspaceItem(
+                        index, in: workspace,
+                        urls: lines(urls), args: lines(args))
                     editing = false
                 }
                 .keyboardShortcut(.defaultAction)
@@ -65,8 +68,10 @@ struct WorkspaceItemRow: View {
         .frame(width: 340)
     }
 
-    private func field(_ title: LocalizedStringResource, text: Binding<String>,
-                       hint: LocalizedStringResource) -> some View {
+    private func field(
+        _ title: LocalizedStringResource, text: Binding<String>,
+        hint: LocalizedStringResource
+    ) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(.caption.weight(.medium))
             TextEditor(text: text)
@@ -85,8 +90,10 @@ struct WorkspaceItemRow: View {
 
     private var placement: String {
         let percent = { (value: Double) in Int((value * 100).rounded()) }
-        let frame = String(localized: .workspacesPlacement(percent(item.w), percent(item.h),
-                                                           percent(item.x), percent(item.y)))
+        let frame = String(
+            localized: .workspacesPlacement(
+                percent(item.w), percent(item.h),
+                percent(item.x), percent(item.y)))
         guard let screen = item.screen else { return frame }
         return String(localized: .workspacesOnScreen(screen, frame))
     }

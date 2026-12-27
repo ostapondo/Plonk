@@ -2,7 +2,8 @@ import AppKit
 
 extension QuickShotSession {
     var isWaitingForSelection: Bool {
-        onClose != nil && scrolling == nil && windowCapture == nil && windows.allSatisfy { $0.canvas.isWaitingForSelection }
+        onClose != nil && scrolling == nil && windowCapture == nil
+            && windows.allSatisfy { $0.canvas.isWaitingForSelection }
     }
 
     var canSample: Bool { isWaitingForSelection && !extending }
@@ -25,10 +26,12 @@ extension QuickShotSession {
 
     func shiftChanged(held: Bool) {
         guard selectionMode.allowsWindows, isWaitingForSelection,
-              !windows.contains(where: { $0.canvas.isTrackingPointer }) else { return }
+            !windows.contains(where: { $0.canvas.isTrackingPointer })
+        else { return }
         extending = held
         if !held, let display = windowSelection.display,
-           let screen = NSScreen.screens.first(where: { CGSpace.flip($0.frame) == display }) {
+            let screen = NSScreen.screens.first(where: { CGSpace.flip($0.frame) == display })
+        {
             return captureWindows(windowSelection.take(), on: screen)
         }
         updateSelectionHints()
@@ -90,8 +93,9 @@ extension QuickShotSession {
     func presentWindowCapture(_ image: ShotPlacedBitmap, on screen: NSScreen) {
         guard onClose != nil else { return }
         if delivery.completesOnSelect {
-            let crop = ShotCrop(bitmap: image.bitmap, rect: CGRect(origin: .zero, size: image.bitmap.size),
-                                history: AnnotationHistory())
+            let crop = ShotCrop(
+                bitmap: image.bitmap, rect: CGRect(origin: .zero, size: image.bitmap.size),
+                history: AnnotationHistory())
             return delivery.completeSelection(crop, on: nil)
         }
         let previous = windows

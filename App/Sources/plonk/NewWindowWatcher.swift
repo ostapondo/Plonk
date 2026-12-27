@@ -37,7 +37,8 @@ final class NewWindowWatcher {
 
     /// Take the settings as they now stand.
     func apply(_ config: Config) {
-        enabled = config.isEnabled(.zones)
+        enabled =
+            config.isEnabled(.zones)
             && (config.placeNewWindows || config.autoFillZones || !config.appRules.isEmpty)
     }
     /// Where a window of this app that has just opened should go, given
@@ -63,18 +64,24 @@ final class NewWindowWatcher {
             return
         }
         let center = NSWorkspace.shared.notificationCenter
-        workspaceTokens.append(center.addObserver(
-            forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main
-        ) { [weak self] note in
-            guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
-            self?.watch(app)
-        })
-        workspaceTokens.append(center.addObserver(
-            forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main
-        ) { [weak self] note in
-            guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
-            self?.unwatch(app.processIdentifier)
-        })
+        workspaceTokens.append(
+            center.addObserver(
+                forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main
+            ) { [weak self] note in
+                guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else {
+                    return
+                }
+                self?.watch(app)
+            })
+        workspaceTokens.append(
+            center.addObserver(
+                forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main
+            ) { [weak self] note in
+                guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else {
+                    return
+                }
+                self?.unwatch(app.processIdentifier)
+            })
         attachToRunningApps()
     }
 
@@ -89,18 +96,26 @@ final class NewWindowWatcher {
     private func watch(_ app: NSRunningApplication) {
         let pid = app.processIdentifier
         guard app.activationPolicy == .regular, observers[pid] == nil, windows.isTrusted,
-              pid != ProcessInfo.processInfo.processIdentifier else { return }
+            pid != ProcessInfo.processInfo.processIdentifier
+        else { return }
 
         var observer: AXObserver?
         let context = Unmanaged.passUnretained(self).toOpaque()
-        guard AXObserverCreate(pid, { _, element, _, context in
-            guard let context else { return }
-            Unmanaged<NewWindowWatcher>.fromOpaque(context).takeUnretainedValue().windowAppeared(element)
-        }, &observer) == .success, let observer else { return }
+        guard
+            AXObserverCreate(
+                pid,
+                { _, element, _, context in
+                    guard let context else { return }
+                    Unmanaged<NewWindowWatcher>.fromOpaque(context).takeUnretainedValue().windowAppeared(element)
+                }, &observer) == .success, let observer
+        else { return }
 
         let element = AXUIElementCreateApplication(pid)
-        guard AXObserverAddNotification(observer, element, kAXWindowCreatedNotification as CFString,
-                                        context) == .success else { return }
+        guard
+            AXObserverAddNotification(
+                observer, element, kAXWindowCreatedNotification as CFString,
+                context) == .success
+        else { return }
         // .commonModes, not .defaultMode: a notification that arrives during a
         // menu or a window drag would otherwise be held until that ends, long
         // past the moment the new window could still be placed unnoticed.
@@ -128,14 +143,16 @@ final class NewWindowWatcher {
         // sense: a save panel or a floating palette opens where its app wants
         // it, and belongs in no zone.
         guard enabled, !suspended,
-              let app = windows.app(ofWindow: window),
-              isExcluded?(app) != true,
-              wants?(app) != false,
-              WindowAccess.isStandard(window),
-              let before = windows.frame(ofWindow: window),
-              let target = placement?(app, before) else { return }
-        windows.apply(frac: target.frac, toWindow: window, screenIndex: target.screen,
-                      gap: zoneGap?(target.screen) ?? 0)
+            let app = windows.app(ofWindow: window),
+            isExcluded?(app) != true,
+            wants?(app) != false,
+            WindowAccess.isStandard(window),
+            let before = windows.frame(ofWindow: window),
+            let target = placement?(app, before)
+        else { return }
+        windows.apply(
+            frac: target.frac, toWindow: window, screenIndex: target.screen,
+            gap: zoneGap?(target.screen) ?? 0)
         onPlaced?(window, before, target)
     }
 }

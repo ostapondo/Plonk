@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -179,12 +180,15 @@ struct ShotMosaicTests {
         let image = try #require(bitmap.crop(viewport))
 
         var interaction = AnnotationInteraction()
-        draw(&interaction, in: source, from: (first.minX, first.minY), to: (first.maxX, first.maxY), blockSize: firstSize)
+        draw(
+            &interaction, in: source, from: (first.minX, first.minY), to: (first.maxX, first.maxY), blockSize: firstSize
+        )
         let firstOnly = try png(image.annotated(with: interaction.annotations, pixelViewport: viewport))
 
         var reference = AnnotationInteraction()
-        draw(&reference, in: source, from: (second.minX, second.minY), to: (second.maxX, second.maxY),
-             blockSize: secondSize)
+        draw(
+            &reference, in: source, from: (second.minX, second.minY), to: (second.maxX, second.maxY),
+            blockSize: secondSize)
         let secondOnly = try png(image.annotated(with: reference.annotations, pixelViewport: viewport))
         #expect(firstOnly.colorAt(x: 30, y: 24) != secondOnly.colorAt(x: 30, y: 24))
         let affected = first.union(second)
@@ -193,9 +197,10 @@ struct ShotMosaicTests {
         let end = unit(second.maxX, second.maxY, in: viewport)
         interaction.beginMosaic(at: ImageFit.unitPoint(second.origin, in: viewport), blockSize: secondSize)
         interaction.drag(to: end)
-        let editorPreview = AnnotatedImage(image: image,
-                                           preview: .init(annotations: interaction.annotations, live: interaction.live),
-                                           pixelViewport: viewport, mosaicSource: source)
+        let editorPreview = AnnotatedImage(
+            image: image,
+            preview: .init(annotations: interaction.annotations, live: interaction.live),
+            pixelViewport: viewport, mosaicSource: source)
         let quickPreview = QuickShotMarkupView(frame: viewport, image: bitmap.image, mosaicSource: source)
         let marks = ShotMarkup()
         marks.interaction = interaction
@@ -241,8 +246,10 @@ struct ShotMosaicTests {
         return try #require(NSBitmapImageRep(data: data))
     }
 
-    private func firstMismatch(in rect: CGRect, actual: NSBitmapImageRep,
-                               expected: (CGPoint) -> NSBitmapImageRep) -> CGPoint? {
+    private func firstMismatch(
+        in rect: CGRect, actual: NSBitmapImageRep,
+        expected: (CGPoint) -> NSBitmapImageRep
+    ) -> CGPoint? {
         for y in Int(rect.minY)..<Int(rect.maxY) {
             for x in Int(rect.minX)..<Int(rect.maxX) {
                 let point = CGPoint(x: x, y: y)
@@ -252,8 +259,10 @@ struct ShotMosaicTests {
         return nil
     }
 
-    private func draw(_ interaction: inout AnnotationInteraction, in source: ShotMosaicSource,
-                      from: (CGFloat, CGFloat), to: (CGFloat, CGFloat), blockSize: Int = 16) {
+    private func draw(
+        _ interaction: inout AnnotationInteraction, in source: ShotMosaicSource,
+        from: (CGFloat, CGFloat), to: (CGFloat, CGFloat), blockSize: Int = 16
+    ) {
         interaction.beginMosaic(at: unit(from.0, from.1, in: source.viewport), blockSize: blockSize)
         interaction.end(at: unit(to.0, to.1, in: source.viewport), mosaicSource: source)
     }
@@ -263,10 +272,11 @@ struct ShotMosaicTests {
     }
 
     private func bitmap(scale: Int = 1, opacity: CGFloat = 1) throws -> ShotBitmap {
-        let context = try #require(CGContext(
-            data: nil, width: 64, height: 49, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 64, height: 49, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ))
         context.setBlendMode(.copy)
         context.setAlpha(opacity)
         func fill(_ color: NSColor, _ x: Int, _ y: Int, _ width: Int, _ height: Int) {
@@ -279,8 +289,9 @@ struct ShotMosaicTests {
             fill(.blue, 38, y, 4, 4)
         }
         fill(.orange, 58, 48, 4, 1)
-        return ShotBitmap(image: try #require(context.makeImage()),
-                          displaySize: CGSize(width: 64 / CGFloat(scale), height: 49 / CGFloat(scale)))
+        return ShotBitmap(
+            image: try #require(context.makeImage()),
+            displaySize: CGSize(width: 64 / CGFloat(scale), height: 49 / CGFloat(scale)))
     }
 
     private func png(_ image: NSImage?) throws -> NSBitmapImageRep {

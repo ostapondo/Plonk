@@ -82,9 +82,10 @@ final class UpdateSchedule {
     }
 
     private func networkChanged(satisfied: Bool) {
-        let change = ConnectivityChange(isSatisfied: satisfied,
-                                        awaitingNetwork: awaitingNetwork,
-                                        automatic: automatic)
+        let change = ConnectivityChange(
+            isSatisfied: satisfied,
+            awaitingNetwork: awaitingNetwork,
+            automatic: automatic)
         guard change.warrantsCheck else { return }
         // The check clears this too, on the way to reporting what it found.
         // Clearing it here as well is what keeps the next path change — the

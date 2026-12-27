@@ -1,5 +1,6 @@
-import Testing
 import Foundation
+import Testing
+
 @testable import plonk
 
 /// The one place a prompt from voice or /agents/ask meets a shell.
@@ -71,12 +72,13 @@ struct ConfigTests {
     // MARK: - Workspaces
 
     @Test func savedLayoutsBecomeWorkspaces() throws {
-        let config = try decode(#"""
-        {"layouts": {"work": [
-            {"app": "Safari", "x": 0, "y": 0, "w": 0.5, "h": 1},
-            {"app": "Terminal", "screen": 1, "x": 0.5, "y": 0, "w": 0.5, "h": 1}
-        ]}}
-        """#)
+        let config = try decode(
+            #"""
+            {"layouts": {"work": [
+                {"app": "Safari", "x": 0, "y": 0, "w": 0.5, "h": 1},
+                {"app": "Terminal", "screen": 1, "x": 0.5, "y": 0, "w": 0.5, "h": 1}
+            ]}}
+            """#)
         let work = try #require(config.workspaces["work"])
         #expect(work.items.count == 2)
         #expect(work.items[0].app == "Safari")
@@ -94,22 +96,25 @@ struct ConfigTests {
     }
 
     @Test func workspacesWinOverALeftoverLayoutsKey() throws {
-        let config = try decode(#"""
-        {"layouts": {"old": [{"app": "Safari", "x": 0, "y": 0, "w": 1, "h": 1}]},
-         "workspaces": {"new": {"items": [{"app": "Mail", "x": 0, "y": 0, "w": 1, "h": 1}]}}}
-        """#)
+        let config = try decode(
+            #"""
+            {"layouts": {"old": [{"app": "Safari", "x": 0, "y": 0, "w": 1, "h": 1}]},
+             "workspaces": {"new": {"items": [{"app": "Mail", "x": 0, "y": 0, "w": 1, "h": 1}]}}}
+            """#)
         #expect(config.workspaces.keys.sorted() == ["new"])
     }
 
     @Test func workspaceRoundTripKeepsLaunchDetails() throws {
         var config = Config()
-        config.workspaces["work"] = Workspace(items: [
-            WorkspaceItem(app: "Visual Studio Code", bundleID: "com.microsoft.VSCode",
-                          bundlePath: "/Applications/Visual Studio Code.app",
-                          windowIndex: 1, screen: 0, screenUUID: "uuid-1",
-                          x: 0, y: 0, w: 0.5, h: 1, minimized: true,
-                          urls: ["~/Projects/plonk"], args: ["--new-window"]),
-        ], moveExisting: false)
+        config.workspaces["work"] = Workspace(
+            items: [
+                WorkspaceItem(
+                    app: "Visual Studio Code", bundleID: "com.microsoft.VSCode",
+                    bundlePath: "/Applications/Visual Studio Code.app",
+                    windowIndex: 1, screen: 0, screenUUID: "uuid-1",
+                    x: 0, y: 0, w: 0.5, h: 1, minimized: true,
+                    urls: ["~/Projects/plonk"], args: ["--new-window"])
+            ], moveExisting: false)
         let decoded = try Config.decode(JSONEncoder().encode(config))
         let item = try #require(decoded.workspaces["work"]?.items.first)
         #expect(item.bundleID == "com.microsoft.VSCode")
@@ -148,7 +153,8 @@ struct ConfigTests {
 
     @Test func unassignedScreenGetsDefaultSet() {
         let config = Config()
-        #expect(config.zones(forKeys: ["uuid-1", "0"]).count == BuiltinZoneSets.all[BuiltinZoneSets.defaultName]?.count)
+        #expect(
+            config.zones(forKeys: ["uuid-1", "0"]).count == BuiltinZoneSets.all[BuiltinZoneSets.defaultName]?.count)
     }
 
     @Test func emptyAssignmentMeansEdgeSnapping() {
@@ -241,12 +247,13 @@ struct FracRectParsingTests {
 struct LayoutItemSpecTests {
 
     @Test func parsesFullDictionary() throws {
-        let spec = try #require(LayoutItemSpec(dict: [
-            "app": "Safari",
-            "title": "GitHub",
-            "screen": 1,
-            "frame": ["x": 0, "y": 0.5, "w": 0.5, "h": 0.5],
-        ]))
+        let spec = try #require(
+            LayoutItemSpec(dict: [
+                "app": "Safari",
+                "title": "GitHub",
+                "screen": 1,
+                "frame": ["x": 0, "y": 0.5, "w": 0.5, "h": 0.5],
+            ]))
         #expect(spec.app == "Safari")
         #expect(spec.title == "GitHub")
         #expect(spec.screen == 1)
@@ -260,8 +267,10 @@ struct LayoutItemSpecTests {
 
 struct WorkspacePlanTests {
 
-    private func item(_ app: String, bundleID: String? = nil,
-                      urls: [String]? = nil, args: [String]? = nil) -> WorkspaceItem {
+    private func item(
+        _ app: String, bundleID: String? = nil,
+        urls: [String]? = nil, args: [String]? = nil
+    ) -> WorkspaceItem {
         WorkspaceItem(app: app, bundleID: bundleID, x: 0, y: 0, w: 0.5, h: 1, urls: urls, args: args)
     }
 
@@ -321,17 +330,18 @@ struct WorkspacePlanTests {
 struct WorkspaceItemParsingTests {
 
     @Test func parsesEverythingAnAgentCanSend() throws {
-        let item = try #require(WorkspaceItem(dict: [
-            "app": "Visual Studio Code",
-            "bundle_id": "com.microsoft.VSCode",
-            "window_index": 2,
-            "screen": 1,
-            "screen_uuid": "uuid-1",
-            "frame": ["x": 0, "y": 0.5, "w": 0.5, "h": 0.5],
-            "minimized": true,
-            "urls": ["~/Projects", ""],
-            "args": ["--new-window"],
-        ]))
+        let item = try #require(
+            WorkspaceItem(dict: [
+                "app": "Visual Studio Code",
+                "bundle_id": "com.microsoft.VSCode",
+                "window_index": 2,
+                "screen": 1,
+                "screen_uuid": "uuid-1",
+                "frame": ["x": 0, "y": 0.5, "w": 0.5, "h": 0.5],
+                "minimized": true,
+                "urls": ["~/Projects", ""],
+                "args": ["--new-window"],
+            ]))
         #expect(item.bundleID == "com.microsoft.VSCode")
         #expect(item.windowIndex == 2)
         #expect(item.screenUUID == "uuid-1")
@@ -384,8 +394,9 @@ struct WorkspaceItemParsingTests {
     }
 
     @Test func roundTripsThroughItsDictionary() throws {
-        let original = WorkspaceItem(app: "Safari", bundleID: "com.apple.Safari",
-                                     screen: 1, x: 0.5, y: 0, w: 0.5, h: 1)
+        let original = WorkspaceItem(
+            app: "Safari", bundleID: "com.apple.Safari",
+            screen: 1, x: 0.5, y: 0, w: 0.5, h: 1)
         let copy = try #require(WorkspaceItem(dict: original.asDict))
         #expect(copy.app == original.app)
         #expect(copy.bundleID == original.bundleID)

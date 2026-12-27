@@ -53,8 +53,8 @@ struct AwakeSchedule: Codable, Equatable {
     static func minutes(fromClock text: String) -> Int? {
         let parts = text.split(separator: ":")
         guard parts.count == 2,
-              let hour = Int(parts[0]), let minute = Int(parts[1]),
-              (0..<24).contains(hour), (0..<60).contains(minute)
+            let hour = Int(parts[0]), let minute = Int(parts[1]),
+            (0..<24).contains(hour), (0..<60).contains(minute)
         else { return nil }
         return hour * 60 + minute
     }

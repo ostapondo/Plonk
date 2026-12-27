@@ -29,9 +29,10 @@ extension Annotation {
 
     func stepBadge(in image: CGRect) -> StepBadge? {
         guard let step, let point = points.first else { return nil }
-        return StepBadge(number: step.number, color: AnnotationColor.allCases[colorIndex],
-                         center: CGPoint(x: image.minX + point.x * image.width, y: image.minY + point.y * image.height),
-                         scale: image.width * step.pointFraction * (CGFloat(step.diameter) / StepBadge.diameter))
+        return StepBadge(
+            number: step.number, color: AnnotationColor.allCases[colorIndex],
+            center: CGPoint(x: image.minX + point.x * image.width, y: image.minY + point.y * image.height),
+            scale: image.width * step.pointFraction * (CGFloat(step.diameter) / StepBadge.diameter))
     }
 
     func drawStep(in context: GraphicsContext, size: CGSize) {

@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -16,10 +17,11 @@ struct ShotStepLegendTests {
 
     @Test func selectionLeavesTheBadgeFillBrightAlongItsEdge() throws {
         let badge = StepBadge(number: 2, color: .red, center: CGPoint(x: 20.5, y: 20.5), scale: 1)
-        let renderer = ImageRenderer(content: Canvas { context, _ in
-            badge.draw(in: context)
-            badge.drawSelection(in: context)
-        }.frame(width: 41, height: 41))
+        let renderer = ImageRenderer(
+            content: Canvas { context, _ in
+                badge.draw(in: context)
+                badge.drawSelection(in: context)
+            }.frame(width: 41, height: 41))
         renderer.scale = 1
         let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
 
@@ -32,16 +34,18 @@ struct ShotStepLegendTests {
     @Test(arguments: [3, 7, 100])
     func badgeCentersTheVisibleDigits(_ number: Int) throws {
         let badge = StepBadge(number: number, color: .red, center: CGPoint(x: 28, y: 20), scale: 1)
-        let renderer = ImageRenderer(content: Canvas { context, _ in
-            badge.draw(in: context)
-        }.frame(width: 56, height: 40))
+        let renderer = ImageRenderer(
+            content: Canvas { context, _ in
+                badge.draw(in: context)
+            }.frame(width: 56, height: 40))
         renderer.scale = 4
         let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
         var digits = CGRect.null
         for y in 0..<image.pixelsHigh {
             for x in 0..<image.pixelsWide {
                 guard let pixel = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB),
-                      pixel.alphaComponent > 0.9, pixel.greenComponent > 0.9, pixel.blueComponent > 0.9 else { continue }
+                    pixel.alphaComponent > 0.9, pixel.greenComponent > 0.9, pixel.blueComponent > 0.9
+                else { continue }
                 digits = digits.union(CGRect(x: x, y: y, width: 1, height: 1))
             }
         }
@@ -77,8 +81,10 @@ struct ShotStepLegendTests {
         let output = try pixels(crop.rendered())
         #expect(output.pixelsWide == 110 + 576)
         #expect(output.pixelsHigh == Int(legend.size.height))
-        let editorOutput = try pixels(crop.image.annotated(with: crop.history.annotations,
-                                                           pixelViewport: crop.mosaicSource.viewport))
+        let editorOutput = try pixels(
+            crop.image.annotated(
+                with: crop.history.annotations,
+                pixelViewport: crop.mosaicSource.viewport))
         let outputSize = CGSize(width: output.pixelsWide, height: output.pixelsHigh)
         #expect(try matchesPixels(output, editorOutput, in: outputSize))
         #expect(try matchesPixels(output, before, in: viewport.size))
@@ -107,9 +113,11 @@ struct ShotStepLegendTests {
     }
 
     @Test func transparentPixelsAndRetinaScaleArePreservedWithNotes() throws {
-        let context = try #require(CGContext(data: nil, width: 8, height: 40, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 8, height: 40, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let bitmap = ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 4, height: 20))
         let rect = CGRect(x: 0, y: 0, width: 1, height: 40)
         var history = AnnotationHistory()
@@ -126,25 +134,30 @@ struct ShotStepLegendTests {
 
     @Test(arguments: AnnotationColor.allCases)
     func badgeUsesBlackDigitsOnWhiteAndWhiteDigitsOnOtherColors(_ swatch: AnnotationColor) throws {
-        let renderer = ImageRenderer(content: Canvas { context, _ in
-            StepBadge(number: 99, color: swatch, center: CGPoint(x: 15, y: 15), scale: 1).draw(in: context)
-        }.frame(width: 30, height: 30))
+        let renderer = ImageRenderer(
+            content: Canvas { context, _ in
+                StepBadge(number: 99, color: swatch, center: CGPoint(x: 15, y: 15), scale: 1).draw(in: context)
+            }.frame(width: 30, height: 30))
         let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
 
         let ink: CGFloat = swatch == .white ? 0 : 1
         let expectedInk = (10..<20).contains { y in
             (9..<21).contains { x in
                 guard let pixel = image.colorAt(x: x, y: y) else { return false }
-                return [pixel.redComponent, pixel.greenComponent, pixel.blueComponent].allSatisfy { abs($0 - ink) < 0.08 }
+                return [pixel.redComponent, pixel.greenComponent, pixel.blueComponent].allSatisfy {
+                    abs($0 - ink) < 0.08
+                }
             }
         }
         #expect(expectedInk)
     }
 
     private func makeBitmap() throws -> ShotBitmap {
-        let context = try #require(CGContext(data: nil, width: 256, height: 160, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 256, height: 160, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.setFillColor(NSColor(srgbRed: 0.4, green: 0.5, blue: 0.6, alpha: 1).cgColor)
         context.fill(CGRect(x: 0, y: 0, width: 256, height: 160))
         return ShotBitmap(image: try #require(context.makeImage()), displaySize: CGSize(width: 128, height: 80))
@@ -160,7 +173,7 @@ struct ShotStepLegendTests {
         let left = try #require(first.bitmapData)
         let right = try #require(second.bitmapData)
         guard first.bitsPerPixel == second.bitsPerPixel,
-              [first, second].allSatisfy({ $0.pixelsWide >= Int(size.width) && $0.pixelsHigh >= Int(size.height) })
+            [first, second].allSatisfy({ $0.pixelsWide >= Int(size.width) && $0.pixelsHigh >= Int(size.height) })
         else { return false }
         let length = Int(size.width) * first.bitsPerPixel / 8
         return (0..<Int(size.height)).allSatisfy { y in

@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import plonk
 
 @MainActor
@@ -11,15 +12,19 @@ struct PinnedShotManagerTests {
         let displayID = try #require(ScreenIdentity.displayID(for: screen))
         let area = screen.visibleFrame
         let size = CGSize(width: 160, height: 120)
-        let context = try #require(CGContext(data: nil, width: 320, height: 240, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpaceCreateDeviceRGB(),
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 320, height: 240, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let image = try #require(context.makeImage())
         let bitmap = ShotBitmap(image: image, displaySize: size)
         let pixels = CGRect(origin: .zero, size: bitmap.size)
         let region = CGRect(x: area.minX + 20, y: area.maxY - size.height - 30, width: size.width, height: size.height)
-        let source = try #require(PinnedShotSource(displayID: displayID, displayFrame: region,
-                                                  bitmapSize: bitmap.size, pixelSelection: pixels))
+        let source = try #require(
+            PinnedShotSource(
+                displayID: displayID, displayFrame: region,
+                bitmapSize: bitmap.size, pixelSelection: pixels))
         var history = AnnotationHistory()
         var mark = history.placeStep(at: CGPoint(x: 0.5, y: 0.5), color: .red, captureWidth: size.width)
         mark.step?.note = Array(repeating: "A line of notes", count: 6).joined(separator: "\n")
@@ -43,7 +48,8 @@ struct PinnedShotManagerTests {
         if mode == .live {
             #expect(panel.originalSize == size)
             let menu = try #require(panel.makeMenu?())
-            let still = try #require(menu.items.firstIndex { ($0.representedObject as? String) == ShotPinMode.still.rawValue })
+            let still = try #require(
+                menu.items.firstIndex { ($0.representedObject as? String) == ShotPinMode.still.rawValue })
             menu.performActionForItem(at: still)
         }
         #expect(panel.mode == .still)
@@ -75,22 +81,28 @@ struct PinnedShotManagerTests {
         let screen = try #require(NSScreen.main)
         let displayID = try #require(ScreenIdentity.displayID(for: screen))
         let size = CGSize(width: 80, height: 70)
-        let context = try #require(CGContext(data: nil, width: 160, height: 140, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpaceCreateDeviceRGB(),
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 160, height: 140, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let image = try #require(context.makeImage())
         let bitmap = ShotBitmap(image: image, displaySize: size)
         let pixels = CGRect(origin: .zero, size: bitmap.size)
         var interaction = AnnotationInteraction()
         interaction.begin(.regionHighlight, at: CGPoint(x: 0.1, y: 0.2), color: 0, width: 0.02)
         interaction.end(at: CGPoint(x: 0.6, y: 0.8))
-        interaction.commitText(.text(at: CGPoint(x: 0.2, y: 0.3), content: "Note", style: AnnotationStyles().text,
-                                 captureWidth: size.width))
+        interaction.commitText(
+            .text(
+                at: CGPoint(x: 0.2, y: 0.3), content: "Note", style: AnnotationStyles().text,
+                captureWidth: size.width))
         let crop = try #require(ShotCrop(bitmap: bitmap, rect: pixels, history: interaction.history))
         let document = PinnedShotDocument(crop: crop, annotation: ShotAnnotationState(defaults: .init()))
         let region = CGRect(x: screen.frame.minX, y: screen.frame.minY, width: size.width, height: size.height)
-        let source = try #require(PinnedShotSource(displayID: displayID, displayFrame: region,
-                                                  bitmapSize: bitmap.size, pixelSelection: pixels))
+        let source = try #require(
+            PinnedShotSource(
+                displayID: displayID, displayFrame: region,
+                bitmapSize: bitmap.size, pixelSelection: pixels))
 
         let manager = PinnedShotManager()
         manager.startStream = { _ in (PinnedShotStream(), image) }

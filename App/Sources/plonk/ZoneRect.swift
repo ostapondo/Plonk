@@ -22,18 +22,25 @@ struct ZoneRect: Codable, Equatable {
     static let nameLimit = 24
 
     init(_ x: Double, _ y: Double, _ w: Double, _ h: Double, name: String? = nil) {
-        self.x = x; self.y = y; self.w = w; self.h = h
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
         self.name = Self.cleanName(name)
     }
 
     init?(dict: [String: Any]) {
         guard let x = (dict["x"] as? NSNumber)?.doubleValue,
-              let y = (dict["y"] as? NSNumber)?.doubleValue,
-              let w = (dict["w"] as? NSNumber)?.doubleValue,
-              let h = (dict["h"] as? NSNumber)?.doubleValue,
-              w > 0, h > 0, x >= 0, y >= 0,
-              x + w <= 1.0001, y + h <= 1.0001 else { return nil }
-        self.x = x; self.y = y; self.w = w; self.h = h
+            let y = (dict["y"] as? NSNumber)?.doubleValue,
+            let w = (dict["w"] as? NSNumber)?.doubleValue,
+            let h = (dict["h"] as? NSNumber)?.doubleValue,
+            w > 0, h > 0, x >= 0, y >= 0,
+            x + w <= 1.0001, y + h <= 1.0001
+        else { return nil }
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
         name = Self.cleanName(dict["name"] as? String)
     }
 

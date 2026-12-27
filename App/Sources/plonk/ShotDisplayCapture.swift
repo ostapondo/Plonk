@@ -26,8 +26,9 @@ enum ShotDisplayCapture {
                     try Task.checkCancellation()
                     let image: CGImage
                     if #available(macOS 14, *) {
-                        image = try await SCScreenshotManager.captureImage(contentFilter: filter,
-                                                                           configuration: configuration)
+                        image = try await SCScreenshotManager.captureImage(
+                            contentFilter: filter,
+                            configuration: configuration)
                     } else {
                         image = try await FirstScreenFrame.capture(filter: filter, configuration: configuration)
                     }

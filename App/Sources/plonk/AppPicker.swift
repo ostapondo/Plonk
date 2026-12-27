@@ -29,8 +29,10 @@ enum AppPicker {
     static func installedApp(for id: String) -> (name: String, icon: NSImage)? {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return nil }
         let name = FileManager.default.displayName(atPath: url.path)
-        return (name.replacingOccurrences(of: ".app", with: ""),
-                NSWorkspace.shared.icon(forFile: url.path))
+        return (
+            name.replacingOccurrences(of: ".app", with: ""),
+            NSWorkspace.shared.icon(forFile: url.path)
+        )
     }
 }
 
@@ -65,10 +67,13 @@ struct AppAdder: View {
             }
         }
         .onAppear { running = AppPicker.runningApps }
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) {
+            _ in
             running = AppPicker.runningApps
         }
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in
+        .onReceive(
+            NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)
+        ) { _ in
             running = AppPicker.runningApps
         }
     }
@@ -154,9 +159,12 @@ struct AppRow<Subtitle: View, Accessory: View>: View {
 }
 
 extension AppRow where Accessory == EmptyView {
-    init(title: String, icon: NSImage?, removeHelp: LocalizedStringResource,
-         onRemove: @escaping () -> Void, @ViewBuilder subtitle: @escaping () -> Subtitle) {
-        self.init(title: title, icon: icon, removeHelp: removeHelp, onRemove: onRemove,
-                  subtitle: subtitle, accessory: { EmptyView() })
+    init(
+        title: String, icon: NSImage?, removeHelp: LocalizedStringResource,
+        onRemove: @escaping () -> Void, @ViewBuilder subtitle: @escaping () -> Subtitle
+    ) {
+        self.init(
+            title: title, icon: icon, removeHelp: removeHelp, onRemove: onRemove,
+            subtitle: subtitle, accessory: { EmptyView() })
     }
 }

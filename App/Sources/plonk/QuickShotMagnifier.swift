@@ -69,8 +69,11 @@ final class QuickShotMagnifier: NSView {
         if showsHex, let colorLabel {
             details = details.union(Self.badgeFrame(textWidth: colorLabel.size.width))
         }
-        guard let placement = QuickShotLayout.magnifier(size: Self.size, details: details, near: point,
-                                                         area: area, avoiding: obstacle) else { return hide() }
+        guard
+            let placement = QuickShotLayout.magnifier(
+                size: Self.size, details: details, near: point,
+                area: area, avoiding: obstacle)
+        else { return hide() }
         if frame.size != placement.frame.size || drawingOffset != placement.drawingOffset {
             drawingOffset = placement.drawingOffset
             needsDisplay = true
@@ -119,17 +122,19 @@ final class QuickShotMagnifier: NSView {
     private static func badgeFrame(textWidth: CGFloat) -> CGRect {
         let width = ceil(textWidth) + 2 * badgeTextInset
         let inset = borderWidth / 2
-        return CGRect(x: size.width - inset - width, y: size.height - inset - badgeHeight,
-                      width: width, height: badgeHeight)
+        return CGRect(
+            x: size.width - inset - width, y: size.height - inset - badgeHeight,
+            width: width, height: badgeHeight)
     }
 
     private func drawPixels(_ neighborhood: ShotPixelSampler.Neighborhood, in viewport: CGRect, context: CGContext) {
         let cell = viewport.width / CGFloat(zoom.pixelsPerRow)
         let radius = CGFloat(zoom.cells / 2)
         let image = neighborhood.image
-        let patch = CGRect(x: viewport.midX - (radius + pointerInPixel.x - neighborhood.offset.x) * cell,
-                           y: viewport.midY - (radius + pointerInPixel.y - neighborhood.offset.y) * cell,
-                           width: CGFloat(image.width) * cell, height: CGFloat(image.height) * cell)
+        let patch = CGRect(
+            x: viewport.midX - (radius + pointerInPixel.x - neighborhood.offset.x) * cell,
+            y: viewport.midY - (radius + pointerInPixel.y - neighborhood.offset.y) * cell,
+            width: CGFloat(image.width) * cell, height: CGFloat(image.height) * cell)
         context.saveGState()
         context.clip(to: viewport)
         context.setFillColor(NSColor(calibratedWhite: 0.2, alpha: 1).cgColor)

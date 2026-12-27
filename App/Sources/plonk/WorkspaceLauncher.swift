@@ -79,8 +79,10 @@ final class WorkspaceLauncher {
     /// Call on the main queue. `completion` reports one entry per item.
     /// Items go back to the display they were captured on; `screen` overrides
     /// that and pulls the whole workspace onto one monitor.
-    func launch(_ workspace: Workspace, named name: String, onScreen screen: Int? = nil,
-                completion: (([[String: Any]]) -> Void)? = nil) {
+    func launch(
+        _ workspace: Workspace, named name: String, onScreen screen: Int? = nil,
+        completion: (([[String: Any]]) -> Void)? = nil
+    ) {
         guard !workspace.items.isEmpty else {
             completion?([["ok": false, "error": "workspace \"\(name)\" has no windows"]])
             return
@@ -153,8 +155,9 @@ final class WorkspaceLauncher {
         if documents.isEmpty {
             NSWorkspace.shared.openApplication(at: url, configuration: configuration, completionHandler: handler)
         } else {
-            NSWorkspace.shared.open(documents, withApplicationAt: url,
-                                    configuration: configuration, completionHandler: handler)
+            NSWorkspace.shared.open(
+                documents, withApplicationAt: url,
+                configuration: configuration, completionHandler: handler)
         }
     }
 
@@ -163,7 +166,8 @@ final class WorkspaceLauncher {
             return URL(fileURLWithPath: path)
         }
         if let bundleID = group.bundleID,
-           let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
+            let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+        {
             return url
         }
         return nil
@@ -183,8 +187,10 @@ final class WorkspaceLauncher {
 
     // MARK: - Waiting
 
-    private func waitAndPlace(_ workspace: Workspace, named name: String,
-                              completion: (([[String: Any]]) -> Void)?) {
+    private func waitAndPlace(
+        _ workspace: Workspace, named name: String,
+        completion: (([[String: Any]]) -> Void)?
+    ) {
         let deadline = Date().addingTimeInterval(Self.windowTimeout)
         queue.async { [weak self] in
             guard let self else { return }
@@ -196,8 +202,9 @@ final class WorkspaceLauncher {
                     break
                 }
                 if Date() >= deadline {
-                    self.set(unsettled, to: .failed(LaunchReason.noWindow(Int(Self.windowTimeout))),
-                             workspace: name)
+                    self.set(
+                        unsettled, to: .failed(LaunchReason.noWindow(Int(Self.windowTimeout))),
+                        workspace: name)
                     break
                 }
                 Thread.sleep(forTimeInterval: Self.pollInterval)
@@ -251,7 +258,8 @@ final class WorkspaceLauncher {
     /// of waiting produces one. Opening it again is what a Dock click does.
     private func nudge(_ item: WorkspaceItem) {
         guard let app = windows.findApp(bundleID: item.bundleID, named: item.app),
-              let url = app.bundleURL else { return }
+            let url = app.bundleURL
+        else { return }
         lock.lock()
         let alreadyNudged = !nudged.insert(item.launchKey).inserted
         lock.unlock()

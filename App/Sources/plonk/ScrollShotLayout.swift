@@ -9,10 +9,13 @@ enum ScrollShotLayout {
             let size = fit(image, width: width, height: bottom - area.minY)
             let top = max(area.minY, bottom - size.height)
             let right = CGRect(x: selection.maxX + gap, y: top, width: size.width, height: size.height)
-            let left = CGRect(x: selection.minX - gap - size.width, y: right.minY, width: size.width, height: size.height)
+            let left = CGRect(
+                x: selection.minX - gap - size.width, y: right.minY, width: size.width, height: size.height)
             if let side = [right, left].first(where: {
                 $0.minX >= area.minX && $0.maxX <= area.maxX && !$0.intersects(toolbar)
-            }) { return side }
+            }) {
+                return side
+            }
         }
 
         let visible = selection.intersection(area)
@@ -21,8 +24,9 @@ enum ScrollShotLayout {
         let insetBottom = toolbar.intersects(inset) ? min(inset.maxY, toolbar.minY - gap) : inset.maxY
         guard inset.width > 0, insetBottom > inset.minY else { return .zero }
         let size = fit(image, width: min(144, inset.width * 0.5), height: insetBottom - inset.minY)
-        return CGRect(x: inset.maxX - size.width, y: insetBottom - size.height,
-                      width: size.width, height: size.height)
+        return CGRect(
+            x: inset.maxX - size.width, y: insetBottom - size.height,
+            width: size.width, height: size.height)
     }
 
     private static func fit(_ image: CGSize, width: CGFloat, height: CGFloat) -> CGSize {

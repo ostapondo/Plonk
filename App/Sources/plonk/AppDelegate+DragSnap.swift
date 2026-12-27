@@ -17,10 +17,11 @@ extension AppDelegate {
         dragSnap.isExcluded = exclusionCheck
         dragSnap.onSnap = { [weak self] window, before, frac, screenIndex in
             guard let self else { return }
-            snapMemory.record(window, wasAt: before, placedAt: frac,
-                              screenUUID: ScreenIdentity.uuid(forIndex: screenIndex),
-                              zoneIndex: zoneIndex(of: frac, onScreen: screenIndex),
-                              appKey: windows.app(ofWindow: window)?.bundleIdentifier)
+            snapMemory.record(
+                window, wasAt: before, placedAt: frac,
+                screenUUID: ScreenIdentity.uuid(forIndex: screenIndex),
+                zoneIndex: zoneIndex(of: frac, onScreen: screenIndex),
+                appKey: windows.app(ofWindow: window)?.bundleIdentifier)
         }
         dragSnap.apply(store.config)
         dragSnap.start()
@@ -39,9 +40,10 @@ extension AppDelegate {
         grabMove.onGrabMoved = { [weak self] in self?.dragSnap.updateExternalDrag() }
         grabMove.onGrabResized = { [weak self] window, startFrame in
             guard let self, let placed = windows.fraction(ofWindow: window) else { return }
-            snapMemory.record(window, wasAt: startFrame, placedAt: placed.frac,
-                              screenUUID: ScreenIdentity.uuid(forIndex: placed.screenIndex),
-                              appKey: windows.app(ofWindow: window)?.bundleIdentifier)
+            snapMemory.record(
+                window, wasAt: startFrame, placedAt: placed.frac,
+                screenUUID: ScreenIdentity.uuid(forIndex: placed.screenIndex),
+                appKey: windows.app(ofWindow: window)?.bundleIdentifier)
             noteForDesk(window)
             router?.changes.bump("windows")
         }
@@ -52,8 +54,9 @@ extension AppDelegate {
             // too — otherwise the shortcut that puts a window back would have
             // nothing to put back after a free drag.
             if !dragSnap.endExternalDrag(), let placed = windows.fraction(ofWindow: window) {
-                snapMemory.record(window, wasAt: startFrame, placedAt: placed.frac,
-                                  screenUUID: ScreenIdentity.uuid(forIndex: placed.screenIndex))
+                snapMemory.record(
+                    window, wasAt: startFrame, placedAt: placed.frac,
+                    screenUUID: ScreenIdentity.uuid(forIndex: placed.screenIndex))
                 noteForDesk(window)
             }
             router?.changes.bump("windows")

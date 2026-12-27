@@ -17,19 +17,24 @@ enum ScrollShotCapture {
         case frameUnavailable
     }
 
-    static func run(displayID: CGDirectDisplayID, source: CGRect, pixels: CGSize,
-                    checkFrame: @escaping CheckFrame, onFrame: @escaping OnFrame)
-        async throws {
+    static func run(
+        displayID: CGDirectDisplayID, source: CGRect, pixels: CGSize,
+        checkFrame: @escaping CheckFrame, onFrame: @escaping OnFrame
+    )
+        async throws
+    {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         try Task.checkCancellation()
         guard let display = content.displays.first(where: { $0.displayID == displayID }) else {
             throw Failure.displayUnavailable
         }
         let output = ScrollShotStreamOutput()
-        let stream = SCStream(filter: content.filterExcludingPlonk(on: display),
-                              configuration: configuration(source: source, pixels: pixels), delegate: output)
-        try stream.addStreamOutput(output, type: .screen,
-                                   sampleHandlerQueue: DispatchQueue(label: "dev.plonk.scroll-shot"))
+        let stream = SCStream(
+            filter: content.filterExcludingPlonk(on: display),
+            configuration: configuration(source: source, pixels: pixels), delegate: output)
+        try stream.addStreamOutput(
+            output, type: .screen,
+            sampleHandlerQueue: DispatchQueue(label: "dev.plonk.scroll-shot"))
         try await stream.startCapture()
         do {
             try await process(output.frames, pixels: pixels, checkFrame: checkFrame, onFrame: onFrame)
@@ -61,8 +66,9 @@ enum ScrollShotCapture {
             try Task.checkCancellation()
             let buffer = frame.pixels
             guard CVPixelBufferGetWidth(buffer) == Int(pixels.width),
-                  CVPixelBufferGetHeight(buffer) == Int(pixels.height),
-                  let check = await checkFrame(frame.displayTime) else { continue }
+                CVPixelBufferGetHeight(buffer) == Int(pixels.height),
+                let check = await checkFrame(frame.displayTime)
+            else { continue }
             guard let image = ScreenStreamImage.make(from: buffer, using: context) else {
                 throw Failure.frameUnavailable
             }

@@ -36,10 +36,11 @@ final class WindowPresenter: NSObject {
 
     func showMainWindow() {
         if main == nil {
-            let window = panel(title: String(localized: .appName),
-                               size: NSSize(width: 1140, height: 820),
-                               unified: true,
-                               content: MainWindowView(model: model))
+            let window = panel(
+                title: String(localized: .appName),
+                size: NSSize(width: 1140, height: 820),
+                unified: true,
+                content: MainWindowView(model: model))
             TrafficLights.inset(in: window)
             main = window
         }
@@ -50,13 +51,18 @@ final class WindowPresenter: NSObject {
 
     /// ⌘K. Rebuilt on every open rather than kept around, because the commands
     /// it lists change with the workspaces, the zone sets and the bindings.
-    func showCommandPalette(commands: [PlonkCommand], agent: String?,
-                            onAsk: @escaping (String) -> Void) {
+    func showCommandPalette(
+        commands: [PlonkCommand], agent: String?,
+        onAsk: @escaping (String) -> Void
+    ) {
         closeCommandPalette()
-        let window = overlay(content: CommandPaletteView(commands: commands, agent: agent,
-                                                        onAsk: onAsk) { [weak self] in
-            self?.closeCommandPalette()
-        }, onEscape: { [weak self] in self?.closeCommandPalette() })
+        let window = overlay(
+            content: CommandPaletteView(
+                commands: commands, agent: agent,
+                onAsk: onAsk
+            ) { [weak self] in
+                self?.closeCommandPalette()
+            }, onEscape: { [weak self] in self?.closeCommandPalette() })
         palette = window
         show(window, near: NSScreen.main)
     }
@@ -72,9 +78,10 @@ final class WindowPresenter: NSObject {
     /// that monitor, so it has to be visible on it.
     func showZoneSetPalette(screenIndex: Int) {
         closeZoneSetPalette()
-        let window = overlay(content: ZoneSetPaletteView(model: model, screenIndex: screenIndex) {
-            [weak self] in self?.closeZoneSetPalette()
-        }, onEscape: { [weak self] in self?.closeZoneSetPalette() })
+        let window = overlay(
+            content: ZoneSetPaletteView(model: model, screenIndex: screenIndex) {
+                [weak self] in self?.closeZoneSetPalette()
+            }, onEscape: { [weak self] in self?.closeZoneSetPalette() })
         zoneSetPalette = window
         let screens = NSScreen.screens
         show(window, near: screens.indices.contains(screenIndex) ? screens[screenIndex] : .main)
@@ -95,10 +102,13 @@ final class WindowPresenter: NSObject {
     /// Clicking anywhere else dismisses it, the way Spotlight does: without
     /// that it stays on top of whatever you switched to, and its key monitor
     /// keeps eating the arrow keys.
-    private func overlay<Content: View>(content: Content,
-                                        onEscape: @escaping () -> Void) -> EditorWindow {
-        let window = EditorWindow(contentRect: .zero, styleMask: .borderless,
-                                  backing: .buffered, defer: false)
+    private func overlay<Content: View>(
+        content: Content,
+        onEscape: @escaping () -> Void
+    ) -> EditorWindow {
+        let window = EditorWindow(
+            contentRect: .zero, styleMask: .borderless,
+            backing: .buffered, defer: false)
         window.onEscape = onEscape
         window.isOpaque = false
         window.backgroundColor = .clear
@@ -107,8 +117,9 @@ final class WindowPresenter: NSObject {
         window.hasShadow = true
         window.delegate = self
         window.contentViewController = NSHostingController(rootView: content)
-        window.setContentSize(window.contentViewController?.view.fittingSize
-                              ?? NSSize(width: 560, height: 420))
+        window.setContentSize(
+            window.contentViewController?.view.fittingSize
+                ?? NSSize(width: 560, height: 420))
         return window
     }
 
@@ -117,17 +128,20 @@ final class WindowPresenter: NSObject {
     private func show(_ window: NSWindow, near screen: NSScreen?) {
         if let screen {
             let frame = window.frame
-            window.setFrameOrigin(NSPoint(x: screen.frame.midX - frame.width / 2,
-                                          y: screen.visibleFrame.maxY - frame.height - 140))
+            window.setFrameOrigin(
+                NSPoint(
+                    x: screen.frame.midX - frame.width / 2,
+                    y: screen.visibleFrame.maxY - frame.height - 140))
         }
         bringForward(window)
     }
 
     func showZonePicker() {
         if zonePicker == nil {
-            let window = panel(title: String(localized: .windowZones),
-                               size: NSSize(width: 780, height: 580),
-                               content: ZonePickerView(model: model))
+            let window = panel(
+                title: String(localized: .windowZones),
+                size: NSSize(width: 780, height: 580),
+                content: ZonePickerView(model: model))
             window.delegate = self
             zonePicker = window
         }
@@ -142,8 +156,9 @@ final class WindowPresenter: NSObject {
 
         // Zones are fractions of the visible area (menu bar and Dock excluded),
         // so the editor covers exactly that area.
-        let window = EditorWindow(contentRect: screen.visibleFrame, styleMask: .borderless,
-                                  backing: .buffered, defer: false)
+        let window = EditorWindow(
+            contentRect: screen.visibleFrame, styleMask: .borderless,
+            backing: .buffered, defer: false)
         window.onEscape = { [weak self] in self?.closeFullscreenEditor() }
         window.isOpaque = false
         window.backgroundColor = .clear
@@ -151,8 +166,10 @@ final class WindowPresenter: NSObject {
         window.isReleasedWhenClosed = false
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         window.contentViewController = NSHostingController(
-            rootView: FullscreenZoneEditorView(model: model, setName: name, seed: seed,
-                                               screenIndex: screenIndex) { [weak self] in
+            rootView: FullscreenZoneEditorView(
+                model: model, setName: name, seed: seed,
+                screenIndex: screenIndex
+            ) { [weak self] in
                 self?.closeFullscreenEditor()
             }
         )
@@ -171,19 +188,21 @@ final class WindowPresenter: NSObject {
     /// which is why it is a non-activating panel rather than a window.
     func showWorkspaceLaunch() {
         if workspaceLaunch == nil {
-            let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
-                                backing: .buffered, defer: false)
+            let panel = NSPanel(
+                contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+                backing: .buffered, defer: false)
             panel.isOpaque = false
             panel.backgroundColor = .clear
             panel.level = .floating
             panel.hasShadow = true
             panel.isReleasedWhenClosed = false
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-            panel.contentView = NSHostingView(rootView: WorkspaceLaunchPanel(
-                model: model,
-                onCancel: { [weak self] in self?.onCancelWorkspaceLaunch?() },
-                onClose: { [weak self] in self?.closeWorkspaceLaunch() }
-            ))
+            panel.contentView = NSHostingView(
+                rootView: WorkspaceLaunchPanel(
+                    model: model,
+                    onCancel: { [weak self] in self?.onCancelWorkspaceLaunch?() },
+                    onClose: { [weak self] in self?.closeWorkspaceLaunch() }
+                ))
             workspaceLaunch = panel
         }
         guard let panel = workspaceLaunch else { return }
@@ -202,8 +221,10 @@ final class WindowPresenter: NSObject {
     /// the page's own bar reach the top edge and the window has one header
     /// instead of a system one sitting on top of ours. The traffic lights stay
     /// where macOS puts them; the sidebar leaves room for them.
-    private func panel<Content: View>(title: String, size: NSSize, unified: Bool = false,
-                                      content: Content) -> NSWindow {
+    private func panel<Content: View>(
+        title: String, size: NSSize, unified: Bool = false,
+        content: Content
+    ) -> NSWindow {
         var style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
         if unified { style.insert(.fullSizeContentView) }
         let window = NSWindow(

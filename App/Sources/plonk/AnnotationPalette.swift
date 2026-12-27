@@ -15,8 +15,9 @@ struct AnnotationPalette: View {
         var size: CGSize {
             let columns = CGFloat(rawValue)
             let rowCount = CGFloat(rows.count)
-            return CGSize(width: columns * AnnotationPalette.diameter + (columns - 1) * AnnotationPalette.columnGap,
-                          height: rowCount * AnnotationPalette.diameter + (rowCount - 1) * AnnotationPalette.rowGap)
+            return CGSize(
+                width: columns * AnnotationPalette.diameter + (columns - 1) * AnnotationPalette.columnGap,
+                height: rowCount * AnnotationPalette.diameter + (rowCount - 1) * AnnotationPalette.rowGap)
         }
     }
 

@@ -31,7 +31,11 @@ struct ZonesPage: View {
             // Cards are paired by length so neither column leaves a run of
             // nothing beside the other.
             ZoneSetCanvas(model: model)
-            Columns { dragging } trailing: { grabMove }
+            Columns {
+                dragging
+            } trailing: {
+                grabMove
+            }
             ZonesTuning(model: model)
             // The keys close the page under a rule of their own: one card,
             // taller than everything above it put together, and set once.
@@ -44,24 +48,32 @@ struct ZonesPage: View {
     // MARK: - Dragging
 
     private var dragging: some View {
-        SettingsCard(title: .zonesDragging,
-                     note: .zonesDraggingHelp) {
-            ToggleRow(title: .zonesDragToSnap,
-                      detail: .zonesDragToSnapDetail,
-                      isOn: model.binding(\.dragSnapEnabled))
-            SegmentedRow(title: .zonesShowZones,
-                         selection: model.binding(\.zonesRequireShift),
-                         options: [(.zonesWhileDragging, false), (.zonesWithTheModifier, true)],
-                         stacked: true)
-            SegmentedRow(title: .zonesModifier,
-                         selection: model.binding(\.zonesModifier),
-                         options: [(.zonesModifierShift, "shift"),
-                                   (.zonesModifierOption, "option"),
-                                   (.zonesModifierControl, "control")],
-                         stacked: true)
-            ToggleRow(title: .zonesShakeToSnap,
-                      detail: .zonesShakeToSnapDetail,
-                      isOn: model.binding(\.shakeToSnap))
+        SettingsCard(
+            title: .zonesDragging,
+            note: .zonesDraggingHelp
+        ) {
+            ToggleRow(
+                title: .zonesDragToSnap,
+                detail: .zonesDragToSnapDetail,
+                isOn: model.binding(\.dragSnapEnabled))
+            SegmentedRow(
+                title: .zonesShowZones,
+                selection: model.binding(\.zonesRequireShift),
+                options: [(.zonesWhileDragging, false), (.zonesWithTheModifier, true)],
+                stacked: true)
+            SegmentedRow(
+                title: .zonesModifier,
+                selection: model.binding(\.zonesModifier),
+                options: [
+                    (.zonesModifierShift, "shift"),
+                    (.zonesModifierOption, "option"),
+                    (.zonesModifierControl, "control"),
+                ],
+                stacked: true)
+            ToggleRow(
+                title: .zonesShakeToSnap,
+                detail: .zonesShakeToSnapDetail,
+                isOn: model.binding(\.shakeToSnap))
         }
     }
 
@@ -77,8 +89,10 @@ struct ZonesPage: View {
                 ShortcutRows(model: model, actions: presetActions)
             }
             CardSection(title: .zonesDisplaysAndSize, note: .zonesDisplaysAndSizeHelp) {
-                ShortcutRows(model: model, actions: HotkeyAction.owned(by: "zones", group: .displays)
-                             + HotkeyAction.owned(by: "zones", group: .size))
+                ShortcutRows(
+                    model: model,
+                    actions: HotkeyAction.owned(by: "zones", group: .displays)
+                        + HotkeyAction.owned(by: "zones", group: .size))
             }
             CardSection(title: .zonesNumbered, note: .zonesNumberedHelp) {
                 ShortcutRows(model: model, actions: numberedActions)
@@ -95,26 +109,34 @@ struct ZonesPage: View {
     // MARK: - Grab and move
 
     private var grabMove: some View {
-        SettingsCard(title: .zonesGrabMove,
-                     note: .zonesGrabMoveHelp) {
-            ToggleRow(title: .zonesGrabAnywhere,
-                      detail: .zonesGrabAnywhereDetail,
-                      isOn: model.binding(\.grabMoveEnabled))
+        SettingsCard(
+            title: .zonesGrabMove,
+            note: .zonesGrabMoveHelp
+        ) {
+            ToggleRow(
+                title: .zonesGrabAnywhere,
+                detail: .zonesGrabAnywhereDetail,
+                isOn: model.binding(\.grabMoveEnabled))
             // Off means gone rather than greyed. A dimmed row still costs its
             // full height, so the card scrolled as far switched off as on, and
             // three settings for something the app is not doing are three
             // settings in the way of the one that turns it on.
             if model.config.grabMoveEnabled {
-                SegmentedRow(title: .zonesHold,
-                             selection: model.binding(\.grabMoveModifier),
-                             options: [(.zonesModifierOption, "option"),
-                                       (.zonesModifierCommand, "command"),
-                                       (.zonesModifierControl, "control")])
-                ToggleRow(title: .zonesRightDragResizes,
-                          detail: .zonesRightDragResizesDetail,
-                          isOn: model.binding(\.grabMoveResize))
-                ToggleRow(title: .zonesShowSizeWhileDragging,
-                          isOn: model.binding(\.grabMoveShowGeometry))
+                SegmentedRow(
+                    title: .zonesHold,
+                    selection: model.binding(\.grabMoveModifier),
+                    options: [
+                        (.zonesModifierOption, "option"),
+                        (.zonesModifierCommand, "command"),
+                        (.zonesModifierControl, "control"),
+                    ])
+                ToggleRow(
+                    title: .zonesRightDragResizes,
+                    detail: .zonesRightDragResizesDetail,
+                    isOn: model.binding(\.grabMoveResize))
+                ToggleRow(
+                    title: .zonesShowSizeWhileDragging,
+                    isOn: model.binding(\.grabMoveShowGeometry))
             }
         }
     }
