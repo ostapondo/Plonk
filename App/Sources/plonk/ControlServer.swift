@@ -7,7 +7,10 @@ struct HTTPRequest {
     let method: String
     let path: String
     let headers: [String: String]  // lowercased names
-    let body: [String: Any]
+    var body: [String: Any]
+    /// Why the body could not be read, when it is there but is not a JSON
+    /// object. `body` is empty then, which a route would take for its defaults.
+    var malformedBody: String?
 }
 
 struct HTTPResponse {
@@ -99,18 +102,8 @@ final class ControlServer {
                 if isComplete { conn.cancel() } else { self.receive(on: conn, buffer: buf) }
                 return
             }
-            // Browser first, so a page that reaches the port is told it is a
-            // page rather than told to go and read a file it cannot read.
-            if let reason = Self.browserRejection(for: request) {
-                self.respond(conn, HTTPResponse(status: 403, json: ["error": reason]))
-                return
-            }
-            if let rejection = APIToken.rejection(for: request, token: self.token) {
-                self.respond(
-                    conn,
-                    HTTPResponse(
-                        status: rejection.status,
-                        json: ["error": rejection.message]))
+            if let rejection = Self.rejection(for: request, token: self.token) {
+                self.respond(conn, rejection)
                 return
             }
             DispatchQueue.main.async {
@@ -119,6 +112,19 @@ final class ControlServer {
                 }
             }
         }
+    }
+
+    /// The answer to a request that must not reach a route, or nil when it may.
+    static func rejection(for request: HTTPRequest, token: String?) -> HTTPResponse? {
+        // Browser first, so a page that reaches the port is told it is a
+        // page rather than told to go and read a file it cannot read.
+        if let reason = browserRejection(for: request) {
+            return HTTPResponse(status: 403, json: ["error": reason])
+        }
+        if let rejection = APIToken.rejection(for: request, token: token) {
+            return HTTPResponse(status: rejection.status, json: ["error": rejection.message])
+        }
+        return request.malformedBody.map(HTTPResponse.badRequest)
     }
 
     /// A web page the user happens to have open must not be able to drive the
@@ -143,21 +149,26 @@ final class ControlServer {
 
         var headers: [String: String] = [:]
         for line in lines.dropFirst() {
-            let kv = line.split(separator: ":", maxSplits: 1)
+            let kv = line.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
             guard kv.count == 2 else { continue }
             headers[kv[0].lowercased()] = kv[1].trimmingCharacters(in: .whitespaces)
         }
 
-        let contentLength = headers["content-length"].flatMap(Int.init) ?? 0
+        var request = HTTPRequest(method: parts[0], path: parts[1], headers: headers, body: [:])
+        guard let contentLength = Int(headers["content-length"] ?? "0"), contentLength >= 0 else {
+            request.malformedBody = "Content-Length is not a valid length"
+            return request
+        }
         let bodyData = data[headerEnd.upperBound...]
         guard bodyData.count >= contentLength else { return nil }
-        var body: [String: Any] = [:]
-        if contentLength > 0,
-            let parsed = try? JSONSerialization.jsonObject(with: bodyData.prefix(contentLength)) as? [String: Any]
-        {
-            body = parsed
+        guard contentLength > 0 else { return request }
+        guard let body = try? JSONSerialization.jsonObject(with: bodyData.prefix(contentLength)) as? [String: Any]
+        else {
+            request.malformedBody = "the body is not a JSON object"
+            return request
         }
-        return HTTPRequest(method: parts[0], path: parts[1], headers: headers, body: body)
+        request.body = body
+        return request
     }
 
     private func respond(_ conn: NWConnection, _ response: HTTPResponse) {
