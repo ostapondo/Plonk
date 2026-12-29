@@ -4,6 +4,12 @@ What changed in each release, from a user's side. The commit log has the rest.
 
 ## Unreleased
 
+### Fixed
+
+- **A request with a broken body no longer runs.** The local API read a body that
+  was not a JSON object, or a `Content-Length` that was not a length, as an empty
+  request, so a garbled `/awake` switched keep-awake on or off. It now answers 400.
+
 ## 0.4.5 — 2026-12-27
 
 ### Added

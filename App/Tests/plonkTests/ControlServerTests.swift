@@ -47,6 +47,42 @@ struct ControlServerParseTests {
     }
 }
 
+/// An empty body means "use the defaults" to a route, and for `/awake` that is
+/// a toggle. A body that arrived broken must not be taken for one.
+struct MalformedBodyTests {
+
+    private func awake(_ headers: String, body: String) throws -> HTTPRequest {
+        try #require(ControlServer.parseIfComplete(Data("POST /awake HTTP/1.1\r\n\(headers)\r\n\r\n\(body)".utf8)))
+    }
+
+    private func status(_ request: HTTPRequest) -> Int? {
+        ControlServer.rejection(for: request, token: "secret")?.status
+    }
+
+    @Test(arguments: ["not-json", #"{"on":tru}"#, #"[{"on":true}]"#, "true", "null", " "])
+    func aBodyThatIsNotAnObjectNeverReachesARoute(body: String) throws {
+        let request = try awake("X-Plonk-Token: secret\r\nContent-Length: \(body.utf8.count)", body: body)
+        #expect(status(request) == 400)
+    }
+
+    @Test(arguments: ["-1", "eight", "1.5", "99999999999999999999", ""])
+    func anInvalidContentLengthNeverReachesARoute(length: String) throws {
+        let request = try awake("X-Plonk-Token: secret\r\nContent-Length:\(length)", body: #"{"on":true}"#)
+        #expect(status(request) == 400)
+    }
+
+    @Test func anEmptyObjectAndNoBodyAreStillAccepted() throws {
+        #expect(status(try awake("X-Plonk-Token: secret\r\nContent-Length: 2", body: "{}")) == nil)
+        #expect(status(try awake("X-Plonk-Token: secret\r\nContent-Length: 0", body: "")) == nil)
+        #expect(status(try awake("X-Plonk-Token: secret", body: "")) == nil)
+    }
+
+    @Test func theCallerIsCheckedBeforeTheBody() throws {
+        #expect(status(try awake("Content-Length: 8", body: "not-json")) == 401)
+        #expect(status(try awake("Origin: https://evil.example\r\nContent-Length: 8", body: "not-json")) == 403)
+    }
+}
+
 struct BrowserRejectionTests {
 
     private func request(headers: [String: String]) -> HTTPRequest {
